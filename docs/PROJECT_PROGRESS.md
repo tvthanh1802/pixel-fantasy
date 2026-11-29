@@ -152,3 +152,7 @@ GameManager sở hữu trạng thái phiên qua một Autoload. Main khởi đ�
 ## Buổi tiếp theo
 
 Day 004 — Scene Management. Xác định quyền sở hữu yêu cầu đổi scene và cách giữ trạng thái phiên qua các lần chuyển scene.
+
+## Day 008 — Chốt thiết kế tiền sản xuất
+
+Đã lưu World Bible v4.1, GDD v1.2, đặc tả The First Flow v1.0, định hướng mỹ thuật và roadmap Day 009–014. GDD v1.2 là bản tham chiếu hiện hành. Việc khôi phục tài liệu gốc Day 001 và xác nhận bản xuất Windows của tuần 1 vẫn còn mở. Tiến độ gameplay của lát cắt được theo dõi riêng theo 13 tiêu chí nghiệm thu.

@@ -31,3 +31,7 @@ Dùng Godot 4.7.2 .NET, SDK 10.0.401 và target desktop `net8.0`. Chạy `dotnet
 ## Roadmap
 
 Week 02 dự kiến tập trung vào animation idle/walk, hướng sprite và Camera2D follow có giới hạn. Art hiện dùng placeholder. F5, standalone Windows và art direction chính thức còn chờ xác nhận.
+
+## Thiết kế Day 008
+
+[World Bible v4.1](docs/design/WORLD_BIBLE.md) · [GDD v1.2](docs/design/GDD.md) · [The First Flow](docs/design/VERTICAL_SLICE.md) · [Art Direction](docs/art/ART_DIRECTION.md) · [Roadmap](docs/ROADMAP.md)
