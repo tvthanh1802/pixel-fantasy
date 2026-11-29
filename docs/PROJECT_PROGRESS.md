@@ -3,11 +3,33 @@
 | Mục | Giá trị |
 | --- | --- |
 | Project | PixelFantasy |
-| Phiên bản | v0.0.5-dev |
+| Phiên bản | v0.0.6-dev |
 | Giai đoạn | Foundation & Core |
 | Tuần | Week 01 |
-| Buổi | Day 005 |
+| Buổi | Day 006 |
 | Cập nhật | 2026-11-29 |
+
+## Day 006 · Prototype World
+
+| Task | Kết quả |
+| --- | --- |
+| PF-031 | PASS. Bốn PNG tự tạo import được và cấu hình Nearest. |
+| PF-032 | PASS. TileSet 16×16 có ba TileMapLayer và 880 ô nền. |
+| PF-033 | PASS. Physics chặn cây, đá, nước và bốn cạnh. |
+| PF-034 | PASS headless. Bootstrap, spawn, movement và đổi scene hoạt động trên World. |
+| PF-035 | PASS. Build, smoke test, 60 hồi quy và 30 test mới đạt. |
+
+Day 005 ở commit `8c23474`. Build và 60/60 test baseline đạt trước khi chỉnh sửa. Day 006 build exit 0 với 0 warning và 0 error. Smoke test và bốn suite đều exit 0 với 90/90 PASS. F5, đánh giá hiển thị bằng mắt và review còn chờ.
+
+World dùng map 40×22 ô, giữ viewport và các Autoload. Layer 1 dành cho World, layer 2 dành cho Player. Bụi cây trang trí, gốc cây và đá có collision, hồ dùng TileSet physics và biên dùng StaticBody2D.
+
+- ISSUE-001 · OPEN. Editor import tuần tự thoát 0 và tạo đủ bốn metadata import. Vẫn xuất hiện `Safe save failed`. Hash project.godot giữ nguyên và scene cũ không xuất hiện lại.
+- ISSUE-002 · OPEN. Chưa tìm thấy GDD gốc hoặc ART_DIRECTION trong repo.
+
+### Buổi tiếp theo
+
+Day 007 — Weekly Review & Windows Build. Đối chiếu PF-001–PF-010 với hồ sơ Day 001 và tổng hợp PF-011–PF-035, 90 test và các issue còn mở. Repo chưa có Windows export preset. Chưa tìm thấy Windows export template trong thư mục tiêu chuẩn đã kiểm tra. Trước v0.1.0-dev, xác minh đúng template .NET 4.7.2, cấu hình preset Windows, chạy F5, xuất thử và chạy bản export độc lập.
+
 
 ## Day 005 · Input & Player Controller
 

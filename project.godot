@@ -52,6 +52,11 @@ move_right={
 "events": [Object(InputEventKey,"physical_keycode":68), Object(InputEventKey,"keycode":4194321)]
 }
 
+[layer_names]
+
+2d_physics/layer_1="World"
+2d_physics/layer_2="Player"
+
 [physics]
 
 3d/physics_engine="Jolt Physics"

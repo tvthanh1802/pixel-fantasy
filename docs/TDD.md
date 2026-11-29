@@ -130,3 +130,15 @@ sequenceDiagram
     World->>Entities: AddChild(player)
     Tree-->>Tree: SceneChanged sau khi World sẵn sàng
 ```
+
+## Prototype World · Day 006
+
+World lưu 40×22 ô 16×16 trực tiếp trong scene. Ground có 880 ô gồm cỏ, biến thể cỏ, đất và đường đất. GroundDetails thêm cụm cỏ trang trí. Water phủ vùng hồ và dùng polygon collision vuông của TileSet. Ba TileMapLayer chia sẻ `resources/tilesets/prototype_tileset.tres` và có thể sửa trong Godot Editor.
+
+Cây, đá và bụi cây là các PackedScene không có script. Cây và đá dùng StaticBody2D với hình chữ nhật 12×8 ở gốc. Bụi cây chỉ trang trí. MapBoundary dùng bốn hình chữ nhật bên ngoài vùng 640×352. World dùng layer 1, Player dùng layer 2 và mask 1. StaticBody2D và TileSet dùng mask 0.
+
+World, Environment, Obstacles và Entities bật Y-sort để xếp Player và vật thể theo chân hoặc gốc. TileMapLayer có z-index âm. World áp dụng Nearest. Viewport 640×360 và integer scaling được giữ, 8 pixel bên dưới bản đồ hiển thị nền. Debug UI thu gọn vào góc phải. Spawn giữ ở (320, 180), trên đường đất và ngoài các vùng collision.
+
+World tiếp tục sở hữu Player và các vật thể. Khi chuyển scene, Godot giải phóng toàn bộ World. Khi trở về, scene dựng lại các lớp tile và vật thể đã lưu, rồi World tạo Player tại marker. Đây là bản đồ thử nghiệm cho movement và physics, chưa có camera theo Player hoặc lưu trạng thái môi trường.
+
+Atlas 96×16 và ba sprite môi trường được vẽ trực tiếp bằng Godot Image, dùng mảng màu phẳng và điểm ảnh nguyên. Các asset do dự án tự tạo, lưu PNG và metadata import. Thay placeholder bằng asset chính thức qua TileSet hoặc PackedScene tương ứng, kiểm tra lại kích thước ô, gốc sprite và collision.

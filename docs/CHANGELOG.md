@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.0.6-dev (2026-11-29)
+
+- Thêm bản đồ prototype 40×22 tile với cỏ, đường đất và hồ.
+- Thêm atlas và sprite môi trường tự tạo, scene cây, đá, bụi cây và collision World.
+- Giữ Player spawn qua vòng đời World và bổ sung 30 test kiểm tra bản đồ và physics.
+
 ## 0.0.5-dev (2026-11-29)
 
 - Thêm Input Map WASD và phím mũi tên cùng Player Scene dùng sprite tạm.
