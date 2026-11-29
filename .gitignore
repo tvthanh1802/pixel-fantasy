@@ -1,0 +1,33 @@
+# Godot generated files
+.godot/
+.import/
+/android/
+
+# Godot export credentials
+.godot/export_credentials.cfg
+
+# .NET generated files
+bin/
+obj/
+*.user
+*.suo
+
+# Visual Studio
+.vs/
+
+# Operating system
+.DS_Store
+Thumbs.db
+
+# Build output
+[Bb]uilds/
+[Ee]xports/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Temporary files
+*.tmp
+*.log
