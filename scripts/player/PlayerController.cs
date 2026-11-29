@@ -1,0 +1,50 @@
+using Godot;
+using PixelFantasy.Core;
+
+namespace PixelFantasy.Player;
+
+public partial class PlayerController : CharacterBody2D
+{
+    private float _moveSpeed = 80.0f;
+
+    [Export(PropertyHint.Range, "0,400,1,or_greater")]
+    public float MoveSpeed
+    {
+        get => _moveSpeed;
+        set
+        {
+            if (float.IsFinite(value) && value >= 0.0f)
+            {
+                _moveSpeed = value;
+            }
+        }
+    }
+
+    public Vector2 MoveDirection { get; private set; }
+    public Vector2 FacingDirection { get; private set; } = Vector2.Down;
+    public bool IsMoving => !MoveDirection.IsZeroApprox();
+
+    public override void _PhysicsProcess(double delta)
+    {
+        MoveDirection = Input.GetVector(
+            InputActions.MoveLeft, InputActions.MoveRight,
+            InputActions.MoveUp, InputActions.MoveDown);
+
+        if (IsMoving)
+        {
+            FacingDirection = MoveDirection;
+        }
+
+        Velocity = MoveDirection * MoveSpeed;
+        MoveAndSlide();
+    }
+
+    public override void _Notification(int what)
+    {
+        if (what == NotificationPaused)
+        {
+            MoveDirection = Vector2.Zero;
+            Velocity = Vector2.Zero;
+        }
+    }
+}

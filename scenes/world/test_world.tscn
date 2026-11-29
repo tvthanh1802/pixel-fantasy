@@ -27,6 +27,7 @@ text = "TEST WORLD SCENE"
 horizontal_alignment = 1
 
 [node name="SwitchScene" type="Button" parent="DebugUI/Center/Panel"]
+focus_mode = 0
 custom_minimum_size = Vector2(220, 42)
 text = "Return to World"
 script = ExtResource("1_button")

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.0.5-dev (2026-11-29)
+
+- Thêm Input Map WASD và phím mũi tên cùng Player Scene dùng sprite tạm.
+- Thêm di chuyển tám hướng qua physics với tốc độ chéo chuẩn hóa và hướng nhìn lưu khi đứng yên.
+- World tạo Player tại marker và giải phóng cùng scene. Bổ sung 25 test tự động.
+
 ## 0.0.4-dev (2026-11-29)
 
 - Thêm SceneManager Autoload với validation và thông báo vòng đời chuyển scene.

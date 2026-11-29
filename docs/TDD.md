@@ -99,3 +99,34 @@ sequenceDiagram
 `ChangeScene(path)` nhận đường dẫn `res://`, từ chối đường dẫn rỗng, tài nguyên thiếu hoặc sai loại, scene hiện tại, phiên đang pause và yêu cầu trùng thời điểm. `Error.Ok` nghĩa là đã tiếp nhận yêu cầu. Khi deferred call bắt đầu, manager kiểm tra lại pause và phát `SceneChanging`. Manager phát `SceneChanged` sau khi Godot xác nhận scene mới. Lỗi validation hoặc lỗi engine phát `SceneChangeFailed`. Nếu engine đã tháo scene cũ rồi trả về kết quả bất thường, lỗi được báo theo trạng thái thực tế. Trong khoảng trống giữa hai scene, `CurrentScenePath` trả chuỗi rỗng.
 
 Callback của ba event không thể yêu cầu đổi scene lồng nhau. Lời gọi như vậy trả `Error.Busy` ngay. SceneManager không có hàng đợi. World và TestWorld dùng cùng một nút debug cấu hình đích trong scene. UI này dùng để kiểm thử và có thể gỡ khi có luồng điều hướng gameplay. World dành `Entities` và `SpawnPoints/PlayerSpawn` cho Day 005.
+
+## Input & Player Controller · Day 005
+
+Input Map định nghĩa bốn action `move_up`, `move_down`, `move_left`, `move_right`. WASD dùng physical keycode và phím mũi tên dùng keycode. Tên action được dùng chung qua `InputActions`.
+
+Player Scene có root `CharacterBody2D` ở Floating mode, sprite tạm 16×24 lọc Nearest và collision hình chữ nhật ở chân. `PlayerController` dùng `Input.GetVector()` trong `_PhysicsProcess`. Vector có độ dài tối đa 1, nên input chéo và thẳng cùng tốc độ. `Velocity = MoveDirection * MoveSpeed` được truyền vào `MoveAndSlide()`. Tốc độ mặc định là 80 pixel/giây, chỉnh được trong Inspector và chỉ nhận số hữu hạn không âm. Hướng nhìn mặc định là Down và được giữ khi đứng yên.
+
+Player kế thừa cơ chế pause của cây, xóa hướng di chuyển và vận tốc khi pause, rồi đọc input hiện tại khi physics chạy lại. World sở hữu Player và cấu hình PackedScene, marker và node Entities trong Inspector. World đổi tọa độ marker từ global về local của Entities trước khi thêm Player vào cây. Khi rời World, Player được giải phóng cùng scene. Quay lại World sẽ tạo Player mới tại marker. Vị trí và dữ liệu Player chưa được lưu xuyên scene.
+
+```mermaid
+flowchart LR
+    InputMap --> PlayerController
+    InputActions --> PlayerController
+    World --> PlayerScene[Player PackedScene]
+    PlayerScene --> PlayerController
+    World --> PlayerSpawn[PlayerSpawn Marker2D]
+    PlayerController --> Physics[CharacterBody2D physics]
+```
+
+```mermaid
+sequenceDiagram
+    participant Tree as SceneTree
+    participant World
+    participant Packed as Player PackedScene
+    participant Entities
+    Tree->>World: _Ready()
+    World->>Packed: Instantiate()
+    World->>World: Đổi tọa độ marker sang local của Entities
+    World->>Entities: AddChild(player)
+    Tree-->>Tree: SceneChanged sau khi World sẵn sàng
+```

@@ -3,11 +3,38 @@
 | Mục | Giá trị |
 | --- | --- |
 | Project | PixelFantasy |
-| Phiên bản | v0.0.4-dev |
+| Phiên bản | v0.0.5-dev |
 | Giai đoạn | Foundation & Core |
 | Tuần | Week 01 |
-| Buổi | Day 004 |
+| Buổi | Day 005 |
 | Cập nhật | 2026-11-29 |
+
+## Day 005 · Input & Player Controller
+
+| Task | Kết quả |
+| --- | --- |
+| PF-026 · Input Map | PASS. Bốn action có đúng mapping WASD vật lý và phím mũi tên. |
+| PF-027 · Player Scene | PASS. Scene độc lập có CharacterBody2D, sprite Nearest và collision ở chân. |
+| PF-028 · Movement | PASS. Tám hướng, tốc độ 80 pixel/giây, đo tốc độ chéo, dừng, hướng nhìn và pause/resume. |
+| PF-029 · Spawn | PASS headless. World tạo một Player đúng marker, giải phóng khi rời scene và tạo lại khi quay về. |
+| PF-030 · Kiểm thử và tài liệu | PASS. Build, smoke test, 35 regression và 25 test Player đạt. |
+
+World sở hữu vòng đời Player và đổi tọa độ marker về không gian local của Entities. Player dùng Input Map và physics của Godot. Nút debug dùng chuột, loại bỏ keyboard focus để phím mũi tên tiếp tục điều khiển Player. Tốc độ mặc định được giữ ở 80 pixel/giây.
+
+- Checkpoint Day 004 `0943f6a` đã push. Baseline build và 35/35 test đạt khi chạy lại.
+- Day 005 build exit 0, 0 warning, 0 error. Smoke và ba test suite đều exit 0.
+- TC-001–TC-035 và TC-036–TC-060 đều PASS. Mapping được kiểm tra qua cấu hình engine. Movement được kiểm tra bằng action mô phỏng và đo displacement qua physics frame.
+- Manual F5 Day 003, Day 004 và Day 005 chưa có kết quả xác nhận. Day 005 còn review và kiểm thử bàn phím vật lý theo checklist README.
+
+### Vấn đề cập nhật
+
+- ISSUE-001 · OPEN. Import editor chạy sau build, sprite được import và tiến trình exit 0. Vẫn có `Safe save failed`. Hash project.godot, startup scene, Autoload và Input Map giữ nguyên. Scene cũ ở thư mục gốc không xuất hiện.
+- ISSUE-002 · OPEN. GDD gốc và một số tài liệu Day 001 vẫn thiếu.
+
+### Buổi tiếp theo
+
+Day 006 — Prototype World. Dùng World, Entities và PlayerSpawn hiện có để dựng môi trường thử nghiệm.
+
 
 ## Day 004 · Scene Management
 

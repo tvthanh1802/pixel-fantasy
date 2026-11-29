@@ -2,7 +2,14 @@
 
 [ext_resource type="Script" path="res://scripts/ui/SceneDebugButton.cs" id="1_button"]
 
-[node name="World" type="Node2D"]
+[ext_resource type="Script" path="res://scripts/world/World.cs" id="2_world"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="3_player"]
+
+[node name="World" type="Node2D" node_paths=PackedStringArray("Entities", "PlayerSpawn")]
+script = ExtResource("2_world")
+PlayerScene = ExtResource("3_player")
+Entities = NodePath("Entities")
+PlayerSpawn = NodePath("SpawnPoints/PlayerSpawn")
 
 [node name="Environment" type="Node2D" parent="."]
 
@@ -13,29 +20,34 @@
 [node name="PlayerSpawn" type="Marker2D" parent="SpawnPoints"]
 position = Vector2(320, 180)
 
-[node name="DebugUI" type="CanvasLayer" parent="."]
+[node name="Backdrop" type="CanvasLayer" parent="."]
+layer = -1
 
-[node name="Background" type="ColorRect" parent="DebugUI"]
+[node name="Background" type="ColorRect" parent="Backdrop"]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 color = Color(0.08, 0.22, 0.18, 1)
 
+[node name="DebugUI" type="CanvasLayer" parent="."]
+
 [node name="Center" type="CenterContainer" parent="DebugUI"]
 anchors_preset = 15
 anchor_right = 1.0
-anchor_bottom = 1.0
+offset_bottom = 96.0
+mouse_filter = 2
 
 [node name="Panel" type="VBoxContainer" parent="DebugUI/Center"]
-theme_override_constants/separation = 20
+theme_override_constants/separation = 8
 
 [node name="Title" type="Label" parent="DebugUI/Center/Panel"]
-theme_override_font_sizes/font_size = 32
+theme_override_font_sizes/font_size = 22
 text = "WORLD SCENE"
 horizontal_alignment = 1
 
 [node name="SwitchScene" type="Button" parent="DebugUI/Center/Panel"]
+focus_mode = 0
 custom_minimum_size = Vector2(220, 42)
 text = "Go to Test World"
 script = ExtResource("1_button")
