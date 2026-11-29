@@ -13,9 +13,23 @@ public partial class Main : Node2D
             return;
         }
 
+        SceneManager sceneManager = GetNodeOrNull<SceneManager>("/root/SceneManager");
+        if (sceneManager is null)
+        {
+            GD.PushError($"[{GameInfo.Name}] SceneManager Autoload is missing.");
+            return;
+        }
+
         if (!manager.StartGame())
         {
             GD.PushError($"[{GameInfo.Name}] Bootstrap failed from state {manager.CurrentState}.");
+            return;
+        }
+
+        Error result = sceneManager.ChangeScene("res://scenes/world/world.tscn");
+        if (result != Error.Ok)
+        {
+            GD.PushError($"[{GameInfo.Name}] World bootstrap rejected: {result}.");
             return;
         }
 

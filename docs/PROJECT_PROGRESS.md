@@ -3,11 +3,46 @@
 | Mục | Giá trị |
 | --- | --- |
 | Project | PixelFantasy |
-| Phiên bản | v0.0.3-dev |
+| Phiên bản | v0.0.4-dev |
 | Giai đoạn | Foundation & Core |
 | Tuần | Week 01 |
-| Buổi | Day 003 |
+| Buổi | Day 004 |
 | Cập nhật | 2026-11-29 |
+
+## Day 004 · Scene Management
+
+| Task | Kết quả |
+| --- | --- |
+| PF-021 · SceneManager | PASS. Một Autoload bền qua các lần đổi scene. |
+| PF-022 · World và TestWorld | PASS. Hai scene tải được, nút debug đổi qua lại và PlayerSpawn tồn tại trong World. |
+| PF-023 · Transition | PASS. Validation, pause, event và vòng đời scene đã được kiểm thử. |
+| PF-024 · Bootstrap | PASS headless. Main tự chuyển sang World và GameManager vẫn Playing. |
+| PF-025 · Kiểm thử và tài liệu | PASS. Build, smoke test và 35 case tự động đạt. |
+
+SceneManager xử lý yêu cầu đổi scene qua API Godot, chờ `SceneTree.SceneChanged` để xác nhận. `CurrentScenePath` đọc scene thực tế từ SceneTree. GameManager giữ quyền sở hữu trạng thái và pause. Hai runner test tự chuyển ra root trước khi thay scene, rồi kết thúc qua exit code của SceneTree.
+
+- `dotnet build` với SDK 10.0.401, target desktop `net8.0`, 0 warning, 0 error.
+- Godot 4.7.2 .NET headless. Smoke test exit 0, log xác nhận World đã sẵn sàng.
+- TC-001 đến TC-015 đạt 15/15. TC-016 đến TC-035 đạt 20/20. Hai suite exit 0.
+- Kiểm thử F5 và review của người dùng còn chờ. Checklist nằm trong README.
+
+## Vấn đề hiện tại
+
+- ISSUE-001 · OPEN. `--headless --path . --editor --import` chạy sau khi build hoàn tất. Kiểm tra ghi file thử trong AppData của workspace thành công. Godot vẫn báo `Safe save failed` và thoát mã 0. Hash của `project.godot` không đổi và scene cũ không xuất hiện lại. Chưa xác định được file mà Godot không ghi được.
+- ISSUE-002 · OPEN. GDD gốc và một số tài liệu Day 001 còn thiếu.
+- ISSUE-003 · CLOSED. Commit Day 002 `18c9ef8` đã được push.
+- Checkpoint Day 003 `64ba2c3` đã được push trước khi triển khai Day 004.
+
+## Buổi tiếp theo
+
+Day 005 — Input & Player Controller. Dùng `World/Entities` và `World/SpawnPoints/PlayerSpawn` để tích hợp Player.
+
+## Lịch sử
+
+- Day 001. Khởi tạo project Godot .NET và Git, commit `31954c9`.
+- Day 002. Cấu trúc module, namespace, bootstrap và TDD, commit `18c9ef8`. PF-011 đến PF-015 đạt.
+
+### Day 003 · Game Bootstrap & GameManager
 
 ## Đã hoàn thành
 

@@ -1,0 +1,42 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/SceneDebugButton.cs" id="1_button"]
+
+[node name="World" type="Node2D"]
+
+[node name="Environment" type="Node2D" parent="."]
+
+[node name="Entities" type="Node2D" parent="."]
+
+[node name="SpawnPoints" type="Node2D" parent="."]
+
+[node name="PlayerSpawn" type="Marker2D" parent="SpawnPoints"]
+position = Vector2(320, 180)
+
+[node name="DebugUI" type="CanvasLayer" parent="."]
+
+[node name="Background" type="ColorRect" parent="DebugUI"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.08, 0.22, 0.18, 1)
+
+[node name="Center" type="CenterContainer" parent="DebugUI"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Panel" type="VBoxContainer" parent="DebugUI/Center"]
+theme_override_constants/separation = 20
+
+[node name="Title" type="Label" parent="DebugUI/Center/Panel"]
+theme_override_font_sizes/font_size = 32
+text = "WORLD SCENE"
+horizontal_alignment = 1
+
+[node name="SwitchScene" type="Button" parent="DebugUI/Center/Panel"]
+custom_minimum_size = Vector2(220, 42)
+text = "Go to Test World"
+script = ExtResource("1_button")
+TargetScenePath = "res://scenes/world/test_world.tscn"

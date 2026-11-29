@@ -2,11 +2,11 @@
 
 ## Kiến trúc
 
-PixelFantasy được tổ chức theo module. Các scene ghép Node có trách nhiệm riêng thành gameplay. Day 003 có GameManager Autoload và scene bootstrap với root `Node2D` và script `PixelFantasy.Core.Main`.
+PixelFantasy được tổ chức theo module. Các scene ghép Node có trách nhiệm riêng thành gameplay. Day 004 có GameManager, SceneManager và scene bootstrap với root `Node2D` và script `PixelFantasy.Core.Main`.
 
 | Module | Trách nhiệm |
 | --- | --- |
-| Core | Điều phối vòng đời và trạng thái game. GameManager quản lý phiên chơi. SceneManager và Save/Load lần lượt phụ trách đổi scene và lưu trạng thái khi được triển khai. |
+| Core | Điều phối vòng đời và trạng thái game. GameManager quản lý phiên chơi. SceneManager điều phối đổi scene. Save/Load dự kiến lưu trạng thái phiên. |
 | Gameplay | Player ghép các thành phần xử lý thao tác và tương tác. Inventory quản lý vật phẩm trong phiên. Farming, Crafting và Survival áp dụng luật tương ứng. NPC, Quest và Combat xử lý hành vi, mục tiêu và giao tranh. World simulation quản lý trạng thái và cập nhật mô phỏng thế giới. |
 | Presentation | UI và HUD trình bày trạng thái, gửi yêu cầu thao tác qua API gameplay. Animation, audio và visual effects phản hồi các thay đổi đã xảy ra. |
 | Data | Godot Resources chứa định nghĩa item, crop, recipe và cấu hình. Trạng thái thay đổi trong phiên thuộc về module gameplay sở hữu nó. |
@@ -28,7 +28,7 @@ flowchart LR
 
 ## Vòng đời và quyền sở hữu trạng thái
 
-Godot tạo `GameManager` tại `/root/GameManager` bằng đăng ký Autoload duy nhất. GameManager sở hữu `CurrentState` trong suốt phiên chạy. Main tìm manager theo đường dẫn Autoload và gọi `StartGame()` trong `_Ready()`. Nếu thiếu manager hoặc yêu cầu start bị từ chối, Main ghi lỗi.
+Godot tạo `GameManager` tại `/root/GameManager` bằng đăng ký Autoload đầu tiên. GameManager sở hữu `CurrentState` trong suốt phiên chạy. Main tìm manager theo đường dẫn Autoload và gọi `StartGame()` trong `_Ready()`. Nếu thiếu manager hoặc yêu cầu start bị từ chối, Main ghi lỗi.
 
 ```mermaid
 sequenceDiagram
@@ -62,4 +62,40 @@ GameManager đặt `ProcessModeEnum.Always`. Mỗi lần chuyển trạng thái 
 
 Dùng Autoload cho dịch vụ cần sống qua nhiều scene và cần khởi tạo trước scene chính. Gameplay và UI mặc định sống theo scene. Godot quản lý vòng đời GameManager qua Autoload. `GameInfo` là lớp tĩnh, cung cấp tên và phiên bản trong code. Khi đổi phiên bản, cập nhật `GameInfo.Version`, README, changelog và tiến độ. `project.godot` hiện chưa có trường version.
 
-Day 004 sẽ thiết kế luồng đổi scene và giữ GameManager sống qua các lần chuyển đổi. Save/Load sẽ được chi tiết hóa khi xác định được các dữ liệu cần lưu.
+Save/Load sẽ được chi tiết hóa khi xác định được các dữ liệu cần lưu.
+
+## Scene Management · Day 004
+
+Godot khởi tạo `GameManager` trước `SceneManager`. Main kiểm tra hai Autoload, gọi `StartGame()` rồi gửi yêu cầu nạp World. Main được giải phóng khi Godot thay scene. GameManager tiếp tục sở hữu trạng thái phiên và pause. SceneManager sở hữu trạng thái chuyển scene và đọc `SceneTree.CurrentScene` để cung cấp `CurrentScenePath`.
+
+```mermaid
+flowchart LR
+    Main --> GameManager
+    Main --> SceneManager
+    SceneManager -->|đọc trạng thái phiên| GameManager
+    SceneManager -->|yêu cầu thay scene| SceneTree
+    DebugUI --> SceneManager
+```
+
+```mermaid
+sequenceDiagram
+    participant Godot
+    participant GameManager
+    participant SceneManager
+    participant Main
+    Godot->>GameManager: Tạo Autoload thứ nhất
+    Godot->>SceneManager: Tạo Autoload thứ hai
+    Godot->>Main: Nạp scene bootstrap
+    Main->>GameManager: StartGame()
+    Main->>SceneManager: ChangeScene(World)
+    SceneManager-->>Main: Error.Ok nếu đã tiếp nhận
+    SceneManager->>Godot: ChangeSceneToPacked() qua deferred call
+    Godot->>Godot: Giải phóng scene cũ và đưa World vào cây
+    Godot-->>SceneManager: SceneTree.SceneChanged
+    SceneManager->>SceneManager: Xác nhận CurrentScene, bỏ cờ chuyển
+    SceneManager-->>SceneManager: Phát SceneChanged
+```
+
+`ChangeScene(path)` nhận đường dẫn `res://`, từ chối đường dẫn rỗng, tài nguyên thiếu hoặc sai loại, scene hiện tại, phiên đang pause và yêu cầu trùng thời điểm. `Error.Ok` nghĩa là đã tiếp nhận yêu cầu. Khi deferred call bắt đầu, manager kiểm tra lại pause và phát `SceneChanging`. Manager phát `SceneChanged` sau khi Godot xác nhận scene mới. Lỗi validation hoặc lỗi engine phát `SceneChangeFailed`. Nếu engine đã tháo scene cũ rồi trả về kết quả bất thường, lỗi được báo theo trạng thái thực tế. Trong khoảng trống giữa hai scene, `CurrentScenePath` trả chuỗi rỗng.
+
+Callback của ba event không thể yêu cầu đổi scene lồng nhau. Lời gọi như vậy trả `Error.Busy` ngay. SceneManager không có hàng đợi. World và TestWorld dùng cùng một nút debug cấu hình đích trong scene. UI này dùng để kiểm thử và có thể gỡ khi có luồng điều hướng gameplay. World dành `Entities` và `SpawnPoints/PlayerSpawn` cho Day 005.

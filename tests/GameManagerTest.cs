@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using Godot;
 using PixelFantasy.Core;
 
@@ -15,12 +16,13 @@ public partial class GameManagerTest : Node
         CallDeferred(MethodName.Run);
     }
 
-    private void Run()
+    private async void Run()
     {
         SceneTree tree = GetTree();
         try
         {
-            RunCases(tree);
+            Reparent(tree.Root);
+            await RunCases(tree);
         }
         catch (Exception exception)
         {
@@ -33,7 +35,7 @@ public partial class GameManagerTest : Node
         }
     }
 
-    private void RunCases(SceneTree tree)
+    private async Task RunCases(SceneTree tree)
     {
         GameManager manager = GetNode<GameManager>("/root/GameManager");
         List<(GameState Previous, GameState Current)> changes = new();
@@ -52,11 +54,20 @@ public partial class GameManagerTest : Node
             Check("TC-001", manager.CurrentState == GameState.Initializing);
             Check("TC-005", !manager.PauseGame() && manager.CurrentState == GameState.Initializing && changes.Count == 0);
             Check("TC-006", !manager.ResumeGame() && manager.CurrentState == GameState.Initializing && changes.Count == 0);
-            Check("TC-014", ReadVersion() == "0.0.3-dev");
+            Check("TC-014", ReadVersion() == "0.0.4-dev");
 
             string mainScenePath = (string)ProjectSettings.GetSetting("application/run/main_scene");
-            Main main = GD.Load<PackedScene>(mainScenePath).Instantiate<Main>();
-            AddChild(main);
+            if (tree.ChangeSceneToFile(mainScenePath) != Error.Ok)
+            {
+                throw new InvalidOperationException("Could not load the configured bootstrap scene.");
+            }
+
+            const string worldPath = "res://scenes/world/world.tscn";
+            SceneManager scenes = GetNode<SceneManager>("/root/SceneManager");
+            for (int frame = 0; frame < 120 && scenes.CurrentScenePath != worldPath; frame++)
+            {
+                await ToSignal(tree, SceneTree.SignalName.ProcessFrame);
+            }
 
             Check("TC-002", manager.IsPlaying && changes.Count == 1
                 && changes[0] == (GameState.Initializing, GameState.Playing));
@@ -70,7 +81,7 @@ public partial class GameManagerTest : Node
             }
 
             Check("TC-013", managerCount == 1 && manager.GetParent() == tree.Root);
-            Check("TC-015", main.IsNodeReady() && manager.IsPlaying);
+            Check("TC-015", scenes.CurrentScenePath == worldPath && tree.CurrentScene.IsNodeReady() && !scenes.IsTransitioning && manager.IsPlaying);
             Check("TC-007", !manager.StartGame() && manager.IsPlaying && changes.Count == 1);
 
             Check("TC-003", manager.PauseGame() && manager.IsPaused && tree.Paused);
