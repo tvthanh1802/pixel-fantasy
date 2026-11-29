@@ -1,32 +1,33 @@
 # PixelFantasy
 
-Game nhập vai sinh tồn đời sống fantasy 2D, góc nhìn top-down, đồ họa pixel art. Foundation & Core · Week 01 · Day 006 · v0.0.6-dev. Public Demo dự kiến 29/07/2027.
+Game nhập vai sinh tồn đời sống fantasy 2D, góc nhìn top-down, đồ họa pixel art. **v0.1.0-dev** là candidate Week 01 Foundation Prototype. Windows export đang BLOCKED vì thiếu templates .NET x64. Public Demo dự kiến 29/07/2027.
 
-Mở `project.godot` bằng Godot 4.7.2 .NET trên Windows. Chạy `dotnet build` tại thư mục dự án rồi nhấn F5 trong Godot. Main khởi động phiên và chuyển sang World. Console hiển thị phiên bản `0.0.6-dev` và đường dẫn World khi scene đã sẵn sàng. Dự án desktop target `net8.0`.
+Prototype hiện có bản đồ cỏ, đường và hồ 40×22 ô, Player di chuyển tám hướng, collision môi trường và nút debug đổi World/TestWorld. GameManager và SceneManager là hai Autoload. World sở hữu Player, TileMapLayer và vật thể. Player đọc Input Map và di chuyển bằng physics.
 
-- [Thiết kế kỹ thuật](docs/TDD.md)
-- [Quy chuẩn lập trình](docs/CODING_STANDARDS.md)
-- [Lịch sử thay đổi](docs/CHANGELOG.md)
-- [Tiến độ](docs/PROJECT_PROGRESS.md)
+| Thư mục | Nội dung |
+| --- | --- |
+| `scenes/` | Main, Player, World và vật thể môi trường |
+| `scripts/` | Core, Player, World và UI |
+| `assets/`, `resources/` | Sprite, atlas và TileSet |
+| `tests/`, `docs/` | Năm bộ test và tài liệu |
+| `builds/` | Đầu ra export cục bộ, được Git ignore |
 
-## Kiểm thử headless
+## Chạy và kiểm thử
 
-Sau khi build, chạy Godot .NET console từ thư mục dự án.
+Dùng Godot 4.7.2 .NET, SDK 10.0.401 và target desktop `net8.0`. Chạy `dotnet build`, mở `project.godot` và nhấn F5. Di chuyển với WASD hoặc phím mũi tên. Nhấp nút debug để đổi qua lại giữa World và TestWorld.
 
-```powershell
-& $godot --headless --path . --quit-after 5
-& $godot --headless --path . res://tests/game_manager_test.tscn
-& $godot --headless --path . res://tests/scene_manager_test.tscn
-& $godot --headless --path . res://tests/player_controller_test.tscn
-& $godot --headless --path . res://tests/prototype_world_test.tscn
-```
+- Build, import, chạy đủ 110 test và Windows export. [Build & Export Guide](docs/BUILD_AND_EXPORT.md)
+- Kiến trúc, quy chuẩn và lịch sử. [TDD](docs/TDD.md) · [Coding Standards](docs/CODING_STANDARDS.md) · [Changelog](docs/CHANGELOG.md)
+- Audit Week 01 và chi tiết từng test. [Weekly Review](docs/reviews/WEEK_01_REVIEW.md) · [Test Report](docs/reviews/WEEK_01_TEST_REPORT.md) · [Tiến độ](docs/PROJECT_PROGRESS.md)
 
-Đặt `$godot` thành đường dẫn executable Godot .NET console. Bốn scene kiểm thử chạy lần lượt 15, 20, 25 và 30 case rồi tự thoát với mã 0 nếu tất cả đạt hoặc 1 nếu có lỗi.
+## Checklist F5
 
-## Kiểm thử F5
+1. Mở World bằng F5. Xác nhận spawn, map và sprite rõ nét.
+2. Thử WASD, phím mũi tên, hướng chéo và dừng khi thả phím.
+3. Đi vào gốc cây, đá, nước và map boundary. Đi vòng qua vật cản.
+4. Nhấp Go to Test World và Return to World ít nhất 5 vòng. Xác nhận mỗi lần quay về có một Player ở marker và mỗi manager chỉ có một instance trong Remote.
+5. Kiểm tra Debugger. Đổi scene và pause/resume cũng được kiểm tra trong các suite tự động.
 
-1. Mở Godot .NET Editor, nhấn F5 và xác nhận World có cỏ, đường đất, hồ, cây, đá và bụi cây. Kiểm tra sprite rõ nét.
-2. Xác nhận Player hiện ở điểm spawn. Thử WASD, phím mũi tên và phím chéo.
-3. Đi vào gốc cây, đá, hồ và các cạnh bản đồ. Kiểm tra Player dừng ở vật cản và có thể đi vòng.
-4. Nhấp Go to Test World rồi Return to World. Kiểm tra đúng một Player tại marker và bản đồ hiển thị đầy đủ.
-5. Kiểm tra Debugger và cây Remote. GameManager và SceneManager mỗi loại có một instance.
+## Roadmap
+
+Week 02 dự kiến tập trung vào animation idle/walk, hướng sprite và Camera2D follow có giới hạn. Art hiện dùng placeholder. F5, standalone Windows và art direction chính thức còn chờ xác nhận.

@@ -3,11 +3,38 @@
 | Mục | Giá trị |
 | --- | --- |
 | Project | PixelFantasy |
-| Phiên bản | v0.0.6-dev |
+| Phiên bản | v0.1.0-dev |
 | Giai đoạn | Foundation & Core |
 | Tuần | Week 01 |
-| Buổi | Day 006 |
+| Buổi | Day 007 |
 | Cập nhật | 2026-11-29 |
+
+## Day 007 · Weekly Review & Windows Build
+
+**Milestone BLOCKED.** `v0.1.0-dev` đã sẵn sàng kiểm thử từ editor. Windows executable, kiểm thử standalone và nghiệm thu thủ công còn chờ.
+
+| Task | Kết quả |
+| --- | --- |
+| PF-001–010 | NOT RUN theo từng ID vì thiếu hồ sơ gốc. Commit Day 001, project, SDK, Git và build hiện tại đã xác minh. |
+| PF-011–035 | PASS kỹ thuật theo checkpoint và 90 hồi quy. |
+| PF-036 | PASS. Review kiến trúc Core, Player và World. |
+| PF-037 | PASS. Không phát hiện crash hoặc lỗi cốt lõi trong luồng kiểm tra. |
+| PF-038 | PASS. 90 hồi quy và 20 tích hợp, 10 vòng đổi qua lại. |
+| PF-039 | BLOCKED. Thiếu Windows x64 templates .NET 4.7.2. |
+| PF-040 | PASS. Hoàn thành tài liệu, audit và kế hoạch Week 02. |
+
+- Debug build và ExportRelease cuối cùng đều exit 0, 0 warning, 0 error. Smoke exit 0. Năm suite exit 0, 110 PASS.
+- Windows export exit 1, chưa có EXE hoặc ZIP standalone. Resource audit ZIP exit 0 với cảnh báo, đã kiểm tra filter. Kết quả F5 và standalone là NOT RUN.
+- Giữ nguyên kiến trúc gameplay. Loại test khỏi export resource và assembly ExportRelease/ExportDebug. Debug build giữ đủ năm suite.
+- ISSUE-001 OPEN · Safe save vẫn tái hiện. Hash source/resource tracked giữ nguyên, probe ghi/thay file đạt. ISSUE-002 OPEN · thiếu tài liệu thiết kế và hồ sơ Day 001. ISSUE-003 CLOSED · push Day 002. ISSUE-004 OPEN · thiếu template export x64.
+- Nợ kỹ thuật còn lại gồm helper lặp giữa test, debug UI và art placeholder.
+
+Chi tiết tại [Weekly Review](reviews/WEEK_01_REVIEW.md), [Test Report](reviews/WEEK_01_TEST_REPORT.md) và [Build & Export Guide](BUILD_AND_EXPORT.md).
+
+### Buổi tiếp theo
+
+Hoàn tất F5 và Windows export/standalone để nghiệm thu Week 01. Week 02 chuẩn bị Player sprite direction, idle/walk và Camera2D có bounds. Xác nhận art direction và chạy lại regression khi thay đổi.
+
 
 ## Day 006 · Prototype World
 

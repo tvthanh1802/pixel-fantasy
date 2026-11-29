@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.0-dev (2026-11-29) · Week 01 candidate
+
+- Tổng kết Foundation Prototype và thêm 20 test tích hợp, nâng tổng số lên 110.
+- Thêm preset Windows x64 và tách test khỏi build export.
+- Ghi nhận Windows export đang BLOCKED vì thiếu templates .NET 4.7.2.
+
 ## 0.0.6-dev (2026-11-29)
 
 - Thêm bản đồ prototype 40×22 tile với cỏ, đường đất và hồ.

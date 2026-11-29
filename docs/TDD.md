@@ -60,7 +60,7 @@ GameManager đặt `ProcessModeEnum.Always`. Mỗi lần chuyển trạng thái 
 
 ## Autoload và quản lý phiên bản
 
-Dùng Autoload cho dịch vụ cần sống qua nhiều scene và cần khởi tạo trước scene chính. Gameplay và UI mặc định sống theo scene. Godot quản lý vòng đời GameManager qua Autoload. `GameInfo` là lớp tĩnh, cung cấp tên và phiên bản trong code. Khi đổi phiên bản, cập nhật `GameInfo.Version`, README, changelog và tiến độ. `project.godot` hiện chưa có trường version.
+Dùng Autoload cho dịch vụ cần sống qua nhiều scene và cần khởi tạo trước scene chính. Gameplay và UI mặc định sống theo scene. Godot quản lý vòng đời GameManager qua Autoload. `GameInfo` là lớp tĩnh, cung cấp tên và phiên bản trong code. Khi đổi phiên bản, cập nhật `GameInfo.Version`, README, changelog, tiến độ và test phiên bản. Preset Windows dùng metadata số tương ứng. `project.godot` hiện chưa đặt trường version.
 
 Save/Load sẽ được chi tiết hóa khi xác định được các dữ liệu cần lưu.
 
@@ -142,3 +142,9 @@ World, Environment, Obstacles và Entities bật Y-sort để xếp Player và v
 World tiếp tục sở hữu Player và các vật thể. Khi chuyển scene, Godot giải phóng toàn bộ World. Khi trở về, scene dựng lại các lớp tile và vật thể đã lưu, rồi World tạo Player tại marker. Đây là bản đồ thử nghiệm cho movement và physics, chưa có camera theo Player hoặc lưu trạng thái môi trường.
 
 Atlas 96×16 và ba sprite môi trường được vẽ trực tiếp bằng Godot Image, dùng mảng màu phẳng và điểm ảnh nguyên. Các asset do dự án tự tạo, lưu PNG và metadata import. Thay placeholder bằng asset chính thức qua TileSet hoặc PackedScene tương ứng, kiểm tra lại kích thước ô, gốc sprite và collision.
+
+## Kiểm thử và export · Day 007
+
+Các scene test Debug giữ runner dưới SceneTree root trong lúc đổi scene. Runner chờ physics frame để đo movement, xác nhận scene đích đã ready, khôi phục input và pause, rồi kết thúc với exit code. Suite tích hợp kiểm tra bootstrap tới World, collision và vòng đời sau 10 lượt đi-về. Hai Autoload production chỉ gồm GameManager và SceneManager.
+
+Windows preset giữ Main, Player, World, TestWorld, môi trường, TileSet và asset cần thiết. Test scene bị loại qua resource filter, còn test classes bị loại qua MSBuild trong ExportRelease và ExportDebug. Cách build, kiểm chứng resource và tình trạng thiếu template nằm trong [Build & Export Guide](BUILD_AND_EXPORT.md).

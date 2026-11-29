@@ -1,0 +1,38 @@
+# Build & Export
+
+## Môi trường
+
+Godot 4.7.2 .NET, .NET SDK 10.0.401, target Windows Desktop x64 `net8.0`. Đặt `$godot` thành đường dẫn Godot .NET console executable. Chạy từ thư mục project. Các lệnh build, import, smoke và suite bên dưới đã chạy trong Day 007. Giữ build và editor import chạy tuần tự.
+
+```powershell
+dotnet build
+& $godot --headless --path . --editor --import
+& $godot --headless --path . --quit-after 15
+& $godot --headless --path . res://tests/game_manager_test.tscn --quit-after 7000
+& $godot --headless --path . res://tests/scene_manager_test.tscn --quit-after 7000
+& $godot --headless --path . res://tests/player_controller_test.tscn --quit-after 7000
+& $godot --headless --path . res://tests/prototype_world_test.tscn --quit-after 7000
+& $godot --headless --path . res://tests/week01_integration_test.tscn --quit-after 7000
+dotnet build -c ExportRelease -p:GodotTargetPlatform=windows --force
+```
+
+Kiểm tra đủ ID PASS theo [Test Report](reviews/WEEK_01_TEST_REPORT.md). Giới hạn frame chỉ là cầu chì, exit 0 khi hết frame chưa chứng minh test chạy đủ. Trong sandbox Day 007, APPDATA và TEMP cho Godot được trỏ tới thư mục riêng trong cache workspace. Nếu import báo `Safe save failed`, kiểm tra exit, hash `project.godot`, Main Scene, Autoload, Input Map, layer, UID và metadata. Day 007 vẫn tái hiện lỗi này, 0 resource tracked đổi hash.
+
+## Windows x64
+
+Cài export templates của đúng bản Godot **4.7.2 .NET** qua **Editor → Manage Export Templates**. Có thể dùng Install from File với gói .NET tương ứng. Godot tìm `windows_debug_x86_64.exe` và `windows_release_x86_64.exe` dưới `Godot/export_templates/4.7.2.stable.mono` trong AppData hiệu lực. Hai file thiếu ở môi trường đã kiểm tra. [Tài liệu export Godot](https://docs.godotengine.org/en/stable/tutorials/export/exporting_projects.html)
+
+Preset **Windows Desktop** dùng x86_64, PCK riêng, metadata số Windows `0.1.0.0`, mô tả có `0.1.0-dev` và cấu hình renderer hiện tại. Filter loại tests, docs, README và builds. MSBuild loại `tests/**/*.cs` khỏi ExportRelease và ExportDebug. Debug vẫn chạy full suite. Resource audit đối chiếu filter và kiểm tra trực tiếp DLL ExportRelease để xác nhận test classes bị loại. [Tùy chọn Windows của Godot](https://docs.godotengine.org/en/stable/classes/class_editorexportplatformwindows.html)
+
+```powershell
+New-Item -ItemType Directory -Force builds/windows/v0.1.0-dev, builds/packages
+& $godot --headless --path . --export-release "Windows Desktop" "builds/windows/v0.1.0-dev/PixelFantasy.exe"
+```
+
+Lệnh đã thử và trả exit 1 vì thiếu templates. EXE, PCK phát hành và dependencies chưa có. Sau khi export đạt, giữ nguyên EXE, PCK và mọi DLL hoặc thư mục Godot .NET sinh ra. Chạy EXE từ thư mục export khi editor đã đóng, kiểm tra spawn, movement, collision, đổi scene, đóng rồi mở lại. Kiểm tra trên Windows sạch trước khi kết luận về yêu cầu runtime ngoài thư mục build.
+
+Nén toàn bộ thư mục export thành `builds/packages/PixelFantasy-v0.1.0-dev-windows-x64.zip`, giải nén sang thư mục khác và chạy lại. Ghi kích thước build/ZIP, commit, ngày export và SHA-256. Các bước chạy EXE và đóng gói standalone chưa chạy vì export BLOCKED.
+
+## Resource audit Day 007
+
+`--export-pack "Windows Desktop" builds/packages/week01-resource-audit.zip` exit 0 với cảnh báo export. Archive cục bộ có 41 entry, 22.744 byte. Kiểm tra thấy Main, Player, World, TestWorld, TileSet và texture import. Không thấy tests, docs, EXE hoặc DLL. Đây là bằng chứng filter tài nguyên. SHA-256 `C285BBF02F2B3230ADB5E4610BE0FBF1A1796DD5E528BC204532BA5A17D26064`. Thư mục builds được Git ignore.
