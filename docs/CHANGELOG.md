@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.0.3-dev (2026-11-29)
+
+- Tập trung tên và phiên bản trong GameInfo.
+- Thêm GameManager Autoload, lifecycle bootstrap và ba trạng thái của phiên.
+- Đồng bộ pause/resume với SceneTree và thông báo trạng thái qua C# event.
+- Thêm scene kiểm thử GameManager với 15 test case.
+
+
 ## 0.0.2-dev (2026-11-29)
 
 - Tổ chức thư mục assets, scenes, scripts, resources, tests và docs.

@@ -3,35 +3,41 @@
 | Mục | Giá trị |
 | --- | --- |
 | Project | PixelFantasy |
-| Phiên bản | v0.0.2-dev |
+| Phiên bản | v0.0.3-dev |
 | Giai đoạn | Foundation & Core |
 | Tuần | Week 01 |
-| Buổi | Day 002 |
+| Buổi | Day 003 |
 | Cập nhật | 2026-11-29 |
 
 ## Đã hoàn thành
 
-- PF-011. Tổ chức thư mục và di chuyển Main Scene, Main.cs cùng UID.
-- PF-012. Chuẩn hóa namespace, cấu hình C# và tài liệu quy ước.
-- PF-013. Ghi thiết kế Core, Gameplay, Presentation và Data trong TDD.
-- PF-014. Kiểm tra bootstrap và log phiên bản.
-- PF-015. Build, chạy headless và cập nhật tài liệu Day 002.
+| Task | Kết quả |
+| --- | --- |
+| PF-016 · GameInfo | PASS. Tập trung tên và phiên bản, đồng bộ tài liệu. |
+| PF-017 · GameState | PASS. Ba trạng thái và ba chuyển đổi hợp lệ. |
+| PF-018 · GameManager | PASS. Đồng bộ pause, thông báo có previous và current. |
+| PF-019 · Bootstrap | PASS. Một Autoload khởi tạo trước Main Scene. |
+| PF-020 · Kiểm thử và tài liệu | PASS. Build, smoke test và 15 test case đạt. |
 
 ## Quyết định kiến trúc
 
-Dùng composition và giữ gameplay theo vòng đời scene. Dữ liệu định nghĩa dự kiến dùng Godot Resources. Khai báo Main Scene bằng đường dẫn dự án và giữ UID ban đầu của scene và script.
+GameManager sở hữu trạng thái phiên qua một Autoload. Main khởi động phiên thông qua `StartGame()`. C# event phát sau khi trạng thái và pause của cây đã đồng bộ. Scene kiểm thử riêng dùng Autoload thật và nạp Main Scene sau khi kiểm tra `Initializing`.
 
-## Kết quả kiểm thử
+## Kiểm thử
 
-- `dotnet build` với SDK 10.0.401 thành công, 0 warning và 0 error.
-- Godot 4.7.2 .NET chạy Main Scene headless, in đủ ba dòng bootstrap và thoát mã 0 khi dùng thư mục dữ liệu trong workspace.
+- `dotnet build` với SDK 10.0.401, target desktop `net8.0`, 0 warning, 0 error.
+- Godot 4.7.2 .NET, `--headless --path . --quit-after 5`. Exit 0, đủ năm dòng bootstrap đúng thứ tự.
+- `--headless --path . res://tests/game_manager_test.tscn`. Exit 0, TC-001 đến TC-015 đều PASS.
+- F5 trong Godot Editor. NOT RUN.
 
-## Vấn đề đã biết và việc còn lại
+## Vấn đề đã biết và phần còn lại
 
-- Lần import đầu trong sandbox báo lỗi quyền truy cập AppData. Khi dùng thư mục dữ liệu trong workspace, import editor vẫn báo một lỗi `Safe save failed`. Lần chạy game headless sau import thoát sạch.
-- Snapshot Day 001 thiếu README và docs. Bổ sung GDD gốc khi có.
-- Review các thay đổi Day 002.
+- ISSUE-001 còn mở. Lần `--headless --path . --editor --import` chạy chồng với build báo lỗi tạo Autoload và thoát `0xC0000005`. Sau khi build xong, chạy lại với APPDATA trong workspace, import thoát 0, tạo được Autoload và vẫn báo `Safe save failed` ở bước ghi file. Nguyên nhân cụ thể của lỗi ghi chưa xác định.
+- ISSUE-002 còn mở. GDD gốc và tài liệu Day 001 còn thiếu.
+- ISSUE-003 đã xác nhận. Push Day 002 thành công và tại preflight `main` cùng `origin/main` trỏ đến `18c9ef8`.
+- Trong lúc kiểm thử, một scene cũ trỏ tới `res://Main.cs` xuất hiện tại thư mục gốc và cấu hình bị ghi lại. Đã khôi phục cấu hình Main Scene và Autoload, giữ bản scene cũ tại `.godot/day003-legacy-root-main.tscn`.
+- Còn review, kiểm thử F5 và xác nhận commit/push Day 003.
 
 ## Buổi tiếp theo
 
-Day 003. Xác định quyền sở hữu trạng thái phiên chơi và triển khai GameManager.
+Day 004 — Scene Management. Xác định quyền sở hữu yêu cầu đổi scene và cách giữ trạng thái phiên qua các lần chuyển scene.
