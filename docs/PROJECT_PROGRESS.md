@@ -299,3 +299,6 @@ Title menu, original title art, schema 1 save, validated reload, overwrite and l
 - Four original generated sprites, J journal across all three regions; bilingual discovery/interpretation.
 - Optional compatible memory flags, duplicate rejection, no quest gates, visible village research response.
 - [Plan](WEEK_24_PLAN.md) · [Review](reviews/WEEK_24_REVIEW.md).
+
+## Day 182 · Week 25–26
+v0.26.0-dev candidate: Echo Compass, optional cartography loop and copper forge. See plans Week 25–26 and combined reviews. Preserve First Flow; standalone Windows playtest pending.

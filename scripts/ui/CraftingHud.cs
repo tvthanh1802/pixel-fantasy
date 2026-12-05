@@ -46,7 +46,7 @@ public partial class CraftingHud : CanvasLayer
             _craft[i]=ButtonAt("Craft"+i,465,y+6,104,()=>TryCraft(idx));
         }
         _feedback=LabelAt("Feedback",14,273,295,30,12);_feedback.AddThemeColorOverride("font_color",new Color("f7dc93"));
-        _pageButton=ButtonAt("Page",319,269,140,()=>SetPage(1-_page));
+        _pageButton=ButtonAt("Page",319,269,140,()=>SetPage((_page+1)%3));
         _close=ButtonAt("Close",465,269,104,Close);
         _bag.Changed+=Refresh;_chest.Changed+=Refresh;_prefs.Changed+=Refresh;
         _root.Hide();Refresh();
@@ -61,8 +61,8 @@ public partial class CraftingHud : CanvasLayer
         var b=new Button{Name=name,Position=new Vector2(x,y),Size=new Vector2(w,32),FocusMode=Control.FocusModeEnum.None};
         b.AddThemeFontSizeOverride("font_size",13);b.Pressed+=action;_panel.AddChild(b);return b;
     }
-    public void Open(){_page=0;_feedback.Text="";_root.Show();Refresh();}
-    public void SetPage(int page){if(!IsOpen||page<0||page>1)return;_page=page;_feedback.Text="";Refresh();}
+    public void Open(int page=0){_page=Math.Clamp(page,0,2);_feedback.Text="";_root.Show();Refresh();}
+    public void SetPage(int page){if(!IsOpen||page<0||page>2)return;_page=page;_feedback.Text="";Refresh();}
     public void Close(){if(!IsOpen)return;_root.Hide();Closed?.Invoke();}
     public CraftResult TryCraft(int index)
     {
@@ -83,8 +83,8 @@ public partial class CraftingHud : CanvasLayer
     private void Refresh()
     {
         _title.Text=L.T("GARRICK  /  Workshop");
-        _hint.Text=L.T(_page==0?"Old tools, new hands. Keep a watering wand in your bag to water nearby plots together.":"Carry gathering tools for triple yield. Craft a lantern from mine materials.");
-        _pageButton.Text=L.T(_page==0?"Tools (2/2)":"Recipes (1/2)");
+        _hint.Text=L.T(_page==0?"Old tools, new hands. Keep a watering wand in your bag to water nearby plots together.":_page==1?"Carry gathering tools for triple yield. Craft a lantern from mine materials.":"Refine copper with wood fuel. Carry a copper pickaxe for four minerals per vein.");
+        _pageButton.Text=L.T(_page==0?"Tools (2/3)":_page==1?"Forge (3/3)":"Recipes (1/3)");
         _hint.AddThemeFontSizeOverride("font_size",_prefs.Current.LargeDialogue?16:14);
         _close.Text=L.T("Close (Esc)");
         for(int i=0;i<CraftingModel.RecipeCount;i++)

@@ -45,6 +45,13 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/npc/lyra/front.png" id="w24_lyra"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/memory/journal.png" id="w24_book"]
 
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/cartography/chart.png" id="w25_chart"]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/greenhaven/forge.png" id="w26_forge"]
+
+[sub_resource type="RectangleShape2D" id="w26_forge_shape"]
+size = Vector2(34, 14)
+
 [sub_resource type="RectangleShape2D" id="w22_board_shape"]
 size = Vector2(30, 10)
 
@@ -776,6 +783,23 @@ position = Vector2(508, 190)
 scale = Vector2(0.65, 0.65)
 texture = ExtResource("w24_book")
 visible = false
+
+[node name="RouteChart" type="Sprite2D" parent="Entities"]
+position = Vector2(520, 191)
+scale = Vector2(0.65, 0.65)
+texture = ExtResource("w25_chart")
+visible = false
+
+[node name="Forge" type="StaticBody2D" parent="Entities"]
+position = Vector2(443, 301)
+
+[node name="Sprite2D" type="Sprite2D" parent="Entities/Forge"]
+position = Vector2(0, -22)
+texture = ExtResource("w26_forge")
+
+[node name="Collider" type="CollisionShape2D" parent="Entities/Forge"]
+position = Vector2(0, -6)
+shape = SubResource("w26_forge_shape")
 
 [node name="SpawnPoints" type="Node2D" parent="."]
 

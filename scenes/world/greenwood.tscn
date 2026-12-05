@@ -16,6 +16,9 @@
 [ext_resource type="Script" path="res://scripts/world/MemoryTablet.cs" id="w24_tablet"]
 [ext_resource type="Texture2D" path="res://assets/sprites/environment/lore/tablet.png" id="w24_art"]
 
+[ext_resource type="Script" path="res://scripts/world/SurveyBeacon.cs" id="w25_beacon"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/lore/beacon.png" id="w25_art"]
+
 [sub_resource type="RectangleShape2D" id="horizontal"]
 size = Vector2(784, 16)
 [sub_resource type="RectangleShape2D" id="vertical"]
@@ -494,6 +497,15 @@ Clue = 1
 [node name="Sprite2D" type="Sprite2D" parent="Entities/ForestTablet"]
 position = Vector2(0, -16)
 texture = ExtResource("w24_art")
+
+[node name="SurveyBeacon" type="Node2D" parent="Entities"]
+position = Vector2(260, 250)
+script = ExtResource("w25_beacon")
+Site = 1
+
+[node name="Sprite2D" type="Sprite2D" parent="Entities/SurveyBeacon"]
+position = Vector2(0, -16)
+texture = ExtResource("w25_art")
 
 [node name="SpawnPoints" type="Node2D" parent="."]
 [node name="PlayerSpawn" type="Marker2D" parent="SpawnPoints"]

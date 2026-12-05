@@ -81,3 +81,6 @@ Six original generated props/icons and one code-authored mine terrain atlas. [Pr
 
 ## Week 24 Lyra and Memory Journal
 Four original generated sprites: Lyra, portrait, tablet and book. [Provenance](WEEK_24_MEMORY_PROVENANCE.md).
+
+## Weeks 25–26
+Six original generated cartography/forge sprites; see [provenance](WEEK_25_26_PROVENANCE.md).

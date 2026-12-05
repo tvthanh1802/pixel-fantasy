@@ -132,3 +132,6 @@ Run all previous suites plus `res://tests/week23_mine_test.tscn` (42 checks) and
 
 ## Week 24 · 0.24.0-dev
 Run all prior suites plus `res://tests/week24_memory_test.tscn` (39 checks) and two added cold-save probes. Target 990 PASS. Export `builds/windows/v0.24.0-dev/PixelFantasy.exe`. Manual: walk to Lyra/tablets, J journal and review buttons, both languages and large text; save/restart.
+
+## Week 25–26 · 0.26.0-dev
+Run all prior suites plus `res://tests/week25_cartography_test.tscn` (26 checks), `res://tests/week26_forge_test.tscn` (24 checks), and two additional cold probes. Target 1042 PASS. Export `builds/windows/v0.26.0-dev/PixelFantasy.exe`. Manual: compass and bearings, survey terrain, chart display, forge and three-page workshop, recipe balance and restart.

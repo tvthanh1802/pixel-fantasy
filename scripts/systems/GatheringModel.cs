@@ -12,7 +12,7 @@ public sealed record GatherStamp(string Id, int Day);
 // A finite catalogue and absolute-day stamps prevent duplication on scene reentry.
 public sealed class GatheringModel
 {
-    public const string AxeId="field_axe", PickaxeId="field_pickaxe";
+    public const string AxeId="field_axe", PickaxeId="field_pickaxe", CopperPickaxeId="copper_pickaxe";
     private static readonly Dictionary<string,GatherKind> Sites=new()
     {
         ["greenhaven/deadwood"]=GatherKind.Wood, ["greenhaven/slate"]=GatherKind.Stone,
@@ -28,7 +28,7 @@ public sealed class GatheringModel
     public static string ItemId(GatherKind kind)=>kind switch {GatherKind.Wood=>"wood",GatherKind.Copper=>"copper_ore",GatherKind.Aether=>"aether_crystal",_=>"stone"};
     public static string SiteName(GatherKind kind)=>kind switch {GatherKind.Wood=>"Deadwood",GatherKind.Stone=>"Slate deposit",GatherKind.Copper=>"Copper vein",_=>"Aether crystal vein"};
     public static string ToolId(GatherKind kind)=>kind==GatherKind.Wood?AxeId:PickaxeId;
-    public int Yield(GatherKind kind)=>_bag.Count(ToolId(kind))>0?3:1;
+    public int Yield(GatherKind kind)=>kind!=GatherKind.Wood&&_bag.Count(CopperPickaxeId)>0?4:_bag.Count(ToolId(kind))>0?3:1;
     public int Remaining(string id,int day)
     {
         if(day<1||!TryKind(id,out var kind))return -1;

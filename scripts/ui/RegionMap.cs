@@ -24,8 +24,8 @@ public partial class RegionMap : Control
         bool mine=world is AncientMineWorld;
         _ground=world.GetNode<TileMapLayer>(forest||mine?"Ground":"Environment/Ground");
         _water=world.GetNode<TileMapLayer>(mine?"Walls":forest?"Water":"Environment/Water");
-        foreach(var entry in mine?new[]{("VillageExit","Village exit"),("Copper1","Copper vein"),("Copper2","Copper vein"),("Aether","Aether crystal vein"),("MineTablet","Ancient inscription")}:forest?new[]{("VillageExit","Village exit"),("AncientChannel","Ancient channel"),("DeadwoodSite","Deadwood"),("SlateSite","Slate deposit"),("ForestTablet","Ancient inscription")}:
-            new[]{("Cottage","Cottage"),("StorageChest","Chest"),("FarmPlot0","Farm"),("Elara","Elara"),("ForestGate","Forest gate"),("CraftingWorkbench","Workshop"),("DeadwoodSite","Deadwood"),("SlateSite","Slate deposit"),("LandBoard","Land management"),("CookingHearth","Cooking"),("CommunityBoard","Requests"),("MineGate","Ancient Mine"),("Lyra","Lyra")})
+        foreach(var entry in mine?new[]{("VillageExit","Village exit"),("Copper1","Copper vein"),("Copper2","Copper vein"),("Aether","Aether crystal vein"),("MineTablet","Ancient inscription"),("SurveyBeacon","Survey beacon")}:forest?new[]{("VillageExit","Village exit"),("AncientChannel","Ancient channel"),("DeadwoodSite","Deadwood"),("SlateSite","Slate deposit"),("ForestTablet","Ancient inscription"),("SurveyBeacon","Survey beacon")}:
+            new[]{("Cottage","Cottage"),("StorageChest","Chest"),("FarmPlot0","Farm"),("Elara","Elara"),("ForestGate","Forest gate"),("CraftingWorkbench","Workshop"),("DeadwoodSite","Deadwood"),("SlateSite","Slate deposit"),("LandBoard","Land management"),("CookingHearth","Cooking"),("CommunityBoard","Requests"),("MineGate","Ancient Mine"),("Lyra","Lyra"),("Forge","Forge")})
             _markers.Add((entry.Item1,entry.Item2,world.Entities.GetNode<Node2D>(entry.Item1)));
         MouseFilter=MouseFilterEnum.Ignore;
         TextureFilter=TextureFilterEnum.Nearest;
@@ -49,6 +49,7 @@ public partial class RegionMap : Control
         if(_terrain!=null)DrawTextureRect(_terrain,new Rect2(Vector2.Zero,Size),false);
         foreach(var marker in _markers)
         {
+            if(marker.Node is SurveyBeacon beacon&&!GetNode<NpcSession>("/root/NpcSession").Cartography.Surveyed(beacon.Site))continue;
             Vector2 p=MapPosition(marker.Node.GlobalPosition);
             bool target=marker.Name==Target;
             Color fill=target?new Color("ffd260"):new Color("c8e5c4");

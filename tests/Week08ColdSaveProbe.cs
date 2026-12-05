@@ -61,6 +61,13 @@ public partial class Week08ColdSaveProbe : Node
                 var memory=GetNode<NpcSession>("/root/NpcSession").Memory;
                 Check("TC-984",memory.Discover(MemoryClue.MineRecord)&&memory.Interpret(MemoryClue.MineRecord)&&memory.Discover(MemoryClue.ForestInscription));
                 Check("TC-943",inventory.Gathering.Gather("ancientmine/copper1",6,out _)==GatherResult.Success&&inventory.Gathering.Gather("ancientmine/aether",6,out _)==GatherResult.Success&&save.TrySave("ancientmine",out _,"user://probe_mine.json"));
+                save.NewGame();
+                foreach(var clue in new[]{MemoryClue.ForestInscription,MemoryClue.MineRecord}){memory.Discover(clue);memory.Interpret(clue);}
+                var cart=GetNode<NpcSession>("/root/NpcSession").Cartography;
+                inventory.Bag.TryAdd(GD.Load<ItemDefinition>("res://resources/items/copper_ingot.tres"),2);
+                inventory.Bag.TryAdd(GD.Load<ItemDefinition>("res://resources/items/wooden_plank.tres"),1);
+                Check("TC-1036",cart.Calibrate(memory)&&cart.Survey(SurveySite.Greenwood)&&cart.Survey(SurveySite.AncientMine)&&cart.Chart()&&new CraftingModel(inventory.Bag,inventory.Chest).Craft(7)==CraftResult.Success&&save.TrySave("greenhaven",out _,"user://probe_cartography_forge.json"));
+
             }
             else if(args.Contains("--read"))
             {
@@ -85,6 +92,8 @@ public partial class Week08ColdSaveProbe : Node
                 Check("TC-730",save.PreviewSlot(1).Data.Tier==LandTier.Homestead&&save.PreviewSlot(1).Data.Plots.Length==6&&save.PreviewSlot(2).Data.Tier==LandTier.Cottage&&farm.Farm.ActivePlotCount==12&&farm.Farm.GetPlot(11)==new FarmPlotState(CropStage.Sprout,true));
                 Check("TC-944",save.TryRead(out var mine,out _,"user://probe_mine.json")&&mine.Region=="ancientmine"&&save.TryRestore(mine)&&inventory.Gathering.Remaining("ancientmine/aether",6)==4&&inventory.Bag.Count("copper_ore")==1&&inventory.Bag.Count("aether_crystal")==1);
                 Check("TC-985",GetNode<NpcSession>("/root/NpcSession").Memory.Capture()==new MemoryProgress(MemoryClue.ForestInscription|MemoryClue.MineRecord,MemoryClue.MineRecord)&&save.PreviewSlot(1).Data.Memories==default);
+                Check("TC-1037",save.TryRead(out var forged,out _,"user://probe_cartography_forge.json")&&save.TryRestore(forged)&&GetNode<NpcSession>("/root/NpcSession").Cartography.Charted&&inventory.Bag.Count(GatheringModel.CopperPickaxeId)==1&&inventory.Gathering.Yield(GatherKind.Copper)==4);
+
             }
             else { GD.PushError("Pass --write or --read."); fail++; }
         }

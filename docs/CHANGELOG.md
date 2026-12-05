@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.26.0-dev (2026-12-06) · Weeks 25–26
+- Echo Compass, two survey beacons and Lyra route chart; compatible saved knowledge.
+- Greenhaven forge, repeatable copper ingots and unique copper pickaxe; four-mineral yield.
+- Six original generated sprites, bilingual UI, 52 additional checks.
+
 ## 0.24.0-dev (2026-12-06) · Week 24 Lyra & Memory Journal
 - Lyra research NPC and two discoverable lore records, J journal across all three regions.
 - Interpret evidence at Lyra and see the research journal displayed in Greenhaven.

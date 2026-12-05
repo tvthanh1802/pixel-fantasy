@@ -40,9 +40,10 @@ public partial class GreenhavenWorld : World
     private LandHud _landHud;
     private CookingHud _cooking;
     private FriendshipHud _friendshipHud;
-    private Node2D _hearth,_requestBoard,_mineGate,_lyra;
+    private Node2D _hearth,_requestBoard,_mineGate,_lyra,_forge;
     private MemoryJournal _memory;
-    private Sprite2D _researchJournal;
+    private Sprite2D _researchJournal,_routeChart;
+    private CartographyModel _cartography;
     private AdventureHud _adventure;
     private Sprite2D _aetherLantern;
     private PointLight2D _aetherGlow;
@@ -125,7 +126,9 @@ public partial class GreenhavenWorld : World
         _friendshipHud.Configure(GetNode<NpcSession>("/root/NpcSession").Friendship,_session.Bag,_farming.Farm);
         _friendshipHud.Closed+=()=>_player.InputLocked=false;
         _lyra=Entities.GetNode<Node2D>("Lyra");_memory=GetNode<NpcSession>("/root/NpcSession").Memory;
-        _researchJournal=Entities.GetNode<Sprite2D>("ResearchJournal");_memory.Changed+=RefreshResearch;RefreshResearch();
+        _researchJournal=Entities.GetNode<Sprite2D>("ResearchJournal");_memory.Changed+=RefreshResearch;_cartography=GetNode<NpcSession>("/root/NpcSession").Cartography;
+        _routeChart=Entities.GetNode<Sprite2D>("RouteChart");_cartography.Changed+=RefreshResearch;RefreshResearch();
+        _forge=Entities.GetNode<Node2D>("Forge");
         _mineGate=Entities.GetNode<Node2D>("MineGate");
         var lantern=new Node2D{Name="WorkshopLantern",Position=new Vector2(405,263)};Entities.AddChild(lantern);
         _aetherLantern=new Sprite2D{Name="Sprite2D",Texture=GD.Load<Texture2D>("res://assets/sprites/environment/mine/lantern.png"),Position=new Vector2(0,-16)};lantern.AddChild(_aetherLantern);
@@ -140,7 +143,7 @@ public partial class GreenhavenWorld : World
         var chime=new Sprite2D{Name="WindChime",Texture=GD.Load<Texture2D>("res://assets/sprites/environment/greenhaven/wind_chime.png"),Position=new Vector2(23,-40),ZIndex=1};_cottage.AddChild(chime);
     }
 
-    private void RefreshResearch()=>_researchJournal.Visible=_memory.ReviewedCount>0;
+    private void RefreshResearch(){_researchJournal.Visible=_memory.ReviewedCount>0;_routeChart.Visible=_cartography.Charted;}
     public bool NearLyra()=>_player!=null&&FindNearest(_player.GlobalPosition)==_lyra;
 
     private void RefreshLantern()
@@ -157,6 +160,7 @@ public partial class GreenhavenWorld : World
             _farming.Farm.Changed -= RefreshGarden;
         }
         if(_memory!=null)_memory.Changed-=RefreshResearch;
+        if(_cartography!=null)_cartography.Changed-=RefreshResearch;
         if (_quest is not null) _quest.Changed -= RefreshGarden;
         if(_session!=null){_session.Bag.Changed-=RefreshLantern;_session.Chest.Changed-=RefreshLantern;}
     }
@@ -224,6 +228,7 @@ public partial class GreenhavenWorld : World
         if (nearest == _elara) _elara.Face(_player.GlobalPosition - _elara.GlobalPosition);
         _hud.SetPrompt(nearest is ResourcePickup pickup ? L.F("E  Pick up {0}",L.T(pickup.Item.DisplayName))
             : nearest is GatheringSite gathering ? gathering.Prompt()
+            : nearest == _forge ? "E  Use forge"
             : nearest == _lyra ? "E  Talk to Lyra"
             : nearest == _mineGate ? "E  Enter Ancient Mine"
             : nearest == _forestGate ? "E  Enter Greenwood"
@@ -303,7 +308,7 @@ public partial class GreenhavenWorld : World
         {
             if (child is not Node2D candidate || candidate.IsQueuedForDeletion()) continue;
             if(candidate is FarmPlot locked && !_farming.Farm.IsValid(locked.PlotIndex))continue;
-            if (candidate != _chest && candidate != _cottage && candidate != _elara && candidate != _forestGate && candidate != _mineGate && candidate != _lyra && candidate != _garrick && candidate != _workbench && candidate != _landBoard && candidate != _hearth && candidate != _requestBoard && candidate is not FarmPlot && candidate is not GatheringSite &&
+            if (candidate != _chest && candidate != _cottage && candidate != _elara && candidate != _forestGate && candidate != _mineGate && candidate != _forge && candidate != _lyra && candidate != _garrick && candidate != _workbench && candidate != _landBoard && candidate != _hearth && candidate != _requestBoard && candidate is not FarmPlot && candidate is not GatheringSite &&
                 (candidate is not ResourcePickup pickup || !pickup.IsAvailable(_session))) continue;
             float distance = position.DistanceSquaredTo(candidate.GlobalPosition);
             if (distance > best || (selected is not null && distance == best)) continue;
@@ -333,6 +338,7 @@ public partial class GreenhavenWorld : World
     {
         if (_player is null || _player.InputLocked || _hud.IsOpen || _elaraHud.IsOpen || !_game.IsPlaying || GetTree().Paused || _scenes.IsTransitioning) return false;
         Node2D nearest = FindNearest(_player.GlobalPosition);
+        if(nearest==_forge){_player.InputLocked=true;_crafting.Open(2);_audio.Emit(WorldCue.Chest,_forge.GlobalPosition);return true;}
         if(nearest==_lyra){_audio.Emit(WorldCue.Talk,_lyra.GlobalPosition);return _adventure.OpenLyra();}
         if(nearest==_mineGate)return _scenes.ChangeScene(AncientMineWorld.Path)==Error.Ok;
         if(nearest==_requestBoard)
