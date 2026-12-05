@@ -148,3 +148,14 @@ Atlas 96×16 và ba sprite môi trường được vẽ trực tiếp bằng God
 Các scene test Debug giữ runner dưới SceneTree root trong lúc đổi scene. Runner chờ physics frame để đo movement, xác nhận scene đích đã ready, khôi phục input và pause, rồi kết thúc với exit code. Suite tích hợp kiểm tra bootstrap tới World, collision và vòng đời sau 10 lượt đi-về. Hai Autoload production chỉ gồm GameManager và SceneManager.
 
 Windows preset giữ Main, Player, World, TestWorld, môi trường, TileSet và asset cần thiết. Test scene bị loại qua resource filter, còn test classes bị loại qua MSBuild trong ExportRelease và ExportDebug. Cách build, kiểm chứng resource và tình trạng thiếu template nằm trong [Build & Export Guide](BUILD_AND_EXPORT.md).
+
+
+## Visual Foundation · Week 02
+
+`PlayerController` vẫn sở hữu input, facing, velocity, collision và physics. Sau MoveAndSlide, controller gửi hướng nhìn giữ lại và độ dịch chuyển thực tới thành phần `PlayerAnimation` (AnimatedSprite2D). Khi đứng/chạm tường thì idle theo hướng nhìn; khi thực sự dịch chuyển thì walk. Trục lớn hơn thắng, hòa chéo ưu tiên dọc. Animation chỉ gọi Play khi tên đổi hoặc chưa chạy, để không reset frame mỗi physics tick. Pause kế thừa từ cây.
+
+`wanderer_frames.tres` dùng atlas RGBA 128×256, cell 32×32, bốn hàng idle và bốn hàng walk; pivot chân (16,30), node hiển thị tại (0,-14). Nearest kế thừa Player. Bộ collider 10×6 giữ nguyên. Idle 4 fps có trọng số nghỉ, walk 8 fps. Sprite prototype độc lập với animation code.
+
+Camera2D nằm dưới Player, mặc định tắt ở scene Player độc lập. World khởi tạo Player rồi đặt limit từ CameraBounds, bật camera, MakeCurrent và ForceUpdateScroll. Zoom 2× trên viewport 640×360, không smoothing để giữ hình sắc nét. Bounds World là (0,0)-(640,352), vùng nhìn 320×180. Khi đổi scene, camera mất cùng Player. Debug UI là CanvasLayer nên không cuộn theo camera. Art Playground kế thừa test map, CanvasModulate và hai điểm sáng chỉ dùng để so sánh mood, không thay đổi collision/logic. Chưa phải Greenhaven production.
+
+Xem thêm [Art Direction](art/ART_DIRECTION.md), [Asset Registry](art/ASSET_REGISTRY.md), [Review Week 02](reviews/WEEK_02_REVIEW.md).

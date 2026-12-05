@@ -77,7 +77,7 @@ public partial class Week01IntegrationTest : Node
             Check("TC-095", world.GetNode<TileMapLayer>("Environment/Ground").GetUsedCells().Count == 880
                 && world.GetNode<TileMapLayer>("Environment/Water").GetUsedCells().Count > 0
                 && world.GetNode("Environment/Obstacles").GetChildCount() == 15
-                && player.GetNode<Sprite2D>("Sprite2D").Texture is not null);
+                && player.GetNode<AnimatedSprite2D>("AnimatedSprite2D").SpriteFrames is not null);
             Check("TC-096", player.IsNodeReady() && AtSpawn(world, player) && Count<PlayerController>(tree.Root) == 1);
 
             Vector2 spawn = player.GlobalPosition;
@@ -150,7 +150,7 @@ public partial class Week01IntegrationTest : Node
             Check("TC-109", productionScenesClean && GetParent() == tree.Root
                 && !ProjectSettings.HasSetting("autoload/Week01IntegrationTest"));
             string version = GameInfo.Version;
-            Check("TC-110", version == "0.1.0-dev");
+            Check("TC-110", version == "0.2.0-dev");
             GD.Print($"[Week01Integration] Round trips: {completedTrips}; transitions: {completedTrips * 2}.");
         }
         finally

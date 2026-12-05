@@ -70,11 +70,12 @@ public partial class PlayerControllerTest : Node
         Check("TC-039", standalone.SceneFilePath == PlayerPath);
         Check("TC-040", instance is CharacterBody2D body
             && body.MotionMode == CharacterBody2D.MotionModeEnum.Floating);
-        Sprite2D sprite = standalone.GetNodeOrNull<Sprite2D>("Sprite2D");
+        AnimatedSprite2D sprite = standalone.GetNodeOrNull<AnimatedSprite2D>("AnimatedSprite2D");
+        Texture2D firstFrame = sprite?.SpriteFrames?.GetFrameTexture("idle_down", 0);
         CollisionShape2D collision = standalone.GetNodeOrNull<CollisionShape2D>("CollisionShape2D");
-        Check("TC-041", sprite?.Texture?.GetSize() == new Vector2(16, 24)
+        Check("TC-041", firstFrame?.GetSize() == new Vector2(32, 32)
             && sprite.IsVisible() && standalone.TextureFilter == CanvasItem.TextureFilterEnum.Nearest
-            && sprite.Texture.GetImage().GetPixel(0, 0).A == 0.0f
+            && firstFrame.GetImage().GetPixel(0, 0).A == 0.0f
             && collision?.Shape is RectangleShape2D feet && feet.Size.X > 0 && feet.Size.Y > 0
             && !collision.Disabled);
         standalone.Free();
@@ -92,7 +93,7 @@ public partial class PlayerControllerTest : Node
         Check("TC-055", CountPlayers(tree.Root) == 1 && player.GetParent().Name == "Entities");
         Check("TC-059", world.IsNodeReady() && player.IsNodeReady() && game.IsPlaying);
         string version = GameInfo.Version;
-        Check("TC-060", version == "0.1.0-dev");
+        Check("TC-060", version == "0.2.0-dev");
 
         bool initiallyDown = player.FacingDirection == Vector2.Down && !player.IsMoving;
         Vector2 up = await Move(tree, player, InputActions.MoveUp);

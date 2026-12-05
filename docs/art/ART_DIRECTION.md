@@ -3,3 +3,16 @@
 **Cozy Fantasy × Magical Wilderness** là định hướng đã chốt. Greenhaven có ánh sáng ấm, mái ngói đất nung, khu vườn và đèn tinh linh. Greenwood dùng cây cổ thụ, ánh sáng qua tán lá và dấu vết Aether để gợi tò mò. Giữ silhouette Player, mép nước và vật cản dễ đọc khi di chuyển.
 
 Với The First Flow, vẽ cùng một góc vườn ở ba thời điểm: máng cạn, nước vừa trở lại, luống cây mới sáng hôm sau. Người chơi cần nhận ra thay đổi ngay cả khi chưa mở hội thoại. Day 009 chuẩn bị concept nhân vật và hướng sprite. So độ đọc của nhân vật với tile 16×16 và viewport 640×360 hiện có. Enhanced 2D và HD-2D còn chờ thử nghiệm kỹ thuật.
+
+## Week 02 · Enhanced 2D (hướng thử nghiệm)
+
+Giữ top-down 2D, tile 16×16 và sprite 32×32, viewport 640×360, integer scaling, camera zoom 2×. Không đổi sang HD-2D ở tuần này. Độ rõ silhouette và anchor chân quan trọng hơn số chi tiết. Hướng A (Wanderer) là lựa chọn thử nghiệm có thể thay; áo xanh rêu, khăn đất nung, túi da, tóc nâu. Dùng màu rêu làm nền, đất nung làm điểm ấm, Aether ngọc lam dùng tiết chế. Không đưa thay đổi canon từ concept art vào game tự động.
+
+| Reference | Mục đích |
+|---|---|
+| [Greenhaven](references/greenhaven_day.jpg) | Mái ngói, vườn, lối đi và ánh sáng ấm |
+| [Greenwood](references/greenwood.jpg) | Rừng có chiều sâu, tán cây, ánh Aether |
+| [Wanderer A/B/C](references/character_concepts.jpg) | So sánh thiết kế người chơi |
+| [Runtime sprite](references/wanderer_sprite_preview.png) | So idle/walk 4 hướng, chưa là production art |
+
+Art Playground dùng map cũ làm đối chứng, tông tối xanh và hai vùng sáng ấm. F5 → Art Playground để xem. Chất lượng art production vẫn cần duyệt và thay bộ tileset/props ở milestone art riêng; không dùng concept toàn cảnh làm bản đồ có collision.

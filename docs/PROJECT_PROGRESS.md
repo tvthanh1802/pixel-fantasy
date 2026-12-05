@@ -3,11 +3,11 @@
 | Mục | Giá trị |
 | --- | --- |
 | Project | PixelFantasy |
-| Phiên bản | v0.1.0-dev |
-| Giai đoạn | Foundation & Core |
-| Tuần | Week 01 |
-| Buổi | Day 007 |
-| Cập nhật | 2026-11-29 |
+| Phiên bản | v0.2.0-dev |
+| Giai đoạn | Visual Foundation |
+| Tuần | Week 02 |
+| Buổi | Day 014 candidate |
+| Cập nhật | 2026-12-05 |
 
 ## Day 007 · Weekly Review & Windows Build
 
@@ -156,3 +156,15 @@ Day 004 — Scene Management. Xác định quyền sở hữu yêu cầu đổi 
 ## Day 008 — Chốt thiết kế tiền sản xuất
 
 Đã lưu World Bible v4.1, GDD v1.2, đặc tả The First Flow v1.0, định hướng mỹ thuật và roadmap Day 009–014. GDD v1.2 là bản tham chiếu hiện hành. Việc khôi phục tài liệu gốc Day 001 và xác nhận bản xuất Windows của tuần 1 vẫn còn mở. Tiến độ gameplay của lát cắt được theo dõi riêng theo 13 tiêu chí nghiệm thu.
+
+
+## Day 009–014 · Visual Foundation candidate
+
+- Day 009: khôi phục concept Greenhaven, Greenwood và các phương án Wanderer từ cuộc thảo luận dự án. Chọn A làm hướng thử nghiệm, chưa duyệt cuối.
+- Day 010: đưa sprite idle nguồn gốc nội bộ vào atlas runtime.
+- Day 011: nối thêm bốn frame walk mỗi hướng.
+- Day 012: `PlayerAnimation` nhận trạng thái vật lý, không sửa controller movement hay collider.
+- Day 013: World cấu hình camera giới hạn, Art Playground dùng cùng map để so sánh ánh sáng.
+- Day 014: xem [Review Week 02](reviews/WEEK_02_REVIEW.md) để biết kết quả kiểm thử và các mục chờ nghiệm thu.
+
+Demo vẫn theo The First Flow. Không thêm farming, NPC hoặc combat ngoài phạm vi tuần. ISSUE-002: canon/GDD hiện đã có bản v4.1/v1.2, tài liệu gốc Day 001 vẫn thiếu. ISSUE-001 không tái hiện Linux; ISSUE-004 đã gỡ blocker export bằng cách cài template .NET 4.7.2, Windows export exit 0. F5 và chạy standalone Windows vẫn chờ nghiệm thu.

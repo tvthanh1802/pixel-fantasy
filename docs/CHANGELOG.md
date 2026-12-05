@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0-dev (2026-12-05) · Week 02 candidate
+
+- Lưu tham chiếu concept Greenhaven, Greenwood và Wanderer A; nhân vật runtime vẫn là prototype.
+- Tích hợp atlas 32×32, tám animation idle/walk bốn hướng, xử lý ưu tiên trục khi đi chéo.
+- Camera2D theo Player, zoom nguyên 2×, giới hạn theo World; Art Playground kiểm tra tông sáng và nguồn sáng.
+- Thêm 21 trường hợp kiểm thử visual. Giữ hành vi physics, vòng đời scene và 110 hồi quy.
+- Export Windows x64 exit 0; chạy standalone Windows, nghiệm thu F5 và chất lượng production art còn chờ.
+
 ## 0.1.0-dev (2026-11-29) · Week 01 candidate
 
 - Tổng kết Foundation Prototype và thêm 20 test tích hợp, nâng tổng số lên 110.
