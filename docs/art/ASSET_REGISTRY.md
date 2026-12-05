@@ -102,3 +102,6 @@ Six original island/environment sprites, all integrated. [Provenance](WEEK_35_36
 
 ## Week 37–38
 Six original orchard and apiary sprites integrated. [Provenance](WEEK_37_38_PROVENANCE.md).
+
+## Weeks 39–42
+Fourteen integrated original livestock, dairy, dock, pond and food sprites. [Provenance](WEEK_39_42_PROVENANCE.md).

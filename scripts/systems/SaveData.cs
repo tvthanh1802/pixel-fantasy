@@ -20,6 +20,8 @@ public sealed class SaveData
     public GatherStamp[] Gathered { get; init; } = System.Array.Empty<GatherStamp>();
     public required string[] Collected { get; init; }
     public required bool StarterSuppliesClaimed { get; init; }
+    public FishingProgress Fishing {get;init;}
+    public LivestockProgress Livestock {get;init;}
     public OrchardProgress Orchard {get;init;}
     public bool IrrigationBuilt {get;init;}
     public bool IslandUnlocked {get;init;}

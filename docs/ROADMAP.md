@@ -128,3 +128,15 @@ Day 246–252: independent island plots and dedicated helper assignment. [Plan](
 ## Week 37–38 — Sunpear orchard & apiary
 Day 253–259: renewable orchard on Willow Isle. [Plan](WEEK_37_PLAN.md).
 Day 260–266: beehive, flower/weather synergy, honey and fruit market. [Plan](WEEK_38_PLAN.md).
+
+## Week 39 — Amber Hen
+Day 267–273: Build a coop after unlocking Willow Isle (3 planks + 1 fitting), adopt an Amber hen for 18 coins, daily pet and Goldenwheat feeding; collect eggs on a later day. Missed care does not harm the animal. [Plan](WEEK_39_PLAN.md).
+
+## Week 40 — Meadow Dairy
+Day 274–280: Build a barn (5 planks + 2 fittings), adopt a Meadow cow for 32 coins, use Moonroot as feed. Trust 3–5 doubles the next product batch. Craft golden omelet and cheese, add Elara livestock trade and bilingual animal HUD. [Plan](WEEK_40_PLAN.md).
+
+## Week 41 — Willow Fishing
+Day 281–287: Build fishing dock (2 planks + 1 fitting), exchange one Goldenwheat for one catch daily; every third day Amberfin, otherwise Silverfin. Capacity failures preserve bait and cast. [Plan](WEEK_41_PLAN.md).
+
+## Week 42 — Fishpond & Kitchen
+Day 288–294: Build pond (4 planks + 3 fittings) after dock, stock with one Silverfin, feed Goldenwheat and harvest two Silverfin in three days. Add herb fish recipe, fish trade, original sprites, saved progress, build and export. [Plan](WEEK_42_PLAN.md).

@@ -43,7 +43,7 @@ public partial class AdventureHud : CanvasLayer
         _forecast.HorizontalAlignment=HorizontalAlignment.Right;
         _map=new RegionMap{Name="RegionMap",Position=new Vector2(20,50),Size=new Vector2(372,207)};_journal.AddChild(_map);_map.Configure(world,player,forest);
         _art=new TextureRect{Name="JournalArt",Position=new Vector2(412,50),Size=new Vector2(208,80),Texture=GD.Load<Texture2D>("res://assets/sprites/ui/journal_art.png"),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCovered,MouseFilter=Control.MouseFilterEnum.Ignore};_journal.AddChild(_art);
-        LabelAt(_journal,_island?"1 Village exit\n2 Island hut\n3 Chest\n4 Farm\n5 Farm helper\n6 Orchard\n7 Beehive":_mine?"1 Village exit\n2 Copper vein\n3 Copper vein\n4 Aether crystal vein\n5 Inscription\n6 Survey beacon":forest?"1 Village exit\n2 Ancient channel":"1 Cottage\n2 Chest\n3 Farm\n4 Elara\n5 Forest gate\n6 Workshop",412,133,208,100,12);
+        LabelAt(_journal,_island?"1 Village exit | 2 Hut\n3 Chest | 4 Farm\n5 Helper | 6 Orchard\n7 Hive | 8 Coop\n9 Barn | 10 Dock\n11 Pond":_mine?"1 Village exit\n2 Copper vein\n3 Copper vein\n4 Aether crystal vein\n5 Inscription\n6 Survey beacon":forest?"1 Village exit\n2 Ancient channel":"1 Cottage\n2 Chest\n3 Farm\n4 Elara\n5 Forest gate\n6 Workshop",412,133,208,100,12);
         if(!forest&&!_mine)
         {
             _elara=world.Entities.GetNode<Elara>("Elara");
@@ -72,7 +72,7 @@ public partial class AdventureHud : CanvasLayer
         _art.Texture=GD.Load<Texture2D>(_quest.Quest==FirstFlowStage.RewardClaimed&&_quest.HasNewGarden(_farm.Day)?"res://assets/sprites/ui/restored_garden_journal.png":"res://assets/sprites/ui/journal_art.png");
         _forecast.Text=_mine?"":L.F("Tomorrow: {0}",_farm.TomorrowWeather is WeatherKind next?L.T(WeatherCalendar.Name(next)):L.T("Calendar limit reached."));
         if(_schedule!=null)_schedule.Text=L.T(ElaraSchedule.Activity(ElaraSchedule.PartAtAnchor(_elara.Position)));
-        _objective.Text=L.T(_island?"Grow crops, tend the Sunpear orchard and collect honey on Willow Isle.":_mine?"Gather ore and Aether crystals; return to Garrick to craft a lantern.":objective.Description);_map.SetTarget(_mine||_island?"VillageExit":objective.Target);_journal.Show();return true;
+        _objective.Text=L.T(_island?"Grow crops, raise livestock and fish on Willow Isle.":_mine?"Gather ore and Aether crystals; return to Garrick to craft a lantern.":objective.Description);_map.SetTarget(_mine||_island?"VillageExit":objective.Target);_journal.Show();return true;
     }
     public bool OpenMemory(){if(!Acquire())return false;_memory.Open(false);return true;}
     public bool OpenLyra()

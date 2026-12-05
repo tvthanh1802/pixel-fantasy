@@ -16,7 +16,7 @@ public partial class CookingHud : CanvasLayer
     private Label _title,_hint,_feedback;
     private Label[] _names,_costs;
     private Button[] _cook;
-    private Button _close;
+    private Button _close,_pageButton;private int _page;private TextureRect[] _icons;
     public bool IsOpen => _root is not null && _root.Visible;
     public event Action Closed;
     public event Action Cooked;
@@ -33,16 +33,17 @@ public partial class CookingHud : CanvasLayer
         _panel.AddChild(new TextureRect{Name="Hearth",Position=new Vector2(13,10),Size=new Vector2(77,77),Texture=GD.Load<Texture2D>("res://assets/sprites/environment/homestead/cooking_hearth.png"),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCentered,TextureFilter=CanvasItem.TextureFilterEnum.Nearest,MouseFilter=Control.MouseFilterEnum.Ignore});
         _title=LabelAt("Title",102,10,460,26,19);
         _hint=LabelAt("Hint",102,40,460,52,14);_hint.AutowrapMode=TextServer.AutowrapMode.WordSmart;
-        _names=new Label[CookingModel.RecipeCount];_costs=new Label[CookingModel.RecipeCount];_cook=new Button[CookingModel.RecipeCount];
+        _icons=new TextureRect[CookingModel.RecipeCount];_names=new Label[CookingModel.RecipeCount];_costs=new Label[CookingModel.RecipeCount];_cook=new Button[CookingModel.RecipeCount];
         for(int i=0;i<CookingModel.RecipeCount;i++)
         {
-            int idx=i,y=89+i*45;
-            _panel.AddChild(new TextureRect{Name="Icon"+i,Position=new Vector2(14,y+3),Size=new Vector2(33,33),Texture=_model.Output(i).Item.Icon,ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCentered,TextureFilter=CanvasItem.TextureFilterEnum.Nearest,MouseFilter=Control.MouseFilterEnum.Ignore});
+            int idx=i,y=89+(i%4)*45;
+            _icons[i]=new TextureRect{Name="Icon"+i,Position=new Vector2(14,y+3),Size=new Vector2(33,33),Texture=_model.Output(i).Item.Icon,ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCentered,TextureFilter=CanvasItem.TextureFilterEnum.Nearest,MouseFilter=Control.MouseFilterEnum.Ignore};_panel.AddChild(_icons[i]);
             _names[i]=LabelAt("Recipe"+i,65,y,390,22,15);
             _costs[i]=LabelAt("Costs"+i,65,y+19,395,21,12);
             _cook[i]=ButtonAt("Cook"+i,465,y+3,104,()=>TryCook(idx));
         }
-        _feedback=LabelAt("Feedback",14,273,440,30,12);_feedback.AddThemeColorOverride("font_color",new Color("f7dc93"));
+        _pageButton=ButtonAt("Page",14,269,155,()=>{if(IsOpen){_page=1-_page;Refresh();}});
+        _feedback=LabelAt("Feedback",175,273,280,30,12);_feedback.AddThemeColorOverride("font_color",new Color("f7dc93"));
         _close=ButtonAt("Close",465,269,104,Close);
         _bag.Changed+=Refresh;_prefs.Changed+=Refresh;
         _root.Hide();Refresh();
@@ -58,11 +59,11 @@ public partial class CookingHud : CanvasLayer
         var b=new Button{Name=name,Position=new Vector2(x,y),Size=new Vector2(w,32),FocusMode=Control.FocusModeEnum.None};
         b.AddThemeFontSizeOverride("font_size",13);b.Pressed+=action;_panel.AddChild(b);return b;
     }
-    public void Open(){_feedback.Text="";_root.Show();Refresh();}
+    public void Open(){_page=0;_feedback.Text="";_root.Show();Refresh();}
     public void Close(){if(!IsOpen)return;_root.Hide();Closed?.Invoke();}
     public CraftResult TryCook(int index)
     {
-        if(!IsOpen||GetTree().Paused||index<0||index>=CookingModel.RecipeCount)return CraftResult.Unavailable;
+        if(!IsOpen||GetTree().Paused||index<0||index>=CookingModel.RecipeCount||index/4!=_page)return CraftResult.Unavailable;
         var result=_model.Cook(index);
         _feedback.Text=result==CraftResult.Success?L.F("Cooked: {0}",L.T(_model.Output(index).Item.DisplayName)):L.T(Status(result));
         if(result==CraftResult.Success)Cooked?.Invoke();
@@ -80,9 +81,10 @@ public partial class CookingHud : CanvasLayer
         _title.Text=L.T("GREEN MEADOW  /  Cooking");
         _hint.Text=L.T("Cook crops into meals. Select food in your bag or hotbar and press F to recover HP.");
         _hint.AddThemeFontSizeOverride("font_size",_prefs.Current.LargeDialogue?16:14);
-        _close.Text=L.T("Close (Esc)");
+        _close.Text=L.T("Close (Esc)");_pageButton.Text=L.T(_page==0?"Eggs, milk & fish (2/2)":"Meals (1/2)");
         for(int i=0;i<CookingModel.RecipeCount;i++)
         {
+            bool visible=i/4==_page;_icons[i].Visible=_names[i].Visible=_costs[i].Visible=_cook[i].Visible=visible;
             var item=_model.Output(i).Item;
             _names[i].Text=L.F("{0}  (+{1} HP)",L.T(item.DisplayName),CookingModel.Food(item.Id).Value.Healing);
             _costs[i].Text=string.Join("  |  ",_model.Costs(i).Select(c=>L.F("{0}: {1}/{2}",L.T(c.Item.DisplayName),_bag.Count(c.Item.Id),c.Quantity)));

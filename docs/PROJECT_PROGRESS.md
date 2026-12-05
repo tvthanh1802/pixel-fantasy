@@ -320,3 +320,6 @@ v0.36.0-dev: pump, dock, Willow Isle, six new persistent plots, shared chest and
 
 ## Day 266 · Weeks 37–38
 v0.38.0-dev: three Sunpear trees, persistent repeat harvest, apiary, nectar accumulation with blossoms and weather, localized goods sale and orchard map markers. Manual Windows acceptance pending.
+
+## Day 294 · Weeks 39–42
+v0.42.0-dev: two livestock shelters and residents with daily care, persistent pending products and trust; two dairy/egg recipes, fishing dock, repeatable stocked fishpond, herb fish recipe, seven-page Elara trade, eleven island map markers and 14 original sprites. Optional island gameplay only. Manual Windows acceptance pending.

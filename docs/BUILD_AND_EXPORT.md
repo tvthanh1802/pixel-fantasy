@@ -153,3 +153,6 @@ Run 40 main suites plus cold writer/reader; target 1262 PASS. Windows x64 export
 
 ## Week 37–38
 Run 42 main suites and two cold probes, target 1306 PASS. Export v0.38.0-dev Windows x64. Manual orchard sign and three growth stages, honey indicator, rain delay and trade page.
+
+## Week 39–42 candidate
+Run 44 main suites and two cold probes, target 1366 PASS. Export v0.42.0-dev Windows x64. Manual check: island shelter sprites, care modal and input lock, product readiness, fishing dock, pond progression and localized cooking/trade pages.

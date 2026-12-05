@@ -54,7 +54,7 @@ public partial class Week36FarmIslandTest : Node
         Check("TC-1239",v.TryInteract());await Wait(tree,scenes,FarmIslandWorld.Path);
         var island=(FarmIslandWorld)tree.CurrentScene;player=island.Entities.GetNode<PlayerController>("Player");var map=island.GetNode<AdventureHud>("AdventureHud");var ih=island.GetNode<InventoryHud>("InventoryHud");
         Check("TC-1240",island.GetNode<TileMapLayer>("Water").GetCellSourceId(new Vector2I(0,0))>=0&&island.GetNode<TileMapLayer>("Water").GetCellSourceId(new Vector2I(13,10))==-1);
-        Check("TC-1241",map.OpenJournal()&&map.GetNode<RegionMap>("Journal/RegionMap").LandmarkCount==7);map.Close();
+        Check("TC-1241",map.OpenJournal()&&map.GetNode<RegionMap>("Journal/RegionMap").LandmarkCount==11);map.Close();
         inv.Bag.TryAdd(Item("moonroot_seed"),6);for(int i=12;i<18;i++){player.GlobalPosition=island.Entities.GetNode<Node2D>("FarmPlot"+i).GlobalPosition;Check("TC-"+(1242+i-12),island.TryInteract()&&farm.GetPlot(i).Stage==CropStage.Sprout);}
         Check("TC-1248",farm.GetPlot(0).Stage==CropStage.Empty);
         inv.Bag.TryAdd(Item("goldenwheat"),1);player.GlobalPosition=island.Entities.GetNode<Node2D>("IslandHelper").GlobalPosition;

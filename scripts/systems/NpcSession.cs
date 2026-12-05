@@ -6,6 +6,8 @@ public partial class NpcSession : Node
 {
     public NpcModel State { get; } = new();
     public ExpeditionModel Expeditions {get;}=new();
+    public FishingModel Fishing {get;}=new();
+    public LivestockModel Livestock {get;}=new();
     public OrchardModel Orchard {get;}=new();
     public FarmHelperModel FarmHelper {get;}=new();
     private FarmingModel _farm;

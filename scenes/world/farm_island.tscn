@@ -15,6 +15,18 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/environment/island/beehive.png" id="w38_hive"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/inventory/sunhoney.png" id="w38_honey"]
 
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/island/chicken_coop.png" id="w39_coop"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/island/cow_barn.png" id="w40_barn"]
+[ext_resource type="Texture2D" path="res://assets/sprites/creatures/amber_hen.png" id="w39_hen"]
+[ext_resource type="Texture2D" path="res://assets/sprites/creatures/meadow_cow.png" id="w40_cow"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/island/feed_trough.png" id="w39_trough"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/inventory/farm_egg.png" id="w39_egg"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/inventory/meadow_milk.png" id="w40_milk"]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/island/fishing_dock.png" id="w41_dock"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/island/fish_pond.png" id="w42_pond"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/inventory/silverfin.png" id="w41_fish"]
+
 [sub_resource type="RectangleShape2D" id="HutShape"]
 size = Vector2(40,16)
 
@@ -208,6 +220,94 @@ visible = false
 [node name="Honey" type="Sprite2D" parent="Entities/Beehive"]
 position = Vector2(0,-45)
 texture = ExtResource("w38_honey")
+visible = false
+
+[node name="ChickenCoop" type="Node2D" parent="Entities"]
+position = Vector2(153,252)
+
+[node name="Sign" type="Sprite2D" parent="Entities/ChickenCoop"]
+position = Vector2(0,-12)
+texture = ExtResource("7_sign")
+
+[node name="Shelter" type="Sprite2D" parent="Entities/ChickenCoop"]
+position = Vector2(0,-24)
+texture = ExtResource("w39_coop")
+visible = false
+
+[node name="Animal" type="Sprite2D" parent="Entities/ChickenCoop"]
+position = Vector2(22,6)
+texture = ExtResource("w39_hen")
+visible = false
+
+[node name="Trough" type="Sprite2D" parent="Entities/ChickenCoop"]
+position = Vector2(-21,8)
+texture = ExtResource("w39_trough")
+visible = false
+
+[node name="Product" type="Sprite2D" parent="Entities/ChickenCoop"]
+position = Vector2(0,-52)
+texture = ExtResource("w39_egg")
+visible = false
+
+[node name="CowBarn" type="Node2D" parent="Entities"]
+position = Vector2(315,258)
+
+[node name="Sign" type="Sprite2D" parent="Entities/CowBarn"]
+position = Vector2(0,-12)
+texture = ExtResource("7_sign")
+
+[node name="Shelter" type="Sprite2D" parent="Entities/CowBarn"]
+position = Vector2(0,-24)
+texture = ExtResource("w40_barn")
+visible = false
+
+[node name="Animal" type="Sprite2D" parent="Entities/CowBarn"]
+position = Vector2(22,6)
+texture = ExtResource("w40_cow")
+visible = false
+
+[node name="Trough" type="Sprite2D" parent="Entities/CowBarn"]
+position = Vector2(-21,8)
+texture = ExtResource("w39_trough")
+visible = false
+
+[node name="Product" type="Sprite2D" parent="Entities/CowBarn"]
+position = Vector2(0,-52)
+texture = ExtResource("w40_milk")
+visible = false
+
+[node name="FishingDock" type="Node2D" parent="Entities"]
+position = Vector2(502, 100)
+
+[node name="Sign" type="Sprite2D" parent="Entities/FishingDock"]
+position = Vector2(0,-12)
+texture = ExtResource("7_sign")
+
+[node name="Structure" type="Sprite2D" parent="Entities/FishingDock"]
+position = Vector2(0,-16)
+texture = ExtResource("w41_dock")
+visible = false
+
+[node name="FishPond" type="Node2D" parent="Entities"]
+position = Vector2(390, 260)
+
+[node name="Sign" type="Sprite2D" parent="Entities/FishPond"]
+position = Vector2(0,-12)
+texture = ExtResource("7_sign")
+
+[node name="Structure" type="Sprite2D" parent="Entities/FishPond"]
+position = Vector2(0,-16)
+texture = ExtResource("w42_pond")
+visible = false
+
+[node name="Fish" type="Sprite2D" parent="Entities/FishPond"]
+position = Vector2(0,-12)
+texture = ExtResource("w41_fish")
+visible = false
+
+[node name="Reward" type="Sprite2D" parent="Entities/FishPond"]
+position = Vector2(0,-50)
+texture = ExtResource("w41_fish")
 visible = false
 
 [node name="SpawnPoints" type="Node2D" parent="."]

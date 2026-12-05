@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.42.0-dev (2026-12-06) · Weeks 39–42
+- Amber hen and Meadow cow: optional housing, adoption, care and products; two recipes.
+- Fishing dock, two fish, repeatable fed fishpond and herb fish meal.
+- Fourteen original sprites, bilingual UI, eleven island landmarks and compatible persistence. 60 additional checks.
+
 ## 0.38.0-dev (2026-12-06) · Weeks 37–38
 - Three permanent Sunpear trees, repeat fruit harvest and orchard sprites.
 - Beehive with flower and weather-based nectar, honey and fruit trade.

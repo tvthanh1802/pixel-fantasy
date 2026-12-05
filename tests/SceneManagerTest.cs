@@ -45,7 +45,7 @@ public partial class SceneManagerTest : Node
         GameManager game = GetNode<GameManager>("/root/GameManager");
         Check("TC-016", scenes.GetParent() == tree.Root
             && (string)ProjectSettings.GetSetting("autoload/SceneManager") == "*res://scripts/core/SceneManager.cs");
-        Check("TC-035", ReadVersion() == "0.38.0-dev");
+        Check("TC-035", ReadVersion() == "0.42.0-dev");
 
         List<string> loaded = new();
         List<(string Path, Error Error)> failures = new();

@@ -72,7 +72,7 @@ public partial class SaveSession : Node
     private ConstructModel _construct;
     private SanctuaryModel _sanctuary;
     private TeaGardenModel _teaGarden;
-    private OrchardModel _orchard;private ExpeditionModel _expeditions;private FarmHelperModel _helper;
+    private FishingModel _fishing;private LivestockModel _livestock;private OrchardModel _orchard;private ExpeditionModel _expeditions;private FarmHelperModel _helper;
     private ProfileSession _profile;
 
     public override void _Ready()
@@ -81,7 +81,7 @@ public partial class SaveSession : Node
         _inventory = GetNode<SessionInventory>("/root/SessionInventory");
         _farming = GetNode<FarmingSession>("/root/FarmingSession");
         _npc = GetNode<NpcSession>("/root/NpcSession").State;
-        _orchard=GetNode<NpcSession>("/root/NpcSession").Orchard;_expeditions=GetNode<NpcSession>("/root/NpcSession").Expeditions;_helper=GetNode<NpcSession>("/root/NpcSession").FarmHelper;
+        _fishing=GetNode<NpcSession>("/root/NpcSession").Fishing;_livestock=GetNode<NpcSession>("/root/NpcSession").Livestock;_orchard=GetNode<NpcSession>("/root/NpcSession").Orchard;_expeditions=GetNode<NpcSession>("/root/NpcSession").Expeditions;_helper=GetNode<NpcSession>("/root/NpcSession").FarmHelper;
         _teaGarden=GetNode<NpcSession>("/root/NpcSession").TeaGarden;
         _sanctuary=GetNode<NpcSession>("/root/NpcSession").Sanctuary;
         _cartography=GetNode<NpcSession>("/root/NpcSession").Cartography;
@@ -90,7 +90,7 @@ public partial class SaveSession : Node
         _friendship=GetNode<NpcSession>("/root/NpcSession").Friendship;
         _combat = GetNode<CombatSession>("/root/CombatSession").State;
         _construct=GetNode<CombatSession>("/root/CombatSession").Construct;
-        foreach (string id in new[] { "wood", "stone", "moonroot_seed", "moonroot", "sunberry", "sunberry_seed", "frostbloom", "frostbloom_seed", "moonroot_stew", "sunberry_jam", "frostbloom_tea", "wooden_plank", "stone_fitting", "watering_wand", GatheringModel.AxeId, GatheringModel.PickaxeId, "copper_ore", "aether_crystal", "aether_lantern","copper_ingot",GatheringModel.CopperPickaxeId,"ancient_core","goldenwheat","goldenwheat_seed","wheat_flour","hearth_bread","moon_fluff","fern_feather","aether_thread","jadeleaf_seed","jadeleaf","jade_tea","garden_charm","waystone_shard","sunpear","sunhoney" })
+        foreach (string id in new[] { "wood", "stone", "moonroot_seed", "moonroot", "sunberry", "sunberry_seed", "frostbloom", "frostbloom_seed", "moonroot_stew", "sunberry_jam", "frostbloom_tea", "wooden_plank", "stone_fitting", "watering_wand", GatheringModel.AxeId, GatheringModel.PickaxeId, "copper_ore", "aether_crystal", "aether_lantern","copper_ingot",GatheringModel.CopperPickaxeId,"ancient_core","goldenwheat","goldenwheat_seed","wheat_flour","hearth_bread","moon_fluff","fern_feather","aether_thread","jadeleaf_seed","jadeleaf","jade_tea","garden_charm","waystone_shard","sunpear","sunhoney","farm_egg","meadow_milk","meadow_cheese","golden_omelet","silverfin","amberfin","herb_fish" })
             _items.Add(id, GD.Load<ItemDefinition>($"res://resources/items/{id}.tres"));
     }
 
@@ -108,7 +108,7 @@ public partial class SaveSession : Node
         Gathered=_inventory.Gathering.Capture(),
         Collected=_inventory.CaptureCollected().OrderBy(id=>id,StringComparer.Ordinal).ToArray(),
         StarterSuppliesClaimed=_farming.StarterSuppliesClaimed,
-        Orchard=_orchard.Capture(),IrrigationBuilt=_farming.Farm.IrrigationBuilt,IslandUnlocked=_farming.Farm.IslandUnlocked,IslandPlots=_farming.Farm.CaptureIslandPlots(),Expeditions=_expeditions.Capture(),FarmHelper=_helper.Capture(),TeaGarden=_teaGarden.Capture(),Sanctuary=_sanctuary.Capture(),Construct=_construct.Capture(),Cartography=_cartography.Capture(),Memories=_memory.Capture(),
+        Fishing=_fishing.Capture(),Livestock=_livestock.Capture(),Orchard=_orchard.Capture(),IrrigationBuilt=_farming.Farm.IrrigationBuilt,IslandUnlocked=_farming.Farm.IslandUnlocked,IslandPlots=_farming.Farm.CaptureIslandPlots(),Expeditions=_expeditions.Capture(),FarmHelper=_helper.Capture(),TeaGarden=_teaGarden.Capture(),Sanctuary=_sanctuary.Capture(),Construct=_construct.Capture(),Cartography=_cartography.Capture(),Memories=_memory.Capture(),
         Requests=_requests.Capture(),
         ElaraFriendship=_friendship.Get(FriendNpc.Elara),GarrickFriendship=_friendship.Get(FriendNpc.Garrick),
         Coins=_npc.Coins, Quest=_npc.Quest, RestoredDay=_npc.RestoredDay, Runes=_npc.Puzzle.Capture(),
@@ -152,6 +152,8 @@ public partial class SaveSession : Node
         if(!ExpeditionModel.Valid(data.Expeditions,data.Day,data.Cartography)||!FarmHelperModel.Valid(data.FarmHelper,data.Day,data.Expeditions,data.IslandUnlocked)||(data.Schema<3&&(data.Expeditions!=default||data.FarmHelper!=default)))return false;
         if(data.IslandPlots==null||data.IslandPlots.Length!=(data.IslandUnlocked?FarmingModel.IslandPlotCount:0)||data.IslandPlots.Any(p=>!CropCatalog.Valid(p))||
             (data.IrrigationBuilt&&data.Tier!=LandTier.Cottage)||(data.IslandUnlocked&&(!data.IrrigationBuilt||!data.FarmHelper.Built))||(data.Region=="farmisland"&&!data.IslandUnlocked)||(data.Schema<3&&(data.IslandUnlocked||data.IrrigationBuilt)))return false;
+        if(!FishingModel.Valid(data.Fishing,data.Day,data.IslandUnlocked)||(data.Schema<3&&data.Fishing!=default))return false;
+        if(!LivestockModel.Valid(data.Livestock,data.Day,data.IslandUnlocked)||(data.Schema<3&&data.Livestock!=default))return false;
         if(!OrchardModel.Valid(data.Orchard,data.Day,data.IslandUnlocked)||(data.Schema<3&&data.Orchard!=default))return false;
         if(!TeaGardenModel.Valid(data.TeaGarden,data.ElaraFriendship,data.GarrickFriendship)||(data.Schema<3&&data.TeaGarden!=default))return false;
         if(!SanctuaryModel.Valid(data.Sanctuary,data.Day)||(data.Schema<3&&data.Sanctuary!=default))return false;
@@ -184,7 +186,7 @@ public partial class SaveSession : Node
         _inventory.Chest.RestoreSlots(chest);
         _farming.RestoreStarterSupplies(data.StarterSuppliesClaimed);
         _farming.Farm.Restore(data.Day,data.Plots,data.Schema>=3?data.MinuteOfDay.Value:FarmingModel.MorningMinute,data.Tier,data.IrrigationBuilt,data.IslandUnlocked,data.IslandPlots);
-        _orchard.Restore(data.Orchard);_expeditions.Restore(data.Expeditions);_helper.Restore(data.FarmHelper);_teaGarden.Restore(data.TeaGarden);_sanctuary.Restore(data.Sanctuary);_construct.Restore(data.Construct);_memory.Restore(data.Memories);_cartography.Restore(data.Cartography);
+        _fishing.Restore(data.Fishing);_livestock.Restore(data.Livestock);_orchard.Restore(data.Orchard);_expeditions.Restore(data.Expeditions);_helper.Restore(data.FarmHelper);_teaGarden.Restore(data.TeaGarden);_sanctuary.Restore(data.Sanctuary);_construct.Restore(data.Construct);_memory.Restore(data.Memories);_cartography.Restore(data.Cartography);
         _requests.Restore(data.Requests);
         _friendship.Restore(data.ElaraFriendship,data.GarrickFriendship);
         _npc.Restore(data.Coins,data.Quest,data.RestoredDay,data.Runes);

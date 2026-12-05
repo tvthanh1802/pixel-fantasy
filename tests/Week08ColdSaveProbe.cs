@@ -101,6 +101,14 @@ public partial class Week08ColdSaveProbe : Node
                 teaNpc.Orchard.Plant(0,farm.Farm,inventory.Bag,teaNpc.State);teaNpc.Orchard.BuildHive(farm.Farm,inventory.Bag);
                 for(int i=0;i<4;i++)farm.Farm.AdvanceDay();
                 Check("TC-1300",teaNpc.Orchard.HoneyCharge==1&&teaNpc.Orchard.Stage(0,farm.Farm.Day)==OrchardStage.Blossom&&save.TrySave("greenhaven",out _,"user://probe_orchard.json"));
+                teaNpc.State.Restore(100,FirstFlowStage.NotStarted,0,new[]{Rune.Water,Rune.Moon,Rune.Leaf});
+                foreach(var pair in new[]{("wooden_plank",14),("stone_fitting",7),("goldenwheat",4),("moonroot",1)})inventory.Bag.TryAdd(GD.Load<ItemDefinition>($"res://resources/items/{pair.Item1}.tres"),pair.Item2);
+                var livestock=teaNpc.Livestock;var fishing=teaNpc.Fishing;
+                foreach(var kind in new[]{LivestockKind.Hen,LivestockKind.Cow}){livestock.Build(kind,farm.Farm,inventory.Bag);livestock.Adopt(kind,farm.Farm,teaNpc.State);livestock.Feed(kind,farm.Farm,inventory.Bag);}
+                Check("TC-1358",livestock.Get(LivestockKind.Hen).Pending==1&&livestock.Get(LivestockKind.Cow).Pending==1&&save.TrySave("farmisland",out _,"user://probe_livestock.json"));
+                fishing.Build(farm.Farm,inventory.Bag,false);fishing.Build(farm.Farm,inventory.Bag,true);fishing.Cast(farm.Farm,inventory.Bag);fishing.Stock(farm.Farm,inventory.Bag);fishing.Feed(farm.Farm,inventory.Bag);
+                Check("TC-1360",fishing.Stocked&&fishing.FeedDay==farm.Farm.Day&&save.TrySave("farmisland",out _,"user://probe_fishing.json"));
+
 
 
 
@@ -140,6 +148,9 @@ public partial class Week08ColdSaveProbe : Node
                 Check("TC-1219",save.TryRead(out var dispatchSave,out _,"user://probe_dispatch.json")&&save.TryRestore(dispatchSave)&&dispatch.Expeditions.Capture()==new ExpeditionProgress(ExpeditionRoute.AncientMine,3,1)&&dispatch.FarmHelper.Capture()==new HelperProgress(true,4,0,0));
                 Check("TC-1257",save.TryRead(out var islandSave,out _,"user://probe_island.json")&&save.TryRestore(islandSave)&&farm.Farm.IrrigationBuilt&&farm.Farm.IslandUnlocked&&farm.Farm.TotalPlotCount==18&&islandSave.Region=="farmisland");
                 Check("TC-1301",save.TryRead(out var orchardSave,out _,"user://probe_orchard.json")&&save.TryRestore(orchardSave)&&dispatch.Orchard.HiveBuilt&&dispatch.Orchard.HoneyCharge==1&&dispatch.Orchard.Stage(0,farm.Farm.Day)==OrchardStage.Blossom);
+                Check("TC-1359",save.TryRead(out var animalSave,out _,"user://probe_livestock.json")&&save.TryRestore(animalSave)&&dispatch.Livestock.Get(LivestockKind.Hen).Pending==1&&dispatch.Livestock.Get(LivestockKind.Cow).Pending==1&&!dispatch.Livestock.Ready(LivestockKind.Cow,farm.Farm.Day));
+                Check("TC-1361",save.TryRead(out var fishSave,out _,"user://probe_fishing.json")&&save.TryRestore(fishSave)&&dispatch.Fishing.Stocked&&dispatch.Fishing.FeedDay==farm.Farm.Day&&!dispatch.Fishing.Ready(farm.Farm.Day));
+
 
 
 

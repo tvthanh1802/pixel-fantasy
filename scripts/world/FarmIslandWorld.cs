@@ -9,7 +9,7 @@ namespace PixelFantasy.World;
 public partial class FarmIslandWorld : World
 {
     public const string Path="res://scenes/world/farm_island.tscn";
-    private OrchardModel _orchard;private NpcModel _npc;private Texture2D[] _treeArt;private Node2D[] _trees;private Node2D _hive;private FarmingModel _farm;private FarmingSession _farming;private FarmHelperModel _helper;private SessionInventory _session;
+    private FishingModel _fishing;private Node2D _dock,_pond;private LivestockModel _livestock;private LivestockHud _livestockHud;private Node2D _coop,_barn;private OrchardModel _orchard;private NpcModel _npc;private Texture2D[] _treeArt;private Node2D[] _trees;private Node2D _hive;private FarmingModel _farm;private FarmingSession _farming;private FarmHelperModel _helper;private SessionInventory _session;
     private GameManager _game;private SceneManager _scenes;private PlayerController _player;private InventoryHud _hud;
     private DayNightCycle _cycle;private WorldAudio _audio;private Node2D _exit,_hut,_chest,_helperSite;
     public static bool IsLand(int x,int y)=>(x>=5&&x<=34&&y>=3&&y<=18)&&!(x<8&&(y<6||y>15))&&!(x>31&&(y<6||y>15))&&!(x>=27&&x<=30&&y>=6&&y<=8);
@@ -26,6 +26,8 @@ public partial class FarmIslandWorld : World
         _game=GetNode<GameManager>("/root/GameManager");_scenes=GetNode<SceneManager>("/root/SceneManager");_session=GetNode<SessionInventory>("/root/SessionInventory");
         _farming=GetNode<FarmingSession>("/root/FarmingSession");_farm=_farming.Farm;_helper=GetNode<NpcSession>("/root/NpcSession").FarmHelper;
         _orchard=GetNode<NpcSession>("/root/NpcSession").Orchard;_npc=GetNode<NpcSession>("/root/NpcSession").State;
+        _fishing=GetNode<NpcSession>("/root/NpcSession").Fishing;_dock=Entities.GetNode<Node2D>("FishingDock");_pond=Entities.GetNode<Node2D>("FishPond");
+        _livestock=GetNode<NpcSession>("/root/NpcSession").Livestock;_coop=Entities.GetNode<Node2D>("ChickenCoop");_barn=Entities.GetNode<Node2D>("CowBarn");
         _trees=new Node2D[OrchardModel.TreeCount];for(int i=0;i<_trees.Length;i++)_trees[i]=Entities.GetNode<Node2D>("OrchardTree"+i);_hive=Entities.GetNode<Node2D>("Beehive");
         _treeArt=new[]{GD.Load<Texture2D>("res://assets/sprites/environment/island/island_sign.png"),GD.Load<Texture2D>("res://assets/sprites/environment/island/sunpear_sapling.png"),GD.Load<Texture2D>("res://assets/sprites/environment/island/sunpear_blossom.png"),GD.Load<Texture2D>("res://assets/sprites/environment/island/sunpear_ripe.png")};
         _player=Entities.GetNode<PlayerController>("Player");_exit=Entities.GetNode<Node2D>("VillageExit");_hut=Entities.GetNode<Node2D>("IslandHut");_chest=Entities.GetNode<Node2D>("StorageChest");_helperSite=Entities.GetNode<Node2D>("IslandHelper");
@@ -33,7 +35,8 @@ public partial class FarmIslandWorld : World
         foreach(Node child in _hud.GetNode<Control>("HUD").GetChildren())
             if(child is Label label&&label.Text.StartsWith("GREENHAVEN"))label.Text=L.T("Willow Isle").ToUpperInvariant()+"  /  "+GetNode<ProfileSession>("/root/ProfileSession").PlayerName;
             else if(child is Label controls&&controls.Text.StartsWith("WASD"))controls.Text=L.T("WASD Move   E Interact   I Bag   F Eat");
-        _farm.Changed+=Refresh;_orchard.Changed+=Refresh;Refresh();
+        _livestockHud=new LivestockHud{Name="LivestockHud"};AddChild(_livestockHud);_livestockHud.Configure(_livestock,_farm,_session.Bag,_npc);_livestockHud.Closed+=()=>_player.InputLocked=false;
+        _farm.Changed+=Refresh;_orchard.Changed+=Refresh;_livestock.Changed+=Refresh;_fishing.Changed+=Refresh;Refresh();
         var save=new SaveHud{Name="SaveHud"};AddChild(save);save.Configure(_player,"farmisland");
         var tools=new AdventureHud{Name="AdventureHud"};AddChild(tools);tools.Configure(this,_player,true);
         _audio=new WorldAudio{Name="WorldAudio"};AddChild(_audio);_audio.Configure(_player,GetNode<NpcSession>("/root/NpcSession").State,true,Vector2.Zero);
@@ -47,14 +50,21 @@ public partial class FarmIslandWorld : World
         for(int i=0;i<_trees.Length;i++){var sprite=_trees[i].GetNode<Sprite2D>("Sprite2D");sprite.Texture=_treeArt[(int)_orchard.Stage(i,_farm.Day)];sprite.Position=new Vector2(0,4-sprite.Texture.GetHeight()/2f);}
         _hive.GetNode<Sprite2D>("Hive").Visible=_orchard.HiveBuilt;_hive.GetNode<Sprite2D>("Sign").Visible=!_orchard.HiveBuilt;
         _hive.GetNode<Sprite2D>("Honey").Visible=_orchard.HoneyReady;
+        _dock.GetNode<Sprite2D>("Sign").Visible=!_fishing.DockBuilt;_dock.GetNode<Sprite2D>("Structure").Visible=_fishing.DockBuilt;
+        _pond.GetNode<Sprite2D>("Sign").Visible=!_fishing.PondBuilt;_pond.GetNode<Sprite2D>("Structure").Visible=_fishing.PondBuilt;_pond.GetNode<Sprite2D>("Fish").Visible=_fishing.Stocked;_pond.GetNode<Sprite2D>("Reward").Visible=_fishing.Ready(_farm.Day);
+        RenderLivestock(_coop,LivestockKind.Hen);RenderLivestock(_barn,LivestockKind.Cow);
     }
-    public override void _ExitTree(){if(_farm!=null)_farm.Changed-=Refresh;if(_orchard!=null)_orchard.Changed-=Refresh;}
+    private void RenderLivestock(Node2D site,LivestockKind kind)
+    {
+        var a=_livestock.Get(kind);site.GetNode<Sprite2D>("Sign").Visible=!a.Built;site.GetNode<Sprite2D>("Shelter").Visible=site.GetNode<Sprite2D>("Trough").Visible=a.Built;site.GetNode<Sprite2D>("Animal").Visible=a.Adopted;site.GetNode<Sprite2D>("Product").Visible=_livestock.Ready(kind,_farm.Day);
+    }
+    public override void _ExitTree(){if(_fishing!=null)_fishing.Changed-=Refresh;if(_livestock!=null)_livestock.Changed-=Refresh;if(_farm!=null)_farm.Changed-=Refresh;if(_orchard!=null)_orchard.Changed-=Refresh;}
     private bool Active=>_player!=null&&!_player.InputLocked&&!_hud.IsOpen&&_game.IsPlaying&&!_scenes.IsTransitioning&&!GetTree().Paused;
     public Node2D Nearest()
     {
         Node2D nearest=null;float best=24*24;
         foreach(Node n in Entities.GetChildren())
-            if(n is Node2D p&&(p==_exit||p==_hut||p==_chest||p==_helperSite||p==_hive||TreeIndex(p)>=0||p is FarmPlot plot&&_farm.IsValid(plot.PlotIndex)))
+            if(n is Node2D p&&(p==_exit||p==_hut||p==_chest||p==_helperSite||p==_hive||p==_coop||p==_barn||p==_dock||p==_pond||TreeIndex(p)>=0||p is FarmPlot plot&&_farm.IsValid(plot.PlotIndex)))
             {float d=p.GlobalPosition.DistanceSquaredTo(_player.GlobalPosition);if(d<best){best=d;nearest=p;}}
         return nearest;
     }
@@ -70,6 +80,9 @@ public partial class FarmIslandWorld : World
             prompt=stage==OrchardStage.Empty?"E  Plant Sunpear (8c + 1 wood)":stage==OrchardStage.Ripe?"E  Harvest 2 Sunpear":stage==OrchardStage.Sapling?"Sunpear sapling - growing":"Sunpear blossoms - bees can visit";
         }
         if(n==_hive)prompt=!_orchard.HiveBuilt?"E  Build hive (3 planks + 1 fitting)":_orchard.HoneyReady?"E  Collect Sunhoney":L.F("Hive nectar: {0}/2 - needs blossoms and dry weather",_orchard.HoneyCharge);
+        if(n==_coop)prompt="E  Chicken coop";else if(n==_barn)prompt="E  Cow barn";
+        if(n==_dock)prompt=!_fishing.DockBuilt?"E  Build dock (2 planks + 1 fitting)":_fishing.LastCastDay==_farm.Day?"Already fished today":"E  Fish (1 Goldenwheat)";
+        if(n==_pond)prompt=!_fishing.PondBuilt?"E  Build fishpond (4 planks + 3 fittings)":!_fishing.Stocked?"E  Stock pond (1 Silverfin)":_fishing.FeedDay==0?"E  Feed fish (1 Goldenwheat)":_fishing.Ready(_farm.Day)?"E  Harvest 2 Silverfin":L.F("Fish ready in {0} day(s)",3-(_farm.Day-_fishing.FeedDay));
         _hud.SetPrompt(prompt);
     }
     public bool TryInteract()
@@ -77,6 +90,12 @@ public partial class FarmIslandWorld : World
         if(!Active)return false;var n=Nearest();
         if(n==_exit)return _scenes.ChangeScene(GreenwoodWorld.VillagePath)==Error.Ok;
         if(!_farm.IslandUnlocked)return false;
+        if(n==_dock||n==_pond)
+        {
+            bool dock=n==_dock;var r=dock?(!_fishing.DockBuilt?_fishing.Build(_farm,_session.Bag,false):_fishing.Cast(_farm,_session.Bag)):!_fishing.PondBuilt?_fishing.Build(_farm,_session.Bag,true):!_fishing.Stocked?_fishing.Stock(_farm,_session.Bag):_fishing.FeedDay==0?_fishing.Feed(_farm,_session.Bag):_fishing.Harvest(_farm,_session.Bag);
+            _hud.Notify(r==CareResult.Success?"Order completed":r==CareResult.BackpackFull?"Backpack is full":r==CareResult.AlreadyDone?"Done today":r==CareResult.NotReady?"Not ready yet":r==CareResult.MissingMaterials?"Need materials":"Unavailable");return r==CareResult.Success;
+        }
+        if(n==_coop||n==_barn){_player.InputLocked=true;_livestockHud.Open(n==_coop?LivestockKind.Hen:LivestockKind.Cow);return true;}
         if(n==_hut){if(_farm.Day==int.MaxValue)return false;_farm.AdvanceDay();_hud.Notify("A new day begins.");return true;}
         if(n==_chest){_hud.Open(true);_player.InputLocked=true;return true;}
         if(n==_helperSite)
@@ -112,6 +131,7 @@ public partial class FarmIslandWorld : World
     public override void _UnhandledInput(InputEvent input)
     {
         if(!_game.IsPlaying||GetTree().Paused||_scenes.IsTransitioning)return;
+        if(_livestockHud.IsOpen){if(input is InputEventKey e&&e.Pressed&&!e.Echo&&e.Keycode==Key.Escape)_livestockHud.Close();GetViewport().SetInputAsHandled();return;}
         if(input.IsActionPressed(InputActions.Inventory)||(_hud.IsOpen&&input is InputEventKey esc&&esc.Pressed&&!esc.Echo&&esc.Keycode==Key.Escape))
         {if(_hud.IsOpen){_hud.Close();_player.InputLocked=false;}else if(!_player.InputLocked){_hud.Open(false);_player.InputLocked=true;}}
         else if(input.IsActionPressed(InputActions.Interact))TryInteract();
