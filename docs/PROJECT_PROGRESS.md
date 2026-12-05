@@ -190,3 +190,6 @@ Connected forest map, one optional Slime encounter, HP, swing/contact cooldown, 
 
 ## Day 043–049 · Aethercraft
 Rune puzzle, six original sprites, restored water at both ends, Elara reward and next-day garden response. [Week 07 review](reviews/WEEK_07_REVIEW.md). Next: Week 08 persistence and playtest.
+
+## Day 050–056 · Vertical Slice & Save/Load
+Title menu, original title art, schema 1 save, validated reload, overwrite and leave confirmation, three checkpoint tests. [Week 08 review](reviews/WEEK_08_REVIEW.md). Full playtest still pending.

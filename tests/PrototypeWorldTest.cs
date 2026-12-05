@@ -61,7 +61,7 @@ public partial class PrototypeWorldTest : Node
         Check("TC-072", LoadObject("bush", new Vector2(16, 16), solid: false));
 
         SceneManager scenes = GetNode<SceneManager>("/root/SceneManager");
-        RequireAccepted(tree.ChangeSceneToFile((string)ProjectSettings.GetSetting("application/run/main_scene")));
+        RequireAccepted(tree.ChangeSceneToFile("res://scenes/main/main.tscn"));
         await WaitForScene(tree, scenes, WorldPath);
         Node world = tree.CurrentScene;
         Node environment = world.GetNode("Environment");
@@ -171,7 +171,7 @@ public partial class PrototypeWorldTest : Node
         Check("TC-089", ReferenceEquals(game, GetNode<GameManager>("/root/GameManager"))
             && ReferenceEquals(scenes, GetNode<SceneManager>("/root/SceneManager")) && game.IsPlaying);
         string version = GameInfo.Version;
-        Check("TC-090", version == "0.7.0-dev");
+        Check("TC-090", version == "0.8.0-dev");
     }
 
     private static bool LoadObject(string name, Vector2 size, bool solid)

@@ -73,6 +73,9 @@ public partial class GreenwoodWorld : World
         AddChild(_puzzle);
         _puzzle.Configure(_quest, GetNode<FarmingSession>("/root/FarmingSession").Farm);
         _puzzle.Closed += () => { _player.InputLocked = false; if (_quest.IsFlowRestored) _hud.Notify("Water flows again! Return to Elara."); };
+        SaveHud saveHud = new() { Name = "SaveHud" };
+        AddChild(saveHud);
+        saveHud.Configure(_player, "greenwood");
     }
 
     public override void _ExitTree()

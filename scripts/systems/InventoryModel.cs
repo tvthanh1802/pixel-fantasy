@@ -17,6 +17,12 @@ public sealed class InventoryModel
         _slots = new ItemStack?[capacity];
     }
 
+    internal void RestoreSlots(ItemStack?[] slots)
+    {
+        Array.Copy(slots, _slots, Capacity);
+        Changed?.Invoke();
+    }
+
     public ItemStack? GetSlot(int index) => ValidIndex(index) ? _slots[index] : null;
 
     public int Count(string itemId)

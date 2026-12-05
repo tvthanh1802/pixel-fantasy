@@ -1,0 +1,21 @@
+namespace PixelFantasy.Systems;
+
+// Versioned save format. Only IDs and primitive gameplay values, never resource paths.
+public sealed record SaveSlot(string Id, int Quantity);
+public sealed class SaveData
+{
+    public required int Schema { get; init; }
+    public required string Region { get; init; }
+    public required int Day { get; init; }
+    public required FarmPlotState[] Plots { get; init; }
+    public required SaveSlot[] Bag { get; init; }
+    public required SaveSlot[] Chest { get; init; }
+    public required string[] Collected { get; init; }
+    public required bool StarterSuppliesClaimed { get; init; }
+    public required int Coins { get; init; }
+    public required FirstFlowStage Quest { get; init; }
+    public required int RestoredDay { get; init; }
+    public required Rune[] Runes { get; init; }
+    public required int Health { get; init; }
+    public required int SlimeHealth { get; init; }
+}

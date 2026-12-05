@@ -54,9 +54,9 @@ public partial class GameManagerTest : Node
             Check("TC-001", manager.CurrentState == GameState.Initializing);
             Check("TC-005", !manager.PauseGame() && manager.CurrentState == GameState.Initializing && changes.Count == 0);
             Check("TC-006", !manager.ResumeGame() && manager.CurrentState == GameState.Initializing && changes.Count == 0);
-            Check("TC-014", ReadVersion() == "0.7.0-dev");
+            Check("TC-014", ReadVersion() == "0.8.0-dev");
 
-            string mainScenePath = (string)ProjectSettings.GetSetting("application/run/main_scene");
+            string mainScenePath = "res://scenes/main/main.tscn";
             if (tree.ChangeSceneToFile(mainScenePath) != Error.Ok)
             {
                 throw new InvalidOperationException("Could not load the configured bootstrap scene.");

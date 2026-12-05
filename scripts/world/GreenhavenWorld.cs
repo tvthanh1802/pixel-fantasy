@@ -72,6 +72,9 @@ public partial class GreenhavenWorld : World
         _farming.Farm.Changed += RefreshGarden;
         RefreshGarden();
         _elaraHud.Closed += () => _player.InputLocked = false;
+        SaveHud saveHud = new() { Name = "SaveHud" };
+        AddChild(saveHud);
+        saveHud.Configure(_player, "greenhaven");
     }
 
     public override void _ExitTree()

@@ -10,6 +10,8 @@ public partial class FarmingSession : Node
     public ItemDefinition Crop { get; private set; }
     public bool StarterSuppliesClaimed { get; private set; }
 
+    internal void RestoreStarterSupplies(bool claimed) => StarterSuppliesClaimed = claimed;
+
     public override void _Ready()
     {
         Seed = GD.Load<ItemDefinition>("res://resources/items/moonroot_seed.tres");

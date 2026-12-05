@@ -1,32 +1,32 @@
 # PixelFantasy
 
-Game nhập vai sinh tồn đời sống fantasy 2D, góc nhìn top-down, đồ họa pixel art. **v0.7.0-dev** là candidate Week 07 Aethercraft. Giải câu đố rune, phục hồi dòng nước, nhận Moonroot và quan sát khu vườn Elara thay đổi. Windows standalone còn chờ nghiệm thu.
+Game nhập vai sinh tồn đời sống fantasy 2D, góc nhìn top-down, đồ họa pixel art. **v0.8.0-dev** là Vertical Slice technical candidate của The First Flow, có menu chính và Save/Load cục bộ. Chưa phải public demo; Windows standalone và playtest còn chờ nghiệm thu.
 
-Prototype hiện có bản đồ cỏ, đường và hồ 40×22 ô, Player di chuyển tám hướng, idle/walk bốn hướng, camera 2× có giới hạn, collision môi trường và nút debug đổi World/TestWorld/Art Playground. GameManager, SceneManager, SessionInventory, FarmingSession NpcSession và CombatSession là sáu Autoload. World sở hữu Player, TileMapLayer và vật thể. Player đọc Input Map và di chuyển bằng physics.
+Prototype hiện có bản đồ cỏ, đường và hồ 40×22 ô, Player di chuyển tám hướng, idle/walk bốn hướng, camera 2× có giới hạn, collision môi trường và nút debug đổi World/TestWorld/Art Playground. GameManager, SceneManager, SessionInventory, FarmingSession, NpcSession, CombatSession và SaveSession là bảy Autoload. World sở hữu Player, TileMapLayer và vật thể. Player đọc Input Map và di chuyển bằng physics.
 
 | Thư mục | Nội dung |
 | --- | --- |
 | `scenes/` | Main, Player, World và vật thể môi trường |
 | `scripts/` | Core, Player, World và UI |
 | `assets/`, `resources/` | Sprite, atlas và TileSet |
-| `tests/`, `docs/` | Mười một bộ test và tài liệu |
+| `tests/`, `docs/` | Mười hai suite và cold-save probe và tài liệu |
 | `builds/` | Đầu ra export cục bộ, được Git ignore |
 
 ## Chạy và kiểm thử
 
-Dùng Godot 4.7.2 .NET, SDK 10.0.401 và target desktop `net8.0`. Chạy `dotnet build`, mở `project.godot` và nhấn F5. Di chuyển với WASD hoặc phím mũi tên. Nhấn **Enter Greenhaven** từ Prototype World để vào map Week 03. WASD/mũi tên để di chuyển, E tương tác, I mở/đóng túi đồ, Esc đóng túi, 1–8 chọn hotbar. Đến rương, E mở rương rồi click vào stack để chuyển giữa túi và rương. Lấy 6 hạt Moonroot từ rương, dùng E trồng và tưới ở mỗi ô đất, E ở cottage để sang ngày, tưới và ngủ lần nữa để thu hoạch. Trạng thái giữ qua đổi scene trong cùng phiên (chưa có lưu file).
+Dùng Godot 4.7.2 .NET, SDK 10.0.401 và target desktop `net8.0`. Chạy `dotnet build`, mở `project.godot` và nhấn F5. Di chuyển với WASD hoặc phím mũi tên. Chọn **New adventure** để bắt đầu Greenhaven hoặc **Continue adventure** để nạp bản lưu. WASD/mũi tên để di chuyển, E tương tác, I mở/đóng túi đồ, Esc đóng túi, 1–8 chọn hotbar. Đến rương, E mở rương rồi click vào stack để chuyển giữa túi và rương. Lấy 6 hạt Moonroot từ rương, dùng E trồng và tưới ở mỗi ô đất, E ở cottage để sang ngày, tưới và ngủ lần nữa để thu hoạch. Nhấn Save ở góc trái dưới để ghi tiến trình. Nhấn lại Overwrite nếu đã có bản lưu. Menu → Leave? để trở về menu.
 
-- Build, import, chạy đủ 292 test và Windows export. [Build & Export Guide](docs/BUILD_AND_EXPORT.md)
+- Build, import, chạy đủ 336 test và Windows export. [Build & Export Guide](docs/BUILD_AND_EXPORT.md)
 - Kiến trúc, quy chuẩn và lịch sử. [TDD](docs/TDD.md) · [Coding Standards](docs/CODING_STANDARDS.md) · [Changelog](docs/CHANGELOG.md)
 - Audit Week 01 và chi tiết từng test. [Weekly Review](docs/reviews/WEEK_01_REVIEW.md) · [Test Report](docs/reviews/WEEK_01_TEST_REPORT.md) · [Tiến độ](docs/PROJECT_PROGRESS.md)
 
 ## Checklist F5
 
-1. Mở World bằng F5. Xác nhận spawn, map và sprite rõ nét.
+1. Mở menu bằng F5, chọn New adventure. Xác nhận spawn, map và sprite rõ nét.
 2. Thử WASD, phím mũi tên, hướng chéo và dừng khi thả phím.
 3. Đi vào gốc cây, đá, nước và map boundary. Đi vòng qua vật cản.
-4. Nhấp Go to Test World và Return to World ít nhất 5 vòng. Xác nhận mỗi lần quay về có một Player ở marker và mỗi manager chỉ có một instance trong Remote.
-5. Thử idle, walk theo bốn hướng, đi chéo, chạm vật cản và đi tới từng mép bản đồ. Mở Art Playground, trở lại World, kiểm tra camera và ánh sáng.
+4. Với scene fixture `scenes/world/world.tscn` riêng, nhấp Go to Test World và Return to World ít nhất 5 vòng. Xác nhận mỗi lần quay về có một Player ở marker và mỗi manager chỉ có một instance trong Remote.
+5. Thử idle, walk theo bốn hướng, đi chéo, chạm vật cản và đi tới từng mép bản đồ. Trong fixture, mở Art Playground, trở lại World, kiểm tra camera và ánh sáng.
 6. Kiểm tra Debugger. Đổi scene và pause/resume cũng được kiểm tra trong các suite tự động.
 
 ## Roadmap
@@ -47,3 +47,5 @@ Week 05: gặp Elara gần máng nước cạn, E trò chuyện, Accept The Firs
 Week 06: nhận The First Flow từ Elara, đến cổng Greenwood phía đông làng, E để vào rừng. WASD di chuyển, Space vung kiếm, E nhặt tài nguyên/kiểm tra công trình/thoát rừng, I mở túi. Có thể tránh Slime. Hết HP tự trở về làng, giữ đồ. [Kế hoạch](docs/WEEK_06_PLAN.md) · [Review](docs/reviews/WEEK_06_REVIEW.md) · [Map preview](docs/art/references/week06_greenwood_map.png).
 
 Week 07: từ Elara, vào Greenwood, E kiểm tra công trình cổ rồi E mở puzzle, click ba rune theo gợi ý, Activate channel. Trở lại Greenhaven để nhận 3 hạt, ngủ ở cottage rồi thăm luống mới. Esc để đóng puzzle. [Kế hoạch Week 07](docs/WEEK_07_PLAN.md) · [Review](docs/reviews/WEEK_07_REVIEW.md).
+
+Week 08: menu mới, lưu dữ liệu đầy đủ qua lần mở game khác. Save tại vùng Greenhaven/Greenwood, Continue đưa về điểm spawn vùng đó. [Kế hoạch](docs/WEEK_08_PLAN.md) · [Review](docs/reviews/WEEK_08_REVIEW.md).

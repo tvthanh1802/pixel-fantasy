@@ -1,0 +1,5 @@
+# Week 08 title background
+
+Original generated pixel art, used in `assets/sprites/ui/title_background.png`. Resampled nearest-neighbor to 320×180, indexed 128-color palette, displayed at 640×360 with nearest filtering. Text and interactive buttons rendered by Godot separately, not baked into image.
+
+Prompt: Original title-screen background art for PixelFantasy Echoes of Aetheria, wide landscape 16:9. Cozy fantasy pixel art, meticulously crisp limited-palette 16-bit pixel clusters, magical woodland village in warm sunrise, distant cottage and plum-green forests, ancient mossy stone arch with small turquoise flowing water channel, little luminous moonroot flowers, soft golden sky, no characters. Composition: visually interesting scenery mainly on right, left half quiet dark leafy forest silhouette and softly shaded clearing with negative space for separately rendered menu text and buttons. No text, no lettering, no UI, no logos. Original game background, nostalgic yet distinct art direction.

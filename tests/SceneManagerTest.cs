@@ -45,7 +45,7 @@ public partial class SceneManagerTest : Node
         GameManager game = GetNode<GameManager>("/root/GameManager");
         Check("TC-016", scenes.GetParent() == tree.Root
             && (string)ProjectSettings.GetSetting("autoload/SceneManager") == "*res://scripts/core/SceneManager.cs");
-        Check("TC-035", ReadVersion() == "0.7.0-dev");
+        Check("TC-035", ReadVersion() == "0.8.0-dev");
 
         List<string> loaded = new();
         List<(string Path, Error Error)> failures = new();
@@ -68,7 +68,7 @@ public partial class SceneManagerTest : Node
         scenes.SceneChangeFailed += RecordFailed;
         try
         {
-            string mainPath = (string)ProjectSettings.GetSetting("application/run/main_scene");
+            string mainPath = "res://scenes/main/main.tscn";
             if (tree.ChangeSceneToFile(mainPath) != Error.Ok)
             {
                 throw new InvalidOperationException("Could not load the configured bootstrap scene.");

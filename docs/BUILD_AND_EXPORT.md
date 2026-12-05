@@ -75,3 +75,12 @@ Run ten suites including `res://tests/week06_greenwood_test.tscn` (34 new cases,
 
 ## Week 07 · 0.7.0-dev
 Run eleven suites including `res://tests/week07_aethercraft_test.tscn` (36 new cases, target 292). Export to `builds/windows/v0.7.0-dev/PixelFantasy.exe`. Manual playtest: follow puzzle clue, activate water, check both source and village, receive seeds once, sleep and revisit garden.
+
+## Week 08 · 0.8.0-dev
+All twelve suites including `res://tests/week08_save_test.tscn` (38 new cases). Additional cold-save probe runs twice in distinct headless processes in an isolated data directory on Linux:
+```sh
+probe=$(mktemp -d)
+XDG_DATA_HOME="$probe" "$godot" --headless --path . res://tests/week08_cold_save_probe.tscn -- --write
+XDG_DATA_HOME="$probe" "$godot" --headless --path . res://tests/week08_cold_save_probe.tscn -- --read
+```
+Six additional checks, target 336 total. Export to `builds/windows/v0.8.0-dev/PixelFantasy.exe`. Save slot `user://first_flow_v1.json`, manual Save, confirm overwrite, Continue at region spawn. Test three checkpoints and close executable between each load. Never overwrite a player's real save in a test. F5 opens title menu; legacy bootstrap fixture remains for prior regression suites.

@@ -1,0 +1,45 @@
+using System;
+using System.Linq;
+using Godot;
+using PixelFantasy.Systems;
+
+namespace PixelFantasy.Tests;
+
+// Run as two distinct processes with isolated XDG_DATA_HOME (see build guide).
+public partial class Week08ColdSaveProbe : Node
+{
+    public override void _Ready()
+    {
+        int fail=0;
+        try
+        {
+            var save=GetNode<SaveSession>("/root/SaveSession");
+            var inventory=GetNode<SessionInventory>("/root/SessionInventory");
+            var farm=GetNode<FarmingSession>("/root/FarmingSession");
+            var npc=GetNode<NpcSession>("/root/NpcSession").State;
+            string[] args=OS.GetCmdlineUserArgs();
+            void Check(string id,bool pass){ GD.Print(id+(pass?": PASS":": FAIL"));if(!pass)fail++; }
+            string a="user://probe_before.json",b="user://probe_restored.json",c="user://probe_next_day.json";
+            if(args.Contains("--write"))
+            {
+                farm.EnsureStarterSupplies(inventory);
+                npc.AcceptFirstFlow();npc.DiscoverChannel();
+                Check("TC-331",save.TrySave("greenhaven",out _,a));
+                for(int i=0;i<3;i++){npc.RotateRune(i);npc.RotateRune(i);}
+                npc.RestoreFlow(farm.Farm.Day);
+                Check("TC-332",save.TrySave("greenwood",out _,b));
+                npc.ClaimFlowReward(inventory.Bag,farm.Seed);farm.Farm.AdvanceDay();
+                Check("TC-333",save.TrySave("greenhaven",out _,c));
+            }
+            else if(args.Contains("--read"))
+            {
+                Check("TC-334",npc.Quest==FirstFlowStage.NotStarted && save.TryRead(out SaveData before,out _,a) && save.TryRestore(before) && npc.Quest==FirstFlowStage.ChannelDiscovered && !npc.IsFlowRestored);
+                Check("TC-335",save.TryRead(out SaveData restored,out _,b) && save.TryRestore(restored) && npc.IsFlowRestored && npc.Quest==FirstFlowStage.FlowRestored && restored.Region=="greenwood" && npc.Puzzle.IsAligned);
+                Check("TC-336",save.TryRead(out SaveData next,out _,c) && save.TryRestore(next) && npc.Quest==FirstFlowStage.RewardClaimed && npc.HasNewGarden(farm.Farm.Day) && inventory.Bag.Count(farm.Seed.Id)==3 && !npc.ClaimFlowReward(inventory.Bag,farm.Seed));
+            }
+            else { GD.PushError("Pass --write or --read."); fail++; }
+        }
+        catch(Exception ex){GD.PushError(ex.ToString());fail++;}
+        GetTree().Quit(fail==0?0:1);
+    }
+}

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.8.0-dev (2026-12-05) · Week 08 Vertical Slice candidate
+
+- Title menu and original pixel art background, direct Greenhaven start and Continue.
+- Versioned local JSON save: slot identities, resources, farm, currency, quest/runes, reward and combat state.
+- Atomic temp-file replacement, validation, explicit overwrite and leave confirmation; new adventure preserves previous file.
+- 44 additional checks TC-293–336 including separate-process checkpoint probe.
+
 ## 0.7.0-dev (2026-12-05) · Week 07 candidate
 
 - Three rune dials, in-place clue, modal input and correct-solution activation.

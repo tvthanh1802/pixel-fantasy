@@ -20,6 +20,15 @@ public sealed class FarmingModel
     public int DayOfSeason => (Day - 1) % DaysPerSeason + 1;
     public string SeasonName => SeasonIndex switch { 0 => "Spring", 1 => "Summer", 2 => "Autumn", _ => "Winter" };
 
+    internal FarmPlotState[] CapturePlots() => (FarmPlotState[])_plots.Clone();
+
+    internal void Restore(int day, FarmPlotState[] plots)
+    {
+        Day = day;
+        Array.Copy(plots, _plots, PlotCount);
+        Changed?.Invoke();
+    }
+
     public FarmPlotState GetPlot(int index) => IsValid(index) ? _plots[index] : default;
     public bool IsValid(int index) => index >= 0 && index < PlotCount;
 

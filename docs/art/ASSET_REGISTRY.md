@@ -30,3 +30,6 @@ Six original Greenwood assets and composite scene preview: [provenance](GREENWOO
 
 ## Week 07
 Six original Aethercraft assets: [provenance](AETHERCRAFT_ASSET_PROVENANCE.md).
+
+## Week 08
+Title screen background [provenance](TITLE_ASSET_PROVENANCE.md).

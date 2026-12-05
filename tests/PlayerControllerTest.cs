@@ -81,7 +81,7 @@ public partial class PlayerControllerTest : Node
         standalone.Free();
 
         SceneManager scenes = GetNode<SceneManager>("/root/SceneManager");
-        string mainPath = (string)ProjectSettings.GetSetting("application/run/main_scene");
+        string mainPath = "res://scenes/main/main.tscn";
         RequireAccepted(tree.ChangeSceneToFile(mainPath));
         await WaitForScene(tree, scenes, WorldPath);
 
@@ -93,7 +93,7 @@ public partial class PlayerControllerTest : Node
         Check("TC-055", CountPlayers(tree.Root) == 1 && player.GetParent().Name == "Entities");
         Check("TC-059", world.IsNodeReady() && player.IsNodeReady() && game.IsPlaying);
         string version = GameInfo.Version;
-        Check("TC-060", version == "0.7.0-dev");
+        Check("TC-060", version == "0.8.0-dev");
 
         bool initiallyDown = player.FacingDirection == Vector2.Down && !player.IsMoving;
         Vector2 up = await Move(tree, player, InputActions.MoveUp);

@@ -1,0 +1,166 @@
+using System;
+using System.IO;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using Godot;
+using PixelFantasy.World;
+
+namespace PixelFantasy.Systems;
+
+public partial class SaveSession : Node
+{
+    public const int Schema = 1;
+    public const string MenuPath = "res://scenes/main/title_menu.tscn";
+    public const string SavePath = "user://first_flow_v1.json";
+    internal string ActivePath { get; set; } = SavePath;
+    private const int MaxBytes = 65536;
+    private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true, UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow };
+    private readonly Dictionary<string, ItemDefinition> _items = new();
+    private readonly HashSet<string> _pickupIds = new()
+    {
+        "greenhaven/wood1","greenhaven/wood2","greenhaven/wood3","greenhaven/wood4",
+        "greenhaven/stone1","greenhaven/stone2","greenhaven/stone3","greenhaven/stone4",
+        "greenwood_forestwood","greenwood_foreststone","greenwood_sourcestone"
+    };
+    private SessionInventory _inventory;
+    private FarmingSession _farming;
+    private NpcModel _npc;
+    private CombatModel _combat;
+
+    public override void _Ready()
+    {
+        _inventory = GetNode<SessionInventory>("/root/SessionInventory");
+        _farming = GetNode<FarmingSession>("/root/FarmingSession");
+        _npc = GetNode<NpcSession>("/root/NpcSession").State;
+        _combat = GetNode<CombatSession>("/root/CombatSession").State;
+        foreach (string id in new[] { "wood", "stone", "moonroot_seed", "moonroot" })
+            _items.Add(id, GD.Load<ItemDefinition>($"res://resources/items/{id}.tres"));
+    }
+
+    public static string RegionPath(string region) => region switch
+    {
+        "greenhaven" => GreenwoodWorld.VillagePath, "greenwood" => GreenwoodWorld.Path, _ => null
+    };
+
+    public SaveData Capture(string region) => new()
+    {
+        Schema=Schema, Region=region, Day=_farming.Farm.Day, Plots=_farming.Farm.CapturePlots(),
+        Bag=CaptureSlots(_inventory.Bag), Chest=CaptureSlots(_inventory.Chest),
+        Collected=_inventory.CaptureCollected().OrderBy(id=>id,StringComparer.Ordinal).ToArray(),
+        StarterSuppliesClaimed=_farming.StarterSuppliesClaimed,
+        Coins=_npc.Coins, Quest=_npc.Quest, RestoredDay=_npc.RestoredDay, Runes=_npc.Puzzle.Capture(),
+        Health=_combat.Health, SlimeHealth=_combat.SlimeHealth
+    };
+
+    private static SaveSlot[] CaptureSlots(InventoryModel inventory)
+    {
+        SaveSlot[] slots=new SaveSlot[inventory.Capacity];
+        for(int i=0;i<slots.Length;i++)
+            if(inventory.GetSlot(i) is ItemStack stack) slots[i]=new SaveSlot(stack.Item.Id,stack.Quantity);
+        return slots;
+    }
+
+    private bool TryResolveSlots(SaveSlot[] values,int capacity,out ItemStack?[] slots)
+    {
+        slots=new ItemStack?[capacity];
+        if(values is null || values.Length!=capacity)return false;
+        for(int i=0;i<values.Length;i++)
+        {
+            SaveSlot value=values[i];
+            if(value is null)continue;
+            if(value.Id is null || !_items.TryGetValue(value.Id,out ItemDefinition item) || value.Quantity<1 || value.Quantity>item.MaxStack)return false;
+            slots[i]=new ItemStack(item,value.Quantity);
+        }
+        return true;
+    }
+
+    private bool Validate(SaveData data,out ItemStack?[] bag,out ItemStack?[] chest)
+    {
+        bag=null; chest=null;
+        if(data is null || data.Schema!=Schema || RegionPath(data.Region) is null || data.Day<1 ||
+            data.Coins<0 || !Enum.IsDefined(data.Quest) || data.Health<1 || data.Health>CombatModel.MaxHealth ||
+            data.SlimeHealth<0 || data.SlimeHealth>CombatModel.SlimeMaxHealth ||
+            data.Plots is null || data.Plots.Length!=FarmingModel.PlotCount ||
+            data.Runes is null || data.Runes.Length!=AetherPuzzle.DialCount ||
+            data.Collected is null || data.Collected.Length>_pickupIds.Count)return false;
+        if(data.Plots.Any(p=>!Enum.IsDefined(p.Stage) || (p.Watered && p.Stage is CropStage.Empty or CropStage.Mature)) ||
+            data.Runes.Any(r=>!Enum.IsDefined(r)) ||
+            data.Collected.Any(id=>id is null || !_pickupIds.Contains(id)) ||
+            data.Collected.Distinct(StringComparer.Ordinal).Count()!=data.Collected.Length)return false;
+        bool restored=data.Quest is FirstFlowStage.FlowRestored or FirstFlowStage.RewardClaimed;
+        if(restored ? data.RestoredDay<1 || data.RestoredDay>data.Day ||
+            !data.Runes.SequenceEqual(new[]{Rune.Leaf,Rune.Water,Rune.Moon}) : data.RestoredDay!=0)return false;
+        if(data.Quest is FirstFlowStage.NotStarted or FirstFlowStage.InvestigateGreenwood &&
+            !data.Runes.SequenceEqual(new[]{Rune.Water,Rune.Moon,Rune.Leaf}))return false;
+        return TryResolveSlots(data.Bag,_inventory.Bag.Capacity,out bag) && TryResolveSlots(data.Chest,_inventory.Chest.Capacity,out chest);
+    }
+
+    public bool TryRestore(SaveData data)
+    {
+        if(!Validate(data,out ItemStack?[] bag,out ItemStack?[] chest))return false;
+        _inventory.RestoreCollected(data.Collected);
+        _inventory.Bag.RestoreSlots(bag);
+        _inventory.Chest.RestoreSlots(chest);
+        _farming.RestoreStarterSupplies(data.StarterSuppliesClaimed);
+        _farming.Farm.Restore(data.Day,data.Plots);
+        _npc.Restore(data.Coins,data.Quest,data.RestoredDay,data.Runes);
+        _combat.Restore(data.Health,data.SlimeHealth);
+        return true;
+    }
+
+    public void NewGame()
+    {
+        TryRestore(new SaveData { Schema=Schema, Region="greenhaven", Day=1, Plots=new FarmPlotState[FarmingModel.PlotCount],
+            Bag=new SaveSlot[_inventory.Bag.Capacity], Chest=new SaveSlot[_inventory.Chest.Capacity], Collected=Array.Empty<string>(),
+            StarterSuppliesClaimed=false, Coins=NpcModel.StarterCoins, Quest=FirstFlowStage.NotStarted, RestoredDay=0,
+            Runes=new[]{Rune.Water,Rune.Moon,Rune.Leaf}, Health=CombatModel.MaxHealth, SlimeHealth=CombatModel.SlimeMaxHealth });
+    }
+
+    public bool TrySave(string region,out string message,string path=SavePath)
+    {
+        SaveData data=Capture(region);
+        if(!Validate(data,out _,out _)){message="Cannot save this state.";return false;}
+        string file=ProjectSettings.GlobalizePath(path), temp=file+".tmp";
+        try
+        {
+            string json=JsonSerializer.Serialize(data,JsonOptions);
+            using(var stream=new FileStream(temp,FileMode.Create,System.IO.FileAccess.Write,FileShare.None))
+            {
+                byte[] bytes=System.Text.Encoding.UTF8.GetBytes(json);
+                stream.Write(bytes);stream.Flush(true);
+            }
+            File.Move(temp,file,true);
+            message="Progress saved.";return true;
+        }
+        catch(Exception ex) when(ex is IOException or UnauthorizedAccessException or ArgumentException)
+        {
+            message="Save failed. Previous save unchanged.";return false;
+        }
+        finally
+        {
+            // A failed write never replaces the previous checkpoint.
+            try { if(File.Exists(temp)) File.Delete(temp); }
+            catch(IOException) { }
+            catch(UnauthorizedAccessException) { }
+        }
+    }
+
+    public bool TryRead(out SaveData data,out string message,string path=SavePath)
+    {
+        data=null;
+        try
+        {
+            string file=ProjectSettings.GlobalizePath(path);
+            if(!File.Exists(file)){message="No saved adventure yet.";return false;}
+            using var stream=new FileStream(file,FileMode.Open,System.IO.FileAccess.Read,FileShare.Read);
+            if(stream.Length>MaxBytes){message="Save file is too large.";return false;}
+            SaveData candidate=JsonSerializer.Deserialize<SaveData>(stream,JsonOptions);
+            if(!Validate(candidate,out _,out _)){message="Save invalid or incompatible.";return false;}
+            data=candidate;message=$"Day {data.Day} / {data.Region}";return true;
+        }
+        catch(Exception ex) when(ex is IOException or UnauthorizedAccessException or JsonException or ArgumentException)
+        {message="Save unreadable. Your file was kept.";return false;}
+    }
+}

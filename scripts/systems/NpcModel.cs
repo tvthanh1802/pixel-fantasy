@@ -24,6 +24,15 @@ public sealed class NpcModel
     public const int RewardSeeds = 3;
     public bool HasNewGarden(int day) => IsFlowRestored && day > RestoredDay;
 
+    internal void Restore(int coins, FirstFlowStage stage, int day, Rune[] runes)
+    {
+        Coins = coins;
+        Quest = stage;
+        RestoredDay = day;
+        Puzzle.Restore(runes);
+        Changed?.Invoke();
+    }
+
     public bool RotateRune(int index)
     {
         if (Quest != FirstFlowStage.ChannelDiscovered || !Puzzle.Rotate(index)) return false;

@@ -10,6 +10,9 @@ public sealed class AetherPuzzle
     public Rune GetRune(int index) => index >= 0 && index < DialCount ? _runes[index] : Rune.Leaf;
     public bool IsAligned => _runes[0] == Rune.Leaf && _runes[1] == Rune.Water && _runes[2] == Rune.Moon;
 
+    internal Rune[] Capture() => (Rune[])_runes.Clone();
+    internal void Restore(Rune[] runes) => System.Array.Copy(runes, _runes, DialCount);
+
     internal bool Rotate(int index)
     {
         if (index < 0 || index >= DialCount) return false;

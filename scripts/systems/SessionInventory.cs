@@ -10,6 +10,14 @@ public partial class SessionInventory : Node
     public InventoryModel Chest { get; } = new(16);
     private readonly HashSet<string> _collected = new();
 
+    internal string[] CaptureCollected() => new List<string>(_collected).ToArray();
+
+    internal void RestoreCollected(string[] ids)
+    {
+        _collected.Clear();
+        foreach (string id in ids) _collected.Add(id);
+    }
+
     public bool IsCollected(string pickupId) => _collected.Contains(pickupId);
 
     public bool TryCollect(string pickupId, ItemDefinition item, int quantity)

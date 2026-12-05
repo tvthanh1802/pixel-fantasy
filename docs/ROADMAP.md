@@ -42,3 +42,6 @@ Day 036–042: forest map, original assets, one Slime encounter (combat or avoid
 
 ## Week 07 — Aethercraft
 Day 043–049: align three runes, restore the ancient channel, return to changed garden, claim reward, sleep and observe new seedlings. [Week 07 plan](WEEK_07_PLAN.md). Week 08: disk persistence, end-to-end playtest and vertical slice acceptance.
+
+## Week 08 — Vertical Slice & Save/Load
+Day 050–056: [plan](WEEK_08_PLAN.md), save validation, title menu, three checkpoints, review and export. The First Flow is a technical candidate; actual playtest and Windows standalone acceptance remain open. Next phase should prioritize player feedback, art consistency, onboarding and fixing defects before expanding the public demo.

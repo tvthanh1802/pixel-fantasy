@@ -16,6 +16,13 @@ public sealed class CombatModel
     public bool IsDefeated => SlimeHealth == 0;
     public bool NeedsRetreat => Health == 0;
 
+    internal void Restore(int health, int slimeHealth)
+    {
+        Health = health;
+        SlimeHealth = slimeHealth;
+        AttackCooldown = HitCooldown = 0;
+    }
+
     public void Tick(double delta)
     {
         if (!double.IsFinite(delta) || delta <= 0) return;
