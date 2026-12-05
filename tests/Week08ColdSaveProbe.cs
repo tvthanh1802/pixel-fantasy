@@ -48,6 +48,8 @@ public partial class Week08ColdSaveProbe : Node
                 inventory.Bag.TryAdd(GD.Load<ItemDefinition>("res://resources/items/stone.tres"),NpcModel.UpgradeStone);
                 inventory.Bag.TryAdd(farm.Seed,1);
                 Check("TC-729",npc.TryUpgradeLand(farm.Farm,inventory.Bag)==LandUpgradeResult.Success&&farm.Farm.TryPlant(11,inventory.Bag,farm.Seed));
+                var sun=GD.Load<ItemDefinition>("res://resources/items/sunberry_seed.tres");inventory.Bag.TryAdd(sun,2);
+                Check("TC-770",farm.Farm.TryPlant(10,inventory.Bag,sun)&&farm.Farm.GetPlot(10).Watered);
                 Check("TC-508",save.TrySave("greenwood",out _));
             }
             else if(args.Contains("--read"))
@@ -66,6 +68,7 @@ public partial class Week08ColdSaveProbe : Node
                 Check("TC-624",save.PreviewSlot(2).Data.Bag.Any(x=>x?.Id==CraftingModel.WandId)&&!save.PreviewSlot(1).Data.Bag.Any(x=>x?.Id==CraftingModel.WandId));
                 Check("TC-366",profile.PlayerName=="Alden Jr"&&profile.Outfit=="azure"&&profile.Completed==(GuideFlags.Chest|GuideFlags.Elara)&&profile.GuideHidden);
                 Check("TC-673",save.PreviewSlot(1).Data.Gathered.Length==0&&save.PreviewSlot(2).Data.Gathered.Single().Day==6&&save.TryRestore(save.PreviewSlot(2).Data)&&inventory.Gathering.Remaining("greenwood/slate",6)==3);
+                Check("TC-771",farm.Farm.GetPlot(10).Kind==CropKind.Sunberry&&farm.Farm.GetPlot(10).Watered&&inventory.Bag.Count("sunberry_seed")==1);
                 Check("TC-730",save.PreviewSlot(1).Data.Tier==LandTier.Homestead&&save.PreviewSlot(1).Data.Plots.Length==6&&save.PreviewSlot(2).Data.Tier==LandTier.Cottage&&farm.Farm.ActivePlotCount==12&&farm.Farm.GetPlot(11)==new FarmPlotState(CropStage.Sprout,true));
             }
             else { GD.PushError("Pass --write or --read."); fail++; }

@@ -114,3 +114,6 @@ Run all prior suites plus `res://tests/week17_gathering_test.tscn` (52 checks) a
 
 ## Week 18 · 0.18.0-dev
 Run all prior suites plus `res://tests/week18_land_test.tscn` (50 checks) and two extra independent process checks. Target 735. Export `builds/windows/v0.18.0-dev/PixelFantasy.exe`. Manual acceptance: land board, cancellation and exact charge, unlocked plots and new sprite; check rain/wand and save/reload on Windows.
+
+## Week 19 · 0.19.0-dev
+Run all prior suites plus `res://tests/week19_crop_test.tscn` (39 checks) and two added cold-save probes. Target 776 PASS. Export `builds/windows/v0.19.0-dev/PixelFantasy.exe`. Manual: check both shop pages/languages, selected seeds, crop render and season change, harvest and restart.

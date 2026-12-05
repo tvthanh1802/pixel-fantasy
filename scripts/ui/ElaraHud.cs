@@ -18,6 +18,9 @@ public partial class ElaraHud : CanvasLayer
     private Button _trade;
     private Button _back;
     private Button[] _offers;
+    private Button[] _cropOffers;
+    private Button _shopPageButton;
+    private bool _varieties;
     private NpcModel _model;
     private InventoryModel _bag;
     private ItemDefinition _seed;
@@ -61,7 +64,7 @@ public partial class ElaraHud : CanvasLayer
         MakeLabel(_panel, "Title", new Vector2(138, 12), new Vector2(300, 25), 19).Text = "ELARA  /  Seed Keeper";
         _dialogue = MakeLabel(_panel, "Dialogue", new Vector2(138, 42), new Vector2(404, 118), 15);
         _dialogue.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        _balance = MakeLabel(_panel, "Balance", new Vector2(14, 154), new Vector2(530, 22), 14);
+        _balance = MakeLabel(_panel, "Balance", new Vector2(14, 162), new Vector2(530, 22), 14);
         _feedback = MakeLabel(_panel, "Feedback", new Vector2(14, 253), new Vector2(530, 24), 13);
         _feedback.AddThemeColorOverride("font_color", new Color("f7dc93"));
         _accept = MakeButton("Accept", "Accept The First Flow", 14, 186, 220, () => AcceptQuest());
@@ -74,6 +77,13 @@ public partial class ElaraHud : CanvasLayer
             MakeButton("SellStone", "Sell stone: 2c", 424, 186, 124, () => Trade(() => _model.Sell(_bag, "stone"))),
             MakeButton("SellPlank", "Sell plank: 5c", 14, 220, 190, () => Trade(() => _model.Sell(_bag, "wooden_plank"))),
             MakeButton("SellFitting", "Sell fitting: 5c", 210, 220, 210, () => Trade(() => _model.Sell(_bag, "stone_fitting"))) };
+        _cropOffers = new[] {
+            MakeButton("BuySunberry", "Buy Sunberry: 4c", 14, 186, 260, () => TradeVariety(() => BuyVariety(CropKind.Sunberry))),
+            MakeButton("SellSunberry", "Sell Sunberry: 10c", 282, 186, 266, () => TradeVariety(() => _model.Sell(_bag, "sunberry"))),
+            MakeButton("BuyFrostbloom", "Buy Frostbloom: 5c", 14, 220, 260, () => TradeVariety(() => BuyVariety(CropKind.Frostbloom))),
+            MakeButton("SellFrostbloom", "Sell Frostbloom: 14c", 282, 220, 266, () => TradeVariety(() => _model.Sell(_bag, "frostbloom")))
+        };
+        _shopPageButton = MakeButton("ShopPage", "New crops (2/2)", 14, 128, 230, () => { if (IsShopping) { _varieties = !_varieties; Refresh(); } });
         // In shop, Escape or Back returns to dialogue; separate bottom button avoids overlap.
         MakeButton("ShopBack", "Back", 448, 12, 99, ShowDialogue).Hide();
         _model.Changed += Refresh;
@@ -147,6 +157,7 @@ public partial class ElaraHud : CanvasLayer
     {
         if (!IsOpen) return;
         _shopping = true;
+        _varieties = false;
         _feedback.Text = L.T("Trade one item at a time.");
         Refresh();
     }
@@ -158,9 +169,17 @@ public partial class ElaraHud : CanvasLayer
         Refresh();
     }
 
-    private void Trade(Func<TradeResult> action)
+    private TradeResult BuyVariety(CropKind kind) => _model.BuySeed(_bag,
+        GD.Load<ItemDefinition>($"res://resources/items/{CropCatalog.Get(kind).SeedId}.tres"));
+
+    private void TradeVariety(Func<TradeResult> action)
     {
-        if (!IsShopping) return;
+        if (_varieties) Trade(action, true);
+    }
+
+    private void Trade(Func<TradeResult> action, bool variety = false)
+    {
+        if (!IsShopping || _varieties != variety) return;
         _feedback.Text = L.T(action() switch {
             TradeResult.Success => "Trade complete!",
             TradeResult.InsufficientCoins => "Not enough coins.",
@@ -183,7 +202,7 @@ public partial class ElaraHud : CanvasLayer
         });
         _balance.Text = L.F("Coins: {0}    |    Seeds: {1}    Moonroot: {2}",_model.Coins,_bag.Count("moonroot_seed"),_bag.Count("moonroot"));
         _dialogue.Text = L.T(_shopping
-            ? "I buy your harvest, raw resources and crafted components. What would you like?"
+            ? (_varieties ? "Sunberry: spring/summer, 3 watered days. Frostbloom: autumn/winter, 4 watered days." : "I buy your harvest, raw resources and crafted components. What would you like?")
             : _model.Quest == FirstFlowStage.NotStarted
             ? "Welcome, traveller! My research garden is drying out. The old channel runs from Greenwood. Could you find out why the water stopped?"
             : _model.Quest == FirstFlowStage.ChannelDiscovered
@@ -197,7 +216,12 @@ public partial class ElaraHud : CanvasLayer
         _accept.Text = L.T(_model.Quest == FirstFlowStage.FlowRestored ? "Claim 3 Moonroot seeds" : "Accept The First Flow");
         _trade.Visible = !_shopping;
         _back.Visible = !_shopping;
-        foreach (Button offer in _offers) offer.Visible = _shopping;
+        foreach (Button offer in _offers) offer.Visible = _shopping && !_varieties;
+        foreach (Button offer in _cropOffers) offer.Visible = _shopping && _varieties;
+        _shopPageButton.Visible = _shopping;
+        _shopPageButton.Text = L.T(_varieties ? "General goods (1/2)" : "New crops (2/2)");
+        string[] newLabels = {"Buy Sunberry: 4c","Sell Sunberry: 10c","Buy Frostbloom: 5c","Sell Frostbloom: 14c"};
+        for (int i=0;i<_cropOffers.Length;i++) _cropOffers[i].Text=L.T(newLabels[i]);
         _panel.GetNode<Button>("ShopBack").Visible = _shopping;
         _panel.GetNode<Label>("Title").Text = L.T(_shopping ? "ELARA  /  Trade" : "ELARA  /  Seed Keeper");
     }

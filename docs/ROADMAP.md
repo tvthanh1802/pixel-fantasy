@@ -75,3 +75,6 @@ Day 113–119: renewable resource sites in both regions, day-based stamps, origi
 
 ## Week 18 — Homestead Upgrade
 Day 120–126: tier 2 purchase, 12 plot capacity, house swap, bilingual land board and map, transactional materials/currency, save migration, QA/export. [Plan](WEEK_18_PLAN.md). Next Week 19: crop variety prototype (new growth cycles and seeds, Elara trade expansion and seasonal suitability) before further land tiers. Manual player acceptance still open.
+
+## Week 19 — Crop Variety
+Day 127–133: crop catalog, two seasonal species, ten sprites, selection, shop page, migration, review and export. [Plan](WEEK_19_PLAN.md). Next Week 20: optional crop recipe/cooking prototype and produce-use loop, pending playtest and GDD fit.

@@ -154,9 +154,20 @@ public partial class GreenhavenWorld : World
         _elara.Face(Vector2.Down);
     }
 
+    private ItemDefinition SelectedSeed => CropCatalog.BySeed(_hud.SelectedItem?.Id) is not null ? _hud.SelectedItem : _farming.Seed;
+
     private string PlotPrompt(FarmPlot plot)
     {
         FarmPlotState state = _farming.Farm.GetPlot(plot.PlotIndex);
+        if (state.Stage == CropStage.Empty && CropCatalog.BySeed(SelectedSeed.Id) is CropSpec selection && selection.Kind != CropKind.Moonroot)
+            return selection.Suitable(_farming.Farm.SeasonIndex) ? L.F("E  Plant {0}", L.T(selection.Name)) : L.T("Wrong season for this seed");
+        if (state.Stage != CropStage.Empty && state.Kind != CropKind.Moonroot)
+        {
+            CropSpec spec = CropCatalog.Get(state.Kind);
+            if (state.Stage == CropStage.Mature) return L.F("E  Harvest {0}", L.T(spec.Name));
+            if (!spec.Suitable(_farming.Farm.SeasonIndex)) return L.T("Dormant until a suitable season");
+            if (!state.Watered) return L.F("E  Water {0}", L.T(spec.Name));
+        }
         return state.Stage switch
         {
             CropStage.Empty => "E  Plant Moonroot (seed from chest)",
@@ -291,13 +302,19 @@ public partial class GreenhavenWorld : World
             string feedback;
             if (state.Stage == CropStage.Empty)
             {
-                success = _farming.Farm.TryPlant(plot.PlotIndex, _session.Bag, _farming.Seed);
-                feedback = success ? (_farming.Farm.Weather==WeatherKind.Rainy ? "Moonroot planted; rain waters it." : "Moonroot planted") : "Take seeds from the storage chest first";
+                ItemDefinition seed = SelectedSeed;
+                CropSpec spec = CropCatalog.BySeed(seed.Id).Value;
+                success = _farming.Farm.TryPlant(plot.PlotIndex, _session.Bag, seed);
+                feedback = success ? (_farming.Farm.Weather==WeatherKind.Rainy ? L.F("Planted: {0}; rain waters it.",L.T(spec.Name)) : L.F("Planted: {0}", L.T(spec.Name))) :
+                    !spec.Suitable(_farming.Farm.SeasonIndex) ? "Wrong season for this seed" : "Take seeds from the storage chest first";
             }
             else if (state.Stage == CropStage.Mature)
             {
-                success = _farming.Farm.TryHarvest(plot.PlotIndex, _session.Bag, _farming.Crop, _farming.Seed);
-                feedback = success ? "+1 Moonroot  +1 Seed" : "Backpack is full";
+                CropSpec spec = CropCatalog.Get(state.Kind);
+                var crop = GD.Load<ItemDefinition>($"res://resources/items/{spec.Id}.tres");
+                var seed = GD.Load<ItemDefinition>($"res://resources/items/{spec.SeedId}.tres");
+                success = _farming.Farm.TryHarvest(plot.PlotIndex, _session.Bag, crop, seed);
+                feedback = success ? L.F("+1 {0}  +1 seed", L.T(spec.Name)) : "Backpack is full";
             }
             else
             {
@@ -310,7 +327,7 @@ public partial class GreenhavenWorld : World
                 else
                 {
                     success = _farming.Farm.TryWater(plot.PlotIndex);
-                    feedback = success ? "Moonroot watered" : "Already watered today";
+                    feedback = success ? L.F("Watered: {0}", L.T(CropCatalog.Get(state.Kind).Name)) : "Already watered today";
                 }
             }
             if(success && state.Stage==CropStage.Empty)_profile.Observe(GuideFlags.Plant);

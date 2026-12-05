@@ -31,6 +31,7 @@ public partial class InventoryHud : CanvasLayer
 
     public bool IsOpen { get; private set; }
     public bool ChestOpen { get; private set; }
+    public ItemDefinition SelectedItem => _session.Bag.GetSlot(_selectedIndex)?.Item;
 
     public void Configure(SessionInventory session)
     {

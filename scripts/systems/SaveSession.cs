@@ -74,7 +74,7 @@ public partial class SaveSession : Node
         _farming = GetNode<FarmingSession>("/root/FarmingSession");
         _npc = GetNode<NpcSession>("/root/NpcSession").State;
         _combat = GetNode<CombatSession>("/root/CombatSession").State;
-        foreach (string id in new[] { "wood", "stone", "moonroot_seed", "moonroot", "wooden_plank", "stone_fitting", "watering_wand", GatheringModel.AxeId, GatheringModel.PickaxeId })
+        foreach (string id in new[] { "wood", "stone", "moonroot_seed", "moonroot", "sunberry", "sunberry_seed", "frostbloom", "frostbloom_seed", "wooden_plank", "stone_fitting", "watering_wand", GatheringModel.AxeId, GatheringModel.PickaxeId })
             _items.Add(id, GD.Load<ItemDefinition>($"res://resources/items/{id}.tres"));
     }
 
@@ -128,7 +128,7 @@ public partial class SaveSession : Node
             !GatheringModel.Validate(data.Gathered,data.Day) || data.Collected is null || data.Collected.Length>_pickupIds.Count)return false;
         if(data.Schema==Schema && (data.MinuteOfDay is not double minute || !FarmingModel.ValidMinute(minute)))return false;
         if(data.Schema>=2 && (!ProfileSession.ValidName(data.PlayerName) || !ProfileSession.ValidOutfit(data.Outfit) || !ProfileSession.ValidFlags(data.GuideCompleted)))return false;
-        if(data.Plots.Any(p=>!Enum.IsDefined(p.Stage) || (p.Watered && p.Stage is CropStage.Empty or CropStage.Mature)) ||
+        if(data.Plots.Any(p=>!CropCatalog.Valid(p) || (data.Schema<3 && p.Kind!=CropKind.Moonroot)) ||
             data.Runes.Any(r=>!Enum.IsDefined(r)) ||
             data.Collected.Any(id=>id is null || !_pickupIds.Contains(id)) ||
             data.Collected.Distinct(StringComparer.Ordinal).Count()!=data.Collected.Length)return false;

@@ -63,3 +63,6 @@ Six original generated sprites (deadwood/slate available and depleted, axe and p
 
 ## Week 18 — Homestead
 Original tier-2 cottage and land board sprites. [Provenance and paths](WEEK_18_HOMESTEAD_PROVENANCE.md).
+
+## Week 19 crop varieties
+Ten generated sprites: Sunberry/Frostbloom three growth stages plus seed and harvest icons. [Provenance](WEEK_19_CROPS_PROVENANCE.md).

@@ -107,13 +107,13 @@ public sealed class NpcModel
 
     public TradeResult BuySeed(InventoryModel bag, ItemDefinition item)
     {
-        if (bag is null || item?.Id != "moonroot_seed") return TradeResult.Unavailable;
-        if (Coins < SeedPrice) return TradeResult.InsufficientCoins;
+        if (bag is null || CropCatalog.BySeed(item?.Id) is not CropSpec spec) return TradeResult.Unavailable;
+        if (Coins < spec.SeedPrice) return TradeResult.InsufficientCoins;
         if (!bag.CanAdd(item, 1)) return TradeResult.BackpackFull;
-        Coins -= SeedPrice;
+        Coins -= spec.SeedPrice;
         if (!bag.TryAdd(item, 1))
         {
-            Coins += SeedPrice;
+            Coins += spec.SeedPrice;
             return TradeResult.BackpackFull;
         }
         Changed?.Invoke();
@@ -122,7 +122,7 @@ public sealed class NpcModel
 
     public TradeResult Sell(InventoryModel bag, string id)
     {
-        int price = id switch { "moonroot" => CropPrice, "wood" => WoodPrice, "stone" => StonePrice, "wooden_plank" or "stone_fitting" => ProcessedPrice, _ => 0 };
+        int price = id switch { "moonroot" => CropPrice, "sunberry" => CropCatalog.Get(CropKind.Sunberry).SellPrice, "frostbloom" => CropCatalog.Get(CropKind.Frostbloom).SellPrice, "wood" => WoodPrice, "stone" => StonePrice, "wooden_plank" or "stone_fitting" => ProcessedPrice, _ => 0 };
         if (bag is null || price == 0 || Coins > int.MaxValue - price) return TradeResult.Unavailable;
         if (bag.Count(id) < 1) return TradeResult.MissingItem;
         Coins += price;

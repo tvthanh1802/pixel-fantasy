@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.19.0-dev (2026-12-06) · Week 19 Crop Variety
+- Sunberry (spring/summer, 3 days) and Frostbloom (autumn/winter, 4 days), 10 original sprites.
+- Seed selection via hotbar/bag, bilingual Elara shop second page, crop-specific interaction and harvest.
+- Wrong-season planting rejected; dormant crops preserved. Backward-compatible plot species/progress and save validation.
+- 41 additional automated checks.
+
 ## 0.18.0-dev (2026-12-06) · Week 18 Homestead Upgrade
 - Optional tier 2 land purchase, 30 coins + 12 wood + 8 stone.
 - 12 plots and upgraded cottage art, bilingual land board and confirmation.

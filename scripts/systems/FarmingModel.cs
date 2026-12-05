@@ -8,7 +8,7 @@ public enum LandTier { Homestead = 1, Cottage = 2 }
 
 public enum CropStage { Empty, Sprout, Young, Mature }
 
-public readonly record struct FarmPlotState(CropStage Stage, bool Watered);
+public readonly record struct FarmPlotState(CropStage Stage, bool Watered, CropKind Kind = CropKind.Moonroot, int Growth = 0);
 
 public sealed class FarmingModel
 {
@@ -84,8 +84,10 @@ public sealed class FarmingModel
     public bool TryPlant(int index, InventoryModel bag, ItemDefinition seed)
     {
         if (!IsValid(index) || seed is null || bag is null || _plots[index].Stage != CropStage.Empty ||
-            !bag.TryRemove(seed.Id, 1)) return false;
-        _plots[index] = new FarmPlotState(CropStage.Sprout, Weather == WeatherKind.Rainy);
+            CropCatalog.BySeed(seed.Id) is not CropSpec spec || !spec.Suitable(SeasonIndex) ||
+            bag.Count(seed.Id) == 0) return false;
+        _plots[index] = new FarmPlotState(CropStage.Sprout, Weather == WeatherKind.Rainy, spec.Kind);
+        if (!bag.TryRemove(seed.Id, 1)) { _plots[index] = default; return false; }
         Changed?.Invoke();
         return true;
     }
@@ -119,9 +121,16 @@ public sealed class FarmingModel
 
     public bool TryHarvest(int index, InventoryModel bag, ItemDefinition crop, ItemDefinition seed)
     {
-        if (!IsValid(index) || bag is null || _plots[index].Stage != CropStage.Mature ||
-            !bag.TryAddBatch(new ItemStack(crop, 1), new ItemStack(seed, 1))) return false;
+        if (!IsValid(index) || bag is null || _plots[index].Stage != CropStage.Mature) return false;
+        CropSpec spec = CropCatalog.Get(_plots[index].Kind);
+        if (crop?.Id != spec.Id || seed?.Id != spec.SeedId) return false;
+        FarmPlotState previous = _plots[index];
         _plots[index] = default;
+        if (!bag.TryAddBatch(new ItemStack(crop, 1), new ItemStack(seed, 1)))
+        {
+            _plots[index] = previous;
+            return false;
+        }
         Changed?.Invoke();
         return true;
     }
@@ -139,14 +148,25 @@ public sealed class FarmingModel
     private void AdvanceDayCore(double minute)
     {
         if (Day == int.MaxValue) return;
+        int growthSeason = SeasonIndex;
         Day++;
         _minute = minute;
         for (int i = 0; i < ActivePlotCount; i++)
         {
             FarmPlotState plot = _plots[i];
-            CropStage next = plot.Watered && plot.Stage is CropStage.Sprout or CropStage.Young
-                ? (CropStage)((int)plot.Stage + 1) : plot.Stage;
-            _plots[i] = new FarmPlotState(next, false);
+            if (plot.Watered && plot.Stage is CropStage.Sprout or CropStage.Young &&
+                CropCatalog.Get(plot.Kind).Suitable(growthSeason))
+            {
+                if (plot.Kind == CropKind.Moonroot)
+                    plot = plot with { Stage = (CropStage)((int)plot.Stage + 1) };
+                else
+                {
+                    int growth = plot.Growth + 1;
+                    plot = plot with { Growth = growth,
+                        Stage = growth >= CropCatalog.Get(plot.Kind).Days ? CropStage.Mature : CropStage.Young };
+                }
+            }
+            _plots[i] = plot with { Watered = false };
         }
         HydrateRain();
         Changed?.Invoke();

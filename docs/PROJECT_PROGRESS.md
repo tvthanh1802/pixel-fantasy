@@ -261,3 +261,9 @@ Title menu, original title art, schema 1 save, validated reload, overwrite and l
 - Original house upgrade and land-board artwork; bilingual management panel and journal marker.
 - Backward-compatible tier field and extended validated crop snapshot, per-slot isolation.
 - [Plan](WEEK_18_PLAN.md) · [Review](reviews/WEEK_18_REVIEW.md).
+
+## Week 19 — Crop variety
+- Sunberry and Frostbloom, distinct seasonal windows, three/four-day growth and ten original art assets.
+- Select seeds from hotbar or bag; Elara's second trading page; bilingual prompts.
+- Optional plot species/progress and item IDs are validated on save/load; legacy Moonroot retains behavior.
+- [Plan](WEEK_19_PLAN.md) · [Review](reviews/WEEK_19_REVIEW.md).
