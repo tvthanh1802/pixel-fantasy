@@ -46,4 +46,17 @@ Sau khi chạy năm suite trên, chạy thêm:
 & $godot --headless --path . res://tests/week02_visual_test.tscn --quit-after 7000
 ```
 
-Kiểm tra **131 PASS** (110 hồi quy và 21 mới). Preset phiên bản hiện tại là 0.2.0.0; export vào `builds/windows/v0.2.0-dev/PixelFantasy.exe`. Các lệnh v0.1.0 ở trên là hồ sơ lịch sử của Week 01, không phải đường dẫn build mới. Export Windows x64 Week 02 đã thành công sau khi cài templates đúng phiên bản; ZIP 189 file đã kiểm tra toàn vẹn. Standalone chưa chạy trên Windows. Xem [Review Week 02](reviews/WEEK_02_REVIEW.md).
+Kiểm tra **131 PASS** (110 hồi quy và 21 mới). Preset lịch sử Week 02 là 0.2.0.0; export vào `builds/windows/v0.2.0-dev/PixelFantasy.exe`. Các lệnh v0.1.0 ở trên là hồ sơ lịch sử của Week 01, không phải đường dẫn build mới. Export Windows x64 Week 02 đã thành công sau khi cài templates đúng phiên bản; ZIP 189 file đã kiểm tra toàn vẹn. Standalone chưa chạy trên Windows. Xem [Review Week 02](reviews/WEEK_02_REVIEW.md).
+
+
+## Week 03 candidate · 0.3.0-dev
+
+Chạy đủ sáu suite trước và thêm:
+
+```powershell
+& $godot --headless --path . res://tests/week03_living_world_test.tscn --quit-after 7000
+dotnet build -c ExportRelease -p:GodotTargetPlatform=windows --force
+& $godot --headless --path . --export-release "Windows Desktop" "builds/windows/v0.3.0-dev/PixelFantasy.exe"
+```
+
+Mục tiêu 158 test, xác nhận mỗi suite có đủ ID. F5 → Enter Greenhaven; kiểm tra E, I, Esc, 1–8, nhặt đủ gỗ/đá, chuyển stack sang rương và lấy lại, quay về Prototype rồi trở lại để xác nhận trạng thái. Xem report Week 03 cho kết quả thực tế.

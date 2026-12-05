@@ -13,3 +13,18 @@ Dự án solo, 32 tuần. Week 01 đạt 110 test ở checkpoint Day 007. Window
 | Day 014 | Visual review và build mục tiêu v0.2.0-dev |
 
 Từ Week 03, ưu tiên hệ thống theo đóng góp cho [The First Flow](design/VERTICAL_SLICE.md). Milestone Playable Vertical Slice cần một vòng chơi liền mạch và playtest. Public Demo mục tiêu 29/07/2027. Lịch chi tiết các tuần sau còn chờ xác nhận.
+
+
+## Week 03 — Living World Foundation
+
+| Day | Nội dung |
+|---|---|
+| 015 | Greenhaven map và asset môi trường thật |
+| 016 | Tương tác gần nhất, E mở rương |
+| 017 | Nhặt gỗ/đá, full bag và chống lặp pickup |
+| 018 | Item Resources, inventory model, stacking, transfer |
+| 019 | Inventory UI, 8 hotbar, icon original |
+| 020 | Tích hợp feedback, giữ trạng thái khi đổi scene |
+| 021 | Review, regression và build candidate v0.3.0-dev |
+
+Week 04–08 dự kiến: Homestead & Farming → NPC → Greenwood → Aethercraft → The First Flow. Xem [kế hoạch](WEEK_03_PLAN.md).

@@ -3,10 +3,10 @@
 | Mục | Giá trị |
 | --- | --- |
 | Project | PixelFantasy |
-| Phiên bản | v0.2.0-dev |
-| Giai đoạn | Visual Foundation |
-| Tuần | Week 02 |
-| Buổi | Day 014 candidate |
+| Phiên bản | v0.3.0-dev |
+| Giai đoạn | Living World Foundation |
+| Tuần | Week 03 |
+| Buổi | Day 021 candidate |
 | Cập nhật | 2026-12-05 |
 
 ## Day 007 · Weekly Review & Windows Build
@@ -168,3 +168,12 @@ Day 004 — Scene Management. Xác định quyền sở hữu yêu cầu đổi 
 - Day 014: xem [Review Week 02](reviews/WEEK_02_REVIEW.md) để biết kết quả kiểm thử và các mục chờ nghiệm thu.
 
 Demo vẫn theo The First Flow. Không thêm farming, NPC hoặc combat ngoài phạm vi tuần. ISSUE-002: canon/GDD hiện đã có bản v4.1/v1.2, tài liệu gốc Day 001 vẫn thiếu. ISSUE-001 không tái hiện Linux; ISSUE-004 đã gỡ blocker export bằng cách cài template .NET 4.7.2, Windows export exit 0. F5 và chạy standalone Windows vẫn chờ nghiệm thu.
+
+
+## Day 015–021 · Living World candidate
+
+- Day 015: Greenhaven có map riêng 40×22, sprite môi trường và atlas tự tạo.
+- Day 016–017: E tương tác, pickup gỗ/đá theo khoảng cách, ID bền qua đổi scene.
+- Day 018–019: ItemDefinition Resources, slot model, stack, chuyển đồ; UI túi/rương và hotbar với icon original.
+- Day 020: tích hợp trạng thái phiên, phản hồi nhặt/transfer, khóa movement khi panel mở.
+- Day 021: xem [Review Week 03](reviews/WEEK_03_REVIEW.md). Chưa nghiệm thu F5/standalone Windows; tiếp theo Week 04 Homestead & Moonroot.

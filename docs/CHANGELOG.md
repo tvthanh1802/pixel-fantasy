@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0-dev (2026-12-05) · Week 03 candidate
+
+- Greenhaven map 40×22 tile: 880 ô nền, 62 ô nước có collision, 28 props và 8 pickup nodes.
+- 12 sprite môi trường và 16 tile atlas từ gói AI original; thêm bốn asset UI inventory.
+- E tương tác vật gần nhất; nhặt gỗ/đá, lưu backpack và chest qua đổi scene; không lặp ID pickup.
+- Backpack/rương 16 slot, stack tối đa 99, transfer giữa hai kho; hotbar 8 slot, I/Esc.
+- Giữ World cũ làm fixture và liên kết Enter Greenhaven; 27 test mới.
+
 ## 0.2.0-dev (2026-12-05) · Week 02 candidate
 
 - Lưu tham chiếu concept Greenhaven, Greenwood và Wanderer A; nhân vật runtime vẫn là prototype.

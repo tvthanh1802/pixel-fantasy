@@ -1,12 +1,12 @@
 # Week 03 — Living World Foundation (Day 015–021)
 
-Base main: `6e5d6af`, v0.2.0-dev technical candidate, 131/131 tests per Week 02 report. F5 visual and actual Windows standalone acceptance remain pending. Preserve 16px tiles, 32px player frames, 640×360 viewport, 2× camera, Nearest. No HD-2D migration and no gameplay edits in this asset delivery.
+Base main: `6e5d6af`, v0.2.0-dev technical candidate, 131/131 tests per Week 02 report. F5 visual and actual Windows standalone acceptance remain pending. Preserve 16px tiles, 32px player frames, 640×360 viewport, 2× camera, Nearest. No HD-2D migration. Week 03 implementation is isolated in Greenhaven; original World is retained as a regression fixture.
 
 **Goal:** Walk through Greenhaven, interact with objects, pick up wood/stone, store them, and observe feedback. The First Flow remains the scope: restore the old water channel and return to observe Elara's garden changing. This week only builds foundations for that loop.
 
 | Day | Work | Acceptance |
 |---|---|---|
-| 015 | Review artifact sprites and terrain in preview scene; replace prototype visuals only after approval | Clear silhouettes, anchored feet, no blurry textures, no collision regression, F5 on Windows |
+| 015 | Integrate Greenhaven 40×22 playable map in a separate scene; retain prototype for regression | Clear silhouettes, anchored feet, no blurry textures, no collision regression, F5 on Windows |
 | 016 | Context-sensitive interaction with nearest eligible object; chest prototype | Interact action, no double trigger, pause respects GameManager; no interaction out of range |
 | 017 | Wood and stone pickup nodes; consume pickup only after inventory accepts it | Pickup once, no duplication, full bag does not destroy item |
 | 018 | Item definitions via Resource, Inventory model as authoritative owner, stacking | Add/remove/stack/full limits tested; no negative quantities |
@@ -26,9 +26,14 @@ Base main: `6e5d6af`, v0.2.0-dev technical candidate, 131/131 tests per Week 02 
 - `assets/sprites/environment/greenhaven/`: 12 original AI-assisted environmental PNGs, RGBA, with cleaned alpha and foot anchors listed in `docs/art/greenhaven_assets.json`.
 - `assets/tilesets/greenhaven/greenhaven_terrain.png`: 64×64 atlas, 4×4 tiles, each 16×16. Row 0 grass, row 1 dirt, row 2 water, row 3 soil/damp soil/cobblestone/ancient stone. Terrain transitions and seamlessness still need visual review.
 - `resources/tilesets/greenhaven_terrain.tres`: draft TileSet, water cells collision layer 1.
-- `scenes/world/greenhaven_asset_preview.tscn`: standalone art review scene, open in Godot and run F6; no new gameplay, no modification to bootstrap or existing maps.
+- `scenes/world/greenhaven_asset_preview.tscn`: standalone art review scene, open in Godot and run F6; art-only preview; playable version is scenes/world/greenhaven.tscn.
 - `docs/art/references/greenhaven_preview.png`: contact sheet only.
 - Art source: generated specifically for PixelFantasy using image generation; cropped and resized nearest-neighbor; visual candidate, not approved production art. No reuse of other game assets.
 
 ## Gate
-Retain existing Wanderer and existing gameplay scene, do not change main startup, existing collision, camera or TDD architecture until review. Do not report technical or visual acceptance unless actually tested. Balance numbers are playtest hypotheses. No land expansion, boss, complex combat, automation or full open world yet.
+Retain existing Wanderer, main startup, old World collision and camera behavior; add Enter Greenhaven button to reach the new map. Do not report technical or visual acceptance unless actually tested. Balance numbers are playtest hypotheses. No land expansion, boss, complex combat, automation or full open world yet.
+
+
+## Triển khai
+
+Week 03 đã hiện thực toàn bộ Day 015–020 trên nhánh feature/week-03-greenhaven-assets. Day 021 kiểm thử tự động, export và review ghi trong [WEEK_03_REVIEW.md](reviews/WEEK_03_REVIEW.md). Manual F5/Windows và mỹ thuật vẫn là gate riêng.

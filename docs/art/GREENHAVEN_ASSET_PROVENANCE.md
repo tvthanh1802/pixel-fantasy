@@ -12,3 +12,7 @@ Create ONE original cohesive pixel-art game asset atlas for PixelFantasy: Echoes
 
 Generate ONE original game texture atlas image for PixelFantasy Echoes of Aetheria, exactly a square 4 columns x 4 rows array of 16 equal square tiles, each tile fills its full cell, no gutters, no lines, no text, no symbols, no borders. Each cell is an enlarged true low-resolution 16x16 pixel texture designed for top-down orthographic cozy fantasy RPG ground. Make every cell a repeatable flat ground surface, no perspective or raised objects. Row 1: four similar muted moss-green meadow grass variations (very sparse tiny tufts and flecks), uniform matching base color. Row 2: four warm muted ochre dirt path ground variations, same base tone. Row 3: four muted teal blue water tiles variants with subtle short pixel ripple clusters, no bank. Row 4: tilled dark brown soil, watered dark brown soil, cobblestone village path, mossy ancient stone floor. Cohesive subdued nature palette and pixel clusters, avoid high-frequency details. 16x16 logical pixels per tile with crisp nearest-neighbor upscale. Full edge-to-edge grid, no padding, no gradients, no perspective, no photorealism. No existing game assets.
 
+
+## Week 03 inventory UI generation
+
+Original PixelFantasy game UI asset sheet: four isolated square icon sprites in a horizontal row, normal rustic wooden slot, golden highlighted slot, wood logs and gray stones; authentic crisp low-resolution pixel art, transparent background, no lettering. Generated with built-in image generation, split into four PNGs.

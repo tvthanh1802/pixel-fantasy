@@ -1,0 +1,206 @@
+using Godot;
+using PixelFantasy.Systems;
+
+namespace PixelFantasy.UI;
+
+public partial class InventoryHud : CanvasLayer
+{
+    private sealed class Slot
+    {
+        public TextureButton Button;
+        public TextureRect Icon;
+        public Label Count;
+    }
+
+    private SessionInventory _session;
+    private Control _root;
+    private Panel _panel;
+    private Control _chestArea;
+    private Label _prompt;
+    private Label _feedback;
+    private Label _detail;
+    private Texture2D _normal;
+    private Texture2D _selected;
+    private Slot[] _hotbar;
+    private Slot[] _bag;
+    private Slot[] _chest;
+    private int _selectedIndex;
+    private double _feedbackTime;
+
+    public bool IsOpen { get; private set; }
+    public bool ChestOpen { get; private set; }
+
+    public void Configure(SessionInventory session)
+    {
+        _session = session;
+        _normal = GD.Load<Texture2D>("res://assets/sprites/ui/inventory/slot.png");
+        _selected = GD.Load<Texture2D>("res://assets/sprites/ui/inventory/slot_selected.png");
+        Layer = 4;
+        _root = new Control { Name = "HUD", MouseFilter = Control.MouseFilterEnum.Ignore, TextureFilter = CanvasItem.TextureFilterEnum.Nearest };
+        AddChild(_root);
+        _root.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+
+        MakeLabel(_root, "GREENHAVEN  /  THE FIRST FLOW", new Vector2(14, 8), new Vector2(420, 24), 15);
+        MakeLabel(_root, "WASD  Move   E  Interact   I  Bag   1-8  Select", new Vector2(14, 29), new Vector2(610, 24), 13);
+        _prompt = MakeLabel(_root, "", new Vector2(40, 285), new Vector2(560, 24), 14, true);
+        _feedback = MakeLabel(_root, "", new Vector2(40, 260), new Vector2(560, 24), 14, true);
+        _feedback.AddThemeColorOverride("font_color", new Color(0.95f, 0.83f, 0.45f));
+        _hotbar = new Slot[8];
+        for (int i = 0; i < _hotbar.Length; i++)
+        {
+            int index = i;
+            _hotbar[i] = MakeSlot(_root, new Vector2(160 + i * 40, 316), () => Select(index));
+            _hotbar[i].Button.Name = "HotbarSlot" + i;
+            MakeLabel(_root, (i + 1).ToString(), new Vector2(162 + i * 40, 306), new Vector2(15, 15), 10);
+        }
+        _panel = new Panel { Name = "InventoryPanel", Position = new Vector2(56, 65), Size = new Vector2(528, 192), Visible = false };
+        StyleBoxFlat bg = new()
+        {
+            BgColor = new Color(0.11f, 0.16f, 0.13f, 0.97f),
+            BorderColor = new Color(0.62f, 0.43f, 0.23f),
+            BorderWidthLeft = 2, BorderWidthRight = 2, BorderWidthTop = 2, BorderWidthBottom = 2
+        };
+        _panel.AddThemeStyleboxOverride("panel", bg);
+        _root.AddChild(_panel);
+        MakeLabel(_panel, "Backpack", new Vector2(20, 7), new Vector2(480, 25), 16);
+        _bag = MakeGrid(_panel, 20, 35, false);
+        _chestArea = new Control { Name = "Chest", Position = new Vector2(260, 0), Size = new Vector2(250, 192) };
+        _panel.AddChild(_chestArea);
+        MakeLabel(_chestArea, "Storage chest", new Vector2(14, 7), new Vector2(230, 25), 16);
+        _chest = MakeGrid(_chestArea, 14, 35, true);
+        _detail = MakeLabel(_panel, "", new Vector2(20, 165), new Vector2(492, 24), 12);
+        _session.Bag.Changed += Refresh;
+        _session.Chest.Changed += Refresh;
+        Refresh();
+    }
+
+    public override void _ExitTree()
+    {
+        if (_session is null) return;
+        _session.Bag.Changed -= Refresh;
+        _session.Chest.Changed -= Refresh;
+    }
+
+    public override void _Process(double delta)
+    {
+        if (_feedbackTime <= 0) return;
+        _feedbackTime -= delta;
+        if (_feedbackTime <= 0) _feedback.Text = "";
+    }
+
+    public void SetPrompt(string text) => _prompt.Text = IsOpen ? "" : text;
+
+    public void Notify(string text)
+    {
+        _feedback.Text = text;
+        _feedbackTime = 2.5;
+    }
+
+    public void Open(bool chest)
+    {
+        IsOpen = true;
+        ChestOpen = chest;
+        _panel.Show();
+        _chestArea.Visible = chest;
+        _prompt.Text = "";
+        Refresh();
+    }
+
+    public void Close()
+    {
+        IsOpen = false;
+        ChestOpen = false;
+        _panel.Hide();
+        Refresh();
+    }
+
+    public void Select(int index)
+    {
+        if (index < 0 || index >= _session.Bag.Capacity) return;
+        _selectedIndex = index;
+        Refresh();
+    }
+
+    private Slot[] MakeGrid(Control parent, int x, int y, bool chest)
+    {
+        Slot[] slots = new Slot[16];
+        for (int i = 0; i < slots.Length; i++)
+        {
+            int index = i;
+            slots[i] = MakeSlot(parent, new Vector2(x + i % 4 * 38, y + i / 4 * 32),
+                () => OnSlotPressed(index, chest));
+            slots[i].Button.Name = (chest ? "ChestSlot" : "BagSlot") + i;
+        }
+        return slots;
+    }
+
+    private void OnSlotPressed(int index, bool chest)
+    {
+        if (!IsOpen) return;
+        if (!ChestOpen) { Select(index); return; }
+        InventoryModel source = chest ? _session.Chest : _session.Bag;
+        InventoryModel destination = chest ? _session.Bag : _session.Chest;
+        if (source.GetSlot(index) is not ItemStack stack) return;
+        Notify(source.TryTransferTo(index, destination, stack.Quantity)
+            ? (chest ? "Taken: " : "Stored: ") + stack.Item.DisplayName + " x" + stack.Quantity
+            : "Destination is full");
+    }
+
+    private Slot MakeSlot(Control parent, Vector2 position, System.Action pressed)
+    {
+        TextureButton button = new()
+        {
+            Position = position, Size = new Vector2(32, 32), TextureNormal = _normal,
+            TextureHover = _selected, TexturePressed = _selected, IgnoreTextureSize = true,
+            StretchMode = TextureButton.StretchModeEnum.Scale, FocusMode = Control.FocusModeEnum.None
+        };
+        parent.AddChild(button);
+        button.Pressed += pressed;
+        TextureRect icon = new()
+        {
+            Position = new Vector2(5, 3), Size = new Vector2(22, 22),
+            MouseFilter = Control.MouseFilterEnum.Ignore, ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+            StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered
+        };
+        button.AddChild(icon);
+        Label count = MakeLabel(button, "", new Vector2(1, 14), new Vector2(29, 18), 11);
+        count.HorizontalAlignment = HorizontalAlignment.Right;
+        return new Slot { Button = button, Icon = icon, Count = count };
+    }
+
+    private void Refresh()
+    {
+        for (int i = 0; i < _hotbar.Length; i++) Render(_hotbar[i], _session.Bag.GetSlot(i), i == _selectedIndex);
+        for (int i = 0; i < _bag.Length; i++)
+        {
+            Render(_bag[i], _session.Bag.GetSlot(i), i == _selectedIndex);
+            Render(_chest[i], _session.Chest.GetSlot(i), false);
+        }
+        ItemStack? selection = _session.Bag.GetSlot(_selectedIndex);
+        _detail.Text = ChestOpen ? "Click a stack to transfer it. I / Esc: close."
+            : (selection is ItemStack stack ? stack.Item.DisplayName + " x" + stack.Quantity : "Empty slot") + "   |   I / Esc: close";
+    }
+
+    private void Render(Slot slot, ItemStack? stack, bool selected)
+    {
+        slot.Button.TextureNormal = selected ? _selected : _normal;
+        slot.Icon.Texture = stack?.Item.Icon;
+        slot.Count.Text = stack?.Quantity.ToString() ?? "";
+        slot.Button.TooltipText = stack?.Item.DisplayName ?? "Empty";
+    }
+
+    private static Label MakeLabel(Control parent, string text, Vector2 position, Vector2 size, int fontSize, bool centered = false)
+    {
+        Label label = new()
+        {
+            Text = text, Position = position, Size = size,
+            MouseFilter = Control.MouseFilterEnum.Ignore,
+            HorizontalAlignment = centered ? HorizontalAlignment.Center : HorizontalAlignment.Left
+        };
+        label.AddThemeFontSizeOverride("font_size", fontSize);
+        label.AddThemeColorOverride("font_outline_color", new Color(0.06f, 0.10f, 0.07f));
+        label.AddThemeConstantOverride("outline_size", 3);
+        parent.AddChild(label);
+        return label;
+    }
+}

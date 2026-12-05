@@ -11,3 +11,9 @@
 Không copy tài sản hoặc mã từ game/mod bên thứ ba. Công cụ tạo ảnh mới hết lượt trong phiên này; dùng asset sẵn có, không coi ảnh concept là sprite sản xuất. Bản thiết kế Wanderer A chỉ là lựa chọn thử nghiệm.
 
 Atlas hàng 0–3: idle down/left/right/up; 4–7: walk cùng thứ tự. Mỗi hàng 4 frame 32×32, chuẩn RGBA, pivot (16,30). Frame đi thứ 2 và 4 là passing pose có chủ ý; hai frame stride khác nhau.
+
+
+## Week 03 additions
+
+- Greenhaven environment: 12 original AI-generation sprites and a 16-tile atlas approved for integration as visual candidates (not final). Source and prompts: GREENHAVEN_ASSET_PROVENANCE.md.
+- `assets/sprites/ui/inventory/`: four new AI-generated pixel-art sprites (normal slot, selected slot, wood icon, stone icon). Source sheet cropped, alpha thresholded and scaled by nearest-neighbor. All four RGBA; slots 32×32, icons 24×24. For PixelFantasy only, original generation.

@@ -23,6 +23,7 @@ public partial class PlayerController : CharacterBody2D
 
     public Vector2 MoveDirection { get; private set; }
     public Vector2 FacingDirection { get; private set; } = Vector2.Down;
+    public bool InputLocked { get; set; }
     public bool IsMoving => !MoveDirection.IsZeroApprox();
 
     public override void _Ready()
@@ -32,7 +33,7 @@ public partial class PlayerController : CharacterBody2D
 
     public override void _PhysicsProcess(double delta)
     {
-        MoveDirection = Input.GetVector(
+        MoveDirection = InputLocked ? Vector2.Zero : Input.GetVector(
             InputActions.MoveLeft, InputActions.MoveRight,
             InputActions.MoveUp, InputActions.MoveDown);
 

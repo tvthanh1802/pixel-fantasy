@@ -1,0 +1,101 @@
+using System;
+
+namespace PixelFantasy.Systems;
+
+public readonly record struct ItemStack(ItemDefinition Item, int Quantity);
+
+// Single authority for slot contents; every failed operation leaves both inventories unchanged.
+public sealed class InventoryModel
+{
+    private readonly ItemStack?[] _slots;
+    public event Action Changed;
+    public int Capacity => _slots.Length;
+
+    public InventoryModel(int capacity)
+    {
+        if (capacity <= 0) throw new ArgumentOutOfRangeException(nameof(capacity));
+        _slots = new ItemStack?[capacity];
+    }
+
+    public ItemStack? GetSlot(int index) => ValidIndex(index) ? _slots[index] : null;
+
+    public int Count(string itemId)
+    {
+        int total = 0;
+        foreach (ItemStack? slot in _slots)
+            if (slot is ItemStack stack && stack.Item.Id == itemId) total += stack.Quantity;
+        return total;
+    }
+
+    public bool CanAdd(ItemDefinition item, int quantity)
+    {
+        if (item is null || string.IsNullOrWhiteSpace(item.Id) || item.MaxStack < 1 || quantity <= 0) return false;
+        long available = 0;
+        foreach (ItemStack? slot in _slots)
+        {
+            if (slot is null) available += item.MaxStack;
+            else if (slot.Value.Item.Id == item.Id)
+            {
+                if (slot.Value.Item.MaxStack != item.MaxStack) return false;
+                available += item.MaxStack - slot.Value.Quantity;
+            }
+        }
+        return available >= quantity;
+    }
+
+    public bool TryAdd(ItemDefinition item, int quantity)
+    {
+        if (!CanAdd(item, quantity)) return false;
+        AddUnchecked(item, quantity);
+        Changed?.Invoke();
+        return true;
+    }
+
+    public bool TryRemoveAt(int index, int quantity)
+    {
+        if (!ValidIndex(index) || _slots[index] is not ItemStack stack ||
+            quantity <= 0 || quantity > stack.Quantity) return false;
+        RemoveUnchecked(index, stack, quantity);
+        Changed?.Invoke();
+        return true;
+    }
+
+    public bool TryTransferTo(int index, InventoryModel destination, int quantity)
+    {
+        if (destination is null || ReferenceEquals(this, destination) || !ValidIndex(index) ||
+            _slots[index] is not ItemStack stack || quantity <= 0 || quantity > stack.Quantity ||
+            !destination.CanAdd(stack.Item, quantity)) return false;
+        // Finish both mutations before publishing any event.
+        destination.AddUnchecked(stack.Item, quantity);
+        RemoveUnchecked(index, stack, quantity);
+        Changed?.Invoke();
+        destination.Changed?.Invoke();
+        return true;
+    }
+
+    private bool ValidIndex(int index) => index >= 0 && index < Capacity;
+
+    private void AddUnchecked(ItemDefinition item, int quantity)
+    {
+        for (int i = 0; i < Capacity && quantity > 0; i++)
+        {
+            if (_slots[i] is not ItemStack stack || stack.Item.Id != item.Id) continue;
+            int added = Math.Min(quantity, item.MaxStack - stack.Quantity);
+            _slots[i] = new ItemStack(stack.Item, stack.Quantity + added);
+            quantity -= added;
+        }
+        for (int i = 0; i < Capacity && quantity > 0; i++)
+        {
+            if (_slots[i] is not null) continue;
+            int added = Math.Min(quantity, item.MaxStack);
+            _slots[i] = new ItemStack(item, added);
+            quantity -= added;
+        }
+    }
+
+    private void RemoveUnchecked(int index, ItemStack stack, int quantity)
+    {
+        int remaining = stack.Quantity - quantity;
+        _slots[index] = remaining == 0 ? null : new ItemStack(stack.Item, remaining);
+    }
+}

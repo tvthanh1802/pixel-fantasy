@@ -159,3 +159,12 @@ Windows preset giữ Main, Player, World, TestWorld, môi trường, TileSet và
 Camera2D nằm dưới Player, mặc định tắt ở scene Player độc lập. World khởi tạo Player rồi đặt limit từ CameraBounds, bật camera, MakeCurrent và ForceUpdateScroll. Zoom 2× trên viewport 640×360, không smoothing để giữ hình sắc nét. Bounds World là (0,0)-(640,352), vùng nhìn 320×180. Khi đổi scene, camera mất cùng Player. Debug UI là CanvasLayer nên không cuộn theo camera. Art Playground kế thừa test map, CanvasModulate và hai điểm sáng chỉ dùng để so sánh mood, không thay đổi collision/logic. Chưa phải Greenhaven production.
 
 Xem thêm [Art Direction](art/ART_DIRECTION.md), [Asset Registry](art/ASSET_REGISTRY.md), [Review Week 02](reviews/WEEK_02_REVIEW.md).
+
+
+## Week 03 — Living World
+
+- `SessionInventory` là Autoload sở hữu Backpack 16 slot, Storage Chest 16 slot, và tập pickup ID đã nhận. Không lưu xuống disk; khi đổi scene, state vẫn tồn tại trong phiên.
+- `ItemDefinition` là Resource dữ liệu ID, tên, icon, kích thước stack (99 là giả thuyết cân bằng). `InventoryModel` lưu slot, kiểm tra sức chứa trước thay đổi, phát Changed sau khi cập nhật. Transfer thay đổi nguyên tử hai phía, thất bại không mất item.
+- `GreenhavenWorld` kế thừa World để reuse lifecycle Player/camera. Chọn vật thể gần nhất trong bán kính 24 px; xử lý E khi Playing, I/Esc mở/đóng inventory. Vật phẩm đầy túi không mất. Pickup đã thu không xuất hiện lại khi đổi scene.
+- `InventoryHud` subscribe Changed trong phiên scene và unsubscribe khi ExitTree; hotbar 8 slot đầu, panel backpack/rương. UI gọi API của model, không trực tiếp sửa slot. Khi mở panel, PlayerController khóa movement; đóng panel trả input.
+- Prototype World giữ nguyên cấu trúc để test hồi quy; thêm lối vào Greenhaven. Mở rộng nội dung trong scene Greenhaven riêng. Save/load qua restart, tool harvesting, farming và combat ngoài Week 03.
