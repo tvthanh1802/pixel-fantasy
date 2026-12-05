@@ -34,6 +34,7 @@ public partial class GreenhavenWorld : World
     private ProfileSession _profile;
     private WorldAudio _audio;
     private DayNightCycle _cycle;
+    private WeatherPresentation _weather;
 
     public override void _Ready()
     {
@@ -88,6 +89,7 @@ public partial class GreenhavenWorld : World
         AdventureHud tools=new(){Name="AdventureHud"};AddChild(tools);tools.Configure(this,_player,false);
         _audio=new WorldAudio{Name="WorldAudio"};AddChild(_audio);_audio.Configure(_player,_quest,false,((Node2D)_trough.GetParent()).GlobalPosition);
         _cycle=new DayNightCycle{Name="DayNightCycle"};AddChild(_cycle);_cycle.Configure(_player,_hud,false);
+        _weather=new WeatherPresentation{Name="WeatherPresentation"};AddChild(_weather);_weather.Configure(this,_hud,false);
         RefreshSchedule();
         var chime=new Sprite2D{Name="WindChime",Texture=GD.Load<Texture2D>("res://assets/sprites/environment/greenhaven/wind_chime.png"),Position=new Vector2(23,-40),ZIndex=1};_cottage.AddChild(chime);
     }
@@ -136,7 +138,7 @@ public partial class GreenhavenWorld : World
         {
             CropStage.Empty => "E  Plant Moonroot (seed from chest)",
             CropStage.Mature => "E  Harvest Moonroot",
-            _ => state.Watered ? "Watered - rest at the cottage" : "E  Water Moonroot"
+            _ => state.Watered ? (_farming.Farm.Weather==WeatherKind.Rainy ? "Watered by rain - rest at the cottage" : "Watered - rest at the cottage") : "E  Water Moonroot"
         };
     }
 
@@ -237,7 +239,7 @@ public partial class GreenhavenWorld : World
             if (state.Stage == CropStage.Empty)
             {
                 success = _farming.Farm.TryPlant(plot.PlotIndex, _session.Bag, _farming.Seed);
-                feedback = success ? "Moonroot planted" : "Take seeds from the storage chest first";
+                feedback = success ? (_farming.Farm.Weather==WeatherKind.Rainy ? "Moonroot planted; rain waters it." : "Moonroot planted") : "Take seeds from the storage chest first";
             }
             else if (state.Stage == CropStage.Mature)
             {

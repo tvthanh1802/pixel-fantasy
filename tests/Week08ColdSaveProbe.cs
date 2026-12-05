@@ -37,7 +37,7 @@ public partial class Week08ColdSaveProbe : Node
                 save.ActivePath="user://probe_slots.json";save.SelectSlot(1);farm.Farm.AdvanceTime(320);
                 Check("TC-507",save.TrySave("greenhaven",out _));
                 save.NewGame();profile.Restore("Linh","ember",GuideFlags.None,false);save.SelectSlot(2);
-                farm.Farm.AdvanceTime(700);Check("TC-508",save.TrySave("greenwood",out _));
+                farm.Farm.Restore(6,new FarmPlotState[6]);farm.Farm.AdvanceTime(700);Check("TC-508",save.TrySave("greenwood",out _));
             }
             else if(args.Contains("--read"))
             {
@@ -51,6 +51,7 @@ public partial class Week08ColdSaveProbe : Node
                 Check("TC-509",save.ActiveSlot==1&&save.PreviewSlot(1).Data.PlayerName=="Alden Jr");
                 Check("TC-510",save.PreviewSlot(2).Data.PlayerName=="Linh"&&save.PreviewSlot(3).State==AdventureSlotState.Empty);
                 Check("TC-548",save.PreviewSlot(1).Data.MinuteOfDay==720&&save.PreviewSlot(2).Data.MinuteOfDay==1147.5);
+                Check("TC-585",WeatherCalendar.ForDay(save.PreviewSlot(1).Data.Day)==WeatherKind.Sunny&&WeatherCalendar.ForDay(save.PreviewSlot(2).Data.Day)==WeatherKind.Rainy);
                 Check("TC-366",profile.PlayerName=="Alden Jr"&&profile.Outfit=="azure"&&profile.Completed==(GuideFlags.Chest|GuideFlags.Elara)&&profile.GuideHidden);
             }
             else { GD.PushError("Pass --write or --read."); fail++; }

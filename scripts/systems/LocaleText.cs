@@ -210,6 +210,14 @@ public static class LocaleText
         ["Elara: tending the research garden"]="Elara: chăm vườn nghiên cứu",
         ["Elara: sorting seeds by the beds"]="Elara: phân loại hạt bên luống",
         ["Elara: resting near the lantern"]="Elara: nghỉ cạnh đèn lồng",
+        ["Sunny"]="Nắng",
+        ["Cloudy"]="Nhiều mây",
+        ["Rainy"]="Mưa",
+        ["Tomorrow: {0}"]="Ngày mai: {0}",
+        ["Moonroot planted; rain waters it."]="Đã gieo Nguyệt Căn; mưa tưới cây.",
+        ["Watered by rain - rest at the cottage"]="Mưa đã tưới cây - nghỉ tại nhà",
+        ["Rain waters Moonroot today. Rest at the cottage or explore."]="Mưa tưới Nguyệt Căn hôm nay. Nghỉ tại nhà hoặc đi khám phá.",
+        ["Rain waters the garden."]="Mưa tưới vườn.",
         ["Calendar limit reached."]="Đã đến giới hạn lịch.",
     };
 }

@@ -20,6 +20,8 @@ public sealed class FarmingModel
     public double MinuteOfDay => _minute;
     public string ClockText => FormatTime(_minute);
     public Daypart Part => PartAt(_minute);
+    public WeatherKind Weather => WeatherCalendar.ForDay(Day);
+    public WeatherKind? TomorrowWeather => WeatherCalendar.Tomorrow(Day);
     public event Action ClockChanged;
 
     public static string FormatTime(double minute) => $"{(int)minute / 60:00}:{(int)minute % 60:00}";
@@ -57,6 +59,7 @@ public sealed class FarmingModel
         Day = day;
         _minute = minute;
         Array.Copy(plots, _plots, PlotCount);
+        HydrateRain();
         Changed?.Invoke();
         ClockChanged?.Invoke();
     }
@@ -68,7 +71,7 @@ public sealed class FarmingModel
     {
         if (!IsValid(index) || seed is null || bag is null || _plots[index].Stage != CropStage.Empty ||
             !bag.TryRemove(seed.Id, 1)) return false;
-        _plots[index] = new FarmPlotState(CropStage.Sprout, false);
+        _plots[index] = new FarmPlotState(CropStage.Sprout, Weather == WeatherKind.Rainy);
         Changed?.Invoke();
         return true;
     }
@@ -92,6 +95,14 @@ public sealed class FarmingModel
         return true;
     }
 
+    private void HydrateRain()
+    {
+        if (Weather != WeatherKind.Rainy) return;
+        for (int i = 0; i < PlotCount; i++)
+            if (_plots[i].Stage is CropStage.Sprout or CropStage.Young)
+                _plots[i] = _plots[i] with { Watered = true };
+    }
+
     public void AdvanceDay() => AdvanceDayCore(MorningMinute);
 
     private void AdvanceDayCore(double minute)
@@ -106,6 +117,7 @@ public sealed class FarmingModel
                 ? (CropStage)((int)plot.Stage + 1) : plot.Stage;
             _plots[i] = new FarmPlotState(next, false);
         }
+        HydrateRain();
         Changed?.Invoke();
         ClockChanged?.Invoke();
     }

@@ -8,6 +8,7 @@ namespace PixelFantasy.UI;
 public partial class GuideHud : CanvasLayer
 {
     private ProfileSession _profile;
+    private FarmingModel _farm;
     private PlayerController _player;
     private Control _root;
     private Label _hint;
@@ -19,6 +20,8 @@ public partial class GuideHud : CanvasLayer
     {
         _player=player;
         _profile=GetNode<ProfileSession>("/root/ProfileSession");
+        _farm=GetNode<FarmingSession>("/root/FarmingSession").Farm;
+        _farm.Changed+=Refresh;
         Layer=5;
         _root=new Control{Name="Root",MouseFilter=Control.MouseFilterEnum.Ignore};AddChild(_root);
         _root.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
@@ -36,7 +39,8 @@ public partial class GuideHud : CanvasLayer
     {
         if(_profile is null)return;
         _chime.Stop();
-        _profile.Changed-=Refresh;_profile.Milestone-=PlayCue;
+        _profile.Changed-=Refresh;
+        _farm.Changed-=Refresh;_profile.Milestone-=PlayCue;
     }
     private void PlayCue()
     {
@@ -45,7 +49,9 @@ public partial class GuideHud : CanvasLayer
     private void Refresh()
     {
         _back.Visible=_hint.Visible=!_profile.GuideHidden;
-        _hint.Text=L.F("GUIDE  /  {0}",L.T(_profile.Hint));
+        string hint=_profile.Hint;
+        if(_farm.Weather==WeatherKind.Rainy && hint=="E: Water the planted Moonroot.")hint="Rain waters Moonroot today. Rest at the cottage or explore.";
+        _hint.Text=L.F("GUIDE  /  {0}",L.T(hint));
         _toggle.Text=L.T(_profile.GuideHidden?"Show guide":"Hide guide");
     }
 }

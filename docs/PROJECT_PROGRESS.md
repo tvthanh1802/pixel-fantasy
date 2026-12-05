@@ -234,3 +234,10 @@ Title menu, original title art, schema 1 save, validated reload, overwrite and l
 - Bilingual clock HUD across both regions, daylight tint, original garden/cottage lanterns at night; Elara garden schedule with proximity protection and live Journal.
 - Schema 3 stores exact fractional game minute; v1/v2 load at 06:00, existing slot paths and backups unchanged.
 - [Plan](WEEK_14_PLAN.md) · [Review](reviews/WEEK_14_REVIEW.md).
+
+## Week 15 — Weather
+- Three calendar-defined weather states, different seasonal rain frequencies, tomorrow forecast. The first five days remain dry.
+- Rain hydrates growing plants, including new seeds, and never advances them twice. Same weather in Greenhaven and Greenwood.
+- Cloud/rain tint, scene-owned decorative puddles, bounded rain streaks, original Ambience-bus loop, reduced-motion compatibility.
+- No extra save fields; older rainy-day snapshots hydrate only growing plants on restore. Bilingual UI and guide.
+- [Plan](WEEK_15_PLAN.md) · [Review](reviews/WEEK_15_REVIEW.md).

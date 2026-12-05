@@ -102,3 +102,6 @@ Run all prior main suites plus `res://tests/week13_profiles_test.tscn` (32 check
 
 ## Week 14 · 0.14.0-dev
 Run all prior suites plus `res://tests/week14_day_night_test.tscn` (37 checks), +1 cold check for per-slot clocks, target 553. Export `builds/windows/v0.14.0-dev/PixelFantasy.exe`. Manual: start 06:00, observe sky tint through afternoon/evening/night, inspect glowing lanterns at village, verify Elara's three stations and journal markers, inventory/modal pause, forest transition, overnight farm growth, save at night and restart. Validate HUD legibility and evening lighting on Windows; time speed subject to playtest.
+
+## Week 15 · 0.15.0-dev
+Run all previous suites plus `res://tests/week15_weather_test.tscn` (36 checks), +1 cold test for deterministic weather across save slots. Target 590. Export `builds/windows/v0.15.0-dev/PixelFantasy.exe`. Manual: sleep from day 5 to 6; inspect rain, puddles, sky tint, HUD, forecast, automatic watering, planting during rain, cross-region continuity, reduced motion and Ambience mixer; save/restart same weather. Seasonal weighting and subjective sound/light quality require playtest.

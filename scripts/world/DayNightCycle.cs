@@ -82,17 +82,24 @@ public partial class DayNightCycle : Node2D
 
     private void Render()
     {
-        _tint.Color=TintAt(_farm.MinuteOfDay);
+        _tint.Color=WeatherTint(TintAt(_farm.MinuteOfDay),_farm.Weather);
         float energy=Mathf.Clamp((float)(_farm.MinuteOfDay-1020)/120f,0,1)*.95f;
         foreach(var light in _lights)
         {
             light.Energy=energy;
             light.Enabled=energy>.001f;
         }
-        string text=L.F("{0} · {1}",_farm.ClockText,L.T(FarmingModel.PartName(_farm.Part)));
+        string text=$"{_farm.ClockText} · {L.T(FarmingModel.PartName(_farm.Part))} · {L.T(WeatherCalendar.Name(_farm.Weather))}";
         if(_clock.Text!=text)_clock.Text=text;
         if(_forest) { string date=L.F("Year {0} | {1} {2}",_farm.Year,L.T(_farm.SeasonName),_farm.DayOfSeason); if(_forestDate.Text!=date)_forestDate.Text=date; }
     }
+
+    public static Color WeatherTint(Color tint,WeatherKind weather) => tint * (weather switch
+    {
+        WeatherKind.Cloudy => new Color("c7d3dc"),
+        WeatherKind.Rainy => new Color("9fb6ce"),
+        _ => Colors.White
+    });
 
     public static Color TintAt(double minute)
     {

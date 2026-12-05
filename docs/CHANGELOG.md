@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.15.0-dev (2026-12-06) · Week 15 Weather
+
+- Deterministic sunny/cloudy/rainy calendar by season, bilingual today/tomorrow UI.
+- Rain hydrates growing crops on planting and day rollover without double growth.
+- Weather multiplies day/night tint; rain streaks, original puddle decal and procedural ambience loop; reduced motion hides streaks.
+- Save schema 3 and three profile paths unchanged, weather derived from saved day.
+- 37 additional automated checks (36 main, one cold).
+
 ## 0.14.0-dev (2026-12-06) · Week 14 Day and Night
 
 - Persistent 06:00–24:00 clock, 960 active real seconds per day; rest or rollover grows watered crops once.

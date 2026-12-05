@@ -17,7 +17,7 @@ public partial class AdventureHud : CanvasLayer
     private Control _buttons, _journal;
     private SettingsPanel _settings;
     private RegionMap _map;
-    private Label _objective, _schedule;
+    private Label _objective, _schedule, _forecast;
     private Elara _elara;
     private TextureRect _art;
     private bool _forest, _ownsPause;
@@ -34,6 +34,8 @@ public partial class AdventureHud : CanvasLayer
         _journal=new Control{Name="Journal",MouseFilter=Control.MouseFilterEnum.Stop};AddChild(_journal);_journal.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         _journal.AddChild(new ColorRect{Size=new Vector2(640,360),Color=new Color("142820"),MouseFilter=Control.MouseFilterEnum.Stop});
         LabelAt(_journal,forest?"GREENWOOD  /  JOURNAL":"GREENHAVEN  /  JOURNAL",20,12,600,29,20);
+        _forecast=LabelAt(_journal,"",390,15,230,24,11);
+        _forecast.HorizontalAlignment=HorizontalAlignment.Right;
         _map=new RegionMap{Name="RegionMap",Position=new Vector2(20,50),Size=new Vector2(372,207)};_journal.AddChild(_map);_map.Configure(world,player,forest);
         _art=new TextureRect{Name="JournalArt",Position=new Vector2(412,50),Size=new Vector2(208,92),Texture=GD.Load<Texture2D>("res://assets/sprites/ui/journal_art.png"),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCovered,MouseFilter=Control.MouseFilterEnum.Ignore};_journal.AddChild(_art);
         LabelAt(_journal,forest?"1 Village exit\n2 Ancient channel":"1 Cottage\n2 Chest\n3 Farm\n4 Elara\n5 Forest gate",412,145,208,113,13);
@@ -61,6 +63,7 @@ public partial class AdventureHud : CanvasLayer
         if(!Acquire())return false;
         var objective=QuestJournal.Resolve(_forest,_quest.Quest,_quest.HasNewGarden(_farm.Day));
         _art.Texture=GD.Load<Texture2D>(_quest.Quest==FirstFlowStage.RewardClaimed&&_quest.HasNewGarden(_farm.Day)?"res://assets/sprites/ui/restored_garden_journal.png":"res://assets/sprites/ui/journal_art.png");
+        _forecast.Text=L.F("Tomorrow: {0}",_farm.TomorrowWeather is WeatherKind next?L.T(WeatherCalendar.Name(next)):L.T("Calendar limit reached."));
         if(_schedule!=null)_schedule.Text=L.T(ElaraSchedule.Activity(ElaraSchedule.PartAtAnchor(_elara.Position)));
         _objective.Text=L.T(objective.Description);_map.SetTarget(objective.Target);_journal.Show();return true;
     }

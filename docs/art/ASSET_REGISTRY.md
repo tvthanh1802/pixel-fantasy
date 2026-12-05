@@ -51,3 +51,6 @@ See [onboarding provenance](ONBOARDING_ASSET_PROVENANCE.md): Travelling Season i
 
 ## Week 14
 [Garden lantern provenance](WEEK_14_LANTERN_PROVENANCE.md) — original transparent 24×40 lantern post.
+
+## Week 15
+[Rain puddle and ambience provenance](WEEK_15_WEATHER_PROVENANCE.md) — original transparent 28×12 decal, original six-second procedural loop.

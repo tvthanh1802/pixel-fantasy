@@ -63,3 +63,6 @@ Day 085–091: three independent checkpoint slots, existing-save compatibility, 
 
 ## Week 14 — Day/Night & village rhythm
 Day 092–098: active clock, 16-minute day hypothesis, four dayparts, region lighting, original lanterns, Elara garden stations and live journal, save migration, tests, Windows package. [Plan](WEEK_14_PLAN.md). Next: weather and environmental presentation prototype, without adding quest gates until playtest.
+
+## Week 15 — Weather
+Day 099–105: seasonal deterministic weather, forecast, crop hydration, lighting, original puddle/ambient audio, localization, compatibility and regression. [Plan](WEEK_15_PLAN.md). Next: crafting foundation (Garrick, simple tool/workbench prototypes) subject to slice playtest; no quest expansion required for current demo.

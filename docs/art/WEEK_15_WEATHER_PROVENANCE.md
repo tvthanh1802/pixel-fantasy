@@ -1,0 +1,4 @@
+# Weather assets
+- `assets/sprites/environment/greenhaven/rain_puddle.png`: original generated RGBA asset (28×12), alpha threshold crop and nearest-neighbor resize. Built-in prompt: "Original PixelFantasy cozy fantasy RPG game asset: one tiny shallow irregular rain puddle on bare path, overhead top-down 16-bit pixel art sprite, subdued slate-blue water with two pale blue specular pixels and muddy brown irregular softly shaped perimeter. Flat orthographic ground decal, horizontal oval approx 2.5:1 aspect, no grass, no other objects, no text, no shadows, transparent background. Crisp chunky pixel clusters legible as a 28x12 pixel sprite."
+- `assets/audio/world/rain_ambience.ogg`: original 6-second deterministic circular filtered noise, seed 1501; no samples or third-party audio. Reproducible source `generate_week15_rain.py`; configured to loop on Ambience bus.
+- Rain streaks drawn procedurally as a fixed count of short lines, no gameplay collision.
