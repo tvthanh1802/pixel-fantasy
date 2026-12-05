@@ -23,6 +23,7 @@ script = ExtResource("2_world")
 PlayerScene = ExtResource("3_player")
 Entities = NodePath("Entities")
 PlayerSpawn = NodePath("SpawnPoints/PlayerSpawn")
+CameraBounds = Rect2i(0, 0, 640, 352)
 
 [node name="Environment" type="Node2D" parent="."]
 y_sort_enabled = true
@@ -135,7 +136,7 @@ color = Color(0.08, 0.22, 0.18, 1)
 anchor_left = 1.0
 anchor_right = 1.0
 offset_left = -180.0
-offset_bottom = 74.0
+offset_bottom = 108.0
 mouse_filter = 2
 
 [node name="Panel" type="VBoxContainer" parent="DebugUI/Center"]
@@ -152,3 +153,11 @@ custom_minimum_size = Vector2(150, 26)
 text = "Go to Test World"
 script = ExtResource("1_button")
 TargetScenePath = "res://scenes/world/test_world.tscn"
+
+
+[node name="ArtPlayground" type="Button" parent="DebugUI/Center/Panel"]
+focus_mode = 0
+custom_minimum_size = Vector2(150, 26)
+text = "Art Playground"
+script = ExtResource("1_button")
+TargetScenePath = "res://scenes/world/art_playground.tscn"

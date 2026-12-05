@@ -1,0 +1,39 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/world/world.tscn" id="1_world"]
+
+[sub_resource type="Gradient" id="Gradient_warm"]
+offsets = PackedFloat32Array(0, 0.35, 1)
+colors = PackedColorArray(1, 0.9, 0.65, 0.8, 1, 0.68, 0.25, 0.36, 1, 0.68, 0.25, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_warm"]
+gradient = SubResource("Gradient_warm")
+width = 128
+height = 128
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[node name="ArtPlayground" instance=ExtResource("1_world")]
+
+[node name="Title" parent="DebugUI/Center/Panel" index="0"]
+text = "ART PLAYGROUND"
+
+[node name="ArtPlayground" parent="DebugUI/Center/Panel" index="2"]
+text = "Return to World"
+TargetScenePath = "res://scenes/world/world.tscn"
+
+[node name="EveningTone" type="CanvasModulate" parent="." index="6"]
+color = Color(0.72, 0.80, 0.94, 1)
+
+[node name="WarmPathLight" type="PointLight2D" parent="." index="7"]
+position = Vector2(320, 180)
+texture = SubResource("GradientTexture2D_warm")
+energy = 0.65
+
+[node name="WarmGroveLight" type="PointLight2D" parent="." index="8"]
+position = Vector2(192, 128)
+texture = SubResource("GradientTexture2D_warm")
+energy = 0.5
+
+[editable path="DebugUI/Center/Panel"]

@@ -36,3 +36,14 @@ Nén toàn bộ thư mục export thành `builds/packages/PixelFantasy-v0.1.0-de
 ## Resource audit Day 007
 
 `--export-pack "Windows Desktop" builds/packages/week01-resource-audit.zip` exit 0 với cảnh báo export. Archive cục bộ có 41 entry, 22.744 byte. Kiểm tra thấy Main, Player, World, TestWorld, TileSet và texture import. Không thấy tests, docs, EXE hoặc DLL. Đây là bằng chứng filter tài nguyên. SHA-256 `C285BBF02F2B3230ADB5E4610BE0FBF1A1796DD5E528BC204532BA5A17D26064`. Thư mục builds được Git ignore.
+
+
+## Week 02 candidate · 0.2.0-dev
+
+Sau khi chạy năm suite trên, chạy thêm:
+
+```powershell
+& $godot --headless --path . res://tests/week02_visual_test.tscn --quit-after 7000
+```
+
+Kiểm tra **131 PASS** (110 hồi quy và 21 mới). Preset phiên bản hiện tại là 0.2.0.0; export vào `builds/windows/v0.2.0-dev/PixelFantasy.exe`. Các lệnh v0.1.0 ở trên là hồ sơ lịch sử của Week 01, không phải đường dẫn build mới. Export Windows x64 Week 02 đã thành công sau khi cài templates đúng phiên bản; ZIP 189 file đã kiểm tra toàn vẹn. Standalone chưa chạy trên Windows. Xem [Review Week 02](reviews/WEEK_02_REVIEW.md).

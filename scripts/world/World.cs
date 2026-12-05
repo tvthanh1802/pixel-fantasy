@@ -8,6 +8,7 @@ public partial class World : Node2D
     [Export] public PackedScene PlayerScene { get; set; }
     [Export] public Node2D Entities { get; set; }
     [Export] public Marker2D PlayerSpawn { get; set; }
+    [Export] public Rect2I CameraBounds { get; set; } = new(0, 0, 640, 352);
 
     public override void _Ready()
     {
@@ -33,5 +34,16 @@ public partial class World : Node2D
 
         player.Position = Entities.ToLocal(PlayerSpawn.GlobalPosition);
         Entities.AddChild(player);
+
+        // Each World owns its own camera limits; the camera dies with the Player.
+        Camera2D camera = player.GetNode<Camera2D>("Camera2D");
+        camera.LimitLeft = CameraBounds.Position.X;
+        camera.LimitTop = CameraBounds.Position.Y;
+        camera.LimitRight = CameraBounds.End.X;
+        camera.LimitBottom = CameraBounds.End.Y;
+        camera.Enabled = true;
+        camera.MakeCurrent();
+        camera.ResetSmoothing();
+        camera.ForceUpdateScroll();
     }
 }

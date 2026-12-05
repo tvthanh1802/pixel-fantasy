@@ -5,6 +5,7 @@ namespace PixelFantasy.Player;
 
 public partial class PlayerController : CharacterBody2D
 {
+    private PlayerAnimation _animation;
     private float _moveSpeed = 80.0f;
 
     [Export(PropertyHint.Range, "0,400,1,or_greater")]
@@ -24,6 +25,11 @@ public partial class PlayerController : CharacterBody2D
     public Vector2 FacingDirection { get; private set; } = Vector2.Down;
     public bool IsMoving => !MoveDirection.IsZeroApprox();
 
+    public override void _Ready()
+    {
+        _animation = GetNode<PlayerAnimation>("AnimatedSprite2D");
+    }
+
     public override void _PhysicsProcess(double delta)
     {
         MoveDirection = Input.GetVector(
@@ -37,6 +43,7 @@ public partial class PlayerController : CharacterBody2D
 
         Velocity = MoveDirection * MoveSpeed;
         MoveAndSlide();
+        _animation.UpdatePose(FacingDirection, GetRealVelocity().LengthSquared() > 0.01f);
     }
 
     public override void _Notification(int what)
