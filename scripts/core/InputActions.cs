@@ -9,5 +9,6 @@ public static class InputActions
     public const string Attack = "attack";
     public const string Inventory = "inventory";
     public const string Eat = "eat_food";
+    public const string Friendship = "friendship";
     public const string MoveDown = "move_down";
 }

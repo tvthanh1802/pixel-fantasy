@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.21.0-dev (2026-12-06) · Week 21 Friendship
+- Elara and Garrick friendship points, four ranks, daily chat and gift preferences.
+- G opens optional bilingual friendship panel with two original UI sprites and rank dialogue; E remains unchanged.
+- Compatible save fields and validation.
+- 46 additional automated checks.
+
 ## 0.20.0-dev (2026-12-06) · Week 20 Cooking
 - Three recipes (Moonroot stew, Sunberry jam, Frostbloom tea) and four original sprites.
 - Green Meadow hearth and bilingual cooking UI, journal marker 10.

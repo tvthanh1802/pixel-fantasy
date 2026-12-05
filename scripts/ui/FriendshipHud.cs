@@ -1,0 +1,115 @@
+using System;
+using Godot;
+using PixelFantasy.Systems;
+using L=PixelFantasy.Systems.LocaleText;
+
+namespace PixelFantasy.UI;
+
+public partial class FriendshipHud : CanvasLayer
+{
+    private Control _root;
+    private Panel _panel;
+    private FriendshipModel _model;
+    private InventoryModel _bag;
+    private FarmingModel _farm;
+    private PreferenceSession _prefs;
+    private Label _title,_elara,_garrick,_dialogue,_feedback;
+    private Button _chat,_close;
+    private Button[] _gifts;
+    private TextureRect _giftArt;
+    public FriendNpc? Target {get;private set;}
+    public bool IsOpen=>_root is not null&&_root.Visible;
+    public event Action Closed;
+
+    public void Configure(FriendshipModel model,InventoryModel bag,FarmingModel farm)
+    {
+        _model=model;_bag=bag;_farm=farm;_prefs=GetNode<PreferenceSession>("/root/PreferenceSession");Layer=9;
+        _root=new Control{Name="Root",MouseFilter=Control.MouseFilterEnum.Stop};AddChild(_root);_root.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        _root.AddChild(new ColorRect{Size=new Vector2(640,360),Color=new Color(0,0,0,.45f),MouseFilter=Control.MouseFilterEnum.Stop});
+        _panel=new Panel{Name="Panel",Position=new Vector2(28,25),Size=new Vector2(584,310)};
+        _panel.AddThemeStyleboxOverride("panel",new StyleBoxFlat{BgColor=new Color("20382d"),BorderColor=new Color("d5b077"),BorderWidthLeft=2,BorderWidthRight=2,BorderWidthTop=2,BorderWidthBottom=2});_root.AddChild(_panel);
+        Icon("Emblem","res://assets/sprites/ui/friendship/emblem.png",14,10,42);
+        _title=LabelAt("Title",66,13,495,28,19);
+        Icon("ElaraPortrait","res://assets/sprites/npc/elara/portrait.png",14,54,44);
+        Icon("GarrickPortrait","res://assets/sprites/npc/garrick/portrait.png",300,54,44);
+        _elara=LabelAt("Elara",66,54,222,44,13);_garrick=LabelAt("Garrick",352,54,218,44,13);
+        _dialogue=LabelAt("Dialogue",14,109,556,60,14);_dialogue.AutowrapMode=TextServer.AutowrapMode.WordSmart;
+        _giftArt=Icon("Gift","res://assets/sprites/ui/friendship/gift.png",14,215,34);
+        _chat=ButtonAt("Chat",14,174,180,()=>TryTalk());
+        _gifts=new Button[3];
+        for(int i=0;i<3;i++){int index=i;_gifts[i]=ButtonAt("Gift"+i,56+i*172,215,166,()=>TryGift(index));}
+        _feedback=LabelAt("Feedback",14,268,440,30,12);_feedback.AddThemeColorOverride("font_color",new Color("f7dc93"));
+        _close=ButtonAt("Close",465,269,104,Close);
+        _model.Changed+=Refresh;_bag.Changed+=Refresh;_farm.Changed+=Refresh;_prefs.Changed+=Refresh;_root.Hide();Refresh();
+    }
+
+    private TextureRect Icon(string name,string path,int x,int y,int size)
+    {
+        var t=new TextureRect{Name=name,Position=new Vector2(x,y),Size=new Vector2(size,size),Texture=GD.Load<Texture2D>(path),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCentered,TextureFilter=CanvasItem.TextureFilterEnum.Nearest,MouseFilter=Control.MouseFilterEnum.Ignore};
+        _panel.AddChild(t);return t;
+    }
+    private Label LabelAt(string name,int x,int y,int w,int h,int size)
+    {
+        var l=new Label{Name=name,Position=new Vector2(x,y),Size=new Vector2(w,h),MouseFilter=Control.MouseFilterEnum.Ignore};l.AddThemeFontSizeOverride("font_size",size);_panel.AddChild(l);return l;
+    }
+    private Button ButtonAt(string name,int x,int y,int width,Action action)
+    {
+        var b=new Button{Name=name,Position=new Vector2(x,y),Size=new Vector2(width,32),FocusMode=Control.FocusModeEnum.None};b.AddThemeFontSizeOverride("font_size",12);b.Pressed+=action;_panel.AddChild(b);return b;
+    }
+    public void Open(FriendNpc? target){Target=target;_feedback.Text="";_root.Show();Refresh();}
+    public void Close(){if(!IsOpen)return;_root.Hide();Target=null;Closed?.Invoke();}
+    public FriendshipResult TryTalk()
+    {
+        if(!IsOpen||GetTree().Paused||Target is not FriendNpc npc)return FriendshipResult.Unavailable;
+        var result=_model.Talk(npc,_farm.Day,out int gained);Feedback(result,gained);return result;
+    }
+    public FriendshipResult TryGift(int index)
+    {
+        if(!IsOpen||GetTree().Paused||Target is not FriendNpc npc||index<0||index>=3)return FriendshipResult.Unavailable;
+        var result=_model.Give(npc,_farm.Day,_bag,FriendshipModel.Gifts(npc)[index].Id,out int gained);Feedback(result,gained);return result;
+    }
+    private void Feedback(FriendshipResult result,int gained)
+    {
+        _feedback.Text=result==FriendshipResult.Success?L.F("Friendship +{0}",gained):L.T(Status(result));Refresh();
+    }
+    private static string Status(FriendshipResult result)=>result switch
+    {
+        FriendshipResult.AlreadyToday=>"Done today",
+        FriendshipResult.MissingGift=>"No gift in bag",
+        FriendshipResult.MaxFriendship=>"Friendship full",
+        _=>"Unavailable"
+    };
+    private string Summary(FriendNpc npc)
+    {
+        var s=_model.Get(npc);
+        return $"{npc}: {s.Points}/100\n"+L.T(FriendshipModel.Rank(s.Points));
+    }
+    private void Refresh()
+    {
+        _elara.Text=Summary(FriendNpc.Elara);_garrick.Text=Summary(FriendNpc.Garrick);
+        _title.Text=L.T("GREENHAVEN  /  Friendship");
+        _dialogue.AddThemeFontSizeOverride("font_size",_prefs.Current.LargeDialogue?16:14);
+        bool active=Target is FriendNpc;
+        _chat.Visible=active;_giftArt.Visible=active;
+        foreach(var b in _gifts)b.Visible=active;
+        _close.Text=L.T("Close (Esc)");
+        if(Target is not FriendNpc npc){_dialogue.Text=L.T("Visit Elara or Garrick and press G to chat or give a daily gift.");return;}
+        _dialogue.Text=npc+": "+L.T(FriendshipModel.Dialogue(npc,_model.Get(npc).Points));
+        var talk=_model.PreviewTalk(npc,_farm.Day);_chat.Disabled=talk!=FriendshipResult.Success;
+        _chat.Text=L.T(talk==FriendshipResult.Success?"Chat (+2)":Status(talk));
+        var gifts=FriendshipModel.Gifts(npc);
+        for(int i=0;i<gifts.Length;i++)
+        {
+            var g=gifts[i];var item=GD.Load<ItemDefinition>($"res://resources/items/{g.Id}.tres");
+            var result=_model.PreviewGift(npc,_farm.Day,_bag,g.Id);
+            _gifts[i].Disabled=result!=FriendshipResult.Success;
+            _gifts[i].Text=L.F("{0} x{1} (+{2})",L.T(item.DisplayName),_bag.Count(g.Id),g.Points);
+            _gifts[i].TooltipText=L.T(result==FriendshipResult.Success?"Give one gift":Status(result));
+        }
+    }
+    public override void _ExitTree()
+    {
+        if(_model!=null)_model.Changed-=Refresh;if(_bag!=null)_bag.Changed-=Refresh;
+        if(_farm!=null)_farm.Changed-=Refresh;if(_prefs!=null)_prefs.Changed-=Refresh;
+    }
+}

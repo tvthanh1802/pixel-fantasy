@@ -273,3 +273,9 @@ Title menu, original title art, schema 1 save, validated reload, overwrite and l
 - Original outdoor hearth and three food icons; bilingual modal and journal marker 10.
 - Food selection with hotbar/bag; F during active gameplay. Save bag/chest using existing schema.
 - [Plan](WEEK_20_PLAN.md) · [Review](reviews/WEEK_20_REVIEW.md).
+
+## Week 21 — NPC Friendship
+- Optional, platonic relationship progression for Elara and Garrick; four ranks, daily conversation and personalized gift preferences.
+- Bilingual relationship panel and rank dialogue, two original UI icons; G opens, E unchanged.
+- Optional compatible relationship fields, profile isolation, future-date and cap validation.
+- [Plan](WEEK_21_PLAN.md) · [Review](reviews/WEEK_21_REVIEW.md).

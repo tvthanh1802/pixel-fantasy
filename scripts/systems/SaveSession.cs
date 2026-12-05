@@ -64,6 +64,7 @@ public partial class SaveSession : Node
     private SessionInventory _inventory;
     private FarmingSession _farming;
     private NpcModel _npc;
+    private FriendshipModel _friendship;
     private CombatModel _combat;
     private ProfileSession _profile;
 
@@ -73,6 +74,7 @@ public partial class SaveSession : Node
         _inventory = GetNode<SessionInventory>("/root/SessionInventory");
         _farming = GetNode<FarmingSession>("/root/FarmingSession");
         _npc = GetNode<NpcSession>("/root/NpcSession").State;
+        _friendship=GetNode<NpcSession>("/root/NpcSession").Friendship;
         _combat = GetNode<CombatSession>("/root/CombatSession").State;
         foreach (string id in new[] { "wood", "stone", "moonroot_seed", "moonroot", "sunberry", "sunberry_seed", "frostbloom", "frostbloom_seed", "moonroot_stew", "sunberry_jam", "frostbloom_tea", "wooden_plank", "stone_fitting", "watering_wand", GatheringModel.AxeId, GatheringModel.PickaxeId })
             _items.Add(id, GD.Load<ItemDefinition>($"res://resources/items/{id}.tres"));
@@ -90,6 +92,7 @@ public partial class SaveSession : Node
         Gathered=_inventory.Gathering.Capture(),
         Collected=_inventory.CaptureCollected().OrderBy(id=>id,StringComparer.Ordinal).ToArray(),
         StarterSuppliesClaimed=_farming.StarterSuppliesClaimed,
+        ElaraFriendship=_friendship.Get(FriendNpc.Elara),GarrickFriendship=_friendship.Get(FriendNpc.Garrick),
         Coins=_npc.Coins, Quest=_npc.Quest, RestoredDay=_npc.RestoredDay, Runes=_npc.Puzzle.Capture(),
         Health=_combat.Health, SlimeHealth=_combat.SlimeHealth
     };
@@ -126,6 +129,8 @@ public partial class SaveSession : Node
             data.Plots is null || data.Plots.Length!=FarmingModel.CapacityFor(data.Tier) ||
             data.Runes is null || data.Runes.Length!=AetherPuzzle.DialCount ||
             !GatheringModel.Validate(data.Gathered,data.Day) || data.Collected is null || data.Collected.Length>_pickupIds.Count)return false;
+        if(!FriendshipModel.Valid(data.ElaraFriendship,data.Day)||!FriendshipModel.Valid(data.GarrickFriendship,data.Day)||
+            (data.Schema<3&&(data.ElaraFriendship!=default||data.GarrickFriendship!=default)))return false;
         if(data.Schema==Schema && (data.MinuteOfDay is not double minute || !FarmingModel.ValidMinute(minute)))return false;
         if(data.Schema>=2 && (!ProfileSession.ValidName(data.PlayerName) || !ProfileSession.ValidOutfit(data.Outfit) || !ProfileSession.ValidFlags(data.GuideCompleted)))return false;
         if(data.Plots.Any(p=>!CropCatalog.Valid(p) || (data.Schema<3 && p.Kind!=CropKind.Moonroot)) ||
@@ -149,6 +154,7 @@ public partial class SaveSession : Node
         _inventory.Chest.RestoreSlots(chest);
         _farming.RestoreStarterSupplies(data.StarterSuppliesClaimed);
         _farming.Farm.Restore(data.Day,data.Plots,data.Schema>=3?data.MinuteOfDay.Value:FarmingModel.MorningMinute,data.Tier);
+        _friendship.Restore(data.ElaraFriendship,data.GarrickFriendship);
         _npc.Restore(data.Coins,data.Quest,data.RestoredDay,data.Runes);
         _combat.Restore(data.Health,data.SlimeHealth);
         if(data.Schema==1)_profile.Restore(ProfileSession.DefaultName,ProfileSession.DefaultOutfit,GuideFlags.None,true);

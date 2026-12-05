@@ -1,0 +1,116 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Text.Json.Nodes;
+using System.Threading.Tasks;
+using Godot;
+using PixelFantasy.Core;
+using PixelFantasy.Player;
+using PixelFantasy.Systems;
+using PixelFantasy.UI;
+using PixelFantasy.World;
+
+namespace PixelFantasy.Tests;
+
+public partial class Week21FriendshipTest : Node
+{
+    private int _failures;
+    private readonly string _path="user://week21_"+Guid.NewGuid().ToString("N")+".json";
+    private readonly string _prefs="user://week21_prefs_"+Guid.NewGuid().ToString("N")+".json";
+    public override void _Ready(){ProcessMode=ProcessModeEnum.Always;CallDeferred(MethodName.Run);}
+    private async void Run()
+    {
+        var tree=GetTree();
+        try{if(tree.CurrentScene==this)tree.CurrentScene=null;await Cases(tree);}
+        catch(Exception ex){_failures++;GD.PushError(ex.ToString());}
+        finally
+        {
+            foreach(string suffix in new[]{"",".bak",".tmp",".bak.tmp"})File.Delete(ProjectSettings.GlobalizePath(_path+suffix));
+            File.Delete(ProjectSettings.GlobalizePath(_prefs));tree.Quit(_failures==0?0:1);
+        }
+    }
+    private static ItemDefinition Item(string id)=>GD.Load<ItemDefinition>($"res://resources/items/{id}.tres");
+    private async Task Cases(SceneTree tree)
+    {
+        const FriendNpc e=FriendNpc.Elara,g=FriendNpc.Garrick;
+        var model=new FriendshipModel();var bag=new InventoryModel(8);
+        bag.TryAdd(Item("moonroot"),3);bag.TryAdd(Item("sunberry"),2);bag.TryAdd(Item("wood"),3);bag.TryAdd(Item("stone_fitting"),2);
+        int events=0;model.Changed+=()=>events++;
+        Check("TC-814",model.Get(e)==default&&model.Get(g)==default&&FriendshipModel.Rank(0)=="Acquaintance");
+        Check("TC-815",model.PreviewTalk(e,1)==FriendshipResult.Success&&events==0);
+        Check("TC-816",model.Talk((FriendNpc)99,1,out int n)==FriendshipResult.Unavailable&&n==0&&model.Talk(e,0,out n)==FriendshipResult.Unavailable);
+        Check("TC-817",model.Talk(e,1,out n)==FriendshipResult.Success&&n==2&&model.Get(e)==new FriendshipState(2,1,0)&&events==1);
+        Check("TC-818",model.Talk(e,1,out n)==FriendshipResult.AlreadyToday&&n==0&&events==1);
+        Check("TC-819",model.Talk(g,1,out n)==FriendshipResult.Success&&model.Get(g).Points==2);
+        Check("TC-820",model.PreviewGift(e,1,bag,"wood")==FriendshipResult.Unavailable&&bag.Count("wood")==3);
+        Check("TC-821",model.PreviewGift(e,1,bag,"frostbloom")==FriendshipResult.MissingGift);
+        bool coherent=false;bag.Changed+=()=>coherent=model.Get(e).LastGiftDay==1&&bag.Count("sunberry")==1;
+        Check("TC-822",model.Give(e,1,bag,"sunberry",out n)==FriendshipResult.Success&&n==12&&model.Get(e).Points==14&&coherent);
+        Check("TC-823",model.Give(e,1,bag,"moonroot",out n)==FriendshipResult.AlreadyToday&&bag.Count("moonroot")==3&&n==0);
+        Check("TC-824",model.Give(g,1,bag,"wood",out n)==FriendshipResult.Success&&n==4&&model.Get(g).Points==6&&bag.Count("wood")==2);
+        Check("TC-825",model.Give(e,2,bag,"moonroot",out n)==FriendshipResult.Success&&n==8&&model.Get(e).Points==22&&FriendshipModel.Rank(22)=="Friend");
+        Check("TC-826",model.Talk(e,2,out n)==FriendshipResult.Success&&model.Get(e).Points==24);
+        Check("TC-827",model.Give(g,2,bag,"stone_fitting",out n)==FriendshipResult.Success&&n==12&&model.Get(g).Points==18);
+        Check("TC-828",FriendshipModel.Dialogue(e,0)!=FriendshipModel.Dialogue(e,20)&&FriendshipModel.Dialogue(g,20)!=FriendshipModel.Dialogue(g,50));
+        Check("TC-829",FriendshipModel.Rank(49)=="Friend"&&FriendshipModel.Rank(50)=="Trusted friend"&&FriendshipModel.Rank(80)=="Close friend");
+        model.Restore(new FriendshipState(99,2,2),default);
+        Check("TC-830",model.Give(e,3,bag,"sunberry",out n)==FriendshipResult.Success&&n==1&&model.Get(e).Points==100);
+        int left=bag.Count("moonroot");Check("TC-831",model.Give(e,4,bag,"moonroot",out n)==FriendshipResult.MaxFriendship&&bag.Count("moonroot")==left&&n==0);
+        Check("TC-832",model.Talk(e,4,out n)==FriendshipResult.MaxFriendship&&model.Get(e).Points==100);
+        Check("TC-833",FriendshipModel.Valid(default,1)&&FriendshipModel.Valid(new FriendshipState(10,1,1),1));
+        Check("TC-834",!FriendshipModel.Valid(new FriendshipState(101,1,1),1)&&!FriendshipModel.Valid(new FriendshipState(10,2,1),1)&&!FriendshipModel.Valid(new FriendshipState(0,1,0),1));
+        Check("TC-835",!FriendshipModel.Valid(new FriendshipState(2,0,0),1)&&!FriendshipModel.Valid(new FriendshipState(10,-1,1),1));
+        Check("TC-836",InputMap.HasAction(InputActions.Friendship)&&InputMap.ActionGetEvents(InputActions.Friendship).OfType<InputEventKey>().Any(x=>x.PhysicalKeycode==Key.G));
+        var save=tree.Root.GetNode<SaveSession>("SaveSession");save.ActivePath=_path;
+        var prefs=tree.Root.GetNode<PreferenceSession>("PreferenceSession");prefs.ActivePath=_prefs;prefs.TryCommit(PlayerPreferences.Defaults with{Language="vi"});
+        var inv=tree.Root.GetNode<SessionInventory>("SessionInventory");var scenes=tree.Root.GetNode<SceneManager>("SceneManager");
+        var farm=tree.Root.GetNode<FarmingSession>("FarmingSession").Farm;
+        model=tree.Root.GetNode<NpcSession>("NpcSession").Friendship;
+        save.NewGame();tree.Root.GetNode<GameManager>("GameManager").StartGame();
+        tree.ChangeSceneToFile(GreenwoodWorld.VillagePath);await Wait(tree,scenes,GreenwoodWorld.VillagePath);
+        var village=(GreenhavenWorld)tree.CurrentScene;var player=village.GetNode<PlayerController>("Entities/Player");var hud=village.GetNode<FriendshipHud>("FriendshipHud");
+        Check("TC-837",hud.TryTalk()==FriendshipResult.Unavailable&&hud.TryGift(0)==FriendshipResult.Unavailable);
+        player.GlobalPosition=new Vector2(320,180);
+        Check("TC-838",village.TryOpenFriendship()&&hud.IsOpen&&hud.Target==null&&player.InputLocked);
+        Check("TC-839",!hud.GetNode<Button>("Root/Panel/Chat").Visible&&hud.TryGift(0)==FriendshipResult.Unavailable);
+        Check("TC-840",!village.TryInteract()&&!village.TryEat()&&!village.GetNode<AdventureHud>("AdventureHud").OpenJournal());
+        double minute=farm.MinuteOfDay;village.GetNode<DayNightCycle>("DayNightCycle").Tick(10);Check("TC-841",farm.MinuteOfDay==minute);
+        village._UnhandledInput(new InputEventAction{Action=InputActions.Friendship,Pressed=true});Check("TC-842",!hud.IsOpen&&!player.InputLocked);
+        player.GlobalPosition=village.Entities.GetNode<Node2D>("Elara").GlobalPosition;
+        village._UnhandledInput(new InputEventAction{Action=InputActions.Friendship,Pressed=true});
+        Check("TC-843",hud.IsOpen&&hud.Target==e&&hud.GetNode<Label>("Root/Panel/Title").Text.Contains("Tình bạn"));
+        var chat=hud.GetNode<Button>("Root/Panel/Chat");var gift=hud.GetNode<Button>("Root/Panel/Gift1");
+        Check("TC-844",!chat.Disabled&&gift.Disabled&&gift.Text.Contains("Nhật Dương"));
+        chat.EmitSignal(BaseButton.SignalName.Pressed);
+        Check("TC-845",model.Get(e).Points==2&&chat.Disabled&&hud.GetNode<Label>("Root/Panel/Elara").Text.Contains("2/100"));
+        inv.Bag.TryAdd(Item("sunberry"),2);gift.EmitSignal(BaseButton.SignalName.Pressed);
+        Check("TC-846",model.Get(e).Points==14&&inv.Bag.Count("sunberry")==1&&gift.Disabled);
+        Check("TC-847",hud.TryGift(1)==FriendshipResult.AlreadyToday&&inv.Bag.Count("sunberry")==1);
+        prefs.TryCommit(prefs.Current with{Language="en"});
+        Check("TC-848",hud.GetNode<Label>("Root/Panel/Title").Text.Contains("Friendship")&&gift.Text.Contains("Sunberry"));
+        hud.Close();player.GlobalPosition=village.Entities.GetNode<Node2D>("Garrick").GlobalPosition;
+        Check("TC-849",village.TryOpenFriendship()&&hud.Target==g&&model.Get(g)==default);
+        inv.Bag.TryAdd(Item("stone_fitting"),1);
+        Check("TC-850",hud.TryGift(2)==FriendshipResult.Success&&model.Get(g).Points==12&&model.Get(e).Points==14);
+        hud.Close();Check("TC-851",village.TryInteract()&&village.GetNode<CraftingHud>("CraftingHud").IsOpen);
+        village.GetNode<CraftingHud>("CraftingHud").Close();
+        Check("TC-852",save.TrySave("greenhaven",out _)&&save.TryRead(out var snap,out _)&&snap.ElaraFriendship.Points==14&&snap.GarrickFriendship.Points==12);
+        string file=ProjectSettings.GlobalizePath(_path);string original=File.ReadAllText(file);
+        var json=JsonNode.Parse(original).AsObject();json["ElaraFriendship"]["LastGiftDay"]=99;File.WriteAllText(file,json.ToJsonString());
+        Check("TC-853",!save.TryRead(out _,out _));
+        json.Remove("ElaraFriendship");json.Remove("GarrickFriendship");File.WriteAllText(file,json.ToJsonString());
+        Check("TC-854",save.TryRead(out var old,out _)&&old.ElaraFriendship==default&&old.GarrickFriendship==default);
+        File.WriteAllText(file,original);save.NewGame();
+        Check("TC-855",model.Get(e)==default&&model.Get(g)==default&&save.TryRead(out snap,out _)&&save.TryRestore(snap)&&model.Get(g).Points==12&&model.Get(e).LastGiftDay==1);
+        farm.AdvanceDay();player.GlobalPosition=village.Entities.GetNode<Node2D>("Elara").GlobalPosition;village.TryOpenFriendship();
+        Check("TC-856",hud.Target==e&&hud.TryGift(1)==FriendshipResult.Success&&model.Get(e).Points==26&&hud.GetNode<Label>("Root/Panel/Elara").Text.Contains("Friend"));
+        hud.Close();
+        Check("TC-857",save.TrySave("greenhaven",out _)&&save.TryReadBackup(out var backup,out _)&&backup.ElaraFriendship.Points==14);
+    }
+    private async Task Wait(SceneTree tree,SceneManager scenes,string path)
+    {
+        for(int i=0;i<240;i++){await ToSignal(tree,SceneTree.SignalName.ProcessFrame);if(tree.CurrentScene?.SceneFilePath==path&&!scenes.IsTransitioning)return;}
+        throw new Exception("Scene transition timed out: "+path);
+    }
+    private void Check(string id,bool pass){GD.Print(id+(pass?" PASS":" FAIL"));if(!pass)_failures++;}
+}

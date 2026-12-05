@@ -69,3 +69,6 @@ Ten generated sprites: Sunberry/Frostbloom three growth stages plus seed and har
 
 ## Week 20 cooking
 Four original generated sprites: outdoor cooking hearth, Moonroot stew, Sunberry jam, Frostbloom tea. [Provenance](WEEK_20_COOKING_PROVENANCE.md).
+
+## Week 21 friendship
+Two original generated 32×32 UI sprites: handshake friendship emblem and wrapped gift. [Provenance](WEEK_21_FRIENDSHIP_PROVENANCE.md).

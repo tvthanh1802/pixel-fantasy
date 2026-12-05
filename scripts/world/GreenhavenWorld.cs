@@ -39,6 +39,7 @@ public partial class GreenhavenWorld : World
     private CraftingHud _crafting;
     private LandHud _landHud;
     private CookingHud _cooking;
+    private FriendshipHud _friendshipHud;
     private Node2D _hearth;
     private Node2D _landBoard;
     private Sprite2D _houseSprite;
@@ -114,6 +115,9 @@ public partial class GreenhavenWorld : World
         _cooking=new CookingHud{Name="CookingHud"};AddChild(_cooking);_cooking.Configure(_session.Bag);
         _cooking.Closed+=()=>_player.InputLocked=false;
         _cooking.Cooked+=()=>_audio.Emit(WorldCue.Pickup,_hearth.GlobalPosition);
+        _friendshipHud=new FriendshipHud{Name="FriendshipHud"};AddChild(_friendshipHud);
+        _friendshipHud.Configure(GetNode<NpcSession>("/root/NpcSession").Friendship,_session.Bag,_farming.Farm);
+        _friendshipHud.Closed+=()=>_player.InputLocked=false;
         RefreshSchedule();
         var chime=new Sprite2D{Name="WindChime",Texture=GD.Load<Texture2D>("res://assets/sprites/environment/greenhaven/wind_chime.png"),Position=new Vector2(23,-40),ZIndex=1};_cottage.AddChild(chime);
     }
@@ -192,8 +196,8 @@ public partial class GreenhavenWorld : World
         _hud.SetPrompt(nearest is ResourcePickup pickup ? L.F("E  Pick up {0}",L.T(pickup.Item.DisplayName))
             : nearest is GatheringSite gathering ? gathering.Prompt()
             : nearest == _forestGate ? "E  Enter Greenwood"
-            : nearest == _elara ? "E  Talk to Elara"
-            : nearest == _garrick ? "E  Talk to Garrick"
+            : nearest == _elara ? "E  Talk to Elara  |  G  Friendship"
+            : nearest == _garrick ? "E  Workshop  |  G  Friendship"
             : nearest == _workbench ? "E  Open workshop"
             : nearest == _chest ? "E  Open storage chest"
             : nearest == _hearth ? "E  Cook meals"
@@ -205,6 +209,11 @@ public partial class GreenhavenWorld : World
     public override void _UnhandledInput(InputEvent input)
     {
         if (_player is null || _hud is null || !_game.IsPlaying || GetTree().Paused || _scenes.IsTransitioning) return;
+        if (_friendshipHud.IsOpen)
+        {
+            if(input.IsActionPressed(InputActions.Friendship)||(input is InputEventKey closeSocial&&closeSocial.Pressed&&!closeSocial.Echo&&closeSocial.Keycode==Key.Escape))_friendshipHud.Close();
+            GetViewport().SetInputAsHandled();return;
+        }
         if (_cooking.IsOpen)
         {
             if(input is InputEventKey closeCook && closeCook.Pressed && !closeCook.Echo && closeCook.Keycode==Key.Escape)_cooking.Close();
@@ -234,6 +243,7 @@ public partial class GreenhavenWorld : World
             if (_hud.IsOpen) CloseInventory();
             else OpenInventory(false);
         }
+        else if (!_hud.IsOpen && input.IsActionPressed(InputActions.Friendship)) TryOpenFriendship();
         else if (!_hud.IsOpen && input.IsActionPressed(InputActions.Eat)) TryEat();
         else if (!_hud.IsOpen && input.IsActionPressed(InputActions.Interact))
         {
@@ -264,6 +274,16 @@ public partial class GreenhavenWorld : World
             best = distance;
         }
         return selected;
+    }
+
+    public bool TryOpenFriendship()
+    {
+        if(_player is null||_player.InputLocked||_hud.IsOpen||!_game.IsPlaying||GetTree().Paused||_scenes.IsTransitioning)return false;
+        Node2D near=FindNearest(_player.GlobalPosition);
+        FriendNpc? target=near==_elara?FriendNpc.Elara:near==_garrick?FriendNpc.Garrick:null;
+        _player.InputLocked=true;_friendshipHud.Open(target);
+        if(target.HasValue)_audio.Emit(WorldCue.Talk,near.GlobalPosition);
+        return true;
     }
 
     public bool TryEat()
@@ -390,6 +410,6 @@ public partial class GreenhavenWorld : World
     {
         if (!_hud.IsOpen) return;
         _hud.Close();
-        _player.InputLocked = _elaraHud.IsOpen || _crafting.IsOpen || _landHud.IsOpen || _cooking.IsOpen;
+        _player.InputLocked = _elaraHud.IsOpen || _crafting.IsOpen || _landHud.IsOpen || _cooking.IsOpen || _friendshipHud.IsOpen;
     }
 }

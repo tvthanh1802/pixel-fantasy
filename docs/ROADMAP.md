@@ -81,3 +81,6 @@ Day 127–133: crop catalog, two seasonal species, ten sprites, selection, shop 
 
 ## Week 20 — Cooking & Food
 Day 134–140: produce recipes, original hearth and icons, modal, recover HP with selected food, save compatibility, tests and export. [Plan](WEEK_20_PLAN.md). Next Week 21: optional NPC friendship foundation (interaction, daily gifts, relationship progress and bilingual display), preserving The First Flow.
+
+## Week 21 — NPC Friendship
+Day 141–147: two NPC friendship records, independent daily conversations/gifts, rank dialogue, original icons, bilingual UI, save migration, regression/export. [Plan](WEEK_21_PLAN.md). Next Week 22: community requests/notice-board prototype, optional small tasks tied to crops, resources and NPC interests; no changes to The First Flow.
