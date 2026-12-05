@@ -69,3 +69,6 @@ Run all previous suites plus `res://tests/week04_farming_test.tscn` (32 addition
 Run all previous suites plus `res://tests/week05_npc_test.tscn` (32 additional cases, target 222).
 ExportRelease Windows desktop target: `builds/windows/v0.5.0-dev/PixelFantasy.exe`.
 Windows acceptance: enter Greenhaven, talk to Elara, accept mission, trade, close modal, leave and return, verify bag/coins/quest. Actual Windows manual acceptance remains pending.
+
+## Week 06 · 0.6.0-dev
+Run ten suites including `res://tests/week06_greenwood_test.tscn` (34 new cases, target 256). Export to `builds/windows/v0.6.0-dev/PixelFantasy.exe`. Manual acceptance: accept quest, enter forest, test attack and avoidance, inspect channel, return, verify Elara dialogue and persistence; test safe retreat and inventory modal. 

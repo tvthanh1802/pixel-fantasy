@@ -1,0 +1,191 @@
+using Godot;
+using PixelFantasy.Core;
+using PixelFantasy.Player;
+using PixelFantasy.Systems;
+using PixelFantasy.UI;
+
+namespace PixelFantasy.World;
+
+public partial class GreenwoodWorld : World
+{
+    public const string Path = "res://scenes/world/greenwood.tscn";
+    public const string VillagePath = "res://scenes/world/greenhaven.tscn";
+    public const float Reach = 28;
+    private GameManager _game;
+    private SceneManager _scenes;
+    private PlayerController _player;
+    private SessionInventory _bag;
+    private NpcModel _quest;
+    private CombatModel _combat;
+    private InventoryHud _hud;
+    private Label _status;
+    private Label _objective;
+    private Node2D _exit;
+    private Node2D _ruin;
+    private CharacterBody2D _slime;
+    private Sprite2D _slimeSprite;
+    private Sprite2D _sword;
+    private Texture2D _slimeIdle;
+    private Texture2D _slimeSquash;
+    private double _time;
+    private double _swingTime;
+    private Vector2 _slimeHome;
+
+    public override void _Ready()
+    {
+        base._Ready();
+        _game = GetNode<GameManager>("/root/GameManager");
+        _scenes = GetNode<SceneManager>("/root/SceneManager");
+        _bag = GetNode<SessionInventory>("/root/SessionInventory");
+        _quest = GetNode<NpcSession>("/root/NpcSession").State;
+        _combat = GetNode<CombatSession>("/root/CombatSession").State;
+        _player = Entities.GetNode<PlayerController>("Player");
+        _exit = Entities.GetNode<Node2D>("VillageExit");
+        _ruin = Entities.GetNode<Node2D>("AncientChannel");
+        _slime = Entities.GetNode<CharacterBody2D>("Slime");
+        _slimeHome = _slime.Position;
+        _slimeSprite = _slime.GetNode<Sprite2D>("Sprite2D");
+        _slimeIdle = _slimeSprite.Texture;
+        _slime.Visible = !_combat.IsDefeated;
+        _slimeSquash = GD.Load<Texture2D>("res://assets/sprites/greenwood/slime_squash.png");
+        _sword = new Sprite2D { Name = "TrainingSword", Texture = GD.Load<Texture2D>("res://assets/sprites/greenwood/sword.png"), Visible = false, ZIndex = 3 };
+        _player.AddChild(_sword);
+        foreach (Node node in Entities.GetChildren())
+            if (node is ResourcePickup pickup && !pickup.IsAvailable(_bag)) { pickup.Hide(); pickup.QueueFree(); }
+
+        _hud = new InventoryHud { Name = "InventoryHud" };
+        AddChild(_hud);
+        _hud.Configure(_bag);
+        SetupLabels();
+    }
+
+    private void SetupLabels()
+    {
+        Control root = _hud.GetNode<Control>("HUD");
+        foreach (Node child in root.GetChildren())
+            if (child is Label label && label.Text.StartsWith("GREENHAVEN"))
+                label.Text = "GREENWOOD  /  THE FIRST FLOW";
+            else if (child is Label instructions && instructions.Text.StartsWith("WASD"))
+                instructions.Text = "WASD Move   E Interact   Space Swing   I Bag";
+        _status = new Label { Name = "CombatStatus", Position = new Vector2(14, 51), Size = new Vector2(270, 24), MouseFilter = Control.MouseFilterEnum.Ignore };
+        _status.AddThemeFontSizeOverride("font_size", 13);
+        _status.AddThemeColorOverride("font_color", new Color("ffd78f"));
+        root.AddChild(_status);
+        _objective = new Label { Name = "ForestObjective", Position = new Vector2(299, 51), Size = new Vector2(327, 24), HorizontalAlignment = HorizontalAlignment.Right, MouseFilter = Control.MouseFilterEnum.Ignore };
+        _objective.AddThemeFontSizeOverride("font_size", 12);
+        root.AddChild(_objective);
+    }
+
+    public override void _PhysicsProcess(double delta)
+    {
+        if (_player is null || !_game.IsPlaying || _scenes.IsTransitioning || GetTree().Paused || _hud.IsOpen) return;
+        _combat.Tick(delta);
+        _time += delta;
+        if (_swingTime > 0)
+        {
+            _swingTime -= delta;
+            _sword.Visible = _swingTime > 0;
+        }
+
+        if (!_combat.IsDefeated && !_combat.NeedsRetreat)
+        {
+            Vector2 offset = _player.GlobalPosition - _slime.GlobalPosition;
+            Vector2 target = offset.Length() < 78 && _player.GlobalPosition.DistanceTo(_slimeHome) < 110
+                ? _player.GlobalPosition : _slimeHome;
+            Vector2 move = target - _slime.GlobalPosition;
+            _slime.Velocity = move.Length() > 4 ? move.Normalized() * 30 : Vector2.Zero;
+            _slime.MoveAndSlide();
+            _slimeSprite.Texture = (int)(_time * 4) % 2 == 0 ? _slimeIdle : _slimeSquash;
+            if (_player.GlobalPosition.DistanceTo(_slime.GlobalPosition) < 14 && _combat.TryContact())
+                _hud.Notify("Slime bumps you! Step away.");
+        }
+        _slime.Visible = !_combat.IsDefeated;
+        if (_combat.NeedsRetreat)
+        {
+            _player.InputLocked = true;
+            if (_scenes.ChangeScene(VillagePath) != Error.Ok) _player.InputLocked = false;
+        }
+    }
+
+    public override void _Process(double delta)
+    {
+        if (_hud is null) return;
+        if (_status is null) SetupLabels();
+        _status.Text = $"HP: {_combat.Health}/{CombatModel.MaxHealth}   Slime: {_combat.SlimeHealth}/{CombatModel.SlimeMaxHealth}";
+        _objective.Text = _quest.Quest == FirstFlowStage.ChannelDiscovered ? "Channel found - return to Elara" : "Explore: find the ancient channel";
+        Node2D near = Nearest();
+        _hud.SetPrompt(near == _exit ? "E  Return to Greenhaven" : near == _ruin ? "E  Inspect ancient channel" :
+            near is ResourcePickup p ? "E  Pick up " + p.Item.DisplayName : "");
+    }
+
+    private Node2D Nearest()
+    {
+        Node2D result = null;
+        float best = 24 * 24;
+        foreach (Node child in Entities.GetChildren())
+        {
+            if (child is not Node2D node || node.IsQueuedForDeletion()) continue;
+            if (node != _exit && node != _ruin && (node is not ResourcePickup p || !p.IsAvailable(_bag))) continue;
+            float distance = _player.GlobalPosition.DistanceSquaredTo(node.GlobalPosition);
+            if (distance <= best) { best = distance; result = node; }
+        }
+        return result;
+    }
+
+    public bool TryInteract()
+    {
+        if (_hud.IsOpen || !_game.IsPlaying || _scenes.IsTransitioning || GetTree().Paused || _combat.NeedsRetreat) return false;
+        Node2D near = Nearest();
+        if (near == _exit) return _scenes.ChangeScene(VillagePath) == Error.Ok;
+        if (near == _ruin)
+        {
+            bool found = _quest.DiscoverChannel();
+            _hud.Notify(found ? "Found the ancient channel! Return to Elara." :
+                _quest.Quest == FirstFlowStage.NotStarted ? "Ask Elara about this channel." : "The ancient channel is still dormant.");
+            return found;
+        }
+        if (near is ResourcePickup pickup)
+        {
+            string item = pickup.Item.DisplayName;
+            int quantity = pickup.Quantity;
+            bool ok = pickup.TryCollect(_bag);
+            _hud.Notify(ok ? $"+{quantity} {item}" : "Backpack is full");
+            return ok;
+        }
+        return false;
+    }
+
+    public bool TryAttack()
+    {
+        if (_hud.IsOpen || !_game.IsPlaying || _scenes.IsTransitioning || GetTree().Paused) return false;
+        Vector2 offset = _slime.GlobalPosition - _player.GlobalPosition;
+        bool hit = offset.Length() <= Reach && (offset.IsZeroApprox() || _player.FacingDirection.Dot(offset.Normalized()) >= 0.35f);
+        int prior = _combat.SlimeHealth;
+        if (!_combat.TrySwing(hit)) return false;
+        _sword.Position = _player.FacingDirection * 15 + new Vector2(0, -9);
+        _sword.Rotation = _player.FacingDirection.Angle() + Mathf.Pi / 2;
+        _sword.Visible = true;
+        _swingTime = 0.16;
+        if (prior != _combat.SlimeHealth)
+        {
+            _slime.Visible = !_combat.IsDefeated;
+            _hud.Notify(_combat.IsDefeated ? "Slime retreats into the forest!" : "Hit!");
+        }
+        return true;
+    }
+
+    public override void _UnhandledInput(InputEvent input)
+    {
+        if (!_game.IsPlaying || GetTree().Paused || _scenes.IsTransitioning) return;
+        if (input.IsActionPressed(InputActions.Inventory) ||
+            (_hud.IsOpen && input is InputEventKey key && key.Pressed && !key.Echo && key.Keycode == Key.Escape))
+        {
+            if (_hud.IsOpen) { _hud.Close(); _player.InputLocked = false; }
+            else { _hud.Open(false); _player.InputLocked = true; }
+        }
+        else if (input.IsActionPressed(InputActions.Interact)) TryInteract();
+        else if (input.IsActionPressed(InputActions.Attack)) TryAttack();
+        else return;
+        GetViewport().SetInputAsHandled();
+    }
+}

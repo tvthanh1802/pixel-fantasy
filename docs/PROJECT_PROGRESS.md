@@ -184,3 +184,6 @@ Cottage, six plots, Moonroot seed/crop, wet soil, three crop stages, sleep/calen
 
 ## Day 029–035 · Greenhaven & NPC
 Elara's original atlas and garden, dialogue, initial The First Flow quest, seed shop, selling resources, state retention. See [Week 05](reviews/WEEK_05_REVIEW.md). Next Week 06: Greenwood exploration and Slime.
+
+## Day 036–042 · Greenwood & Combat
+Connected forest map, one optional Slime encounter, HP, swing/contact cooldown, safe retreat, resource gathering, source discovery and Elara response. [Week 06 review](reviews/WEEK_06_REVIEW.md). Next: Week 07 Aethercraft.

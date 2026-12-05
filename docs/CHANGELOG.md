@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0-dev (2026-12-05) · Week 06 candidate
+
+- Greenwood map 48×28, six original sprites, one Slime, three resource pickups, bidirectional gate.
+- HP, swing, reach, directional hit, cooldown, contact, safe retreat and scene persistence.
+- First Flow channel discovery and Elara follow-up, no restoration yet.
+- 34 new checks TC-223–256.
+
 ## 0.5.0-dev (2026-12-05) · Week 05 candidate
 
 - Elara, four-way facing, idle bob, portrait and two research garden props.

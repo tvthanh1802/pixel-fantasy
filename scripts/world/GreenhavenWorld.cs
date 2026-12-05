@@ -17,6 +17,8 @@ public partial class GreenhavenWorld : World
     private FarmingSession _farming;
     private Node2D _cottage;
     private Elara _elara;
+    private Node2D _forestGate;
+    private CombatModel _combat;
     private ElaraHud _elaraHud;
 
     public override void _Ready()
@@ -26,6 +28,9 @@ public partial class GreenhavenWorld : World
         _session = GetNode<SessionInventory>("/root/SessionInventory");
         _player = Entities.GetNodeOrNull<PlayerController>("Player");
         _chest = Entities.GetNode<Node2D>("StorageChest");
+        _forestGate = Entities.GetNode<Node2D>("ForestGate");
+        _combat = GetNode<CombatSession>("/root/CombatSession").State;
+        _combat.Rest();
         _cottage = Entities.GetNode<Node2D>("Cottage");
         _farming = GetNode<FarmingSession>("/root/FarmingSession");
         _farming.EnsureStarterSupplies(_session);
@@ -76,6 +81,7 @@ public partial class GreenhavenWorld : World
         Node2D nearest = FindNearest(_player.GlobalPosition);
         if (nearest == _elara) _elara.Face(_player.GlobalPosition - _elara.GlobalPosition);
         _hud.SetPrompt(nearest is ResourcePickup pickup ? "E  Pick up " + pickup.Item.DisplayName
+            : nearest == _forestGate ? "E  Enter Greenwood"
             : nearest == _elara ? "E  Talk to Elara"
             : nearest == _chest ? "E  Open storage chest"
             : nearest == _cottage ? "E  Rest until tomorrow"
@@ -118,7 +124,7 @@ public partial class GreenhavenWorld : World
         foreach (Node child in Entities.GetChildren())
         {
             if (child is not Node2D candidate || candidate.IsQueuedForDeletion()) continue;
-            if (candidate != _chest && candidate != _cottage && candidate != _elara && candidate is not FarmPlot &&
+            if (candidate != _chest && candidate != _cottage && candidate != _elara && candidate != _forestGate && candidate is not FarmPlot &&
                 (candidate is not ResourcePickup pickup || !pickup.IsAvailable(_session))) continue;
             float distance = position.DistanceSquaredTo(candidate.GlobalPosition);
             if (distance > best || (selected is not null && distance == best)) continue;
@@ -132,6 +138,8 @@ public partial class GreenhavenWorld : World
     {
         if (_player is null || _hud.IsOpen || _elaraHud.IsOpen || !_game.IsPlaying || GetTree().Paused) return false;
         Node2D nearest = FindNearest(_player.GlobalPosition);
+        if (nearest == _forestGate)
+            return GetNode<SceneManager>("/root/SceneManager").ChangeScene(GreenwoodWorld.Path) == Error.Ok;
         if (nearest == _elara)
         {
             _elara.Face(_player.GlobalPosition - _elara.GlobalPosition);

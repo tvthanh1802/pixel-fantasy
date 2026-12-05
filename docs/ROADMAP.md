@@ -36,3 +36,6 @@ Day 022–028: cottage/art, 6 plots, seed/water, rest/calendar, harvest, UI/pers
 ## Week 05 — Greenhaven & NPC
 
 Day 029–035: Elara art and garden, NPC interaction, dialogue, starter quest, small shop, persistence and candidate export. See [Week 05 plan](WEEK_05_PLAN.md).
+
+## Week 06 — Greenwood & Combat
+Day 036–042: forest map, original assets, one Slime encounter (combat or avoidance), channel discovery and return to Elara. [Week 06 plan](WEEK_06_PLAN.md). Week 07: Aethercraft restoration and observable village change.

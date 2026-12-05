@@ -24,3 +24,6 @@ Original generated cottage (80×80), Moonroot seed and watering can (24×24), cr
 
 ## Week 05
 Six original Elara and garden sprites. See [Elara asset provenance](ELARA_ASSET_PROVENANCE.md).
+
+## Week 06
+Six original Greenwood assets and composite scene preview: [provenance](GREENWOOD_ASSET_PROVENANCE.md).

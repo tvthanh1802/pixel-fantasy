@@ -160,12 +160,14 @@ public partial class ElaraHud : CanvasLayer
 
     private void Refresh()
     {
-        _objective.Text = _model.Quest == FirstFlowStage.NotStarted ? "Visit Elara near the dry trough" : "THE FIRST FLOW: Find Greenwood's source";
+        _objective.Text = _model.Quest == FirstFlowStage.NotStarted ? "Visit Elara near the dry trough" : _model.Quest == FirstFlowStage.ChannelDiscovered ? "THE FIRST FLOW: Channel found" : "THE FIRST FLOW: Find Greenwood's source";
         _balance.Text = $"Coins: {_model.Coins}    |    Seeds: {_bag.Count("moonroot_seed")}    Moonroot: {_bag.Count("moonroot")}";
         _dialogue.Text = _shopping
             ? "I can trade seeds for coins and buy your harvest, wood or stone. What would you like?"
             : _model.Quest == FirstFlowStage.NotStarted
             ? "Welcome, traveller! My research garden is drying out. The old channel runs from Greenwood. Could you find out why the water stopped?"
+            : _model.Quest == FirstFlowStage.ChannelDiscovered
+            ? "You found the old channel! Its Aether mechanism must be restored. We can work on that next."
             : "The source is in Greenwood. Look for the old water channel; the rare plants need its flow. Come back when you know more.";
         _accept.Visible = !_shopping && _model.Quest == FirstFlowStage.NotStarted;
         _trade.Visible = !_shopping;

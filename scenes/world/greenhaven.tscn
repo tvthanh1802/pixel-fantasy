@@ -557,6 +557,17 @@ texture = ExtResource("25_bench")
 position = Vector2(0, -5)
 shape = SubResource("RectangleShape2D_planter")
 
+[node name="ForestGate" type="Node2D" parent="Entities"]
+position = Vector2(606, 198)
+
+[node name="Label" type="Label" parent="Entities/ForestGate"]
+offset_left = -48
+offset_top = -28
+offset_right = 31
+offset_bottom = -10
+theme_override_font_sizes/font_size = 9
+text = "Greenwood >"
+
 [node name="SpawnPoints" type="Node2D" parent="."]
 
 [node name="PlayerSpawn" type="Marker2D" parent="SpawnPoints"]

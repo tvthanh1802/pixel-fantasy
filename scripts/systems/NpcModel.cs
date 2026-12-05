@@ -2,7 +2,7 @@ using System;
 
 namespace PixelFantasy.Systems;
 
-public enum FirstFlowStage { NotStarted, InvestigateGreenwood }
+public enum FirstFlowStage { NotStarted, InvestigateGreenwood, ChannelDiscovered }
 
 public enum TradeResult { Success, InsufficientCoins, BackpackFull, MissingItem, Unavailable }
 
@@ -23,6 +23,14 @@ public sealed class NpcModel
     {
         if (Quest != FirstFlowStage.NotStarted) return false;
         Quest = FirstFlowStage.InvestigateGreenwood;
+        Changed?.Invoke();
+        return true;
+    }
+
+    public bool DiscoverChannel()
+    {
+        if (Quest != FirstFlowStage.InvestigateGreenwood) return false;
+        Quest = FirstFlowStage.ChannelDiscovered;
         Changed?.Invoke();
         return true;
     }
