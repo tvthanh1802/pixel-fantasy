@@ -51,6 +51,38 @@ public sealed class InventoryModel
         return true;
     }
 
+    // Commit a multi-item reward together or roll back every mutation.
+    public bool TryAddBatch(params ItemStack[] rewards)
+    {
+        if (rewards is null || rewards.Length == 0) return false;
+        ItemStack?[] snapshot = (ItemStack?[])_slots.Clone();
+        foreach (ItemStack reward in rewards)
+        {
+            if (!CanAdd(reward.Item, reward.Quantity))
+            {
+                Array.Copy(snapshot, _slots, Capacity);
+                return false;
+            }
+            AddUnchecked(reward.Item, reward.Quantity);
+        }
+        Changed?.Invoke();
+        return true;
+    }
+
+    public bool TryRemove(string itemId, int quantity)
+    {
+        if (string.IsNullOrWhiteSpace(itemId) || quantity <= 0 || Count(itemId) < quantity) return false;
+        for (int i = 0; i < Capacity && quantity > 0; i++)
+        {
+            if (_slots[i] is not ItemStack stack || stack.Item.Id != itemId) continue;
+            int removed = Math.Min(quantity, stack.Quantity);
+            RemoveUnchecked(i, stack, removed);
+            quantity -= removed;
+        }
+        Changed?.Invoke();
+        return true;
+    }
+
     public bool TryRemoveAt(int index, int quantity)
     {
         if (!ValidIndex(index) || _slots[index] is not ItemStack stack ||

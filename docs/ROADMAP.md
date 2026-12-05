@@ -28,3 +28,7 @@ Từ Week 03, ưu tiên hệ thống theo đóng góp cho [The First Flow](desig
 | 021 | Review, regression và build candidate v0.3.0-dev |
 
 Week 04–08 dự kiến: Homestead & Farming → NPC → Greenwood → Aethercraft → The First Flow. Xem [kế hoạch](WEEK_03_PLAN.md).
+
+
+## Week 04 — Homestead & Farming
+Day 022–028: cottage/art, 6 plots, seed/water, rest/calendar, harvest, UI/persistence, regression/export. See [Week 04 plan](WEEK_04_PLAN.md). Next Week 05 — Greenhaven & NPC.

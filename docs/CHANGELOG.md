@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0-dev (2026-12-05) · Week 04 candidate
+
+- Cottage, six planting plots, seven new PNG assets including three Moonroot stages, seed, crop item and watering can.
+- Six starter seeds in chest once per session. Plant, water, sleep, grow, harvest with batch inventory rewards.
+- Calendar 14 days/season and 56 days/year; wet soil and crop sprites, persistent session farm state.
+- 32 new automatic tests (TC-159–190).
+
 ## 0.3.0-dev (2026-12-05) · Week 03 candidate
 
 - Greenhaven map 40×22 tile: 880 ô nền, 62 ô nước có collision, 28 props và 8 pickup nodes.

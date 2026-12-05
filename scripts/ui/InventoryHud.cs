@@ -19,6 +19,7 @@ public partial class InventoryHud : CanvasLayer
     private Label _prompt;
     private Label _feedback;
     private Label _detail;
+    private Label _calendar;
     private Texture2D _normal;
     private Texture2D _selected;
     private Slot[] _hotbar;
@@ -42,6 +43,16 @@ public partial class InventoryHud : CanvasLayer
 
         MakeLabel(_root, "GREENHAVEN  /  THE FIRST FLOW", new Vector2(14, 8), new Vector2(420, 24), 15);
         MakeLabel(_root, "WASD  Move   E  Interact   I  Bag   1-8  Select", new Vector2(14, 29), new Vector2(610, 24), 13);
+        _calendar = MakeLabel(_root, "", new Vector2(14, 51), new Vector2(440, 24), 13);
+        _calendar.AddThemeColorOverride("font_color", new Color(0.95f, 0.83f, 0.45f));
+        TextureRect wateringCan = new()
+        {
+            Position = new Vector2(112, 316), Size = new Vector2(28, 28),
+            Texture = GD.Load<Texture2D>("res://assets/sprites/ui/inventory/watering_can.png"),
+            MouseFilter = Control.MouseFilterEnum.Ignore, ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+            StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered
+        };
+        _root.AddChild(wateringCan);
         _prompt = MakeLabel(_root, "", new Vector2(40, 285), new Vector2(560, 24), 14, true);
         _feedback = MakeLabel(_root, "", new Vector2(40, 260), new Vector2(560, 24), 14, true);
         _feedback.AddThemeColorOverride("font_color", new Color(0.95f, 0.83f, 0.45f));
@@ -87,6 +98,9 @@ public partial class InventoryHud : CanvasLayer
         _feedbackTime -= delta;
         if (_feedbackTime <= 0) _feedback.Text = "";
     }
+
+    public void SetCalendar(FarmingModel farm) =>
+        _calendar.Text = "Year " + farm.Year + " | " + farm.SeasonName + " " + farm.DayOfSeason;
 
     public void SetPrompt(string text) => _prompt.Text = IsOpen ? "" : text;
 

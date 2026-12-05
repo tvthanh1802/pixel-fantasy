@@ -16,3 +16,8 @@ Generate ONE original game texture atlas image for PixelFantasy Echoes of Aether
 ## Week 03 inventory UI generation
 
 Original PixelFantasy game UI asset sheet: four isolated square icon sprites in a horizontal row, normal rustic wooden slot, golden highlighted slot, wood logs and gray stones; authentic crisp low-resolution pixel art, transparent background, no lettering. Generated with built-in image generation, split into four PNGs.
+
+## Week 04 Homestead asset sheet
+Generated with built-in image generation, cropped, alpha thresholded and nearest resampled. Mature crop icon derived from the mature sprite; original art intended for PixelFantasy.
+
+Prompt: Original PixelFantasy: Echoes of Aetheria game sprite sheet, transparent background, six isolated game sprites in a precise 3 columns x 2 rows equal square cells, generous transparent separation. Cozy fantasy magical wilderness pixel art, top-down three-quarter 2D non-isometric camera, warm earth brown and moss green, teal magical highlights. Row 1: small rustic woodland cottage exterior with terracotta roof, timber and stone walls, front wooden door, warm window, no surrounding ground; a tiny Moonroot seed pouch with glowing pale aqua seeds; copper watering can with wooden handle. Row 2: first-stage Moonroot tiny two-leaf sprout; second-stage Moonroot leafy magical plant with blue tips; mature Moonroot plant, luminous pale blue-white moon-shaped root visible above soil with green leaves. All sprites isolated transparent background, no labels, no borders, no shadows outside sprites. Crisp intentional pixel clusters, cottage about 80x80 logical pixels, plants about 16x16 or 24x24 logical pixels, no soft glow, no 3D render. Original design not reproducing existing games.

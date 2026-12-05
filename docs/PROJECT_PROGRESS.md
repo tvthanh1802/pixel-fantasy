@@ -3,10 +3,10 @@
 | Mục | Giá trị |
 | --- | --- |
 | Project | PixelFantasy |
-| Phiên bản | v0.3.0-dev |
-| Giai đoạn | Living World Foundation |
-| Tuần | Week 03 |
-| Buổi | Day 021 candidate |
+| Phiên bản | v0.4.0-dev |
+| Giai đoạn | Homestead & Farming |
+| Tuần | Week 04 |
+| Buổi | Day 028 candidate |
 | Cập nhật | 2026-12-05 |
 
 ## Day 007 · Weekly Review & Windows Build
@@ -177,3 +177,7 @@ Demo vẫn theo The First Flow. Không thêm farming, NPC hoặc combat ngoài p
 - Day 018–019: ItemDefinition Resources, slot model, stack, chuyển đồ; UI túi/rương và hotbar với icon original.
 - Day 020: tích hợp trạng thái phiên, phản hồi nhặt/transfer, khóa movement khi panel mở.
 - Day 021: xem [Review Week 03](reviews/WEEK_03_REVIEW.md). Chưa nghiệm thu F5/standalone Windows; tiếp theo Week 04 Homestead & Moonroot.
+
+
+## Day 022–028 · Homestead & Farming
+Cottage, six plots, Moonroot seed/crop, wet soil, three crop stages, sleep/calendar, atomic harvest, persistent session. Review: [Week 04](reviews/WEEK_04_REVIEW.md). Next Week 05: Elara NPC and dialogue.

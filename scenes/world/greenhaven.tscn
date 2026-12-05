@@ -19,6 +19,12 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/environment/greenhaven/wildflowers.png" id="17_tex"]
 [ext_resource type="Texture2D" path="res://assets/sprites/environment/greenhaven/young_tree.png" id="18_tex"]
 
+[ext_resource type="Script" path="res://scripts/world/FarmPlot.cs" id="20_plot"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/homestead/cottage.png" id="21_cottage"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_cottage"]
+size = Vector2(56, 18)
+
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_small"]
 size = Vector2(12, 8)
 
@@ -348,7 +354,7 @@ position = Vector2(0, -6)
 texture = ExtResource("10_tex")
 
 [node name="Wood2" type="Node2D" parent="Entities"]
-position = Vector2(174, 198)
+position = Vector2(115, 182)
 script = ExtResource("4_pickup")
 PickupId = "greenhaven/wood2"
 Item = ExtResource("5_wood")
@@ -403,7 +409,7 @@ position = Vector2(0, -6)
 texture = ExtResource("12_tex")
 
 [node name="Stone3" type="Node2D" parent="Entities"]
-position = Vector2(244, 264)
+position = Vector2(258, 302)
 script = ExtResource("4_pickup")
 PickupId = "greenhaven/stone3"
 Item = ExtResource("6_stone")
@@ -424,6 +430,84 @@ Quantity = 4
 position = Vector2(0, -6)
 texture = ExtResource("12_tex")
 
+
+[node name="Cottage" type="StaticBody2D" parent="Entities"]
+position = Vector2(171, 230)
+collision_mask = 0
+
+[node name="Sprite2D" type="Sprite2D" parent="Entities/Cottage"]
+position = Vector2(0, -38)
+texture = ExtResource("21_cottage")
+
+[node name="Collider" type="CollisionShape2D" parent="Entities/Cottage"]
+position = Vector2(0, -10)
+shape = SubResource("RectangleShape2D_cottage")
+
+[node name="FarmPlot0" type="Node2D" parent="Entities"]
+position = Vector2(216, 248)
+script = ExtResource("20_plot")
+PlotIndex = 0
+
+[node name="Soil" type="Sprite2D" parent="Entities/FarmPlot0"]
+z_index = -1
+
+[node name="Crop" type="Sprite2D" parent="Entities/FarmPlot0"]
+visible = false
+
+[node name="FarmPlot1" type="Node2D" parent="Entities"]
+position = Vector2(232, 248)
+script = ExtResource("20_plot")
+PlotIndex = 1
+
+[node name="Soil" type="Sprite2D" parent="Entities/FarmPlot1"]
+z_index = -1
+
+[node name="Crop" type="Sprite2D" parent="Entities/FarmPlot1"]
+visible = false
+
+[node name="FarmPlot2" type="Node2D" parent="Entities"]
+position = Vector2(248, 248)
+script = ExtResource("20_plot")
+PlotIndex = 2
+
+[node name="Soil" type="Sprite2D" parent="Entities/FarmPlot2"]
+z_index = -1
+
+[node name="Crop" type="Sprite2D" parent="Entities/FarmPlot2"]
+visible = false
+
+[node name="FarmPlot3" type="Node2D" parent="Entities"]
+position = Vector2(216, 264)
+script = ExtResource("20_plot")
+PlotIndex = 3
+
+[node name="Soil" type="Sprite2D" parent="Entities/FarmPlot3"]
+z_index = -1
+
+[node name="Crop" type="Sprite2D" parent="Entities/FarmPlot3"]
+visible = false
+
+[node name="FarmPlot4" type="Node2D" parent="Entities"]
+position = Vector2(232, 264)
+script = ExtResource("20_plot")
+PlotIndex = 4
+
+[node name="Soil" type="Sprite2D" parent="Entities/FarmPlot4"]
+z_index = -1
+
+[node name="Crop" type="Sprite2D" parent="Entities/FarmPlot4"]
+visible = false
+
+[node name="FarmPlot5" type="Node2D" parent="Entities"]
+position = Vector2(248, 264)
+script = ExtResource("20_plot")
+PlotIndex = 5
+
+[node name="Soil" type="Sprite2D" parent="Entities/FarmPlot5"]
+z_index = -1
+
+[node name="Crop" type="Sprite2D" parent="Entities/FarmPlot5"]
+visible = false
 
 [node name="SpawnPoints" type="Node2D" parent="."]
 

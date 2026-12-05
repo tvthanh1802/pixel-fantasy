@@ -1,22 +1,22 @@
 # PixelFantasy
 
-Game nhập vai sinh tồn đời sống fantasy 2D, góc nhìn top-down, đồ họa pixel art. **v0.3.0-dev** là candidate Week 03 Living World Foundation. Greenhaven có map được dựng bằng asset riêng, tương tác, thu nhặt gỗ/đá, inventory và rương. Nghiệm thu F5/standalone Windows còn chờ. Public Demo dự kiến 29/07/2027.
+Game nhập vai sinh tồn đời sống fantasy 2D, góc nhìn top-down, đồ họa pixel art. **v0.4.0-dev** là candidate Week 04 Homestead & Farming. Greenhaven có cottage, sáu ô trồng Moonroot, lịch mùa và chu trình trồng/tưới/ngủ/thu hoạch. Nghiệm thu F5/standalone Windows còn chờ. Public Demo dự kiến 29/07/2027.
 
-Prototype hiện có bản đồ cỏ, đường và hồ 40×22 ô, Player di chuyển tám hướng, idle/walk bốn hướng, camera 2× có giới hạn, collision môi trường và nút debug đổi World/TestWorld/Art Playground. GameManager, SceneManager và SessionInventory là ba Autoload. World sở hữu Player, TileMapLayer và vật thể. Player đọc Input Map và di chuyển bằng physics.
+Prototype hiện có bản đồ cỏ, đường và hồ 40×22 ô, Player di chuyển tám hướng, idle/walk bốn hướng, camera 2× có giới hạn, collision môi trường và nút debug đổi World/TestWorld/Art Playground. GameManager, SceneManager, SessionInventory và FarmingSession là bốn Autoload. World sở hữu Player, TileMapLayer và vật thể. Player đọc Input Map và di chuyển bằng physics.
 
 | Thư mục | Nội dung |
 | --- | --- |
 | `scenes/` | Main, Player, World và vật thể môi trường |
 | `scripts/` | Core, Player, World và UI |
 | `assets/`, `resources/` | Sprite, atlas và TileSet |
-| `tests/`, `docs/` | Bảy bộ test và tài liệu |
+| `tests/`, `docs/` | Tám bộ test và tài liệu |
 | `builds/` | Đầu ra export cục bộ, được Git ignore |
 
 ## Chạy và kiểm thử
 
-Dùng Godot 4.7.2 .NET, SDK 10.0.401 và target desktop `net8.0`. Chạy `dotnet build`, mở `project.godot` và nhấn F5. Di chuyển với WASD hoặc phím mũi tên. Nhấn **Enter Greenhaven** từ Prototype World để vào map Week 03. WASD/mũi tên để di chuyển, E tương tác, I mở/đóng túi đồ, Esc đóng túi, 1–8 chọn hotbar. Đến rương, E mở rương rồi click vào stack để chuyển giữa túi và rương. Trạng thái giữ qua đổi scene trong cùng phiên (chưa có lưu file).
+Dùng Godot 4.7.2 .NET, SDK 10.0.401 và target desktop `net8.0`. Chạy `dotnet build`, mở `project.godot` và nhấn F5. Di chuyển với WASD hoặc phím mũi tên. Nhấn **Enter Greenhaven** từ Prototype World để vào map Week 03. WASD/mũi tên để di chuyển, E tương tác, I mở/đóng túi đồ, Esc đóng túi, 1–8 chọn hotbar. Đến rương, E mở rương rồi click vào stack để chuyển giữa túi và rương. Lấy 6 hạt Moonroot từ rương, dùng E trồng và tưới ở mỗi ô đất, E ở cottage để sang ngày, tưới và ngủ lần nữa để thu hoạch. Trạng thái giữ qua đổi scene trong cùng phiên (chưa có lưu file).
 
-- Build, import, chạy đủ 158 test và Windows export. [Build & Export Guide](docs/BUILD_AND_EXPORT.md)
+- Build, import, chạy đủ 190 test và Windows export. [Build & Export Guide](docs/BUILD_AND_EXPORT.md)
 - Kiến trúc, quy chuẩn và lịch sử. [TDD](docs/TDD.md) · [Coding Standards](docs/CODING_STANDARDS.md) · [Changelog](docs/CHANGELOG.md)
 - Audit Week 01 và chi tiết từng test. [Weekly Review](docs/reviews/WEEK_01_REVIEW.md) · [Test Report](docs/reviews/WEEK_01_TEST_REPORT.md) · [Tiến độ](docs/PROJECT_PROGRESS.md)
 
@@ -36,3 +36,7 @@ Week 02 đã triển khai nền tảng visual. Hình nhân vật là prototype t
 ## Thiết kế Day 008
 
 [World Bible v4.1](docs/design/WORLD_BIBLE.md) · [GDD v1.2](docs/design/GDD.md) · [The First Flow](docs/design/VERTICAL_SLICE.md) · [Art Direction](docs/art/ART_DIRECTION.md) · [Roadmap](docs/ROADMAP.md)
+
+## Week 04
+
+[Kế hoạch](docs/WEEK_04_PLAN.md) · [Review](docs/reviews/WEEK_04_REVIEW.md) · [Homestead preview](docs/art/references/week04_homestead_preview.png). Week 05 dự kiến NPC Elara và hội thoại.

@@ -60,3 +60,7 @@ dotnet build -c ExportRelease -p:GodotTargetPlatform=windows --force
 ```
 
 Mục tiêu 158 test, xác nhận mỗi suite có đủ ID. F5 → Enter Greenhaven; kiểm tra E, I, Esc, 1–8, nhặt đủ gỗ/đá, chuyển stack sang rương và lấy lại, quay về Prototype rồi trở lại để xác nhận trạng thái. Xem report Week 03 cho kết quả thực tế.
+
+
+## Week 04 candidate · 0.4.0-dev
+Run all previous suites plus `res://tests/week04_farming_test.tscn` (32 additional cases, target 190). Export to `builds/windows/v0.4.0-dev/PixelFantasy.exe`. On Windows: Enter Greenhaven, take six seeds, plant/water, rest twice with watering between, harvest and replant, verify scene transition retention and date.

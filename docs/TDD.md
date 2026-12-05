@@ -168,3 +168,11 @@ Xem thêm [Art Direction](art/ART_DIRECTION.md), [Asset Registry](art/ASSET_REGI
 - `GreenhavenWorld` kế thừa World để reuse lifecycle Player/camera. Chọn vật thể gần nhất trong bán kính 24 px; xử lý E khi Playing, I/Esc mở/đóng inventory. Vật phẩm đầy túi không mất. Pickup đã thu không xuất hiện lại khi đổi scene.
 - `InventoryHud` subscribe Changed trong phiên scene và unsubscribe khi ExitTree; hotbar 8 slot đầu, panel backpack/rương. UI gọi API của model, không trực tiếp sửa slot. Khi mở panel, PlayerController khóa movement; đóng panel trả input.
 - Prototype World giữ nguyên cấu trúc để test hồi quy; thêm lối vào Greenhaven. Mở rộng nội dung trong scene Greenhaven riêng. Save/load qua restart, tool harvesting, farming và combat ngoài Week 03.
+
+
+## Week 04 — Homestead & Farming
+
+- FarmingSession Autoload quản lý FarmingModel và ItemDefinition seed/crop, cấp hạt vào chest một lần. FarmingModel giữ sáu FarmPlotState (stage, watered), day, season and year; độc lập với scene.
+- TryPlant consumes seed; TryWater sets a daily state; AdvanceDay promotes only watered Sprout/Young then resets watering; TryHarvest commits root and seed through InventoryModel.TryAddBatch; failed batch rolls back.
+- FarmPlot renders dry/wet atlas region and stage sprite. GreenhavenWorld retains nearest interaction routing and subscribes/unsubscribes farm Changed. Cottage triggers a day advance (no real-time clock). HUD reads year/season/day.
+- Model state lives in session only; disks, weather, land upgrades, skills and sales outside Week 04.

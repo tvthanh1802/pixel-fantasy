@@ -14,6 +14,8 @@ public partial class GreenhavenWorld : World
     private PlayerController _player;
     private Node2D _chest;
     private InventoryHud _hud;
+    private FarmingSession _farming;
+    private Node2D _cottage;
 
     public override void _Ready()
     {
@@ -22,6 +24,9 @@ public partial class GreenhavenWorld : World
         _session = GetNode<SessionInventory>("/root/SessionInventory");
         _player = Entities.GetNodeOrNull<PlayerController>("Player");
         _chest = Entities.GetNode<Node2D>("StorageChest");
+        _cottage = Entities.GetNode<Node2D>("Cottage");
+        _farming = GetNode<FarmingSession>("/root/FarmingSession");
+        _farming.EnsureStarterSupplies(_session);
         foreach (Node node in Entities.GetChildren())
             if (node is ResourcePickup pickup && !pickup.IsAvailable(_session))
             {
@@ -31,6 +36,31 @@ public partial class GreenhavenWorld : World
         _hud = new InventoryHud { Name = "InventoryHud" };
         AddChild(_hud);
         _hud.Configure(_session);
+        _farming.Farm.Changed += RefreshFarm;
+        RefreshFarm();
+    }
+
+    public override void _ExitTree()
+    {
+        if (_farming is not null) _farming.Farm.Changed -= RefreshFarm;
+    }
+
+    private void RefreshFarm()
+    {
+        foreach (Node node in Entities.GetChildren())
+            if (node is FarmPlot plot) plot.Render(_farming.Farm.GetPlot(plot.PlotIndex));
+        _hud.SetCalendar(_farming.Farm);
+    }
+
+    private string PlotPrompt(FarmPlot plot)
+    {
+        FarmPlotState state = _farming.Farm.GetPlot(plot.PlotIndex);
+        return state.Stage switch
+        {
+            CropStage.Empty => "E  Plant Moonroot (seed from chest)",
+            CropStage.Mature => "E  Harvest Moonroot",
+            _ => state.Watered ? "Watered - rest at the cottage" : "E  Water Moonroot"
+        };
     }
 
     public override void _Process(double delta)
@@ -38,7 +68,9 @@ public partial class GreenhavenWorld : World
         if (_player is null || _hud is null) return;
         Node2D nearest = FindNearest(_player.GlobalPosition);
         _hud.SetPrompt(nearest is ResourcePickup pickup ? "E  Pick up " + pickup.Item.DisplayName
-            : nearest == _chest ? "E  Open storage chest" : "");
+            : nearest == _chest ? "E  Open storage chest"
+            : nearest == _cottage ? "E  Rest until tomorrow"
+            : nearest is FarmPlot plot ? PlotPrompt(plot) : "");
     }
 
     public override void _UnhandledInput(InputEvent input)
@@ -70,7 +102,8 @@ public partial class GreenhavenWorld : World
         foreach (Node child in Entities.GetChildren())
         {
             if (child is not Node2D candidate || candidate.IsQueuedForDeletion()) continue;
-            if (candidate != _chest && (candidate is not ResourcePickup pickup || !pickup.IsAvailable(_session))) continue;
+            if (candidate != _chest && candidate != _cottage && candidate is not FarmPlot &&
+                (candidate is not ResourcePickup pickup || !pickup.IsAvailable(_session))) continue;
             float distance = position.DistanceSquaredTo(candidate.GlobalPosition);
             if (distance > best || (selected is not null && distance == best)) continue;
             selected = candidate;
@@ -93,6 +126,35 @@ public partial class GreenhavenWorld : World
                 return false;
             }
             _hud.Notify("+" + quantity + " " + name);
+            return true;
+        }
+        if (nearest is FarmPlot plot)
+        {
+            FarmPlotState state = _farming.Farm.GetPlot(plot.PlotIndex);
+            bool success;
+            string feedback;
+            if (state.Stage == CropStage.Empty)
+            {
+                success = _farming.Farm.TryPlant(plot.PlotIndex, _session.Bag, _farming.Seed);
+                feedback = success ? "Moonroot planted" : "Take seeds from the storage chest first";
+            }
+            else if (state.Stage == CropStage.Mature)
+            {
+                success = _farming.Farm.TryHarvest(plot.PlotIndex, _session.Bag, _farming.Crop, _farming.Seed);
+                feedback = success ? "+1 Moonroot  +1 Seed" : "Backpack is full";
+            }
+            else
+            {
+                success = _farming.Farm.TryWater(plot.PlotIndex);
+                feedback = success ? "Moonroot watered" : "Already watered today";
+            }
+            _hud.Notify(feedback);
+            return success;
+        }
+        if (nearest == _cottage)
+        {
+            _farming.Farm.AdvanceDay();
+            _hud.Notify("Good morning! " + _farming.Farm.SeasonName + " " + _farming.Farm.DayOfSeason);
             return true;
         }
         if (nearest == _chest)

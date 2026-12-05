@@ -17,3 +17,7 @@ Atlas hàng 0–3: idle down/left/right/up; 4–7: walk cùng thứ tự. Mỗi 
 
 - Greenhaven environment: 12 original AI-generation sprites and a 16-tile atlas approved for integration as visual candidates (not final). Source and prompts: GREENHAVEN_ASSET_PROVENANCE.md.
 - `assets/sprites/ui/inventory/`: four new AI-generated pixel-art sprites (normal slot, selected slot, wood icon, stone icon). Source sheet cropped, alpha thresholded and scaled by nearest-neighbor. All four RGBA; slots 32×32, icons 24×24. For PixelFantasy only, original generation.
+
+
+## Week 04 additions
+Original generated cottage (80×80), Moonroot seed and watering can (24×24), crop sprites (16×16, 20×24, 24×28), mature-derived item icon (24×24). Clean alpha and nearest scaling; AI-generated solely for PixelFantasy. Preview composite illustrates possible mixed growth, not runtime screenshot. Visual approval pending.
