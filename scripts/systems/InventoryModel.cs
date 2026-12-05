@@ -94,6 +94,22 @@ public sealed class InventoryModel
         return CraftResult.Success;
     }
 
+    // Internal cross-model purchase: preflight both costs, then mutate without
+    // notification so the owning purchase can commit coins/tier before observers run.
+    internal bool TryConsumePair(string first,int firstCount,string second,int secondCount)
+    {
+        if(string.IsNullOrWhiteSpace(first)||string.IsNullOrWhiteSpace(second)||first==second||
+            firstCount<=0||secondCount<=0||Count(first)<firstCount||Count(second)<secondCount)return false;
+        for(int i=0;i<Capacity;i++)
+        {
+            if(_slots[i] is not ItemStack stack)continue;
+            if(stack.Item.Id==first&&firstCount>0){int n=Math.Min(firstCount,stack.Quantity);RemoveUnchecked(i,stack,n);firstCount-=n;}
+            else if(stack.Item.Id==second&&secondCount>0){int n=Math.Min(secondCount,stack.Quantity);RemoveUnchecked(i,stack,n);secondCount-=n;}
+        }
+        return true;
+    }
+    internal void PublishChanged()=>Changed?.Invoke();
+
     public bool TryRemove(string itemId, int quantity)
     {
         if (string.IsNullOrWhiteSpace(itemId) || quantity <= 0 || Count(itemId) < quantity) return false;

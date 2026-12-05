@@ -60,3 +60,6 @@ Six original generated and processed assets: Garrick front/portrait, crafting wo
 
 ## Week 17 — Gathering
 Six original generated sprites (deadwood/slate available and depleted, axe and pickaxe inventory icons); [provenance and paths](WEEK_17_GATHERING_PROVENANCE.md).
+
+## Week 18 — Homestead
+Original tier-2 cottage and land board sprites. [Provenance and paths](WEEK_18_HOMESTEAD_PROVENANCE.md).

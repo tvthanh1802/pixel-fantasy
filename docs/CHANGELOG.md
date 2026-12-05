@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.18.0-dev (2026-12-06) · Week 18 Homestead Upgrade
+- Optional tier 2 land purchase, 30 coins + 12 wood + 8 stone.
+- 12 plots and upgraded cottage art, bilingual land board and confirmation.
+- Active-grid farming, weather and wand logic; old crops and starter seed count preserved.
+- Save tier/count validation; older snapshots and profile isolation retained.
+- 52 new checks (50 main, two cold).
+
 ## 0.17.0-dev (2026-12-06) · Week 17 Gathering
 - Four renewable resource sites, two/three-day cooldown and available/depleted sprites.
 - Gathering axe/pickaxe triple matching yield while carried, second crafting page, new item icons.

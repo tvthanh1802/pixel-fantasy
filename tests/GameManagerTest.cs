@@ -54,7 +54,7 @@ public partial class GameManagerTest : Node
             Check("TC-001", manager.CurrentState == GameState.Initializing);
             Check("TC-005", !manager.PauseGame() && manager.CurrentState == GameState.Initializing && changes.Count == 0);
             Check("TC-006", !manager.ResumeGame() && manager.CurrentState == GameState.Initializing && changes.Count == 0);
-            Check("TC-014", ReadVersion() == "0.17.0-dev");
+            Check("TC-014", ReadVersion() == "0.18.0-dev");
 
             string mainScenePath = "res://scenes/main/main.tscn";
             if (tree.ChangeSceneToFile(mainScenePath) != Error.Ok)

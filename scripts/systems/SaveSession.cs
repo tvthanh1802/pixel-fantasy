@@ -85,7 +85,7 @@ public partial class SaveSession : Node
 
     public SaveData Capture(string region) => new()
     {
-        Schema=Schema, PlayerName=_profile.PlayerName, Outfit=_profile.Outfit, GuideCompleted=_profile.Completed, GuideHidden=_profile.GuideHidden, Region=region, Day=_farming.Farm.Day, MinuteOfDay=_farming.Farm.MinuteOfDay, Plots=_farming.Farm.CapturePlots(),
+        Schema=Schema, PlayerName=_profile.PlayerName, Outfit=_profile.Outfit, GuideCompleted=_profile.Completed, GuideHidden=_profile.GuideHidden, Region=region, Day=_farming.Farm.Day, MinuteOfDay=_farming.Farm.MinuteOfDay, Tier=_farming.Farm.Tier, Plots=_farming.Farm.CapturePlots(),
         Bag=CaptureSlots(_inventory.Bag), Chest=CaptureSlots(_inventory.Chest),
         Gathered=_inventory.Gathering.Capture(),
         Collected=_inventory.CaptureCollected().OrderBy(id=>id,StringComparer.Ordinal).ToArray(),
@@ -122,7 +122,8 @@ public partial class SaveSession : Node
         if(data is null || data.Schema is not (1 or 2 or Schema) || RegionPath(data.Region) is null || data.Day<1 ||
             data.Coins<0 || !Enum.IsDefined(data.Quest) || data.Health<1 || data.Health>CombatModel.MaxHealth ||
             data.SlimeHealth<0 || data.SlimeHealth>CombatModel.SlimeMaxHealth ||
-            data.Plots is null || data.Plots.Length!=FarmingModel.PlotCount ||
+            FarmingModel.CapacityFor(data.Tier)==0 || (data.Schema<3 && data.Tier!=LandTier.Homestead) ||
+            data.Plots is null || data.Plots.Length!=FarmingModel.CapacityFor(data.Tier) ||
             data.Runes is null || data.Runes.Length!=AetherPuzzle.DialCount ||
             !GatheringModel.Validate(data.Gathered,data.Day) || data.Collected is null || data.Collected.Length>_pickupIds.Count)return false;
         if(data.Schema==Schema && (data.MinuteOfDay is not double minute || !FarmingModel.ValidMinute(minute)))return false;
@@ -147,7 +148,7 @@ public partial class SaveSession : Node
         _inventory.Bag.RestoreSlots(bag);
         _inventory.Chest.RestoreSlots(chest);
         _farming.RestoreStarterSupplies(data.StarterSuppliesClaimed);
-        _farming.Farm.Restore(data.Day,data.Plots,data.Schema>=3?data.MinuteOfDay.Value:FarmingModel.MorningMinute);
+        _farming.Farm.Restore(data.Day,data.Plots,data.Schema>=3?data.MinuteOfDay.Value:FarmingModel.MorningMinute,data.Tier);
         _npc.Restore(data.Coins,data.Quest,data.RestoredDay,data.Runes);
         _combat.Restore(data.Health,data.SlimeHealth);
         if(data.Schema==1)_profile.Restore(ProfileSession.DefaultName,ProfileSession.DefaultOutfit,GuideFlags.None,true);

@@ -4,6 +4,8 @@ namespace PixelFantasy.Systems;
 
 public enum FirstFlowStage { NotStarted, InvestigateGreenwood, ChannelDiscovered, FlowRestored, RewardClaimed }
 
+public enum LandUpgradeResult { Success, AlreadyUpgraded, InsufficientCoins, MissingMaterials, Unavailable }
+
 public enum TradeResult { Success, InsufficientCoins, BackpackFull, MissingItem, Unavailable }
 
 // Session-only quest and small fixed-price shop; no disk or currency simulation yet.
@@ -15,6 +17,29 @@ public sealed class NpcModel
     public const int WoodPrice = 2;
     public const int StonePrice = 2;
     public const int ProcessedPrice = 5;
+    public const int UpgradeCoins = 30;
+    public const int UpgradeWood = 12;
+    public const int UpgradeStone = 8;
+    public LandUpgradeResult PreviewLandUpgrade(FarmingModel farm,InventoryModel bag)
+    {
+        if(farm is null||bag is null)return LandUpgradeResult.Unavailable;
+        if(farm.Tier==LandTier.Cottage)return LandUpgradeResult.AlreadyUpgraded;
+        if(farm.Tier!=LandTier.Homestead)return LandUpgradeResult.Unavailable;
+        if(Coins<UpgradeCoins)return LandUpgradeResult.InsufficientCoins;
+        if(bag.Count("wood")<UpgradeWood||bag.Count("stone")<UpgradeStone)return LandUpgradeResult.MissingMaterials;
+        return LandUpgradeResult.Success;
+    }
+    public LandUpgradeResult TryUpgradeLand(FarmingModel farm,InventoryModel bag)
+    {
+        var result=PreviewLandUpgrade(farm,bag);
+        if(result!=LandUpgradeResult.Success)return result;
+        if(!bag.TryConsumePair("wood",UpgradeWood,"stone",UpgradeStone))return LandUpgradeResult.MissingMaterials;
+        Coins-=UpgradeCoins;
+        // All three authoritative states are committed before any event fires.
+        farm.UpgradeLand();
+        bag.PublishChanged();Changed?.Invoke();
+        return LandUpgradeResult.Success;
+    }
 
     public int Coins { get; private set; } = StarterCoins;
     public FirstFlowStage Quest { get; private set; }

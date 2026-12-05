@@ -95,7 +95,7 @@ public partial class Week04FarmingTest : Node
         SessionInventory session = tree.Root.GetNode<SessionInventory>("SessionInventory");
         FarmingSession farming = tree.Root.GetNode<FarmingSession>("FarmingSession");
         InventoryHud hud = world.GetNode<InventoryHud>("InventoryHud");
-        Check("TC-179", world.GetNode("Entities").GetChildren().OfType<FarmPlot>().Count() == 6 &&
+        Check("TC-179", world.GetNode("Entities").GetChildren().OfType<FarmPlot>().Count(p=>p.Visible) == 6 &&
             world.GetNodeOrNull<StaticBody2D>("Entities/Cottage") is not null);
         Check("TC-180", farming.StarterSuppliesClaimed && session.Chest.Count(seed.Id) == 6);
         player.GlobalPosition = new Vector2(280,174);

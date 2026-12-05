@@ -111,3 +111,6 @@ Run all prior suites plus `res://tests/week16_crafting_test.tscn` (37 checks) an
 
 ## Week 17 · 0.17.0-dev
 Run all prior suites plus `res://tests/week17_gathering_test.tscn` (52 checks) and two added independent process checks. Target 683. Export `builds/windows/v0.17.0-dev/PixelFantasy.exe`. Manual acceptance: follow Week 17 plan, check both maps, tool crafting pages, sale and cooldown before/after quit/restart. Actual Windows visual/audio review remains pending.
+
+## Week 18 · 0.18.0-dev
+Run all prior suites plus `res://tests/week18_land_test.tscn` (50 checks) and two extra independent process checks. Target 735. Export `builds/windows/v0.18.0-dev/PixelFantasy.exe`. Manual acceptance: land board, cancellation and exact charge, unlocked plots and new sprite; check rain/wand and save/reload on Windows.

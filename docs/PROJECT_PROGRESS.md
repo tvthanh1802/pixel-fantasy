@@ -254,3 +254,10 @@ Title menu, original title art, schema 1 save, validated reload, overwrite and l
 - Original six assets, bilingual prompts/map/recipes and processed-material trade.
 - Optional save stamp field preserves old saves; no offline recovery.
 - [Plan](WEEK_17_PLAN.md) · [Review](reviews/WEEK_17_REVIEW.md).
+
+## Week 18 — Homestead Upgrade
+- Optional Homestead → Cottage purchase with live material/currency preview and confirmation.
+- Six additional active farm plots with original state preserved, valid rain/wand/growth/sleep behavior.
+- Original house upgrade and land-board artwork; bilingual management panel and journal marker.
+- Backward-compatible tier field and extended validated crop snapshot, per-slot isolation.
+- [Plan](WEEK_18_PLAN.md) · [Review](reviews/WEEK_18_REVIEW.md).

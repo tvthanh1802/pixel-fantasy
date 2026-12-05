@@ -4,13 +4,25 @@ namespace PixelFantasy.Systems;
 
 public enum Daypart { Morning, Afternoon, Evening, Night }
 
+public enum LandTier { Homestead = 1, Cottage = 2 }
+
 public enum CropStage { Empty, Sprout, Young, Mature }
 
 public readonly record struct FarmPlotState(CropStage Stage, bool Watered);
 
 public sealed class FarmingModel
 {
-    public const int PlotCount = 6;
+    public const int PlotCount = 6; // Starter count, stable for old saves and supplies.
+    public const int MaxPlotCount = 12;
+    public LandTier Tier { get; private set; } = LandTier.Homestead;
+    public int ActivePlotCount => CapacityFor(Tier);
+    public static int CapacityFor(LandTier tier) => tier switch { LandTier.Homestead=>PlotCount, LandTier.Cottage=>MaxPlotCount, _=>0 };
+    internal void UpgradeLand()
+    {
+        if(Tier!=LandTier.Homestead)return;
+        Tier=LandTier.Cottage;
+        Changed?.Invoke();
+    }
     public const int DaysPerSeason = 14;
     public const int SeasonsPerYear = 4;
     public const int MorningMinute = 360;
@@ -43,7 +55,7 @@ public sealed class FarmingModel
         _minute = next;
         if ((int)_minute != previous) ClockChanged?.Invoke();
     }
-    private readonly FarmPlotState[] _plots = new FarmPlotState[PlotCount];
+    private readonly FarmPlotState[] _plots = new FarmPlotState[MaxPlotCount];
 
     public event Action Changed;
     public int Day { get; private set; } = 1;
@@ -52,20 +64,22 @@ public sealed class FarmingModel
     public int DayOfSeason => (Day - 1) % DaysPerSeason + 1;
     public string SeasonName => SeasonIndex switch { 0 => "Spring", 1 => "Summer", 2 => "Autumn", _ => "Winter" };
 
-    internal FarmPlotState[] CapturePlots() => (FarmPlotState[])_plots.Clone();
+    internal FarmPlotState[] CapturePlots() => _plots[..ActivePlotCount];
 
-    internal void Restore(int day, FarmPlotState[] plots, double minute = MorningMinute)
+    internal void Restore(int day, FarmPlotState[] plots, double minute = MorningMinute, LandTier tier = LandTier.Homestead)
     {
         Day = day;
         _minute = minute;
-        Array.Copy(plots, _plots, PlotCount);
+        Tier=tier;
+        Array.Clear(_plots);
+        Array.Copy(plots, _plots, ActivePlotCount);
         HydrateRain();
         Changed?.Invoke();
         ClockChanged?.Invoke();
     }
 
     public FarmPlotState GetPlot(int index) => IsValid(index) ? _plots[index] : default;
-    public bool IsValid(int index) => index >= 0 && index < PlotCount;
+    public bool IsValid(int index) => index >= 0 && index < ActivePlotCount;
 
     public bool TryPlant(int index, InventoryModel bag, ItemDefinition seed)
     {
@@ -93,7 +107,7 @@ public sealed class FarmingModel
         if (!IsValid(index) || bag is null || bag.Count(CraftingModel.WandId) == 0 ||
             _plots[index].Stage is CropStage.Empty or CropStage.Mature) return 0;
         int count=0;
-        for(int i=0;i<PlotCount;i++)
+        for(int i=0;i<ActivePlotCount;i++)
         {
             if(Math.Abs(i%3-index%3)+Math.Abs(i/3-index/3)>1 ||
                 _plots[i].Stage is CropStage.Empty or CropStage.Mature || _plots[i].Watered)continue;
@@ -115,7 +129,7 @@ public sealed class FarmingModel
     private void HydrateRain()
     {
         if (Weather != WeatherKind.Rainy) return;
-        for (int i = 0; i < PlotCount; i++)
+        for (int i = 0; i < ActivePlotCount; i++)
             if (_plots[i].Stage is CropStage.Sprout or CropStage.Young)
                 _plots[i] = _plots[i] with { Watered = true };
     }
@@ -127,7 +141,7 @@ public sealed class FarmingModel
         if (Day == int.MaxValue) return;
         Day++;
         _minute = minute;
-        for (int i = 0; i < PlotCount; i++)
+        for (int i = 0; i < ActivePlotCount; i++)
         {
             FarmPlotState plot = _plots[i];
             CropStage next = plot.Watered && plot.Stage is CropStage.Sprout or CropStage.Young

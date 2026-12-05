@@ -72,3 +72,6 @@ Day 106–112: optional Garrick workshop, three recipes, inventory transaction, 
 
 ## Week 17 — Gathering & Resource Economy
 Day 113–119: renewable resource sites in both regions, day-based stamps, original art, optional gathering tools, extra crafting page, component sale, regression/export. [Plan](WEEK_17_PLAN.md). Next Week 18: Homestead upgrade prototype (tier 2 concept; keep quest intact, test land capacity before expansion) and player feedback.
+
+## Week 18 — Homestead Upgrade
+Day 120–126: tier 2 purchase, 12 plot capacity, house swap, bilingual land board and map, transactional materials/currency, save migration, QA/export. [Plan](WEEK_18_PLAN.md). Next Week 19: crop variety prototype (new growth cycles and seeds, Elara trade expansion and seasonal suitability) before further land tiers. Manual player acceptance still open.

@@ -12,6 +12,7 @@ public sealed class SaveData
     public required string Region { get; init; }
     public required int Day { get; init; }
     public double? MinuteOfDay { get; init; }
+    public LandTier Tier { get; init; } = LandTier.Homestead;
     public required FarmPlotState[] Plots { get; init; }
     public required SaveSlot[] Bag { get; init; }
     public required SaveSlot[] Chest { get; init; }

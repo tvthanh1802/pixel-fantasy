@@ -37,6 +37,10 @@ public partial class GreenhavenWorld : World
     private WeatherPresentation _weather;
     private Node2D _garrick, _workbench;
     private CraftingHud _crafting;
+    private LandHud _landHud;
+    private Node2D _landBoard;
+    private Sprite2D _houseSprite;
+    private Texture2D _houseStarter,_houseUpgraded;
 
     public override void _Ready()
     {
@@ -53,6 +57,10 @@ public partial class GreenhavenWorld : World
         _combat = GetNode<CombatSession>("/root/CombatSession").State;
         _combat.Rest();
         _cottage = Entities.GetNode<Node2D>("Cottage");
+        _landBoard=Entities.GetNode<Node2D>("LandBoard");
+        _houseSprite=_cottage.GetNode<Sprite2D>("Sprite2D");
+        _houseStarter=_houseSprite.Texture;
+        _houseUpgraded=GD.Load<Texture2D>("res://assets/sprites/environment/homestead/cottage_tier2.png");
         _farming = GetNode<FarmingSession>("/root/FarmingSession");
         _farming.EnsureStarterSupplies(_session);
         foreach (Node node in Entities.GetChildren())
@@ -97,6 +105,9 @@ public partial class GreenhavenWorld : World
         _crafting=new CraftingHud{Name="CraftingHud"};AddChild(_crafting);_crafting.Configure(_session.Bag,_session.Chest);
         _crafting.Closed+=()=>_player.InputLocked=false;
         _crafting.Crafted+=()=>_audio.Emit(WorldCue.Pickup,_workbench.GlobalPosition);
+        _landHud=new LandHud{Name="LandHud"};AddChild(_landHud);_landHud.Configure(_farming.Farm,_session.Bag,_quest);
+        _landHud.Closed+=()=>_player.InputLocked=false;
+        _landHud.Upgraded+=()=>_audio.Emit(WorldCue.Restore,_cottage.GlobalPosition);
         RefreshSchedule();
         var chime=new Sprite2D{Name="WindChime",Texture=GD.Load<Texture2D>("res://assets/sprites/environment/greenhaven/wind_chime.png"),Position=new Vector2(23,-40),ZIndex=1};_cottage.AddChild(chime);
     }
@@ -122,7 +133,12 @@ public partial class GreenhavenWorld : World
     private void RefreshFarm()
     {
         foreach (Node node in Entities.GetChildren())
-            if (node is FarmPlot plot) plot.Render(_farming.Farm.GetPlot(plot.PlotIndex));
+            if (node is FarmPlot plot)
+            {
+                plot.Visible=_farming.Farm.IsValid(plot.PlotIndex);
+                plot.Render(_farming.Farm.GetPlot(plot.PlotIndex));
+            }
+        _houseSprite.Texture=_farming.Farm.Tier==LandTier.Cottage?_houseUpgraded:_houseStarter;
         _hud.SetCalendar(_farming.Farm);
     }
 
@@ -163,6 +179,7 @@ public partial class GreenhavenWorld : World
             : nearest == _garrick ? "E  Talk to Garrick"
             : nearest == _workbench ? "E  Open workshop"
             : nearest == _chest ? "E  Open storage chest"
+            : nearest == _landBoard ? "E  Manage land"
             : nearest == _cottage ? "E  Rest until tomorrow"
             : nearest is FarmPlot plot ? PlotPrompt(plot) : "");
     }
@@ -170,6 +187,11 @@ public partial class GreenhavenWorld : World
     public override void _UnhandledInput(InputEvent input)
     {
         if (_player is null || _hud is null || !_game.IsPlaying || GetTree().Paused || _scenes.IsTransitioning) return;
+        if (_landHud.IsOpen)
+        {
+            if(input is InputEventKey closeLand && closeLand.Pressed && !closeLand.Echo && closeLand.Keycode==Key.Escape)_landHud.Close();
+            GetViewport().SetInputAsHandled();return;
+        }
         if (_crafting.IsOpen)
         {
             if (input is InputEventKey close && close.Pressed && !close.Echo && close.Keycode==Key.Escape) _crafting.Close();
@@ -209,7 +231,8 @@ public partial class GreenhavenWorld : World
         foreach (Node child in Entities.GetChildren())
         {
             if (child is not Node2D candidate || candidate.IsQueuedForDeletion()) continue;
-            if (candidate != _chest && candidate != _cottage && candidate != _elara && candidate != _forestGate && candidate != _garrick && candidate != _workbench && candidate is not FarmPlot && candidate is not GatheringSite &&
+            if(candidate is FarmPlot locked && !_farming.Farm.IsValid(locked.PlotIndex))continue;
+            if (candidate != _chest && candidate != _cottage && candidate != _elara && candidate != _forestGate && candidate != _garrick && candidate != _workbench && candidate != _landBoard && candidate is not FarmPlot && candidate is not GatheringSite &&
                 (candidate is not ResourcePickup pickup || !pickup.IsAvailable(_session))) continue;
             float distance = position.DistanceSquaredTo(candidate.GlobalPosition);
             if (distance > best || (selected is not null && distance == best)) continue;
@@ -223,6 +246,12 @@ public partial class GreenhavenWorld : World
     {
         if (_player is null || _player.InputLocked || _hud.IsOpen || _elaraHud.IsOpen || !_game.IsPlaying || GetTree().Paused || _scenes.IsTransitioning) return false;
         Node2D nearest = FindNearest(_player.GlobalPosition);
+        if(nearest==_landBoard)
+        {
+            _player.InputLocked=true;_landHud.Open();
+            _audio.Emit(WorldCue.Chest,_landBoard.GlobalPosition);
+            return true;
+        }
         if (nearest == _garrick || nearest == _workbench)
         {
             _player.InputLocked=true;
@@ -321,6 +350,6 @@ public partial class GreenhavenWorld : World
     {
         if (!_hud.IsOpen) return;
         _hud.Close();
-        _player.InputLocked = _elaraHud.IsOpen || _crafting.IsOpen;
+        _player.InputLocked = _elaraHud.IsOpen || _crafting.IsOpen || _landHud.IsOpen;
     }
 }
