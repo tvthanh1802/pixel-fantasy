@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.0-dev (2026-12-05) · Week 07 candidate
+
+- Three rune dials, in-place clue, modal input and correct-solution activation.
+- Six original sprites, flowing channel/trough, animated water highlights and new garden.
+- One-time 3 Moonroot seeds, next-day dialogue and seedlings, persistent session state.
+- 36 new checks TC-257–292.
+
 ## 0.6.0-dev (2026-12-05) · Week 06 candidate
 
 - Greenwood map 48×28, six original sprites, one Slime, three resource pickups, bidirectional gate.

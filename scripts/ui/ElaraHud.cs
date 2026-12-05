@@ -20,16 +20,18 @@ public partial class ElaraHud : CanvasLayer
     private NpcModel _model;
     private InventoryModel _bag;
     private ItemDefinition _seed;
+    private FarmingModel _farm;
     private bool _shopping;
     public bool IsOpen => _panel is not null && _panel.Visible;
     public bool IsShopping => IsOpen && _shopping;
     public event Action Closed;
 
-    public void Configure(NpcModel model, InventoryModel bag, ItemDefinition seed)
+    public void Configure(NpcModel model, InventoryModel bag, ItemDefinition seed, FarmingModel farm)
     {
         _model = model;
         _bag = bag;
         _seed = seed;
+        _farm = farm;
         Layer = 6;
         _root = new Control { Name = "Root", MouseFilter = Control.MouseFilterEnum.Ignore, TextureFilter = CanvasItem.TextureFilterEnum.Nearest };
         AddChild(_root);
@@ -70,6 +72,7 @@ public partial class ElaraHud : CanvasLayer
         MakeButton("ShopBack", "Back", 448, 12, 99, ShowDialogue).Hide();
         _model.Changed += Refresh;
         _bag.Changed += Refresh;
+        _farm.Changed += Refresh;
         Refresh();
     }
 
@@ -77,6 +80,7 @@ public partial class ElaraHud : CanvasLayer
     {
         if (_model is not null) _model.Changed -= Refresh;
         if (_bag is not null) _bag.Changed -= Refresh;
+        if (_farm is not null) _farm.Changed -= Refresh;
     }
 
     private static Label MakeLabel(Control parent, string name, Vector2 pos, Vector2 size, int fontSize)
@@ -119,14 +123,16 @@ public partial class ElaraHud : CanvasLayer
 
     public void Advance()
     {
-        if (!_shopping && _model.Quest == FirstFlowStage.NotStarted) AcceptQuest();
+        if (!_shopping && (_model.Quest == FirstFlowStage.NotStarted || _model.Quest == FirstFlowStage.FlowRestored)) AcceptQuest();
         else if (!_shopping) Close();
     }
 
     private void AcceptQuest()
     {
         if (!IsOpen || _shopping) return;
-        if (_model.AcceptFirstFlow()) _feedback.Text = "Quest started: The First Flow";
+        if (_model.Quest == FirstFlowStage.FlowRestored)
+            _feedback.Text = _model.ClaimFlowReward(_bag, _seed) ? "+3 Moonroot seeds! The First Flow complete." : "Backpack full. Make room and return.";
+        else if (_model.AcceptFirstFlow()) _feedback.Text = "Quest started: The First Flow";
         Refresh();
     }
 
@@ -160,16 +166,27 @@ public partial class ElaraHud : CanvasLayer
 
     private void Refresh()
     {
-        _objective.Text = _model.Quest == FirstFlowStage.NotStarted ? "Visit Elara near the dry trough" : _model.Quest == FirstFlowStage.ChannelDiscovered ? "THE FIRST FLOW: Channel found" : "THE FIRST FLOW: Find Greenwood's source";
+        _objective.Text = _model.Quest switch {
+            FirstFlowStage.NotStarted => "Visit Elara near the dry trough",
+            FirstFlowStage.ChannelDiscovered => "THE FIRST FLOW: Align the runes",
+            FirstFlowStage.FlowRestored => "THE FIRST FLOW: Return to Elara",
+            FirstFlowStage.RewardClaimed => "THE FIRST FLOW: Complete",
+            _ => "THE FIRST FLOW: Find Greenwood's source"
+        };
         _balance.Text = $"Coins: {_model.Coins}    |    Seeds: {_bag.Count("moonroot_seed")}    Moonroot: {_bag.Count("moonroot")}";
         _dialogue.Text = _shopping
             ? "I can trade seeds for coins and buy your harvest, wood or stone. What would you like?"
             : _model.Quest == FirstFlowStage.NotStarted
             ? "Welcome, traveller! My research garden is drying out. The old channel runs from Greenwood. Could you find out why the water stopped?"
             : _model.Quest == FirstFlowStage.ChannelDiscovered
-            ? "You found the old channel! Its Aether mechanism must be restored. We can work on that next."
+            ? "You found the old channel! Align the ancient runes to restore its Aether mechanism."
+            : _model.Quest == FirstFlowStage.FlowRestored
+            ? "Listen! Water is flowing again. Please take these three Moonroot seeds as thanks."
+            : _model.Quest == FirstFlowStage.RewardClaimed
+            ? (_model.HasNewGarden(_farm.Day) ? "Look at the new Moonroot seedlings! The garden is recovering." : "Thank you! Come back tomorrow to see what grows.")
             : "The source is in Greenwood. Look for the old water channel; the rare plants need its flow. Come back when you know more.";
-        _accept.Visible = !_shopping && _model.Quest == FirstFlowStage.NotStarted;
+        _accept.Visible = !_shopping && (_model.Quest == FirstFlowStage.NotStarted || _model.Quest == FirstFlowStage.FlowRestored);
+        _accept.Text = _model.Quest == FirstFlowStage.FlowRestored ? "Claim 3 Moonroot seeds" : "Accept The First Flow";
         _trade.Visible = !_shopping;
         _back.Visible = !_shopping;
         foreach (Button offer in _offers) offer.Visible = _shopping;

@@ -20,6 +20,15 @@ public partial class GreenhavenWorld : World
     private Node2D _forestGate;
     private CombatModel _combat;
     private ElaraHud _elaraHud;
+    private NpcModel _quest;
+    private Sprite2D _trough;
+    private Sprite2D _planter;
+    private Sprite2D _newBed;
+    private Texture2D _dryTrough;
+    private Texture2D _dryPlanter;
+    private Texture2D _flowTrough;
+    private Texture2D _lushPlanter;
+    private WaterGlints _glints;
 
     public override void _Ready()
     {
@@ -48,13 +57,39 @@ public partial class GreenhavenWorld : World
         _elara = Entities.GetNode<Elara>("Elara");
         _elaraHud = new ElaraHud { Name = "ElaraHud" };
         AddChild(_elaraHud);
-        _elaraHud.Configure(GetNode<NpcSession>("/root/NpcSession").State, _session.Bag, _farming.Seed);
+        _quest = GetNode<NpcSession>("/root/NpcSession").State;
+        _elaraHud.Configure(_quest, _session.Bag, _farming.Seed, _farming.Farm);
+        _trough = Entities.GetNode<Sprite2D>("OldWaterTrough/Sprite2D");
+        _planter = Entities.GetNode<Sprite2D>("ResearchPlanter/Sprite2D");
+        _newBed = Entities.GetNode<Sprite2D>("NewMoonrootBed/Sprite2D");
+        _dryTrough = _trough.Texture;
+        _dryPlanter = _planter.Texture;
+        _flowTrough = GD.Load<Texture2D>("res://assets/sprites/environment/greenhaven/water_trough_flowing.png");
+        _lushPlanter = GD.Load<Texture2D>("res://assets/sprites/aethercraft/lush_planter.png");
+        _glints = new WaterGlints { Name = "WaterGlints", Position = new Vector2(0,-13), ZIndex = 1 };
+        _trough.GetParent().AddChild(_glints);
+        _quest.Changed += RefreshGarden;
+        _farming.Farm.Changed += RefreshGarden;
+        RefreshGarden();
         _elaraHud.Closed += () => _player.InputLocked = false;
     }
 
     public override void _ExitTree()
     {
-        if (_farming is not null) _farming.Farm.Changed -= RefreshFarm;
+        if (_farming is not null)
+        {
+            _farming.Farm.Changed -= RefreshFarm;
+            _farming.Farm.Changed -= RefreshGarden;
+        }
+        if (_quest is not null) _quest.Changed -= RefreshGarden;
+    }
+
+    private void RefreshGarden()
+    {
+        _trough.Texture = _quest.IsFlowRestored ? _flowTrough : _dryTrough;
+        _planter.Texture = _quest.IsFlowRestored ? _lushPlanter : _dryPlanter;
+        _glints.Visible = _quest.IsFlowRestored;
+        _newBed.Visible = _quest.HasNewGarden(_farming.Farm.Day);
     }
 
     private void RefreshFarm()

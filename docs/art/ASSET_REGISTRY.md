@@ -27,3 +27,6 @@ Six original Elara and garden sprites. See [Elara asset provenance](ELARA_ASSET_
 
 ## Week 06
 Six original Greenwood assets and composite scene preview: [provenance](GREENWOOD_ASSET_PROVENANCE.md).
+
+## Week 07
+Six original Aethercraft assets: [provenance](AETHERCRAFT_ASSET_PROVENANCE.md).

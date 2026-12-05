@@ -27,6 +27,8 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/environment/garden/planter.png" id="24_planter"]
 [ext_resource type="Texture2D" path="res://assets/sprites/environment/garden/workbench.png" id="25_bench"]
 
+[ext_resource type="Texture2D" path="res://assets/sprites/aethercraft/seedling_bed.png" id="26_bed"]
+
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_elara"]
 size = Vector2(12, 8)
 
@@ -556,6 +558,14 @@ texture = ExtResource("25_bench")
 [node name="Collider" type="CollisionShape2D" parent="Entities/HerbWorkbench"]
 position = Vector2(0, -5)
 shape = SubResource("RectangleShape2D_planter")
+
+[node name="NewMoonrootBed" type="Node2D" parent="Entities"]
+position = Vector2(432, 118)
+
+[node name="Sprite2D" type="Sprite2D" parent="Entities/NewMoonrootBed"]
+position = Vector2(0, -12)
+visible = false
+texture = ExtResource("26_bed")
 
 [node name="ForestGate" type="Node2D" parent="Entities"]
 position = Vector2(606, 198)

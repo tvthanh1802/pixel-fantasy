@@ -84,7 +84,8 @@ public partial class Week06GreenwoodTest : Node
         var channel = forest.GetNode<Node2D>("Entities/AncientChannel");
         player.GlobalPosition = channel.GlobalPosition + new Vector2(0,20);
         Check("TC-249", forest.TryInteract() && state.Quest == FirstFlowStage.ChannelDiscovered);
-        Check("TC-250", !forest.TryInteract());
+        Check("TC-250", forest.TryInteract() && forest.GetNode<AetherHud>("AetherHud").IsOpen && !state.DiscoverChannel());
+        forest.GetNode<AetherHud>("AetherHud").Close();
         player.GlobalPosition = forest.GetNode<Node2D>("Entities/VillageExit").GlobalPosition;
         Check("TC-251", forest.TryInteract());
         await Wait(tree, scenes, GreenwoodWorld.VillagePath);

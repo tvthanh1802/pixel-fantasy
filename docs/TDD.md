@@ -182,3 +182,6 @@ NpcSession owns NpcModel across scene transitions. NpcModel owns coin count and 
 
 ## Week 06 — exploration and combat
 CombatSession owns CombatModel HP, Slime HP and timers across scene changes. GreenwoodWorld owns spatial reach and direction checks, movement AI and input, while the model enforces cooldown and bounded HP. Inventory modal pauses combat. A zero-HP retreat returns to Greenhaven; entry restores HP without resetting Slime or bag. NpcModel owns idempotent ChannelDiscovered state. World source remains dormant until Week 07.
+
+## Week 07 — Aethercraft and world response
+NpcModel owns AetherPuzzle (three runes), FlowRestored/RewardClaimed stages and restoration day. Only correct alignment advances state. Reward is guarded by capacity and quest stage; the same reward cannot be repeated. AetherHud is modal; GreenwoodWorld suppresses movement, combat and inventory while open. Scene visuals are derived from quest and farm day; WaterGlints draws animated pixel highlights. ElaraHud subscribes to quest, inventory and calendar changes. Next-day bed is decorative. No disk persistence until Week 08.

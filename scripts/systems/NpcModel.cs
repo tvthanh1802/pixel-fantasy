@@ -2,7 +2,7 @@ using System;
 
 namespace PixelFantasy.Systems;
 
-public enum FirstFlowStage { NotStarted, InvestigateGreenwood, ChannelDiscovered }
+public enum FirstFlowStage { NotStarted, InvestigateGreenwood, ChannelDiscovered, FlowRestored, RewardClaimed }
 
 public enum TradeResult { Success, InsufficientCoins, BackpackFull, MissingItem, Unavailable }
 
@@ -18,6 +18,41 @@ public sealed class NpcModel
     public int Coins { get; private set; } = StarterCoins;
     public FirstFlowStage Quest { get; private set; }
     public event Action Changed;
+    public AetherPuzzle Puzzle { get; } = new();
+    public int RestoredDay { get; private set; }
+    public bool IsFlowRestored => Quest is FirstFlowStage.FlowRestored or FirstFlowStage.RewardClaimed;
+    public const int RewardSeeds = 3;
+    public bool HasNewGarden(int day) => IsFlowRestored && day > RestoredDay;
+
+    public bool RotateRune(int index)
+    {
+        if (Quest != FirstFlowStage.ChannelDiscovered || !Puzzle.Rotate(index)) return false;
+        Changed?.Invoke();
+        return true;
+    }
+
+    public bool RestoreFlow(int day)
+    {
+        if (Quest != FirstFlowStage.ChannelDiscovered || !Puzzle.IsAligned || day < 1) return false;
+        RestoredDay = day;
+        Quest = FirstFlowStage.FlowRestored;
+        Changed?.Invoke();
+        return true;
+    }
+
+    public bool ClaimFlowReward(InventoryModel bag, ItemDefinition seed)
+    {
+        if (Quest != FirstFlowStage.FlowRestored || bag is null || seed?.Id != "moonroot_seed" ||
+            !bag.CanAdd(seed, RewardSeeds)) return false;
+        Quest = FirstFlowStage.RewardClaimed;
+        if (!bag.TryAdd(seed, RewardSeeds))
+        {
+            Quest = FirstFlowStage.FlowRestored;
+            return false;
+        }
+        Changed?.Invoke();
+        return true;
+    }
 
     public bool AcceptFirstFlow()
     {

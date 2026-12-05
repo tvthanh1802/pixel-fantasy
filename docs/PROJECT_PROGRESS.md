@@ -187,3 +187,6 @@ Elara's original atlas and garden, dialogue, initial The First Flow quest, seed 
 
 ## Day 036–042 · Greenwood & Combat
 Connected forest map, one optional Slime encounter, HP, swing/contact cooldown, safe retreat, resource gathering, source discovery and Elara response. [Week 06 review](reviews/WEEK_06_REVIEW.md). Next: Week 07 Aethercraft.
+
+## Day 043–049 · Aethercraft
+Rune puzzle, six original sprites, restored water at both ends, Elara reward and next-day garden response. [Week 07 review](reviews/WEEK_07_REVIEW.md). Next: Week 08 persistence and playtest.

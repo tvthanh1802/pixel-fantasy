@@ -22,6 +22,11 @@ public partial class GreenwoodWorld : World
     private Label _objective;
     private Node2D _exit;
     private Node2D _ruin;
+    private AetherHud _puzzle;
+    private Sprite2D _channelSprite;
+    private Texture2D _dryChannel;
+    private Texture2D _flowChannel;
+    private WaterGlints _glints;
     private CharacterBody2D _slime;
     private Sprite2D _slimeSprite;
     private Sprite2D _sword;
@@ -42,6 +47,13 @@ public partial class GreenwoodWorld : World
         _player = Entities.GetNode<PlayerController>("Player");
         _exit = Entities.GetNode<Node2D>("VillageExit");
         _ruin = Entities.GetNode<Node2D>("AncientChannel");
+        _channelSprite = _ruin.GetNode<Sprite2D>("Sprite2D");
+        _dryChannel = _channelSprite.Texture;
+        _flowChannel = GD.Load<Texture2D>("res://assets/sprites/aethercraft/channel_flowing.png");
+        _glints = new WaterGlints { Name = "WaterGlints", Position = new Vector2(6,-8), ZIndex = 1, Length = 18 };
+        _ruin.AddChild(_glints);
+        _quest.Changed += RefreshChannel;
+        RefreshChannel();
         _slime = Entities.GetNode<CharacterBody2D>("Slime");
         _slimeHome = _slime.Position;
         _slimeSprite = _slime.GetNode<Sprite2D>("Sprite2D");
@@ -57,6 +69,21 @@ public partial class GreenwoodWorld : World
         AddChild(_hud);
         _hud.Configure(_bag);
         SetupLabels();
+        _puzzle = new AetherHud { Name = "AetherHud" };
+        AddChild(_puzzle);
+        _puzzle.Configure(_quest, GetNode<FarmingSession>("/root/FarmingSession").Farm);
+        _puzzle.Closed += () => { _player.InputLocked = false; if (_quest.IsFlowRestored) _hud.Notify("Water flows again! Return to Elara."); };
+    }
+
+    public override void _ExitTree()
+    {
+        if (_quest is not null) _quest.Changed -= RefreshChannel;
+    }
+
+    private void RefreshChannel()
+    {
+        _channelSprite.Texture = _quest.IsFlowRestored ? _flowChannel : _dryChannel;
+        _glints.Visible = _quest.IsFlowRestored;
     }
 
     private void SetupLabels()
@@ -78,7 +105,7 @@ public partial class GreenwoodWorld : World
 
     public override void _PhysicsProcess(double delta)
     {
-        if (_player is null || !_game.IsPlaying || _scenes.IsTransitioning || GetTree().Paused || _hud.IsOpen) return;
+        if (_player is null || !_game.IsPlaying || _scenes.IsTransitioning || GetTree().Paused || _hud.IsOpen || _puzzle.IsOpen) return;
         _combat.Tick(delta);
         _time += delta;
         if (_swingTime > 0)
@@ -112,9 +139,9 @@ public partial class GreenwoodWorld : World
         if (_hud is null) return;
         if (_status is null) SetupLabels();
         _status.Text = $"HP: {_combat.Health}/{CombatModel.MaxHealth}   Slime: {_combat.SlimeHealth}/{CombatModel.SlimeMaxHealth}";
-        _objective.Text = _quest.Quest == FirstFlowStage.ChannelDiscovered ? "Channel found - return to Elara" : "Explore: find the ancient channel";
+        _objective.Text = _quest.IsFlowRestored ? "Water flows - return to Elara" : _quest.Quest == FirstFlowStage.ChannelDiscovered ? "Align the ancient runes" : "Explore: find the ancient channel";
         Node2D near = Nearest();
-        _hud.SetPrompt(near == _exit ? "E  Return to Greenhaven" : near == _ruin ? "E  Inspect ancient channel" :
+        _hud.SetPrompt(near == _exit ? "E  Return to Greenhaven" : near == _ruin ? (_quest.IsFlowRestored ? "E  Inspect flowing channel" : _quest.Quest == FirstFlowStage.ChannelDiscovered ? "E  Align ancient runes" : "E  Inspect ancient channel") :
             near is ResourcePickup p ? "E  Pick up " + p.Item.DisplayName : "");
     }
 
@@ -134,15 +161,21 @@ public partial class GreenwoodWorld : World
 
     public bool TryInteract()
     {
-        if (_hud.IsOpen || !_game.IsPlaying || _scenes.IsTransitioning || GetTree().Paused || _combat.NeedsRetreat) return false;
+        if (_hud.IsOpen || _puzzle.IsOpen || !_game.IsPlaying || _scenes.IsTransitioning || GetTree().Paused || _combat.NeedsRetreat) return false;
         Node2D near = Nearest();
         if (near == _exit) return _scenes.ChangeScene(VillagePath) == Error.Ok;
         if (near == _ruin)
         {
-            bool found = _quest.DiscoverChannel();
-            _hud.Notify(found ? "Found the ancient channel! Return to Elara." :
-                _quest.Quest == FirstFlowStage.NotStarted ? "Ask Elara about this channel." : "The ancient channel is still dormant.");
-            return found;
+            if (_quest.IsFlowRestored) { _hud.Notify("Water is flowing towards Greenhaven."); return false; }
+            if (_quest.DiscoverChannel()) { _hud.Notify("Ancient runes! Inspect again to align them."); return true; }
+            if (_quest.Quest == FirstFlowStage.ChannelDiscovered)
+            {
+                _puzzle.Open();
+                _player.InputLocked = true;
+                return true;
+            }
+            _hud.Notify("Ask Elara about this channel.");
+            return false;
         }
         if (near is ResourcePickup pickup)
         {
@@ -157,7 +190,7 @@ public partial class GreenwoodWorld : World
 
     public bool TryAttack()
     {
-        if (_hud.IsOpen || !_game.IsPlaying || _scenes.IsTransitioning || GetTree().Paused) return false;
+        if (_hud.IsOpen || _puzzle.IsOpen || !_game.IsPlaying || _scenes.IsTransitioning || GetTree().Paused) return false;
         Vector2 offset = _slime.GlobalPosition - _player.GlobalPosition;
         bool hit = offset.Length() <= Reach && (offset.IsZeroApprox() || _player.FacingDirection.Dot(offset.Normalized()) >= 0.35f);
         int prior = _combat.SlimeHealth;
@@ -177,6 +210,12 @@ public partial class GreenwoodWorld : World
     public override void _UnhandledInput(InputEvent input)
     {
         if (!_game.IsPlaying || GetTree().Paused || _scenes.IsTransitioning) return;
+        if (_puzzle.IsOpen)
+        {
+            if (input is InputEventKey esc && esc.Pressed && !esc.Echo && esc.Keycode == Key.Escape) _puzzle.Close();
+            GetViewport().SetInputAsHandled();
+            return;
+        }
         if (input.IsActionPressed(InputActions.Inventory) ||
             (_hud.IsOpen && input is InputEventKey key && key.Pressed && !key.Echo && key.Keycode == Key.Escape))
         {

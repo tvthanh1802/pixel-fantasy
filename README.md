@@ -1,6 +1,6 @@
 # PixelFantasy
 
-Game nhập vai sinh tồn đời sống fantasy 2D, góc nhìn top-down, đồ họa pixel art. **v0.6.0-dev** là candidate Week 06 Greenwood & Combat. Khám phá rừng, gặp Slime, sử dụng kiếm tập, nhặt tài nguyên, tìm công trình dẫn nước cổ và trở về Elara. Giữ farming, hội thoại và cửa hàng. Windows standalone còn chờ nghiệm thu.
+Game nhập vai sinh tồn đời sống fantasy 2D, góc nhìn top-down, đồ họa pixel art. **v0.7.0-dev** là candidate Week 07 Aethercraft. Giải câu đố rune, phục hồi dòng nước, nhận Moonroot và quan sát khu vườn Elara thay đổi. Windows standalone còn chờ nghiệm thu.
 
 Prototype hiện có bản đồ cỏ, đường và hồ 40×22 ô, Player di chuyển tám hướng, idle/walk bốn hướng, camera 2× có giới hạn, collision môi trường và nút debug đổi World/TestWorld/Art Playground. GameManager, SceneManager, SessionInventory, FarmingSession NpcSession và CombatSession là sáu Autoload. World sở hữu Player, TileMapLayer và vật thể. Player đọc Input Map và di chuyển bằng physics.
 
@@ -9,14 +9,14 @@ Prototype hiện có bản đồ cỏ, đường và hồ 40×22 ô, Player di c
 | `scenes/` | Main, Player, World và vật thể môi trường |
 | `scripts/` | Core, Player, World và UI |
 | `assets/`, `resources/` | Sprite, atlas và TileSet |
-| `tests/`, `docs/` | Mười bộ test và tài liệu |
+| `tests/`, `docs/` | Mười một bộ test và tài liệu |
 | `builds/` | Đầu ra export cục bộ, được Git ignore |
 
 ## Chạy và kiểm thử
 
 Dùng Godot 4.7.2 .NET, SDK 10.0.401 và target desktop `net8.0`. Chạy `dotnet build`, mở `project.godot` và nhấn F5. Di chuyển với WASD hoặc phím mũi tên. Nhấn **Enter Greenhaven** từ Prototype World để vào map Week 03. WASD/mũi tên để di chuyển, E tương tác, I mở/đóng túi đồ, Esc đóng túi, 1–8 chọn hotbar. Đến rương, E mở rương rồi click vào stack để chuyển giữa túi và rương. Lấy 6 hạt Moonroot từ rương, dùng E trồng và tưới ở mỗi ô đất, E ở cottage để sang ngày, tưới và ngủ lần nữa để thu hoạch. Trạng thái giữ qua đổi scene trong cùng phiên (chưa có lưu file).
 
-- Build, import, chạy đủ 256 test và Windows export. [Build & Export Guide](docs/BUILD_AND_EXPORT.md)
+- Build, import, chạy đủ 292 test và Windows export. [Build & Export Guide](docs/BUILD_AND_EXPORT.md)
 - Kiến trúc, quy chuẩn và lịch sử. [TDD](docs/TDD.md) · [Coding Standards](docs/CODING_STANDARDS.md) · [Changelog](docs/CHANGELOG.md)
 - Audit Week 01 và chi tiết từng test. [Weekly Review](docs/reviews/WEEK_01_REVIEW.md) · [Test Report](docs/reviews/WEEK_01_TEST_REPORT.md) · [Tiến độ](docs/PROJECT_PROGRESS.md)
 
@@ -45,3 +45,5 @@ Week 02 đã triển khai nền tảng visual. Hình nhân vật là prototype t
 Week 05: gặp Elara gần máng nước cạn, E trò chuyện, Accept The First Flow; Trade để mua hạt hoặc bán Moonroot/gỗ/đá, Esc quay lại/đóng cửa sổ. Coin và quest giữ qua đổi scene. [Kế hoạch Week 05](docs/WEEK_05_PLAN.md) · [Review Week 05](docs/reviews/WEEK_05_REVIEW.md) · [Asset Elara](docs/art/ELARA_ASSET_PROVENANCE.md).
 
 Week 06: nhận The First Flow từ Elara, đến cổng Greenwood phía đông làng, E để vào rừng. WASD di chuyển, Space vung kiếm, E nhặt tài nguyên/kiểm tra công trình/thoát rừng, I mở túi. Có thể tránh Slime. Hết HP tự trở về làng, giữ đồ. [Kế hoạch](docs/WEEK_06_PLAN.md) · [Review](docs/reviews/WEEK_06_REVIEW.md) · [Map preview](docs/art/references/week06_greenwood_map.png).
+
+Week 07: từ Elara, vào Greenwood, E kiểm tra công trình cổ rồi E mở puzzle, click ba rune theo gợi ý, Activate channel. Trở lại Greenhaven để nhận 3 hạt, ngủ ở cottage rồi thăm luống mới. Esc để đóng puzzle. [Kế hoạch Week 07](docs/WEEK_07_PLAN.md) · [Review](docs/reviews/WEEK_07_REVIEW.md).

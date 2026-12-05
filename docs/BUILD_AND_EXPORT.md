@@ -72,3 +72,6 @@ Windows acceptance: enter Greenhaven, talk to Elara, accept mission, trade, clos
 
 ## Week 06 · 0.6.0-dev
 Run ten suites including `res://tests/week06_greenwood_test.tscn` (34 new cases, target 256). Export to `builds/windows/v0.6.0-dev/PixelFantasy.exe`. Manual acceptance: accept quest, enter forest, test attack and avoidance, inspect channel, return, verify Elara dialogue and persistence; test safe retreat and inventory modal. 
+
+## Week 07 · 0.7.0-dev
+Run eleven suites including `res://tests/week07_aethercraft_test.tscn` (36 new cases, target 292). Export to `builds/windows/v0.7.0-dev/PixelFantasy.exe`. Manual playtest: follow puzzle clue, activate water, check both source and village, receive seeds once, sleep and revisit garden.
