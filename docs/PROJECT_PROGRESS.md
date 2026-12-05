@@ -247,3 +247,10 @@ Title menu, original title art, schema 1 save, validated reload, overwrite and l
 - Atomic crafting and output capacity preview. No extra save fields or mandatory quest gates.
 - Watering wand improves manual watering for nearby plots while kept in bag; storage disables the benefit.
 - [Plan](WEEK_16_PLAN.md) · [Review](reviews/WEEK_16_REVIEW.md).
+
+## Week 17 — Gathering & economy
+- Four renewable sites, 2/3 day recovery; preserved old pickups and living scenery.
+- Optional axe/pickaxe triple corresponding material yield; crafting second page, full-bag protection.
+- Original six assets, bilingual prompts/map/recipes and processed-material trade.
+- Optional save stamp field preserves old saves; no offline recovery.
+- [Plan](WEEK_17_PLAN.md) · [Review](reviews/WEEK_17_REVIEW.md).

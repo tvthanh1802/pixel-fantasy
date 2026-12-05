@@ -8,7 +8,7 @@ public enum CraftResult { Success, MissingMaterials, BackpackFull, AlreadyOwned,
 public sealed class CraftingModel
 {
     public const string WandId = "watering_wand";
-    public const int RecipeCount = 3;
+    public const int RecipeCount = 5;
     private readonly ItemStack[][] _costs;
     private readonly ItemStack[] _outputs;
     private readonly InventoryModel _bag, _chest;
@@ -17,9 +17,9 @@ public sealed class CraftingModel
         _bag=bag;_chest=chest;
         ItemDefinition Load(string id) => GD.Load<ItemDefinition>($"res://resources/items/{id}.tres");
         var wood=Load("wood");var stone=Load("stone");var plank=Load("wooden_plank");
-        var fitting=Load("stone_fitting");var wand=Load(WandId);
-        _costs=new[]{new[]{new ItemStack(wood,2)},new[]{new ItemStack(stone,2)},new[]{new ItemStack(plank,1),new ItemStack(fitting,1)}};
-        _outputs=new[]{new ItemStack(plank,1),new ItemStack(fitting,1),new ItemStack(wand,1)};
+        var fitting=Load("stone_fitting");var wand=Load(WandId);var axe=Load(GatheringModel.AxeId);var pick=Load(GatheringModel.PickaxeId);
+        _costs=new[]{new[]{new ItemStack(wood,2)},new[]{new ItemStack(stone,2)},new[]{new ItemStack(plank,1),new ItemStack(fitting,1)},new[]{new ItemStack(plank,1),new ItemStack(fitting,1)},new[]{new ItemStack(plank,1),new ItemStack(fitting,1)}};
+        _outputs=new[]{new ItemStack(plank,1),new ItemStack(fitting,1),new ItemStack(wand,1),new ItemStack(axe,1),new ItemStack(pick,1)};
     }
     public ItemStack Output(int index) => _outputs[index];
     public ItemStack[] Costs(int index) => (ItemStack[])_costs[index].Clone();
@@ -28,7 +28,7 @@ public sealed class CraftingModel
     private CraftResult Execute(int index,bool commit)
     {
         if(index<0||index>=RecipeCount)return CraftResult.Unavailable;
-        if(index==2&&(_bag.Count(WandId)>0||_chest.Count(WandId)>0))return CraftResult.AlreadyOwned;
+        if(index>=2&&(_bag.Count(_outputs[index].Item.Id)>0||_chest.Count(_outputs[index].Item.Id)>0))return CraftResult.AlreadyOwned;
         return _bag.Exchange(_costs[index],_outputs[index],commit);
     }
 }

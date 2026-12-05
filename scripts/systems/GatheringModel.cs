@@ -1,0 +1,60 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+
+namespace PixelFantasy.Systems;
+
+public enum GatherKind { Wood, Stone }
+public enum GatherResult { Success, Recovering, BackpackFull, Unavailable }
+public sealed record GatherStamp(string Id, int Day);
+
+// A finite catalogue and absolute-day stamps prevent duplication on scene reentry.
+public sealed class GatheringModel
+{
+    public const string AxeId="field_axe", PickaxeId="field_pickaxe";
+    private static readonly Dictionary<string,GatherKind> Sites=new()
+    {
+        ["greenhaven/deadwood"]=GatherKind.Wood, ["greenhaven/slate"]=GatherKind.Stone,
+        ["greenwood/deadwood"]=GatherKind.Wood, ["greenwood/slate"]=GatherKind.Stone
+    };
+    private readonly Dictionary<string,int> _last=new();
+    private readonly InventoryModel _bag;
+    public GatheringModel(InventoryModel bag)=>_bag=bag;
+    public static bool TryKind(string id,out GatherKind kind) => Sites.TryGetValue(id??"",out kind);
+    public static int RecoveryDays(GatherKind kind)=>kind==GatherKind.Wood?2:3;
+    public static string ItemId(GatherKind kind)=>kind==GatherKind.Wood?"wood":"stone";
+    public static string ToolId(GatherKind kind)=>kind==GatherKind.Wood?AxeId:PickaxeId;
+    public int Yield(GatherKind kind)=>_bag.Count(ToolId(kind))>0?3:1;
+    public int Remaining(string id,int day)
+    {
+        if(day<1||!TryKind(id,out var kind))return -1;
+        return _last.TryGetValue(id,out int last)?(int)Math.Clamp((long)last+RecoveryDays(kind)-day,0,RecoveryDays(kind)):0;
+    }
+    public GatherResult Gather(string id,int day,out int quantity)
+    {
+        quantity=0;
+        if(day<1||!TryKind(id,out var kind))return GatherResult.Unavailable;
+        if(Remaining(id,day)>0)return GatherResult.Recovering;
+        var item=GD.Load<ItemDefinition>($"res://resources/items/{ItemId(kind)}.tres");
+        int count=Yield(kind);
+        if(!_bag.CanAdd(item,count))return GatherResult.BackpackFull;
+        // Set stamp before inventory events can observe or reenter the operation.
+        bool had=_last.TryGetValue(id,out int previous);
+        _last[id]=day;
+        if(!_bag.TryAdd(item,count))
+        {
+            if(had)_last[id]=previous;else _last.Remove(id);
+            return GatherResult.BackpackFull;
+        }
+        quantity=count;return GatherResult.Success;
+    }
+    internal GatherStamp[] Capture()=>_last.OrderBy(p=>p.Key,StringComparer.Ordinal).Select(p=>new GatherStamp(p.Key,p.Value)).ToArray();
+    internal void Restore(GatherStamp[] stamps)
+    {
+        _last.Clear();foreach(var stamp in stamps)_last.Add(stamp.Id,stamp.Day);
+    }
+    internal static bool Validate(GatherStamp[] stamps,int day)=>stamps is not null&&stamps.Length<=Sites.Count&&
+        stamps.All(s=>s is not null&&TryKind(s.Id,out _)&&s.Day>=1&&s.Day<=day)&&
+        stamps.Select(s=>s.Id).Distinct(StringComparer.Ordinal).Count()==stamps.Length;
+}

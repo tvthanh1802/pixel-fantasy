@@ -42,6 +42,7 @@ public partial class Week08ColdSaveProbe : Node
                 inventory.Bag.TryAdd(GD.Load<ItemDefinition>("res://resources/items/stone.tres"),2);
                 var crafting=new CraftingModel(inventory.Bag,inventory.Chest);
                 Check("TC-623",crafting.Craft(0)==CraftResult.Success&&crafting.Craft(1)==CraftResult.Success&&crafting.Craft(2)==CraftResult.Success);
+                Check("TC-672",inventory.Gathering.Gather("greenwood/slate",6,out int quantity)==GatherResult.Success&&quantity==1);
                 Check("TC-508",save.TrySave("greenwood",out _));
             }
             else if(args.Contains("--read"))
@@ -59,6 +60,7 @@ public partial class Week08ColdSaveProbe : Node
                 Check("TC-585",WeatherCalendar.ForDay(save.PreviewSlot(1).Data.Day)==WeatherKind.Sunny&&WeatherCalendar.ForDay(save.PreviewSlot(2).Data.Day)==WeatherKind.Rainy);
                 Check("TC-624",save.PreviewSlot(2).Data.Bag.Any(x=>x?.Id==CraftingModel.WandId)&&!save.PreviewSlot(1).Data.Bag.Any(x=>x?.Id==CraftingModel.WandId));
                 Check("TC-366",profile.PlayerName=="Alden Jr"&&profile.Outfit=="azure"&&profile.Completed==(GuideFlags.Chest|GuideFlags.Elara)&&profile.GuideHidden);
+                Check("TC-673",save.PreviewSlot(1).Data.Gathered.Length==0&&save.PreviewSlot(2).Data.Gathered.Single().Day==6&&save.TryRestore(save.PreviewSlot(2).Data)&&inventory.Gathering.Remaining("greenwood/slate",6)==3);
             }
             else { GD.PushError("Pass --write or --read."); fail++; }
         }

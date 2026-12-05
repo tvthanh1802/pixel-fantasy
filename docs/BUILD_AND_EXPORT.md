@@ -108,3 +108,6 @@ Run all previous suites plus `res://tests/week15_weather_test.tscn` (36 checks),
 
 ## Week 16 · 0.16.0-dev
 Run all prior suites plus `res://tests/week16_crafting_test.tscn` (37 checks) and two new cold save checks. Target 629. Export `builds/windows/v0.16.0-dev/PixelFantasy.exe`. Manual: follow Week 16 plan; inspect sprites, workshop spacing, modal input, affordability, wand watering, both languages and restart.
+
+## Week 17 · 0.17.0-dev
+Run all prior suites plus `res://tests/week17_gathering_test.tscn` (52 checks) and two added independent process checks. Target 683. Export `builds/windows/v0.17.0-dev/PixelFantasy.exe`. Manual acceptance: follow Week 17 plan, check both maps, tool crafting pages, sale and cooldown before/after quit/restart. Actual Windows visual/audio review remains pending.

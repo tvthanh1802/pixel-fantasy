@@ -45,7 +45,7 @@ public partial class AdventureHud : CanvasLayer
             _schedule=LabelAt(_journal,"",412,231,208,27,10);
             _schedule.AutowrapMode=TextServer.AutowrapMode.WordSmart;
         }
-        LabelAt(_journal,"Blue dot: you   |   Gold square: objective",20,260,600,22,12);
+        LabelAt(_journal,forest?"Blue: you | Gold: objective | 3 Wood, 4 Stone":"Blue: you | Gold: objective | 7 Wood, 8 Stone",20,260,600,22,12);
         _objective=LabelAt(_journal,"",20,285,475,60,15);_objective.AutowrapMode=TextServer.AutowrapMode.WordSmart;
         ButtonAt(_journal,"Close","Close (Esc)",516,306,104,Close);
         _journal.Hide();

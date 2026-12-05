@@ -157,6 +157,7 @@ public partial class GreenhavenWorld : World
         Node2D nearest = FindNearest(_player.GlobalPosition);
         if (nearest == _elara) _elara.Face(_player.GlobalPosition - _elara.GlobalPosition);
         _hud.SetPrompt(nearest is ResourcePickup pickup ? L.F("E  Pick up {0}",L.T(pickup.Item.DisplayName))
+            : nearest is GatheringSite gathering ? gathering.Prompt()
             : nearest == _forestGate ? "E  Enter Greenwood"
             : nearest == _elara ? "E  Talk to Elara"
             : nearest == _garrick ? "E  Talk to Garrick"
@@ -208,7 +209,7 @@ public partial class GreenhavenWorld : World
         foreach (Node child in Entities.GetChildren())
         {
             if (child is not Node2D candidate || candidate.IsQueuedForDeletion()) continue;
-            if (candidate != _chest && candidate != _cottage && candidate != _elara && candidate != _forestGate && candidate != _garrick && candidate != _workbench && candidate is not FarmPlot &&
+            if (candidate != _chest && candidate != _cottage && candidate != _elara && candidate != _forestGate && candidate != _garrick && candidate != _workbench && candidate is not FarmPlot && candidate is not GatheringSite &&
                 (candidate is not ResourcePickup pickup || !pickup.IsAvailable(_session))) continue;
             float distance = position.DistanceSquaredTo(candidate.GlobalPosition);
             if (distance > best || (selected is not null && distance == best)) continue;
@@ -240,6 +241,7 @@ public partial class GreenhavenWorld : World
             _player.InputLocked = true;
             return true;
         }
+        if(nearest is GatheringSite gathering)return gathering.Interact(_hud,_audio);
         if (nearest is ResourcePickup pickup)
         {
             string name = L.T(pickup.Item.DisplayName);

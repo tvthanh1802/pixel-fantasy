@@ -32,6 +32,8 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/npc/garrick/front.png" id="w16_garrick"]
 [ext_resource type="Texture2D" path="res://assets/sprites/environment/greenhaven/crafting_workbench.png" id="w16_bench"]
 
+[ext_resource type="Script" path="res://scripts/world/GatheringSite.cs" id="w17_gather"]
+
 [sub_resource type="RectangleShape2D" id="w16_person_shape"]
 size = Vector2(16, 12)
 
@@ -610,6 +612,16 @@ texture = ExtResource("w16_bench")
 [node name="Collider" type="CollisionShape2D" parent="Entities/CraftingWorkbench"]
 position = Vector2(0, -7)
 shape = SubResource("w16_bench_shape")
+
+[node name="DeadwoodSite" type="Node2D" parent="Entities"]
+position = Vector2(90, 270)
+script = ExtResource("w17_gather")
+SiteId = "greenhaven/deadwood"
+
+[node name="SlateSite" type="Node2D" parent="Entities"]
+position = Vector2(305, 305)
+script = ExtResource("w17_gather")
+SiteId = "greenhaven/slate"
 
 [node name="SpawnPoints" type="Node2D" parent="."]
 

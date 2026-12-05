@@ -15,7 +15,9 @@ public partial class CraftingHud : CanvasLayer
     private Label _title,_hint,_feedback;
     private Label[] _names,_requirements;
     private Button[] _craft;
-    private Button _close;
+    private Button _close,_pageButton;
+    private int _page;
+    public int Page=>_page;
     private PreferenceSession _prefs;
     public bool IsOpen => _root is not null && _root.Visible;
     public event Action Closed;
@@ -34,16 +36,17 @@ public partial class CraftingHud : CanvasLayer
         _panel.AddChild(new TextureRect{Name="Portrait",Position=new Vector2(12,12),Size=new Vector2(77,77),Texture=GD.Load<Texture2D>("res://assets/sprites/npc/garrick/portrait.png"),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCentered,TextureFilter=CanvasItem.TextureFilterEnum.Nearest,MouseFilter=Control.MouseFilterEnum.Ignore});
         _title=LabelAt("Title",102,10,460,26,19);
         _hint=LabelAt("Hint",102,40,460,52,14);_hint.AutowrapMode=TextServer.AutowrapMode.WordSmart;
-        _names=new Label[3];_requirements=new Label[3];_craft=new Button[3];
-        for(int i=0;i<3;i++)
+        _names=new Label[CraftingModel.RecipeCount];_requirements=new Label[CraftingModel.RecipeCount];_craft=new Button[CraftingModel.RecipeCount];
+        for(int i=0;i<CraftingModel.RecipeCount;i++)
         {
-            int idx=i,y=96+i*58;
+            int idx=i,y=96+(i%3)*58;
             _panel.AddChild(new TextureRect{Name="Icon"+i,Position=new Vector2(14,y+3),Size=new Vector2(38,38),Texture=_model.Output(i).Item.Icon,ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCentered,TextureFilter=CanvasItem.TextureFilterEnum.Nearest,MouseFilter=Control.MouseFilterEnum.Ignore});
             _names[i]=LabelAt("Recipe"+i,65,y,390,22,15);
             _requirements[i]=LabelAt("Costs"+i,65,y+23,390,25,12);
             _craft[i]=ButtonAt("Craft"+i,465,y+6,104,()=>TryCraft(idx));
         }
-        _feedback=LabelAt("Feedback",14,273,440,30,12);_feedback.AddThemeColorOverride("font_color",new Color("f7dc93"));
+        _feedback=LabelAt("Feedback",14,273,295,30,12);_feedback.AddThemeColorOverride("font_color",new Color("f7dc93"));
+        _pageButton=ButtonAt("Page",319,269,140,()=>SetPage(1-_page));
         _close=ButtonAt("Close",465,269,104,Close);
         _bag.Changed+=Refresh;_chest.Changed+=Refresh;_prefs.Changed+=Refresh;
         _root.Hide();Refresh();
@@ -58,11 +61,12 @@ public partial class CraftingHud : CanvasLayer
         var b=new Button{Name=name,Position=new Vector2(x,y),Size=new Vector2(w,32),FocusMode=Control.FocusModeEnum.None};
         b.AddThemeFontSizeOverride("font_size",13);b.Pressed+=action;_panel.AddChild(b);return b;
     }
-    public void Open(){_feedback.Text="";_root.Show();Refresh();}
+    public void Open(){_page=0;_feedback.Text="";_root.Show();Refresh();}
+    public void SetPage(int page){if(!IsOpen||page<0||page>1)return;_page=page;_feedback.Text="";Refresh();}
     public void Close(){if(!IsOpen)return;_root.Hide();Closed?.Invoke();}
     public CraftResult TryCraft(int index)
     {
-        if(!IsOpen||GetTree().Paused)return CraftResult.Unavailable;
+        if(!IsOpen||GetTree().Paused||index<0||index>=CraftingModel.RecipeCount||index/3!=_page)return CraftResult.Unavailable;
         var result=_model.Craft(index);
         _feedback.Text=result==CraftResult.Success?L.F("Crafted: {0}",L.T(_model.Output(index).Item.DisplayName)):L.T(Status(result));
         if(result==CraftResult.Success)Crafted?.Invoke();
@@ -79,11 +83,15 @@ public partial class CraftingHud : CanvasLayer
     private void Refresh()
     {
         _title.Text=L.T("GARRICK  /  Workshop");
-        _hint.Text=L.T("Old tools, new hands. Keep a watering wand in your bag to water nearby plots together.");
+        _hint.Text=L.T(_page==0?"Old tools, new hands. Keep a watering wand in your bag to water nearby plots together.":"Carry an axe or pickaxe to gather three materials instead of one.");
+        _pageButton.Text=L.T(_page==0?"Tools (2/2)":"Recipes (1/2)");
         _hint.AddThemeFontSizeOverride("font_size",_prefs.Current.LargeDialogue?16:14);
         _close.Text=L.T("Close (Esc)");
-        for(int i=0;i<3;i++)
+        for(int i=0;i<CraftingModel.RecipeCount;i++)
         {
+            bool visible=i/3==_page;
+            _names[i].Visible=_requirements[i].Visible=_craft[i].Visible=visible;
+            _panel.GetNode<TextureRect>("Icon"+i).Visible=visible;
             _names[i].Text=L.T(_model.Output(i).Item.DisplayName);
             _requirements[i].Text=string.Join("  |  ",_model.Costs(i).Select(c=>L.F("{0}: {1}/{2}",L.T(c.Item.DisplayName),_bag.Count(c.Item.Id),c.Quantity)));
             var result=_model.Preview(i);_craft[i].Text=L.T(Status(result));_craft[i].Disabled=result!=CraftResult.Success;

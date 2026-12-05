@@ -57,3 +57,6 @@ See [onboarding provenance](ONBOARDING_ASSET_PROVENANCE.md): Travelling Season i
 
 ## Week 16 — Workshop
 Six original generated and processed assets: Garrick front/portrait, crafting workbench, wooden plank, stone fitting, watering wand. [Provenance and paths](WEEK_16_CRAFTING_PROVENANCE.md).
+
+## Week 17 — Gathering
+Six original generated sprites (deadwood/slate available and depleted, axe and pickaxe inventory icons); [provenance and paths](WEEK_17_GATHERING_PROVENANCE.md).

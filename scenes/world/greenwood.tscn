@@ -11,6 +11,8 @@
 [ext_resource type="Resource" path="res://resources/items/stone.tres" id="10"]
 [ext_resource type="Texture2D" path="res://assets/sprites/environment/greenhaven/fallen_wood.png" id="11"]
 [ext_resource type="Texture2D" path="res://assets/sprites/environment/greenhaven/loose_stone.png" id="12"]
+[ext_resource type="Script" path="res://scripts/world/GatheringSite.cs" id="w17_gather"]
+
 [sub_resource type="RectangleShape2D" id="horizontal"]
 size = Vector2(784, 16)
 [sub_resource type="RectangleShape2D" id="vertical"]
@@ -471,6 +473,16 @@ offset_right = 40
 offset_bottom = -10
 theme_override_font_sizes/font_size = 9
 text = "< Greenhaven"
+[node name="DeadwoodSite" type="Node2D" parent="Entities"]
+position = Vector2(176, 320)
+script = ExtResource("w17_gather")
+SiteId = "greenwood/deadwood"
+
+[node name="SlateSite" type="Node2D" parent="Entities"]
+position = Vector2(570, 322)
+script = ExtResource("w17_gather")
+SiteId = "greenwood/slate"
+
 [node name="SpawnPoints" type="Node2D" parent="."]
 [node name="PlayerSpawn" type="Marker2D" parent="SpawnPoints"]
 position = Vector2(74, 248)

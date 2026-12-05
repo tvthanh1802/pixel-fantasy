@@ -8,6 +8,8 @@ public partial class SessionInventory : Node
 {
     public InventoryModel Bag { get; } = new(16);
     public InventoryModel Chest { get; } = new(16);
+    public GatheringModel Gathering {get;}
+    public SessionInventory()=>Gathering=new GatheringModel(Bag);
     private readonly HashSet<string> _collected = new();
 
     internal string[] CaptureCollected() => new List<string>(_collected).ToArray();

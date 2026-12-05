@@ -15,6 +15,8 @@ public sealed class SaveData
     public required FarmPlotState[] Plots { get; init; }
     public required SaveSlot[] Bag { get; init; }
     public required SaveSlot[] Chest { get; init; }
+    // Optional extension of schema 3: older snapshots have no renewable stamps.
+    public GatherStamp[] Gathered { get; init; } = System.Array.Empty<GatherStamp>();
     public required string[] Collected { get; init; }
     public required bool StarterSuppliesClaimed { get; init; }
     public required int Coins { get; init; }

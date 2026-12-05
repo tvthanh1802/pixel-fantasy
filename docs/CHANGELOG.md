@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.17.0-dev (2026-12-06) · Week 17 Gathering
+- Four renewable resource sites, two/three-day cooldown and available/depleted sprites.
+- Gathering axe/pickaxe triple matching yield while carried, second crafting page, new item icons.
+- Elara buys planks/fittings for 5 coins each; raw prices remain 2.
+- Bilingual prompts and map markers. Optional validated save stamps; older snapshots default to fresh sites.
+- 54 additional automated checks (52 main, two cold).
+
 ## 0.16.0-dev (2026-12-06) · Week 16 Crafting
 - Garrick and workbench with six original sprites and bilingual crafting panel.
 - Three recipes; atomic exchange, capacity and missing-material feedback, unique tool across bag/chest.

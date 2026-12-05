@@ -62,7 +62,7 @@ public partial class Week10UxTest : Node
         var tools=village.GetNode<AdventureHud>("AdventureHud");
         var map=tools.GetNode<RegionMap>("Journal/RegionMap");
         Check("TC-379",tools.OpenJournal()&&tools.IsOpen&&game.IsPaused&&tree.Paused&&player.InputLocked);
-        Check("TC-380",map.Target=="Elara"&&map.LandmarkCount==6&&map.MapPosition(new Vector2(640,352)).IsEqualApprox(map.Size));
+        Check("TC-380",map.Target=="Elara"&&map.LandmarkCount==8&&map.MapPosition(new Vector2(640,352)).IsEqualApprox(map.Size));
         Check("TC-381",tools.GetNode<TextureRect>("Journal/JournalArt").Texture.GetSize()==new Vector2(208,92));
         Check("TC-382",!tools.OpenSettings()&&!village.TryInteract()&&farm.Farm.Day==1);
         tools.Close();Check("TC-383",!tree.Paused&&!player.InputLocked&&game.IsPlaying);
@@ -78,7 +78,7 @@ public partial class Week10UxTest : Node
         player.GlobalPosition=village.GetNode<Node2D>("Entities/ForestGate").GlobalPosition;
         Check("TC-391",village.TryInteract());await Wait(tree,scenes,GreenwoodWorld.Path);
         var forest=(GreenwoodWorld)tree.CurrentScene;tools=forest.GetNode<AdventureHud>("AdventureHud");map=tools.GetNode<RegionMap>("Journal/RegionMap");
-        Check("TC-392",tools.OpenJournal()&&map.Target=="AncientChannel"&&map.LandmarkCount==2&&!forest.TryAttack()&&!forest.TryInteract());tools.Close();
+        Check("TC-392",tools.OpenJournal()&&map.Target=="AncientChannel"&&map.LandmarkCount==4&&!forest.TryAttack()&&!forest.TryInteract());tools.Close();
         npc.DiscoverChannel();tools.OpenJournal();Check("TC-393",map.Target=="AncientChannel"&&QuestJournal.Resolve(true,npc.Quest,false).Description.Contains("align"));tools.Close();
         for(int i=0;i<3;i++){npc.RotateRune(i);npc.RotateRune(i);}npc.RestoreFlow(farm.Farm.Day);
         Check("TC-394",tools.OpenJournal()&&map.Target=="VillageExit");tools.Close();

@@ -74,7 +74,7 @@ public partial class SaveSession : Node
         _farming = GetNode<FarmingSession>("/root/FarmingSession");
         _npc = GetNode<NpcSession>("/root/NpcSession").State;
         _combat = GetNode<CombatSession>("/root/CombatSession").State;
-        foreach (string id in new[] { "wood", "stone", "moonroot_seed", "moonroot", "wooden_plank", "stone_fitting", "watering_wand" })
+        foreach (string id in new[] { "wood", "stone", "moonroot_seed", "moonroot", "wooden_plank", "stone_fitting", "watering_wand", GatheringModel.AxeId, GatheringModel.PickaxeId })
             _items.Add(id, GD.Load<ItemDefinition>($"res://resources/items/{id}.tres"));
     }
 
@@ -87,6 +87,7 @@ public partial class SaveSession : Node
     {
         Schema=Schema, PlayerName=_profile.PlayerName, Outfit=_profile.Outfit, GuideCompleted=_profile.Completed, GuideHidden=_profile.GuideHidden, Region=region, Day=_farming.Farm.Day, MinuteOfDay=_farming.Farm.MinuteOfDay, Plots=_farming.Farm.CapturePlots(),
         Bag=CaptureSlots(_inventory.Bag), Chest=CaptureSlots(_inventory.Chest),
+        Gathered=_inventory.Gathering.Capture(),
         Collected=_inventory.CaptureCollected().OrderBy(id=>id,StringComparer.Ordinal).ToArray(),
         StarterSuppliesClaimed=_farming.StarterSuppliesClaimed,
         Coins=_npc.Coins, Quest=_npc.Quest, RestoredDay=_npc.RestoredDay, Runes=_npc.Puzzle.Capture(),
@@ -123,7 +124,7 @@ public partial class SaveSession : Node
             data.SlimeHealth<0 || data.SlimeHealth>CombatModel.SlimeMaxHealth ||
             data.Plots is null || data.Plots.Length!=FarmingModel.PlotCount ||
             data.Runes is null || data.Runes.Length!=AetherPuzzle.DialCount ||
-            data.Collected is null || data.Collected.Length>_pickupIds.Count)return false;
+            !GatheringModel.Validate(data.Gathered,data.Day) || data.Collected is null || data.Collected.Length>_pickupIds.Count)return false;
         if(data.Schema==Schema && (data.MinuteOfDay is not double minute || !FarmingModel.ValidMinute(minute)))return false;
         if(data.Schema>=2 && (!ProfileSession.ValidName(data.PlayerName) || !ProfileSession.ValidOutfit(data.Outfit) || !ProfileSession.ValidFlags(data.GuideCompleted)))return false;
         if(data.Plots.Any(p=>!Enum.IsDefined(p.Stage) || (p.Watered && p.Stage is CropStage.Empty or CropStage.Mature)) ||
@@ -142,6 +143,7 @@ public partial class SaveSession : Node
     {
         if(!Validate(data,out ItemStack?[] bag,out ItemStack?[] chest))return false;
         _inventory.RestoreCollected(data.Collected);
+        _inventory.Gathering.Restore(data.Gathered);
         _inventory.Bag.RestoreSlots(bag);
         _inventory.Chest.RestoreSlots(chest);
         _farming.RestoreStarterSupplies(data.StarterSuppliesClaimed);
