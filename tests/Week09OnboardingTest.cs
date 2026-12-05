@@ -79,7 +79,7 @@ public partial class Week09OnboardingTest : Node
         village.GetNode<ElaraHud>("ElaraHud").Close();
         guide.GetNode<Button>("Root/Toggle").EmitSignal(BaseButton.SignalName.Pressed);
         Check("TC-358",profile.GuideHidden&&!guide.GetNode<Label>("Root/Hint").Visible);
-        Check("TC-359",save.TrySave("greenhaven",out _,_path)&&save.TryRead(out SaveData snapshot,out _,_path)&&snapshot.Schema==2&&snapshot.PlayerName=="Neri"&&snapshot.Outfit=="azure"&&snapshot.GuideCompleted==GuideFlags.Complete&&snapshot.GuideHidden);
+        Check("TC-359",save.TrySave("greenhaven",out _,_path)&&save.TryRead(out SaveData snapshot,out _,_path)&&snapshot.Schema==3&&snapshot.PlayerName=="Neri"&&snapshot.Outfit=="azure"&&snapshot.GuideCompleted==GuideFlags.Complete&&snapshot.GuideHidden);
         var json=JsonNode.Parse(File.ReadAllText(local)).AsObject();
         json["Outfit"]="bad";File.WriteAllText(local,json.ToJsonString());Check("TC-360",!save.TryRead(out _,out _,_path)&&profile.Outfit=="azure");
         json["Schema"]=1; foreach(string key in new[]{"PlayerName","Outfit","GuideCompleted","GuideHidden"})json.Remove(key);

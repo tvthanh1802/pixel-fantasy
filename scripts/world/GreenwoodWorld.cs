@@ -37,6 +37,7 @@ public partial class GreenwoodWorld : World
     private double _swingTime;
     private Vector2 _slimeHome;
     private WorldAudio _audio;
+    private DayNightCycle _cycle;
 
     public override void _Ready()
     {
@@ -80,6 +81,7 @@ public partial class GreenwoodWorld : World
         saveHud.Configure(_player, "greenwood");
         AdventureHud tools=new(){Name="AdventureHud"};AddChild(tools);tools.Configure(this,_player,true);
         _audio=new WorldAudio{Name="WorldAudio"};AddChild(_audio);_audio.Configure(_player,_quest,true,_ruin.GlobalPosition);
+        _cycle=new DayNightCycle{Name="DayNightCycle"};AddChild(_cycle);_cycle.Configure(_player,_hud,true);
     }
 
     public override void _ExitTree()
@@ -144,6 +146,7 @@ public partial class GreenwoodWorld : World
     public override void _Process(double delta)
     {
         if (_hud is null) return;
+        _cycle.Tick(delta);
         if (_status is null) SetupLabels();
         _status.Text = L.F("HP: {0}/{1}   Slime: {2}/{3}",_combat.Health,CombatModel.MaxHealth,_combat.SlimeHealth,CombatModel.SlimeMaxHealth);
         _objective.Text = L.T(_quest.IsFlowRestored ? "Water flows - return to Elara" : _quest.Quest == FirstFlowStage.ChannelDiscovered ? "Align the ancient runes" : "Explore: find the ancient channel");

@@ -53,7 +53,7 @@ public partial class Week08SaveTest : Node
         // invalid file reads must not mutate state or overwrite the previous disk contents
         File.WriteAllText(local,"{bad");
         Check("TC-302", !save.TryRead(out _,out _,_path) && npc.Quest==FirstFlowStage.ChannelDiscovered);
-        File.WriteAllText(local,original.Replace("\"Schema\": 2","\"Schema\": 999"));
+        File.WriteAllText(local,original.Replace("\"Schema\": 3","\"Schema\": 999"));
         Check("TC-303", !save.TryRead(out _,out _,_path) && File.ReadAllText(local).Contains("999"));
         File.WriteAllText(local,original.Replace("\"Id\": \"wood\"","\"Id\": \"unknown\""));
         Check("TC-304", !save.TryRead(out _,out _,_path));

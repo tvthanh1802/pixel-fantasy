@@ -99,3 +99,6 @@ Run all prior main suites plus `res://tests/week12_bilingual_test.tscn` (44 chec
 
 ## Week 13 · 0.13.0-dev
 Run all prior main suites plus `res://tests/week13_profiles_test.tscn` (32 checks); cold writer/reader add four checks for independent profile files, target 515. Export `builds/windows/v0.13.0-dev/PixelFantasy.exe`. Manual acceptance: use disposable saves to check slot 1 legacy discovery, start slot 2, save, return to menu, open slot 1, switch language, verify each preview and per-slot backup, restart and select slot 2. Verify text clipping under long Vietnamese names. No deletion UI. 
+
+## Week 14 · 0.14.0-dev
+Run all prior suites plus `res://tests/week14_day_night_test.tscn` (37 checks), +1 cold check for per-slot clocks, target 553. Export `builds/windows/v0.14.0-dev/PixelFantasy.exe`. Manual: start 06:00, observe sky tint through afternoon/evening/night, inspect glowing lanterns at village, verify Elara's three stations and journal markers, inventory/modal pause, forest transition, overnight farm growth, save at night and restart. Validate HUD legibility and evening lighting on Windows; time speed subject to playtest.

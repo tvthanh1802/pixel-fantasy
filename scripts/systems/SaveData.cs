@@ -11,6 +11,7 @@ public sealed class SaveData
     public required int Schema { get; init; }
     public required string Region { get; init; }
     public required int Day { get; init; }
+    public double? MinuteOfDay { get; init; }
     public required FarmPlotState[] Plots { get; init; }
     public required SaveSlot[] Bag { get; init; }
     public required SaveSlot[] Chest { get; init; }

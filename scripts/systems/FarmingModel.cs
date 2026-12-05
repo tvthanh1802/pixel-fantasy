@@ -2,6 +2,8 @@ using System;
 
 namespace PixelFantasy.Systems;
 
+public enum Daypart { Morning, Afternoon, Evening, Night }
+
 public enum CropStage { Empty, Sprout, Young, Mature }
 
 public readonly record struct FarmPlotState(CropStage Stage, bool Watered);
@@ -11,6 +13,34 @@ public sealed class FarmingModel
     public const int PlotCount = 6;
     public const int DaysPerSeason = 14;
     public const int SeasonsPerYear = 4;
+    public const int MorningMinute = 360;
+    public const int MidnightMinute = 1440;
+    public const double ActiveSecondsPerDay = 960;
+    private double _minute = MorningMinute;
+    public double MinuteOfDay => _minute;
+    public string ClockText => FormatTime(_minute);
+    public Daypart Part => PartAt(_minute);
+    public event Action ClockChanged;
+
+    public static string FormatTime(double minute) => $"{(int)minute / 60:00}:{(int)minute % 60:00}";
+    public static bool ValidMinute(double minute) => double.IsFinite(minute) && minute >= MorningMinute && minute < MidnightMinute;
+    public static Daypart PartAt(double minute) => minute < 720 ? Daypart.Morning : minute < 1020 ? Daypart.Afternoon : minute < 1140 ? Daypart.Evening : Daypart.Night;
+    public static string PartName(Daypart part) => part switch { Daypart.Morning => "Morning", Daypart.Afternoon => "Afternoon", Daypart.Evening => "Evening", _ => "Night" };
+
+    public void AdvanceTime(double realSeconds)
+    {
+        if (!double.IsFinite(realSeconds) || realSeconds <= 0 || Day == int.MaxValue) return;
+        // Bound a single stalled frame to a full day; normal frame deltas are much smaller.
+        double next = _minute + Math.Min(realSeconds, ActiveSecondsPerDay) * (MidnightMinute-MorningMinute) / ActiveSecondsPerDay;
+        if (next >= MidnightMinute)
+        {
+            AdvanceDayCore(MorningMinute + next - MidnightMinute);
+            return;
+        }
+        int previous = (int)_minute;
+        _minute = next;
+        if ((int)_minute != previous) ClockChanged?.Invoke();
+    }
     private readonly FarmPlotState[] _plots = new FarmPlotState[PlotCount];
 
     public event Action Changed;
@@ -22,11 +52,13 @@ public sealed class FarmingModel
 
     internal FarmPlotState[] CapturePlots() => (FarmPlotState[])_plots.Clone();
 
-    internal void Restore(int day, FarmPlotState[] plots)
+    internal void Restore(int day, FarmPlotState[] plots, double minute = MorningMinute)
     {
         Day = day;
+        _minute = minute;
         Array.Copy(plots, _plots, PlotCount);
         Changed?.Invoke();
+        ClockChanged?.Invoke();
     }
 
     public FarmPlotState GetPlot(int index) => IsValid(index) ? _plots[index] : default;
@@ -60,10 +92,13 @@ public sealed class FarmingModel
         return true;
     }
 
-    public void AdvanceDay()
+    public void AdvanceDay() => AdvanceDayCore(MorningMinute);
+
+    private void AdvanceDayCore(double minute)
     {
         if (Day == int.MaxValue) return;
         Day++;
+        _minute = minute;
         for (int i = 0; i < PlotCount; i++)
         {
             FarmPlotState plot = _plots[i];
@@ -72,5 +107,6 @@ public sealed class FarmingModel
             _plots[i] = new FarmPlotState(next, false);
         }
         Changed?.Invoke();
+        ClockChanged?.Invoke();
     }
 }

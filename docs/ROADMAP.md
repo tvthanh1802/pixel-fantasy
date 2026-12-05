@@ -60,3 +60,6 @@ Day 078–084: persistent English/Vietnamese title settings, translated playable
 
 ## Week 13 — Adventure Profiles & Playtest QoL
 Day 085–091: three independent checkpoint slots, existing-save compatibility, read-only bilingual previews, isolated recovery and in-game active profile, original header illustration, separate-process test and Windows package. [Plan](WEEK_13_PLAN.md). Next: hands-on playtest and interaction/layout fixes; expansion to the demo remains separate from slice acceptance.
+
+## Week 14 — Day/Night & village rhythm
+Day 092–098: active clock, 16-minute day hypothesis, four dayparts, region lighting, original lanterns, Elara garden stations and live journal, save migration, tests, Windows package. [Plan](WEEK_14_PLAN.md). Next: weather and environmental presentation prototype, without adding quest gates until playtest.

@@ -48,3 +48,6 @@ See [onboarding provenance](ONBOARDING_ASSET_PROVENANCE.md): Travelling Season i
 
 ## Week 13
 [Adventure profiles illustration](WEEK_13_PROFILES_PROVENANCE.md) — original title panel header, 282×72.
+
+## Week 14
+[Garden lantern provenance](WEEK_14_LANTERN_PROVENANCE.md) — original transparent 24×40 lantern post.

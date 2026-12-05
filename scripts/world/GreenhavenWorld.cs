@@ -33,6 +33,7 @@ public partial class GreenhavenWorld : World
     private WaterGlints _glints;
     private ProfileSession _profile;
     private WorldAudio _audio;
+    private DayNightCycle _cycle;
 
     public override void _Ready()
     {
@@ -86,6 +87,8 @@ public partial class GreenhavenWorld : World
         GuideHud guide=new() {Name="GuideHud"};AddChild(guide);guide.Configure(_player);
         AdventureHud tools=new(){Name="AdventureHud"};AddChild(tools);tools.Configure(this,_player,false);
         _audio=new WorldAudio{Name="WorldAudio"};AddChild(_audio);_audio.Configure(_player,_quest,false,((Node2D)_trough.GetParent()).GlobalPosition);
+        _cycle=new DayNightCycle{Name="DayNightCycle"};AddChild(_cycle);_cycle.Configure(_player,_hud,false);
+        RefreshSchedule();
         var chime=new Sprite2D{Name="WindChime",Texture=GD.Load<Texture2D>("res://assets/sprites/environment/greenhaven/wind_chime.png"),Position=new Vector2(23,-40),ZIndex=1};_cottage.AddChild(chime);
     }
 
@@ -114,6 +117,18 @@ public partial class GreenhavenWorld : World
         _hud.SetCalendar(_farming.Farm);
     }
 
+    private void RefreshSchedule()
+    {
+        Vector2 target=ElaraSchedule.Anchor(_farming.Farm.Part);
+        if(_elara.Position.IsEqualApprox(target) || _player.InputLocked) return;
+        // Discreetly relocate between anchor points only when the player is not
+        // close enough to interact or standing on the destination collider.
+        if(_player.GlobalPosition.DistanceTo(_elara.GlobalPosition)<40 ||
+           _player.GlobalPosition.DistanceTo(Entities.ToGlobal(target))<40) return;
+        _elara.Position=target;
+        _elara.Face(Vector2.Down);
+    }
+
     private string PlotPrompt(FarmPlot plot)
     {
         FarmPlotState state = _farming.Farm.GetPlot(plot.PlotIndex);
@@ -128,6 +143,8 @@ public partial class GreenhavenWorld : World
     public override void _Process(double delta)
     {
         if (_player is null || _hud is null) return;
+        _cycle.Tick(delta);
+        RefreshSchedule();
         Node2D nearest = FindNearest(_player.GlobalPosition);
         if (nearest == _elara) _elara.Face(_player.GlobalPosition - _elara.GlobalPosition);
         _hud.SetPrompt(nearest is ResourcePickup pickup ? L.F("E  Pick up {0}",L.T(pickup.Item.DisplayName))
@@ -240,7 +257,9 @@ public partial class GreenhavenWorld : World
         }
         if (nearest == _cottage)
         {
+            if (_farming.Farm.Day == int.MaxValue) { _hud.Notify("Calendar limit reached."); return false; }
             _farming.Farm.AdvanceDay();
+            _cycle.Tick(0);RefreshSchedule();
             _audio.Emit(WorldCue.Rest,_cottage.GlobalPosition);
             _profile.Observe(GuideFlags.Rest);
             _hud.Notify(L.F("Good morning! {0} {1}",L.T(_farming.Farm.SeasonName),_farming.Farm.DayOfSeason));

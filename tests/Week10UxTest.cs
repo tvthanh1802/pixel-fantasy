@@ -54,7 +54,7 @@ public partial class Week10UxTest : Node
         settings.GetNode<CheckButton>("Panel/LargeDialogue").ButtonPressed=true;
         settings.GetNode<CheckButton>("Panel/HighContrastMap").ButtonPressed=true;
         Check("TC-375",settings.Apply()&&prefs.Current==new PlayerPreferences(35,true,true,true)&&!settings.Visible);
-        Check("TC-376",File.ReadAllText(ProjectSettings.GlobalizePath(_savePath))==original&&save.TryRead(out SaveData data,out _,_savePath)&&data.Schema==2);
+        Check("TC-376",File.ReadAllText(ProjectSettings.GlobalizePath(_savePath))==original&&save.TryRead(out SaveData data,out _,_savePath)&&data.Schema==3);
         Check("TC-377",menu.ContinueGame());await Wait(tree,scenes,GreenwoodWorld.VillagePath);
         var village=(GreenhavenWorld)tree.CurrentScene;var player=village.GetNode<PlayerController>("Entities/Player");
         await tree.ToSignal(tree,SceneTree.SignalName.ProcessFrame);

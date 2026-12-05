@@ -228,3 +228,9 @@ Title menu, original title art, schema 1 save, validated reload, overwrite and l
 - Select and inspect profiles at the bilingual title menu; preview doesn't restore/mutate live state or disk. Returning from game retains selected slot, cold launch defaults to 1.
 - Original menu illustration, in-game indicator and safe overwrite/recovery per slot.
 - [Plan](WEEK_13_PLAN.md) · [Review](reviews/WEEK_13_REVIEW.md).
+
+## Week 14 — Day/Night
+- Active 06:00–24:00 clock, 16 real minutes per simulated day; rest skips to next morning. One growth update at rollover and no offline simulation.
+- Bilingual clock HUD across both regions, daylight tint, original garden/cottage lanterns at night; Elara garden schedule with proximity protection and live Journal.
+- Schema 3 stores exact fractional game minute; v1/v2 load at 06:00, existing slot paths and backups unchanged.
+- [Plan](WEEK_14_PLAN.md) · [Review](reviews/WEEK_14_REVIEW.md).

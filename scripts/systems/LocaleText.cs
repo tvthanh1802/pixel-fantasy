@@ -200,6 +200,16 @@ public static class LocaleText
         ["Flow restored"]="Đã khôi phục dòng chảy",
         ["The First Flow complete"]="Dòng Chảy Đầu Tiên hoàn tất",
         ["Adventure"]="Hành trình",
+        ["Morning"]="Sáng",
+        ["Afternoon"]="Trưa",
+        ["Evening"]="Chiều",
+        ["Night"]="Đêm",
+        ["{0} · {1}"]="{0} · {1}",
+        ["{0} · Day {1} · {2} · {3}"]="{0} · Ngày {1} · {2} · {3}",
+        ["A new day begins."]="Ngày mới bắt đầu.",
+        ["Elara: tending the research garden"]="Elara: chăm vườn nghiên cứu",
+        ["Elara: sorting seeds by the beds"]="Elara: phân loại hạt bên luống",
+        ["Elara: resting near the lantern"]="Elara: nghỉ cạnh đèn lồng",
         ["Calendar limit reached."]="Đã đến giới hạn lịch.",
     };
 }

@@ -17,7 +17,8 @@ public partial class AdventureHud : CanvasLayer
     private Control _buttons, _journal;
     private SettingsPanel _settings;
     private RegionMap _map;
-    private Label _objective;
+    private Label _objective, _schedule;
+    private Elara _elara;
     private TextureRect _art;
     private bool _forest, _ownsPause;
     public bool IsOpen => _ownsPause;
@@ -36,6 +37,12 @@ public partial class AdventureHud : CanvasLayer
         _map=new RegionMap{Name="RegionMap",Position=new Vector2(20,50),Size=new Vector2(372,207)};_journal.AddChild(_map);_map.Configure(world,player,forest);
         _art=new TextureRect{Name="JournalArt",Position=new Vector2(412,50),Size=new Vector2(208,92),Texture=GD.Load<Texture2D>("res://assets/sprites/ui/journal_art.png"),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCovered,MouseFilter=Control.MouseFilterEnum.Ignore};_journal.AddChild(_art);
         LabelAt(_journal,forest?"1 Village exit\n2 Ancient channel":"1 Cottage\n2 Chest\n3 Farm\n4 Elara\n5 Forest gate",412,145,208,113,13);
+        if(!forest)
+        {
+            _elara=world.Entities.GetNode<Elara>("Elara");
+            _schedule=LabelAt(_journal,"",412,226,208,32,11);
+            _schedule.AutowrapMode=TextServer.AutowrapMode.WordSmart;
+        }
         LabelAt(_journal,"Blue dot: you   |   Gold square: objective",20,260,600,22,12);
         _objective=LabelAt(_journal,"",20,285,475,60,15);_objective.AutowrapMode=TextServer.AutowrapMode.WordSmart;
         ButtonAt(_journal,"Close","Close (Esc)",516,306,104,Close);
@@ -54,6 +61,7 @@ public partial class AdventureHud : CanvasLayer
         if(!Acquire())return false;
         var objective=QuestJournal.Resolve(_forest,_quest.Quest,_quest.HasNewGarden(_farm.Day));
         _art.Texture=GD.Load<Texture2D>(_quest.Quest==FirstFlowStage.RewardClaimed&&_quest.HasNewGarden(_farm.Day)?"res://assets/sprites/ui/restored_garden_journal.png":"res://assets/sprites/ui/journal_art.png");
+        if(_schedule!=null)_schedule.Text=L.T(ElaraSchedule.Activity(ElaraSchedule.PartAtAnchor(_elara.Position)));
         _objective.Text=L.T(objective.Description);_map.SetTarget(objective.Target);_journal.Show();return true;
     }
     public bool OpenSettings(){if(!Acquire())return false;_settings.Open();return true;}

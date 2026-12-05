@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.14.0-dev (2026-12-06) · Week 14 Day and Night
+
+- Persistent 06:00–24:00 clock, 960 active real seconds per day; rest or rollover grows watered crops once.
+- Morning, afternoon, evening and night tint in both regions; two original lantern props and night lights.
+- Elara changes garden stations when safe, always available for quest/trade; map and activity reflect current position.
+- Save schema 3 persists fractional world minute; schema 1/2 load at 06:00. No offline advancement.
+- 38 additional automated checks (37 main, one independent-process).
+
 ## 0.13.0-dev (2026-12-06) · Week 13 Adventure Profiles candidate
 
 - Three independent save slots and backups, slot 1 retains the existing file.
