@@ -35,6 +35,7 @@ public partial class GreenwoodWorld : World
     private double _time;
     private double _swingTime;
     private Vector2 _slimeHome;
+    private WorldAudio _audio;
 
     public override void _Ready()
     {
@@ -77,6 +78,7 @@ public partial class GreenwoodWorld : World
         AddChild(saveHud);
         saveHud.Configure(_player, "greenwood");
         AdventureHud tools=new(){Name="AdventureHud"};AddChild(tools);tools.Configure(this,_player,true);
+        _audio=new WorldAudio{Name="WorldAudio"};AddChild(_audio);_audio.Configure(_player,_quest,true,_ruin.GlobalPosition);
     }
 
     public override void _ExitTree()
@@ -128,7 +130,7 @@ public partial class GreenwoodWorld : World
             _slime.MoveAndSlide();
             _slimeSprite.Texture = (int)(_time * 4) % 2 == 0 ? _slimeIdle : _slimeSquash;
             if (_player.GlobalPosition.DistanceTo(_slime.GlobalPosition) < 14 && _combat.TryContact())
-                _hud.Notify("Slime bumps you! Step away.");
+            { _hud.Notify("Slime bumps you! Step away.");_audio.Emit(WorldCue.Hit,_player.GlobalPosition); }
         }
         _slime.Visible = !_combat.IsDefeated;
         if (_combat.NeedsRetreat)
@@ -171,7 +173,7 @@ public partial class GreenwoodWorld : World
         if (near == _ruin)
         {
             if (_quest.IsFlowRestored) { _hud.Notify("Water is flowing towards Greenhaven."); return false; }
-            if (_quest.DiscoverChannel()) { _hud.Notify("Ancient runes! Inspect again to align them."); return true; }
+            if (_quest.DiscoverChannel()) { _audio.Emit(WorldCue.Talk,_ruin.GlobalPosition);_hud.Notify("Ancient runes! Inspect again to align them."); return true; }
             if (_quest.Quest == FirstFlowStage.ChannelDiscovered)
             {
                 _puzzle.Open();
@@ -187,6 +189,7 @@ public partial class GreenwoodWorld : World
             int quantity = pickup.Quantity;
             bool ok = pickup.TryCollect(_bag);
             _hud.Notify(ok ? $"+{quantity} {item}" : "Backpack is full");
+            if(ok)_audio.Emit(WorldCue.Pickup,pickup.GlobalPosition);
             return ok;
         }
         return false;
@@ -203,6 +206,7 @@ public partial class GreenwoodWorld : World
         _sword.Rotation = _player.FacingDirection.Angle() + Mathf.Pi / 2;
         _sword.Visible = true;
         _swingTime = 0.16;
+        _audio.Emit(prior!=_combat.SlimeHealth?WorldCue.Hit:WorldCue.Swing,_player.GlobalPosition);
         if (prior != _combat.SlimeHealth)
         {
             _slime.Visible = !_combat.IsDefeated;

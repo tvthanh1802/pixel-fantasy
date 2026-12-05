@@ -30,6 +30,7 @@ public partial class GreenhavenWorld : World
     private Texture2D _lushPlanter;
     private WaterGlints _glints;
     private ProfileSession _profile;
+    private WorldAudio _audio;
 
     public override void _Ready()
     {
@@ -79,6 +80,8 @@ public partial class GreenhavenWorld : World
         saveHud.Configure(_player, "greenhaven");
         GuideHud guide=new() {Name="GuideHud"};AddChild(guide);guide.Configure(_player);
         AdventureHud tools=new(){Name="AdventureHud"};AddChild(tools);tools.Configure(this,_player,false);
+        _audio=new WorldAudio{Name="WorldAudio"};AddChild(_audio);_audio.Configure(_player,_quest,false,((Node2D)_trough.GetParent()).GlobalPosition);
+        var chime=new Sprite2D{Name="WindChime",Texture=GD.Load<Texture2D>("res://assets/sprites/environment/greenhaven/wind_chime.png"),Position=new Vector2(23,-40),ZIndex=1};_cottage.AddChild(chime);
     }
 
     public override void _ExitTree()
@@ -186,6 +189,7 @@ public partial class GreenhavenWorld : World
         {
             _elara.Face(_player.GlobalPosition - _elara.GlobalPosition);
             _elaraHud.Open();
+            _audio.Emit(WorldCue.Talk,_elara.GlobalPosition);
             _profile.Observe(GuideFlags.Elara);
             _player.InputLocked = true;
             return true;
@@ -200,6 +204,7 @@ public partial class GreenhavenWorld : World
                 return false;
             }
             _hud.Notify("+" + quantity + " " + name);
+            _audio.Emit(WorldCue.Pickup,pickup.GlobalPosition);
             return true;
         }
         if (nearest is FarmPlot plot)
@@ -224,12 +229,14 @@ public partial class GreenhavenWorld : World
             }
             if(success && state.Stage==CropStage.Empty)_profile.Observe(GuideFlags.Plant);
             else if(success && state.Stage!=CropStage.Mature)_profile.Observe(GuideFlags.Water);
+            if(success)_audio.Emit(state.Stage==CropStage.Empty?WorldCue.Plant:state.Stage==CropStage.Mature?WorldCue.Harvest:WorldCue.Water,plot.GlobalPosition);
             _hud.Notify(feedback);
             return success;
         }
         if (nearest == _cottage)
         {
             _farming.Farm.AdvanceDay();
+            _audio.Emit(WorldCue.Rest,_cottage.GlobalPosition);
             _profile.Observe(GuideFlags.Rest);
             _hud.Notify("Good morning! " + _farming.Farm.SeasonName + " " + _farming.Farm.DayOfSeason);
             return true;
@@ -237,6 +244,7 @@ public partial class GreenhavenWorld : World
         if (nearest == _chest)
         {
             OpenInventory(true);
+            _audio.Emit(WorldCue.Chest,_chest.GlobalPosition);
             _profile.Observe(GuideFlags.Chest);
             return true;
         }

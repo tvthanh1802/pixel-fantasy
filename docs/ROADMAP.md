@@ -51,3 +51,6 @@ Day 057–063: profile, outfits, Travelling Season opening, five-action guide, H
 
 ## Week 10 — User Experience & Accessibility
 Day 064–070: preference model, title/world Settings, actual-region Journal, objective marker, readable dialogue and original art, tests and export. [Plan](WEEK_10_PLAN.md). Next Week 11: gameplay feedback and sound/ambience polish; keep The First Flow scope before broader demo expansion.
+
+## Week 11 — Living World & Audio Polish
+Day 071–077: original synthesized audio, region loops, mixer preferences, positive action cues, combat/flow feedback and original chime sprite, regression/export. [Plan](WEEK_11_PLAN.md). Week 12: QA stabilization and structured playtest candidate; prioritize actual player observations before scope expansion.

@@ -1,0 +1,87 @@
+using System.Collections.Generic;
+using Godot;
+using PixelFantasy.Player;
+using PixelFantasy.Systems;
+
+namespace PixelFantasy.World;
+
+public enum WorldCue { Step, Pickup, Plant, Water, Harvest, Chest, Talk, Rest, Swing, Hit, Restore }
+
+// Scene-owned presentation. No audio callback can mutate gameplay.
+public partial class WorldAudio : Node2D
+{
+    private readonly Dictionary<WorldCue,AudioStream> _clips=new();
+    private readonly AudioStreamPlayer[] _voices=new AudioStreamPlayer[3];
+    private AudioStreamPlayer _ambience;
+    private AudioStreamPlayer2D _flow;
+    private PlayerController _player;
+    private NpcModel _quest;
+    private PreferenceSession _preferences;
+    private double _stepTime;
+    private int _voice;
+    private bool _restored;
+    public int CueCount { get; private set; }
+    public WorldCue? LastCue { get; private set; }
+    public bool FlowEnabled => _restored;
+    public string AmbiencePath { get; private set; }
+
+    public void Configure(PlayerController player,NpcModel quest,bool forest,Vector2 flowPosition)
+    {
+        _player=player;_quest=quest;_preferences=GetNode<PreferenceSession>("/root/PreferenceSession");
+        foreach(WorldCue cue in System.Enum.GetValues<WorldCue>())
+            _clips[cue]=GD.Load<AudioStream>($"res://assets/audio/world/{cue.ToString().ToLowerInvariant()}.wav");
+        for(int i=0;i<_voices.Length;i++)
+        {
+            _voices[i]=new AudioStreamPlayer{Name="Voice"+i,Bus="SFX",VolumeDb=-7};
+            AddChild(_voices[i]);
+        }
+        AmbiencePath=$"res://assets/audio/world/{(forest?"forest":"village")}_ambience.ogg";
+        _ambience=new AudioStreamPlayer{Name="RegionAmbience",Bus="Ambience",VolumeDb=-12,Stream=Loop(AmbiencePath)};AddChild(_ambience);
+        _flow=new AudioStreamPlayer2D{Name="FlowAmbience",Bus="Ambience",VolumeDb=-6,Stream=Loop("res://assets/audio/world/flow_ambience.ogg"),MaxDistance=140,Attenuation=1.4f};AddChild(_flow);_flow.GlobalPosition=flowPosition;
+        _restored=quest.IsFlowRestored;
+        if(!Headless){_ambience.Play();if(_restored)_flow.Play();}
+        _quest.Changed+=OnQuestChanged;
+    }
+    private static bool Headless=>DisplayServer.GetName()=="headless";
+    private static AudioStreamOggVorbis Loop(string path)
+    {
+        var stream=(AudioStreamOggVorbis)GD.Load<AudioStreamOggVorbis>(path).Duplicate();
+        stream.Loop=true;return stream;
+    }
+    private void OnQuestChanged()
+    {
+        if(_restored==_quest.IsFlowRestored)return;
+        _restored=_quest.IsFlowRestored;
+        if(_restored){Emit(WorldCue.Restore,_flow.GlobalPosition);if(!Headless)_flow.Play();}
+        else _flow.Stop();
+    }
+    public void Emit(WorldCue cue,Vector2 position)
+    {
+        if(!_clips.TryGetValue(cue,out var clip))return;
+        CueCount++;LastCue=cue;
+        if(!Headless)
+        {
+            var voice=_voices[_voice++%_voices.Length];
+            voice.Stream=clip;voice.VolumeDb=cue==WorldCue.Step?-18:-7;voice.Play();
+        }
+        if(!_preferences.Current.ReducedMotion && cue is WorldCue.Pickup or WorldCue.Plant or WorldCue.Harvest or WorldCue.Water or WorldCue.Restore)
+        {
+            var burst=new ActionSparkles{Name="ActionSparkles",ZIndex=4,Tint=cue==WorldCue.Water?new Color("a2e9ff"):new Color("ffde89")};
+            AddChild(burst);burst.GlobalPosition=position+new Vector2(0,-10);
+        }
+    }
+    public override void _Process(double delta)
+    {
+        if(_player is null||_player.InputLocked||_player.GetRealVelocity().LengthSquared()<4)
+        { _stepTime=0;return; }
+        _stepTime+=delta;
+        if(_stepTime>=.32){_stepTime-=.32;Emit(WorldCue.Step,_player.GlobalPosition);}
+    }
+    public override void _ExitTree()
+    {
+        if(_quest is not null)_quest.Changed-=OnQuestChanged;
+        foreach(var voice in _voices)if(GodotObject.IsInstanceValid(voice))voice.Stop();
+        if(GodotObject.IsInstanceValid(_ambience))_ambience.Stop();
+        if(GodotObject.IsInstanceValid(_flow))_flow.Stop();
+    }
+}

@@ -3,10 +3,10 @@
 | Mục | Giá trị |
 | --- | --- |
 | Project | PixelFantasy |
-| Phiên bản | v0.10.0-dev |
-| Giai đoạn | UX & Accessibility |
-| Tuần | Week 10 |
-| Buổi | Day 070 candidate |
+| Phiên bản | v0.11.0-dev |
+| Giai đoạn | Living World & Audio Polish |
+| Tuần | Week 11 |
+| Buổi | Day 077 candidate |
 | Cập nhật | 2026-12-06 |
 
 ## Day 007 · Weekly Review & Windows Build
@@ -208,3 +208,10 @@ Title menu, original title art, schema 1 save, validated reload, overwrite and l
 - Journal in Greenhaven/Greenwood shows actual terrain, landmarks, player and stage-aware objective. Both world dialogs pause all gameplay and respect existing modal locks.
 - Original journal art. Game save schema unchanged (2), schema 1 compatible.
 - See [Week 10 review](reviews/WEEK_10_REVIEW.md).
+
+## Week 11 — Audio and world feel
+
+- 11 original action clips, two regional loops, positional restored-water sound, visual burst effects and wind-chime sprite.
+- Master/SFX/Ambience buses, preferences schema 2 compatible with schema 1.
+- Real interaction and quest events only; no change to save schema, rewards or mechanics.
+- See [Week 11 review](reviews/WEEK_11_REVIEW.md).

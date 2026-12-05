@@ -90,3 +90,6 @@ Run all previous suites plus `res://tests/week09_onboarding_test.tscn` (31 check
 
 ## Week 10 · 0.10.0-dev
 Run all prior suites plus `res://tests/week10_ux_test.tscn` (31 checks). Cold probe adds two checks for settings persistence, target 401 total. Export directory `builds/windows/v0.10.0-dev`. Manual test Settings from title and world, slider/mute, reduced ambient motion, large dialogue, contrast, map controls M/F1/Esc, safe pause in Greenwood, persistence after executable restart. Preference file independent of save: `user://preferences_v1.json`.
+
+## Week 11 · 0.11.0-dev
+Run all prior suites plus `res://tests/week11_audio_test.tscn` (32 checks); cold reader adds one mixer check, target 434. Export directory `builds/windows/v0.11.0-dev`. Manual test headphones/speakers, master/SFX/ambience mute and restart, walk/collision footsteps, positive vs rejected interaction, forest combat, pause and restore, check positional water at both sites, reload without repeated completion chime. Inspect wind-chime scale and reduced-motion sparkle suppression.

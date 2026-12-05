@@ -5,10 +5,10 @@ using Godot;
 
 namespace PixelFantasy.Systems;
 
-public sealed record PlayerPreferences(int MasterVolume, bool ReducedMotion, bool LargeDialogue, bool HighContrastMap)
+public sealed record PlayerPreferences(int MasterVolume, bool ReducedMotion, bool LargeDialogue, bool HighContrastMap, int SfxVolume=70, int AmbienceVolume=45)
 {
     public static PlayerPreferences Defaults => new(80, false, false, false);
-    public bool IsValid => MasterVolume is >= 0 and <= 100;
+    public bool IsValid => MasterVolume is >= 0 and <= 100 && SfxVolume is >= 0 and <= 100 && AmbienceVolume is >= 0 and <= 100;
 }
 
 public partial class PreferenceSession : Node
@@ -20,6 +20,7 @@ public partial class PreferenceSession : Node
 
     public override void _Ready()
     {
+        EnsureBus("SFX");EnsureBus("Ambience");
         Load();
     }
 
@@ -34,11 +35,14 @@ public partial class PreferenceSession : Node
             {
                 using JsonDocument document = JsonDocument.Parse(File.ReadAllText(local));
                 var root = document.RootElement;
-                if (root.GetProperty("Schema").GetInt32() == 1)
+                int schema=root.GetProperty("Schema").GetInt32();
+                if (schema is 1 or 2)
                 {
                     var candidate = new PlayerPreferences(root.GetProperty("MasterVolume").GetInt32(),
                         root.GetProperty("ReducedMotion").GetBoolean(), root.GetProperty("LargeDialogue").GetBoolean(),
-                        root.GetProperty("HighContrastMap").GetBoolean());
+                        root.GetProperty("HighContrastMap").GetBoolean(),
+                        schema==2?root.GetProperty("SfxVolume").GetInt32():70,
+                        schema==2?root.GetProperty("AmbienceVolume").GetInt32():45);
                     if (candidate.IsValid) { next = candidate; loaded = true; }
                 }
             }
@@ -54,7 +58,7 @@ public partial class PreferenceSession : Node
         string file = ProjectSettings.GlobalizePath(ActivePath), temp = file + ".tmp";
         try
         {
-            string json = JsonSerializer.Serialize(new {Schema=1, value.MasterVolume, value.ReducedMotion, value.LargeDialogue, value.HighContrastMap});
+            string json = JsonSerializer.Serialize(new {Schema=2, value.MasterVolume, value.ReducedMotion, value.LargeDialogue, value.HighContrastMap,value.SfxVolume,value.AmbienceVolume});
             using (var stream = new FileStream(temp, FileMode.Create, System.IO.FileAccess.Write, FileShare.None))
             {
                 stream.Write(System.Text.Encoding.UTF8.GetBytes(json));
@@ -73,11 +77,20 @@ public partial class PreferenceSession : Node
         }
     }
 
+    private static void EnsureBus(string name)
+    {
+        if(AudioServer.GetBusIndex(name)>=0)return;
+        AudioServer.AddBus();int index=AudioServer.BusCount-1;AudioServer.SetBusName(index,name);AudioServer.SetBusSend(index,"Master");
+    }
+    private static void SetBus(string name,int value)
+    {
+        int index=AudioServer.GetBusIndex(name);
+        AudioServer.SetBusMute(index,value==0);AudioServer.SetBusVolumeDb(index,Mathf.LinearToDb(Mathf.Max(0.001f,value/100f)));
+    }
     private void Apply(PlayerPreferences value)
     {
         Current = value;
-        AudioServer.SetBusMute(0, value.MasterVolume == 0);
-        AudioServer.SetBusVolumeDb(0, Mathf.LinearToDb(Mathf.Max(0.001f, value.MasterVolume / 100f)));
+        SetBus("Master",value.MasterVolume);SetBus("SFX",value.SfxVolume);SetBus("Ambience",value.AmbienceVolume);
         Changed?.Invoke();
     }
 }

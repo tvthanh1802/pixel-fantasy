@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.11.0-dev (2026-12-06) · Week 11 Audio Polish candidate
+
+- Original action Foley and region ambience, spatial water after restoration; no duplicate completion sound on scene reload.
+- Master, effects and ambience volume; preferences schema 2 reads schema 1.
+- Action sparkles respect reduced motion, original cottage wind chime decoration.
+- 33 new checks including separate-process mixer preferences.
+
 ## 0.10.0-dev (2026-12-06) · Week 10 UX candidate
 
 - Shared title/world Settings: persistent master volume, reduced motion, large dialogue, map contrast.

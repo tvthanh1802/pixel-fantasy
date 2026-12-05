@@ -27,7 +27,7 @@ public partial class GuideHud : CanvasLayer
         _hint.AddThemeFontSizeOverride("font_size",12);_hint.AddThemeColorOverride("font_color",new Color("fbe3a6"));_root.AddChild(_hint);
         _toggle=new Button{Name="Toggle",Position=new Vector2(493,326),Size=new Vector2(139,25),FocusMode=Control.FocusModeEnum.None};
         _toggle.AddThemeFontSizeOverride("font_size",11);_toggle.Pressed+=_profile.ToggleGuide;_root.AddChild(_toggle);
-        _chime=new AudioStreamPlayer{Name="MilestoneChime",Stream=GD.Load<AudioStream>("res://assets/audio/guide_chime.wav"),VolumeDb=-13};AddChild(_chime);
+        _chime=new AudioStreamPlayer{Name="MilestoneChime",Stream=GD.Load<AudioStream>("res://assets/audio/guide_chime.wav"),VolumeDb=-13,Bus="SFX"};AddChild(_chime);
         _profile.Changed+=Refresh;_profile.Milestone+=PlayCue;Refresh();
     }
     public override void _Process(double delta) => _root.Visible=!_player.InputLocked;

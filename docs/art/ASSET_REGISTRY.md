@@ -39,3 +39,6 @@ See [onboarding provenance](ONBOARDING_ASSET_PROVENANCE.md): Travelling Season i
 
 ## Week 10
 [Journal illustration provenance](JOURNAL_ASSET_PROVENANCE.md). The functional map derives from scene geometry and is not generated artwork.
+
+## Week 11
+[Audio and wind chime provenance](WEEK_11_AUDIO_PROVENANCE.md) — 11 original cues, 3 ambience loops, 24×32 transparent wind chime.

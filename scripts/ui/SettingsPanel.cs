@@ -7,8 +7,8 @@ namespace PixelFantasy.UI;
 public partial class SettingsPanel : Control
 {
     private PreferenceSession _preferences;
-    private HSlider _volume;
-    private Label _volumeText, _status;
+    private HSlider _volume, _sfx, _ambience;
+    private Label _status;
     private CheckButton _motion, _dialogue, _contrast;
     public event Action Closed;
 
@@ -22,14 +22,12 @@ public partial class SettingsPanel : Control
         panel.AddThemeStyleboxOverride("panel",new StyleBoxFlat { BgColor=new Color("20372f"), BorderColor=new Color("d5b077"), BorderWidthLeft=2, BorderWidthRight=2, BorderWidthTop=2, BorderWidthBottom=2 });
         AddChild(panel);
         LabelAt(panel,"SETTINGS  /  Comfort",22,12,420,30,21);
-        LabelAt(panel,"Master volume",22,51,200,25,15);
-        _volumeText=LabelAt(panel,"",366,51,80,25,15);
-        _volume=new HSlider{Name="Volume",Position=new Vector2(22,83),Size=new Vector2(420,24),MinValue=0,MaxValue=100,Step=1};
-        _volume.ValueChanged+=value=>_volumeText.Text=$"{value:0}%";panel.AddChild(_volume);
-        _motion=CheckAt(panel,"ReducedMotion","Reduce ambient animation",22,116);
-        _dialogue=CheckAt(panel,"LargeDialogue","Larger NPC dialogue text",22,152);
-        _contrast=CheckAt(panel,"HighContrastMap","High-contrast map markers",22,188);
-        LabelAt(panel,"Map: M   |   Settings: F1   |   Close: Esc",22,224,420,22,12);
+        _volume=SliderAt(panel,"Volume","Master",44);
+        _sfx=SliderAt(panel,"SfxVolume","Effects",78);
+        _ambience=SliderAt(panel,"AmbienceVolume","Ambience",112);
+        _motion=CheckAt(panel,"ReducedMotion","Reduce ambient animation",22,147);
+        _dialogue=CheckAt(panel,"LargeDialogue","Larger NPC dialogue text",22,179);
+        _contrast=CheckAt(panel,"HighContrastMap","High-contrast map markers",22,211);
         _status=LabelAt(panel,"",22,247,420,22,12);
         ButtonAt(panel,"Defaults","Defaults",22,278,120,ResetDraft);
         ButtonAt(panel,"Cancel","Cancel",154,278,120,Cancel);
@@ -44,7 +42,7 @@ public partial class SettingsPanel : Control
 
     private void Fill(PlayerPreferences values)
     {
-        _volume.Value=values.MasterVolume;_volumeText.Text=$"{values.MasterVolume}%";
+        _volume.Value=values.MasterVolume;_sfx.Value=values.SfxVolume;_ambience.Value=values.AmbienceVolume;
         _motion.ButtonPressed=values.ReducedMotion;_dialogue.ButtonPressed=values.LargeDialogue;_contrast.ButtonPressed=values.HighContrastMap;
     }
 
@@ -52,7 +50,7 @@ public partial class SettingsPanel : Control
     public bool Apply()
     {
         if (!Visible) return false;
-        if (!_preferences.TryCommit(new PlayerPreferences((int)_volume.Value,_motion.ButtonPressed,_dialogue.ButtonPressed,_contrast.ButtonPressed)))
+        if (!_preferences.TryCommit(new PlayerPreferences((int)_volume.Value,_motion.ButtonPressed,_dialogue.ButtonPressed,_contrast.ButtonPressed,(int)_sfx.Value,(int)_ambience.Value)))
         { _status.Text="Could not save preferences. Please try again.";return false; }
         Cancel();return true;
     }
@@ -62,6 +60,13 @@ public partial class SettingsPanel : Control
         if(input is InputEventKey key && key.Pressed && !key.Echo && key.Keycode==Key.Escape){Cancel();AcceptEvent();}
     }
 
+    private static HSlider SliderAt(Control parent,string name,string label,int y)
+    {
+        LabelAt(parent,label,22,y,116,25,14);
+        var percent=LabelAt(parent,"",390,y,52,25,13);
+        var slider=new HSlider{Name=name,Position=new Vector2(140,y+3),Size=new Vector2(240,21),MinValue=0,MaxValue=100,Step=1};
+        slider.ValueChanged+=value=>percent.Text=$"{value:0}%";parent.AddChild(slider);percent.Text="0%";return slider;
+    }
     private static Label LabelAt(Control parent,string text,int x,int y,int w,int h,int size)
     {
         var l=new Label{Text=text,Position=new Vector2(x,y),Size=new Vector2(w,h),MouseFilter=MouseFilterEnum.Ignore};
