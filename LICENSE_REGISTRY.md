@@ -7,6 +7,7 @@
 | Asset group | Nguồn ghi nhận | Third-party license | Trạng thái phát hành |
 |---|---|---|---|
 | Week 01 placeholder tileset/tree/bush/rock/player | Tài liệu dự án ghi là asset placeholder tự tạo cho PixelFantasy | Không dùng gói bên thứ ba | Prototype only; xác nhận chủ sở hữu/quyền phát hành trước khi ship |
+| Day 009 Greenhaven sample atlas + flower prop | Pixel-grid raster authored specifically for PixelFantasy Day 009; SHA-256 recorded in `docs/art/ASSET_MANIFEST.md` | Project-created; no third-party pack | Preview-only; pending owner art approval, not production-approved |
 | Greenhaven/Greenwood/Wanderer concept references | AI-generated trong các phiên làm việc PixelFantasy | Không phải asset bên thứ ba được tải từ store | Reference only; không đóng gói vào game |
 | Third-party assets | Chưa có | N/A | Không có asset bên thứ ba được duyệt |
 

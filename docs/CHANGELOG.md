@@ -5,6 +5,7 @@
 - Chốt hướng pure 2D pixel art và ghi tiêu chuẩn grid/palette/import.
 - Audit tile atlas placeholder 96×16 (6 cell 16×16), lập asset manifest và license registry.
 - Thêm concept references và preview Nature + Village cô lập; chưa thay gameplay runtime hoặc duyệt production art.
+- Bổ sung atlas mẫu Greenhaven 6×16×16 và props hoa 16×16; chỉ dùng trong preview để duyệt palette/silhouette.
 
 
 ## 0.1.0-dev (2026-11-29) · Week 01 candidate

@@ -1,9 +1,11 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/sprites/environment/tree_placeholder.png" id="1_tree"]
 [ext_resource type="Texture2D" path="res://assets/sprites/environment/bush_placeholder.png" id="2_bush"]
 [ext_resource type="Texture2D" path="res://assets/sprites/environment/rock_placeholder.png" id="3_rock"]
 [ext_resource type="Texture2D" path="res://assets/tilesets/prototype/prototype_tileset.png" id="4_tiles"]
+[ext_resource type="Texture2D" path="res://assets/tilesets/day009/greenhaven_sample_atlas.png" id="5_sample_atlas"]
+[ext_resource type="Texture2D" path="res://assets/sprites/nature/flower_clump_sample.png" id="6_flower"]
 
 [node name="NatureVillagePreview" type="Node2D"]
 texture_filter = 1
@@ -146,7 +148,7 @@ color = Color(0.254902, 0.807843, 0.733333, 1)
 
 [node name="TileAtlasPreview" type="Sprite2D" parent="."]
 position = Vector2(16, 308)
-texture = ExtResource("4_tiles")
+texture = ExtResource("5_sample_atlas")
 region_enabled = true
 region_rect = Rect2(0, 0, 96, 16)
 centered = false
@@ -175,4 +177,17 @@ offset_left = 16.0
 offset_top = 344.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_font_sizes/font_size = 9
-text = "16x16 PROTOTYPE ATLAS  |  6 CELLS"
+text = "DAY 009 SAMPLE ATLAS  |  6 x 16x16 TILES"
+
+[node name="FlowerClumpSample" type="Sprite2D" parent="."]
+position = Vector2(152, 312)
+texture = ExtResource("6_flower")
+texture_filter = 1
+z_index = 8
+
+[node name="FlowerSampleLabel" type="Label" parent="Overlay"]
+offset_left = 144.0
+offset_top = 344.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 9
+text = "16x16 FLOWER PROP SAMPLE"

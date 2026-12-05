@@ -34,6 +34,13 @@ Ba ảnh trong `references/` là tranh concept minh họa do AI tạo, không ph
 - Player placeholder: 16×24; không đủ làm chuẩn nhân vật production.
 - Không có asset production nào được phê duyệt.
 
+## Mẫu pixel art Day 009
+
+- `greenhaven_sample_atlas.png`: sáu mẫu 16×16 cho cỏ, cỏ hoa, đất, đá, nước và rêu Aether; 96×16, 22 màu.
+- `flower_clump_sample.png`: props hoa 16×16, alpha trong suốt thật, 11 màu.
+- Đây là mẫu raster pixel-grid tự tạo để duyệt palette, độ đọc và mức chi tiết. Chưa được coi là production art hoặc đưa vào gameplay.
+- Xem ở 1×/2× và trên nền preview; cần người dùng duyệt trước khi mở rộng thành bộ asset.
+
 ## Preview cô lập
 
 Mở `scenes/art/nature_village_preview.tscn` và nhấn F6 trong Godot Editor. Scene là static blockout để xem tương quan cỏ, đường, nhà, cây, bụi, đá và tile atlas. Scene không dùng Player, World, physics hoặc collision; không thay main scene.

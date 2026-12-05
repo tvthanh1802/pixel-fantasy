@@ -13,6 +13,16 @@ Manifest này phân biệt placeholder runtime, concept reference và asset prod
 | PF-REF-002 | `docs/art/references/greenwood.jpg` | 800×450 | Greenwood concept | AI-generated concept trong trao đổi PixelFantasy | Reference only; không ship |
 | PF-REF-003 | `docs/art/references/character_concepts.jpg` | 800×450 | Wanderer A/B/C concept | AI-generated concept trong trao đổi PixelFantasy | Reference only; không ship |
 
+| PF-AST-006 | `assets/tilesets/day009/greenhaven_sample_atlas.png` | 96×16; 6 cell 16×16 | Art-direction sample atlas, preview-only | Original pixel-grid raster authored for Day 009; SHA-256 `280c711a99ef2e7629f0f7339ad8a9cbb106a67281c7d8b4686db93cf3ca87f3` | Project-created sample; pending visual approval, not production-approved |
+| PF-AST-007 | `assets/sprites/nature/flower_clump_sample.png` | 16×16 | Nature prop sample, preview-only | Original pixel-grid raster authored for Day 009; SHA-256 `916f9425c8a93def367bbeac3d8af845fdcfd78521b9e7e3c9897ef4cc8bcc51` | Project-created sample; pending visual approval, not production-approved |
+
+## Day 009 sample audit
+
+- Sample atlas: 96×16 px, six 16×16 cells, 22 RGBA colors, fully opaque.
+- Flower prop: 16×16 px, 11 RGBA colors, 168 transparent pixels and 88 visible pixels.
+- The atlas and prop are displayed only in the isolated art preview. They do not replace the runtime TileSet or environment scenes.
+- The sample atlas is a first visual target for review, not a complete terrain/autotile set.
+
 ## Tile atlas audit
 
 `prototype_tileset.png` có kích thước 96×16 px, tương ứng 6 cell 16×16 px trên một hàng. Đọc trực quan ở nearest-neighbor:

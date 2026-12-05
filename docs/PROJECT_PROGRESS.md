@@ -11,10 +11,11 @@
 
 ## Day 009 · Art Foundation & Asset Audit
 
-**PARTIAL · PENDING OWNER ACCEPTANCE.** Đã thêm asset manifest/license registry, tiêu chuẩn pure 2D pixel art, audit atlas 16×16 và scene preview Nature + Village cô lập. Tile atlas hiện tại vẫn là placeholder 6 cell; chưa có production art được duyệt.
+**PARTIAL · PENDING OWNER ACCEPTANCE.** Đã thêm asset manifest/license registry, tiêu chuẩn pure 2D pixel art, audit atlas prototype 16×16, scene preview Nature + Village cô lập, atlas mẫu Greenhaven 6 tile và props hoa 16×16. Các mẫu mới chỉ phục vụ duyệt art, chưa phải production art.
 
 - Giữ nguyên main scene, renderer, viewport, Input Map, PlayerController, World và collision.
 - Godot import/F6, dotnet build, automated regression và manual visual review: NOT RUN trong phiên này.
+- Mẫu PNG đã kiểm tra kích thước, palette và alpha bằng Pillow; scene đã tham chiếu atlas/props mẫu. Godot import/F6, dotnet build, automated regression và manual visual review vẫn NOT RUN trong phiên này.
 - Mở `scenes/art/nature_village_preview.tscn` bằng F6 để duyệt. Chỉ triển khai Day 010 sau khi hướng art được chấp nhận.
 
 ## Day 007 · Weekly Review & Windows Build
