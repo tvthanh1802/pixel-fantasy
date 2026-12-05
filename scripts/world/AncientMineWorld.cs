@@ -7,7 +7,7 @@ using L=PixelFantasy.Systems.LocaleText;
 
 namespace PixelFantasy.World;
 
-// A small safe exploration area: no new enemies or main-quest gate.
+// A mine with an optional, stationary ancient sentinel challenge.
 public partial class AncientMineWorld : World
 {
     public const string Path="res://scenes/world/ancient_mine.tscn";
@@ -20,6 +20,14 @@ public partial class AncientMineWorld : World
     private WorldAudio _audio;
     private DayNightCycle _cycle;
     private CombatModel _combat;
+    private ConstructModel _construct;
+    private Node2D _sentinel;
+    private Sprite2D _sentinelArt;
+    private Texture2D _awakeArt,_dormantArt;
+    private Label _status;
+    private Sprite2D _sword;
+    private double _swingTime;
+    public const float PulseRadius=38, Reach=30;
 
     // Two chambers with a wide connecting passage and irregular stone walls.
     public static bool IsFloor(int x,int y) =>
@@ -44,11 +52,16 @@ public partial class AncientMineWorld : World
         base._Ready();
         _game=GetNode<GameManager>("/root/GameManager");_scenes=GetNode<SceneManager>("/root/SceneManager");
         _session=GetNode<SessionInventory>("/root/SessionInventory");_player=Entities.GetNode<PlayerController>("Player");
-        _combat=GetNode<CombatSession>("/root/CombatSession").State;_exit=Entities.GetNode<Node2D>("VillageExit");
+        _combat=GetNode<CombatSession>("/root/CombatSession").State;
+        _construct=GetNode<CombatSession>("/root/CombatSession").Construct;_sentinel=Entities.GetNode<Node2D>("AncientSentinel");
+        _sentinelArt=_sentinel.GetNode<Sprite2D>("Sprite2D");_awakeArt=GD.Load<Texture2D>("res://assets/sprites/environment/mine/sentinel_awake.png");_dormantArt=GD.Load<Texture2D>("res://assets/sprites/environment/mine/sentinel_dormant.png");
+        _construct.Changed+=RefreshSentinel;RefreshSentinel();
+        _sword=new Sprite2D{Name="SentinelSwing",Texture=GD.Load<Texture2D>("res://assets/sprites/greenwood/sword.png"),Visible=false,ZIndex=2};_player.AddChild(_sword);_exit=Entities.GetNode<Node2D>("VillageExit");
         _hud=new InventoryHud{Name="InventoryHud"};AddChild(_hud);_hud.Configure(_session);
         foreach(Node node in _hud.GetNode<Control>("HUD").GetChildren())
             if(node is Label label&&label.Text.StartsWith("GREENHAVEN"))label.Text=L.T("Ancient Mine").ToUpperInvariant()+"  /  "+GetNode<ProfileSession>("/root/ProfileSession").PlayerName;
-            else if(node is Label controls&&controls.Text.StartsWith("WASD"))controls.Text=L.T("WASD  Move   E  Interact   I  Bag   1-8  Select   F  Eat");
+            else if(node is Label controls&&controls.Text.StartsWith("WASD"))controls.Text=L.T("WASD  Move   E  Interact   Space  Attack   I  Bag   F  Eat");
+        _status=new Label{Name="SentinelStatus",Position=new Vector2(14,51),Size=new Vector2(330,24)};_status.AddThemeFontSizeOverride("font_size",13);_hud.GetNode<Control>("HUD").AddChild(_status);
         var save=new SaveHud{Name="SaveHud"};AddChild(save);save.Configure(_player,"ancientmine");
         var tools=new AdventureHud{Name="AdventureHud"};AddChild(tools);tools.Configure(this,_player,true);
         _audio=new WorldAudio{Name="WorldAudio"};AddChild(_audio);_audio.Configure(_player,GetNode<NpcSession>("/root/NpcSession").State,true,Vector2.Zero,true);
@@ -66,7 +79,7 @@ public partial class AncientMineWorld : World
         Node2D selected=null;float best=24*24;
         foreach(Node node in Entities.GetChildren())
         {
-            if(node is not Node2D candidate||(candidate!=_exit&&candidate is not GatheringSite&&candidate is not MemoryTablet&&candidate is not SurveyBeacon))continue;
+            if(node is not Node2D candidate||(candidate!=_exit&&candidate!=_sentinel&&candidate is not GatheringSite&&candidate is not MemoryTablet&&candidate is not SurveyBeacon))continue;
             float distance=_player.GlobalPosition.DistanceSquaredTo(candidate.GlobalPosition);
             if(distance<=best){selected=candidate;best=distance;}
         }
@@ -76,17 +89,54 @@ public partial class AncientMineWorld : World
     {
         if(_hud==null)return;
         _cycle.Tick(delta);
-        var near=Nearest();_hud.SetPrompt(near==_exit?"E  Return to Greenhaven":near is SurveyBeacon beacon?beacon.Prompt():near is MemoryTablet tablet?tablet.Prompt():near is GatheringSite site?site.Prompt():"");
+        _status.Text=L.F("HP: {0}/{1}   Sentinel: {2}/{3}",_combat.Health,CombatModel.MaxHealth,_construct.Health,ConstructModel.MaxHealth)
+            +(_construct.Charge>0?"  ·  "+L.T("Pulse charging!"):"");
+        _sentinelArt.Modulate=_construct.Charge>0?new Color("ffc785"):Colors.White;
+        var near=Nearest();_hud.SetPrompt(near==_exit?"E  Return to Greenhaven":near==_sentinel?(_construct.Claimed?"Sentinel at peace":_construct.Defeated?"E  Claim sentinel core":_construct.Awake?"Space  Strike | Step away from pulse":"E  Awaken sentinel (optional)"):near is SurveyBeacon beacon?beacon.Prompt():near is MemoryTablet tablet?tablet.Prompt():near is GatheringSite site?site.Prompt():"");
     }
     public bool TryInteract()
     {
         if(!Active)return false;
         var near=Nearest();
         if(near==_exit)return _scenes.ChangeScene(GreenwoodWorld.VillagePath)==Error.Ok;
+        if(near==_sentinel)
+        {
+            if(_construct.Defeated)
+            {
+                if(!_construct.Claim(_session.Bag)){_hud.Notify(_construct.Claimed?"Sentinel at peace":"Backpack is full");return false;}
+                _hud.Notify("Sentinel core recovered");_audio.Emit(WorldCue.Pickup,_sentinel.GlobalPosition);return true;
+            }
+            if(!_construct.Awaken())return false;
+            _hud.Notify("Sentinel challenge started. Step away when it glows.");_audio.Emit(WorldCue.Restore,_sentinel.GlobalPosition);return true;
+        }
         if(near is SurveyBeacon beacon)return beacon.Inspect(_hud,_audio);
         if(near is MemoryTablet tablet)return tablet.Inspect(_hud,_audio);
         return near is GatheringSite site&&site.Interact(_hud,_audio);
     }
+    private void RefreshSentinel(){_sentinelArt.Texture=_construct.Awake?_awakeArt:_dormantArt;}
+    public override void _PhysicsProcess(double delta)
+    {
+        if(!Active)return;
+        _combat.Tick(delta);
+        if(_swingTime>0){_swingTime-=delta;_sword.Visible=_swingTime>0;}
+        float d=_player.GlobalPosition.DistanceTo(_sentinel.GlobalPosition);
+        if(_construct.Awake&&d>110)_construct.Sleep();
+        if(_construct.Tick(delta,d<=PulseRadius,_combat)){_hud.Notify("Sentinel pulse! Step away.");_audio.Emit(WorldCue.Hit,_player.GlobalPosition);}
+        if(_combat.NeedsRetreat){_player.InputLocked=true;if(_scenes.ChangeScene(GreenwoodWorld.VillagePath)!=Error.Ok)_player.InputLocked=false;}
+    }
+    public bool TryAttack()
+    {
+        if(!Active)return false;
+        Vector2 offset=_sentinel.GlobalPosition-_player.GlobalPosition;
+        bool hit=offset.Length()<=Reach&&(offset.IsZeroApprox()||_player.FacingDirection.Dot(offset.Normalized())>=.35f);
+        int before=_construct.Health;
+        if(!_construct.Strike(_combat,hit))return false;
+        _sword.Position=_player.FacingDirection*15+new Vector2(0,-9);_sword.Rotation=_player.FacingDirection.Angle()+Mathf.Pi/2;_sword.Visible=true;_swingTime=.16;
+        _audio.Emit(before!=_construct.Health?WorldCue.Hit:WorldCue.Swing,_player.GlobalPosition);
+        if(before!=_construct.Health)_hud.Notify(_construct.Defeated?"Sentinel rests. Claim its core.":"Hit!");
+        return true;
+    }
+    public override void _ExitTree(){if(_construct!=null){_construct.Changed-=RefreshSentinel;_construct.Sleep();}}
     public bool TryEat()=>Active&&_hud.TryEatSelected(_combat);
     public override void _UnhandledInput(InputEvent input)
     {
@@ -97,6 +147,7 @@ public partial class AncientMineWorld : World
             else if(!_player.InputLocked){_hud.Open(false);_player.InputLocked=true;}
         }
         else if(input.IsActionPressed(InputActions.Interact))TryInteract();
+        else if(input.IsActionPressed(InputActions.Attack))TryAttack();
         else if(input.IsActionPressed(InputActions.Eat))TryEat();
         else if(input is InputEventKey key&&key.Pressed&&!key.Echo&&(long)key.PhysicalKeycode>=49&&(long)key.PhysicalKeycode<=56)_hud.Select((int)key.PhysicalKeycode-49);
         else return;

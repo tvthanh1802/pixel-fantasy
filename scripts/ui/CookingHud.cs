@@ -36,11 +36,11 @@ public partial class CookingHud : CanvasLayer
         _names=new Label[CookingModel.RecipeCount];_costs=new Label[CookingModel.RecipeCount];_cook=new Button[CookingModel.RecipeCount];
         for(int i=0;i<CookingModel.RecipeCount;i++)
         {
-            int idx=i,y=96+i*58;
-            _panel.AddChild(new TextureRect{Name="Icon"+i,Position=new Vector2(14,y+3),Size=new Vector2(38,38),Texture=_model.Output(i).Item.Icon,ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCentered,TextureFilter=CanvasItem.TextureFilterEnum.Nearest,MouseFilter=Control.MouseFilterEnum.Ignore});
+            int idx=i,y=89+i*45;
+            _panel.AddChild(new TextureRect{Name="Icon"+i,Position=new Vector2(14,y+3),Size=new Vector2(33,33),Texture=_model.Output(i).Item.Icon,ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCentered,TextureFilter=CanvasItem.TextureFilterEnum.Nearest,MouseFilter=Control.MouseFilterEnum.Ignore});
             _names[i]=LabelAt("Recipe"+i,65,y,390,22,15);
-            _costs[i]=LabelAt("Costs"+i,65,y+23,395,24,12);
-            _cook[i]=ButtonAt("Cook"+i,465,y+6,104,()=>TryCook(idx));
+            _costs[i]=LabelAt("Costs"+i,65,y+19,395,21,12);
+            _cook[i]=ButtonAt("Cook"+i,465,y+3,104,()=>TryCook(idx));
         }
         _feedback=LabelAt("Feedback",14,273,440,30,12);_feedback.AddThemeColorOverride("font_color",new Color("f7dc93"));
         _close=ButtonAt("Close",465,269,104,Close);

@@ -50,7 +50,7 @@ public partial class AdventureHud : CanvasLayer
             _schedule=LabelAt(_journal,"",412,231,208,27,10);
             _schedule.AutowrapMode=TextServer.AutowrapMode.WordSmart;
         }
-        LabelAt(_journal,_mine?"Blue: you | Gold: exit":forest?"Blue: you | Gold: goal | 3 Wood, 4 Stone, 5 Inscription, 6 Beacon":"Blue: you | Gold: goal | 7 Wood, 8 Stone, 9 Land, 10 Cook, 11 Board, 12 Mine, 13 Lyra, 14 Forge",20,260,600,22,12);
+        LabelAt(_journal,_mine?"Blue: you | Gold: exit | 7 Sentinel":forest?"Blue: you | Gold: goal | 3 Wood, 4 Stone, 5 Inscription, 6 Beacon":"Blue: you | Gold: goal | 7 Wood, 8 Stone, 9 Land, 10 Cook, 11 Board, 12 Mine, 13 Lyra, 14 Forge, 15 Mill",20,260,600,22,12);
         _objective=LabelAt(_journal,"",20,285,475,60,15);_objective.AutowrapMode=TextServer.AutowrapMode.WordSmart;
         ButtonAt(_journal,"Close","Close (Esc)",516,306,104,Close);
         _journal.Hide();

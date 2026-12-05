@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.28.0-dev (2026-12-06) · Weeks 27–28
+- Optional ancient sentinel encounter with charged pulse, one-time core and research table display.
+- Goldenwheat, seed trade, windmill flour, hearth bread and sale of flour.
+- Eleven original generated sprites, bilingual continuation, 52 additional checks.
+
 ## 0.26.0-dev (2026-12-06) · Weeks 25–26
 - Echo Compass, two survey beacons and Lyra route chart; compatible saved knowledge.
 - Greenhaven forge, repeatable copper ingots and unique copper pickaxe; four-mineral yield.

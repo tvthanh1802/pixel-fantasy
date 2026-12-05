@@ -2,7 +2,7 @@ using System;
 
 namespace PixelFantasy.Systems;
 
-public enum CropKind { Moonroot, Sunberry, Frostbloom }
+public enum CropKind { Moonroot, Sunberry, Frostbloom, Goldenwheat }
 
 public readonly record struct CropSpec(CropKind Kind, string Id, string Name, int Days, int SeedPrice, int SellPrice)
 {
@@ -12,6 +12,7 @@ public readonly record struct CropSpec(CropKind Kind, string Id, string Name, in
         CropKind.Moonroot => season is >= 0 and <= 3,
         CropKind.Sunberry => season is 0 or 1,
         CropKind.Frostbloom => season is 2 or 3,
+        CropKind.Goldenwheat => season is 0 or 1 or 2,
         _ => false
     };
 }
@@ -22,6 +23,7 @@ public static class CropCatalog
     {
         CropKind.Sunberry => new(kind, "sunberry", "Sunberry", 3, 4, 10),
         CropKind.Frostbloom => new(kind, "frostbloom", "Frostbloom", 4, 5, 14),
+        CropKind.Goldenwheat => new(kind,"goldenwheat","Goldenwheat",3,4,9),
         _ => new(CropKind.Moonroot, "moonroot", "Moonroot", 2, 3, 6)
     };
 
@@ -30,6 +32,7 @@ public static class CropCatalog
         "moonroot_seed" => Get(CropKind.Moonroot),
         "sunberry_seed" => Get(CropKind.Sunberry),
         "frostbloom_seed" => Get(CropKind.Frostbloom),
+        "goldenwheat_seed" => Get(CropKind.Goldenwheat),
         _ => null
     };
 

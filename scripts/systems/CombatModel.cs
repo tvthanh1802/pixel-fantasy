@@ -30,17 +30,25 @@ public sealed class CombatModel
         HitCooldown = Math.Max(0, HitCooldown - delta);
     }
 
-    public bool TrySwing(bool inReach)
+    public bool TryAttackAction()
     {
         if (NeedsRetreat || AttackCooldown > 0) return false;
-        AttackCooldown = AttackInterval;
+        AttackCooldown = AttackInterval;return true;
+    }
+    public bool TrySwing(bool inReach)
+    {
+        if(!TryAttackAction())return false;
         if (inReach && !IsDefeated) SlimeHealth--;
         return true;
     }
 
     public bool TryContact()
     {
-        if (NeedsRetreat || IsDefeated || HitCooldown > 0) return false;
+        if(IsDefeated)return false;return TryDamage();
+    }
+    public bool TryDamage()
+    {
+        if (NeedsRetreat || HitCooldown > 0) return false;
         Health--;
         HitCooldown = HitInterval;
         return true;

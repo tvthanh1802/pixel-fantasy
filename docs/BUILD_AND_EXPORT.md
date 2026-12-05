@@ -135,3 +135,6 @@ Run all prior suites plus `res://tests/week24_memory_test.tscn` (39 checks) and 
 
 ## Week 25–26 · 0.26.0-dev
 Run all prior suites plus `res://tests/week25_cartography_test.tscn` (26 checks), `res://tests/week26_forge_test.tscn` (24 checks), and two additional cold probes. Target 1042 PASS. Export `builds/windows/v0.26.0-dev/PixelFantasy.exe`. Manual: compass and bearings, survey terrain, chart display, forge and three-page workshop, recipe balance and restart.
+
+## Week 27–28 · 0.28.0-dev
+Run all prior suites plus `res://tests/week27_construct_test.tscn` (26), `res://tests/week28_mill_test.tscn` (24), and two additional cold probes. Target 1094 PASS. Export `builds/windows/v0.28.0-dev/PixelFantasy.exe`. Manual: sentinel encounter and dodge timing, walking route, mill, crop visuals, shop and cooking layout at 640×360 both languages; save/restart.

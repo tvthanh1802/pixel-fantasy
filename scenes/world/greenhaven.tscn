@@ -49,6 +49,12 @@
 
 [ext_resource type="Texture2D" path="res://assets/sprites/environment/greenhaven/forge.png" id="w26_forge"]
 
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/greenhaven/windmill.png" id="w28_mill"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/inventory/ancient_core.png" id="w27_core"]
+
+[sub_resource type="RectangleShape2D" id="RectMill"]
+size = Vector2(35,16)
+
 [sub_resource type="RectangleShape2D" id="w26_forge_shape"]
 size = Vector2(34, 14)
 
@@ -800,6 +806,23 @@ texture = ExtResource("w26_forge")
 [node name="Collider" type="CollisionShape2D" parent="Entities/Forge"]
 position = Vector2(0, -6)
 shape = SubResource("w26_forge_shape")
+
+[node name="Windmill" type="StaticBody2D" parent="Entities"]
+position = Vector2(314,265)
+
+[node name="Sprite2D" type="Sprite2D" parent="Entities/Windmill"]
+position = Vector2(0,-32)
+texture = ExtResource("w28_mill")
+
+[node name="Collider" type="CollisionShape2D" parent="Entities/Windmill"]
+position = Vector2(0,-7)
+shape = SubResource("RectMill")
+
+[node name="SentinelCoreDisplay" type="Sprite2D" parent="Entities"]
+position = Vector2(497,190)
+texture = ExtResource("w27_core")
+scale = Vector2(0.65,0.65)
+visible = false
 
 [node name="SpawnPoints" type="Node2D" parent="."]
 

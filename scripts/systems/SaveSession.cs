@@ -69,6 +69,7 @@ public partial class SaveSession : Node
     private MemoryJournal _memory;
     private CartographyModel _cartography;
     private CombatModel _combat;
+    private ConstructModel _construct;
     private ProfileSession _profile;
 
     public override void _Ready()
@@ -82,7 +83,8 @@ public partial class SaveSession : Node
         _requests=GetNode<NpcSession>("/root/NpcSession").Requests;
         _friendship=GetNode<NpcSession>("/root/NpcSession").Friendship;
         _combat = GetNode<CombatSession>("/root/CombatSession").State;
-        foreach (string id in new[] { "wood", "stone", "moonroot_seed", "moonroot", "sunberry", "sunberry_seed", "frostbloom", "frostbloom_seed", "moonroot_stew", "sunberry_jam", "frostbloom_tea", "wooden_plank", "stone_fitting", "watering_wand", GatheringModel.AxeId, GatheringModel.PickaxeId, "copper_ore", "aether_crystal", "aether_lantern","copper_ingot",GatheringModel.CopperPickaxeId })
+        _construct=GetNode<CombatSession>("/root/CombatSession").Construct;
+        foreach (string id in new[] { "wood", "stone", "moonroot_seed", "moonroot", "sunberry", "sunberry_seed", "frostbloom", "frostbloom_seed", "moonroot_stew", "sunberry_jam", "frostbloom_tea", "wooden_plank", "stone_fitting", "watering_wand", GatheringModel.AxeId, GatheringModel.PickaxeId, "copper_ore", "aether_crystal", "aether_lantern","copper_ingot",GatheringModel.CopperPickaxeId,"ancient_core","goldenwheat","goldenwheat_seed","wheat_flour","hearth_bread" })
             _items.Add(id, GD.Load<ItemDefinition>($"res://resources/items/{id}.tres"));
     }
 
@@ -100,7 +102,7 @@ public partial class SaveSession : Node
         Gathered=_inventory.Gathering.Capture(),
         Collected=_inventory.CaptureCollected().OrderBy(id=>id,StringComparer.Ordinal).ToArray(),
         StarterSuppliesClaimed=_farming.StarterSuppliesClaimed,
-        Cartography=_cartography.Capture(),Memories=_memory.Capture(),
+        Construct=_construct.Capture(),Cartography=_cartography.Capture(),Memories=_memory.Capture(),
         Requests=_requests.Capture(),
         ElaraFriendship=_friendship.Get(FriendNpc.Elara),GarrickFriendship=_friendship.Get(FriendNpc.Garrick),
         Coins=_npc.Coins, Quest=_npc.Quest, RestoredDay=_npc.RestoredDay, Runes=_npc.Puzzle.Capture(),
@@ -141,6 +143,7 @@ public partial class SaveSession : Node
             !GatheringModel.Validate(data.Gathered,data.Day) || data.Collected is null || data.Collected.Length>_pickupIds.Count)return false;
         if(!FriendshipModel.Valid(data.ElaraFriendship,data.Day)||!FriendshipModel.Valid(data.GarrickFriendship,data.Day)||
             (data.Schema<3&&(data.ElaraFriendship!=default||data.GarrickFriendship!=default)))return false;
+        if(!ConstructModel.Valid(data.Construct)||(data.Schema<3&&data.Construct!=default))return false;
         if(!CartographyModel.Valid(data.Cartography,data.Memories)||(data.Schema<3&&data.Cartography!=default))return false;
         if(!MemoryJournal.Valid(data.Memories)||(data.Schema<3&&data.Memories!=default))return false;
         if(!CommunityRequests.Valid(data.Requests,data.ElaraFriendship,data.GarrickFriendship)||(data.Schema<3&&data.Requests!=default))return false;
@@ -155,7 +158,9 @@ public partial class SaveSession : Node
             !data.Runes.SequenceEqual(new[]{Rune.Leaf,Rune.Water,Rune.Moon}) : data.RestoredDay!=0)return false;
         if(data.Quest is FirstFlowStage.NotStarted or FirstFlowStage.InvestigateGreenwood &&
             !data.Runes.SequenceEqual(new[]{Rune.Water,Rune.Moon,Rune.Leaf}))return false;
-        return TryResolveSlots(data.Bag,_inventory.Bag.Capacity,out bag) && TryResolveSlots(data.Chest,_inventory.Chest.Capacity,out chest);
+        if(!TryResolveSlots(data.Bag,_inventory.Bag.Capacity,out bag)||!TryResolveSlots(data.Chest,_inventory.Chest.Capacity,out chest))return false;
+        int cores=data.Bag.Concat(data.Chest).Where(s=>s?.Id=="ancient_core").Sum(s=>s.Quantity);
+        return cores==(data.Construct.Claimed?1:0);
     }
 
     public bool TryRestore(SaveData data)
@@ -167,7 +172,7 @@ public partial class SaveSession : Node
         _inventory.Chest.RestoreSlots(chest);
         _farming.RestoreStarterSupplies(data.StarterSuppliesClaimed);
         _farming.Farm.Restore(data.Day,data.Plots,data.Schema>=3?data.MinuteOfDay.Value:FarmingModel.MorningMinute,data.Tier);
-        _memory.Restore(data.Memories);_cartography.Restore(data.Cartography);
+        _construct.Restore(data.Construct);_memory.Restore(data.Memories);_cartography.Restore(data.Cartography);
         _requests.Restore(data.Requests);
         _friendship.Restore(data.ElaraFriendship,data.GarrickFriendship);
         _npc.Restore(data.Coins,data.Quest,data.RestoredDay,data.Runes);

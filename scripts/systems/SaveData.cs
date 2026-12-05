@@ -20,6 +20,7 @@ public sealed class SaveData
     public GatherStamp[] Gathered { get; init; } = System.Array.Empty<GatherStamp>();
     public required string[] Collected { get; init; }
     public required bool StarterSuppliesClaimed { get; init; }
+    public ConstructProgress Construct {get;init;}
     public CartographyProgress Cartography { get; init; }
     public MemoryProgress Memories { get; init; }
     public RequestProgress Requests { get; init; }

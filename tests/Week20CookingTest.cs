@@ -34,11 +34,11 @@ public partial class Week20CookingTest : Node
         var moon=Item("moonroot");var sun=Item("sunberry");var frost=Item("frostbloom");
         var stew=Item("moonroot_stew");var jam=Item("sunberry_jam");var tea=Item("frostbloom_tea");
         var bag=new InventoryModel(6);var cook=new CookingModel(bag);var combat=new CombatModel();
-        Check("TC-772",CookingModel.RecipeCount==3&&cook.Output(0).Item.Id==stew.Id&&cook.Output(1).Item.Id==jam.Id&&cook.Output(2).Item.Id==tea.Id);
+        Check("TC-772",CookingModel.RecipeCount==4&&cook.Output(0).Item.Id==stew.Id&&cook.Output(1).Item.Id==jam.Id&&cook.Output(2).Item.Id==tea.Id);
         Check("TC-773",CookingModel.Food(stew.Id).Value.Healing==2&&CookingModel.Food(jam.Id).Value.Healing==3&&CookingModel.Food(tea.Id).Value.Healing==4&&CookingModel.Food(moon.Id)==null);
         Check("TC-774",new[]{stew,jam,tea}.All(x=>x.Icon.GetSize()==new Vector2(24,24))&&stew.Icon!=jam.Icon);
         int events=0;bag.Changed+=()=>events++;
-        Check("TC-775",cook.Cook(-1)==CraftResult.Unavailable&&cook.Cook(3)==CraftResult.Unavailable&&cook.Preview(0)==CraftResult.MissingMaterials&&events==0);
+        Check("TC-775",cook.Cook(-1)==CraftResult.Unavailable&&cook.Cook(4)==CraftResult.Unavailable&&cook.Preview(0)==CraftResult.MissingMaterials&&events==0);
         bag.TryAdd(moon,5);bag.TryAdd(sun,1);bag.TryAdd(frost,1);int before=events;
         Check("TC-776",cook.Preview(0)==CraftResult.Success&&bag.Count(moon.Id)==5&&events==before);
         Check("TC-777",cook.Cook(0)==CraftResult.Success&&bag.Count(moon.Id)==3&&bag.Count(stew.Id)==1&&events==before+1);

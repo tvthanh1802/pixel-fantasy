@@ -12,6 +12,8 @@
 [ext_resource type="Script" path="res://scripts/world/SurveyBeacon.cs" id="w25_beacon"]
 [ext_resource type="Texture2D" path="res://assets/sprites/environment/lore/beacon.png" id="w25_art"]
 
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/mine/sentinel_dormant.png" id="w27_sentinel"]
+
 [node name="AncientMine" type="Node2D" node_paths=PackedStringArray("Entities","PlayerSpawn")]
 texture_filter = 1
 script = ExtResource("1_world")
@@ -71,6 +73,13 @@ Site = 2
 [node name="Sprite2D" type="Sprite2D" parent="Entities/SurveyBeacon"]
 position = Vector2(0, -16)
 texture = ExtResource("w25_art")
+
+[node name="AncientSentinel" type="Node2D" parent="Entities"]
+position = Vector2(480,160)
+
+[node name="Sprite2D" type="Sprite2D" parent="Entities/AncientSentinel"]
+position = Vector2(0,-21)
+texture = ExtResource("w27_sentinel")
 
 [node name="SpawnPoints" type="Node2D" parent="."]
 

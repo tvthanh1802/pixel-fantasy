@@ -302,3 +302,6 @@ Title menu, original title art, schema 1 save, validated reload, overwrite and l
 
 ## Day 182 · Week 25–26
 v0.26.0-dev candidate: Echo Compass, optional cartography loop and copper forge. See plans Week 25–26 and combined reviews. Preserve First Flow; standalone Windows playtest pending.
+
+## Day 196 · Week 27–28
+v0.28.0-dev candidate: optional Elyndor sentinel encounter, village relic display, Goldenwheat crop and flour/bread production. See Week 27 and Week 28 plans and reviews; Windows manual acceptance pending.

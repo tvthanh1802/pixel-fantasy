@@ -1,0 +1,46 @@
+using System;
+using Godot;
+namespace PixelFantasy.Systems;
+
+public readonly record struct ConstructProgress(int Hits,bool Claimed);
+
+// Ancient sentinel training encounter. Awakening and pulse timing are scene-local.
+public sealed class ConstructModel
+{
+    public const int MaxHealth=4;
+    public const double Windup=.9, Recovery=1.1;
+    private ConstructProgress _progress;
+    public int Health=>MaxHealth-_progress.Hits;
+    public bool Defeated=>Health==0;
+    public bool Claimed=>_progress.Claimed;
+    public bool Awake{get;private set;}
+    public double Charge{get;private set;}
+    private double _recovery;
+    public event Action Changed;
+    public ConstructProgress Capture()=>_progress;
+    public static bool Valid(ConstructProgress p)=>p.Hits>=0&&p.Hits<=MaxHealth&&(!p.Claimed||p.Hits==MaxHealth);
+    public bool Awaken(){if(Awake||Defeated)return false;Awake=true;Charge=0;_recovery=0;Changed?.Invoke();return true;}
+    public void Sleep(){Awake=false;Charge=0;_recovery=0;Changed?.Invoke();}
+    public bool Strike(CombatModel combat,bool inReach)
+    {
+        if(!Awake||Defeated||!combat.TryAttackAction())return false;
+        if(inReach){_progress=_progress with{Hits=_progress.Hits+1};if(Defeated)Sleep();else Changed?.Invoke();}
+        return true;
+    }
+    public bool Tick(double dt,bool near,CombatModel combat)
+    {
+        if(!Awake||Defeated||!double.IsFinite(dt)||dt<=0)return false;
+        if(_recovery>0){_recovery=Math.Max(0,_recovery-dt);return false;}
+        if(Charge>0){Charge=Math.Max(0,Charge-dt);if(Charge==0){_recovery=Recovery;return near&&combat.TryDamage();}return false;}
+        if(near)Charge=Windup;
+        return false;
+    }
+    public bool Claim(InventoryModel bag)
+    {
+        if(!Defeated||Claimed||bag==null)return false;
+        var item=GD.Load<ItemDefinition>("res://resources/items/ancient_core.tres");
+        if(!bag.TryAdd(item,1))return false;
+        _progress=_progress with{Claimed=true};Changed?.Invoke();return true;
+    }
+    internal void Restore(ConstructProgress p){_progress=p;Sleep();}
+}

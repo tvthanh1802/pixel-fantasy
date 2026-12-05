@@ -84,3 +84,6 @@ Four original generated sprites: Lyra, portrait, tablet and book. [Provenance](W
 
 ## Weeks 25–26
 Six original generated cartography/forge sprites; see [provenance](WEEK_25_26_PROVENANCE.md).
+
+## Weeks 27–28
+Eleven original generated sentinel and wheat production sprites; see [provenance](WEEK_27_28_PROVENANCE.md).

@@ -8,7 +8,7 @@ public readonly record struct FoodSpec(string Id, int Healing);
 
 public sealed class CookingModel
 {
-    public const int RecipeCount = 3;
+    public const int RecipeCount = 4;
     private readonly InventoryModel _bag;
     private readonly ItemStack[][] _costs;
     private readonly ItemStack[] _outputs;
@@ -17,6 +17,7 @@ public sealed class CookingModel
         "moonroot_stew" => new FoodSpec(id,2),
         "sunberry_jam" => new FoodSpec(id,3),
         "frostbloom_tea" => new FoodSpec(id,4),
+        "hearth_bread" => new FoodSpec(id,3),
         _ => null
     };
 
@@ -28,12 +29,14 @@ public sealed class CookingModel
         _costs = new[] {
             new[] { new ItemStack(moon,2) },
             new[] { new ItemStack(Load("sunberry"),1), new ItemStack(moon,1) },
-            new[] { new ItemStack(Load("frostbloom"),1), new ItemStack(moon,1) }
+            new[] { new ItemStack(Load("frostbloom"),1), new ItemStack(moon,1) },
+            new[] { new ItemStack(Load("wheat_flour"),1), new ItemStack(Load("wood"),1) }
         };
         _outputs = new[] {
             new ItemStack(Load("moonroot_stew"),1),
             new ItemStack(Load("sunberry_jam"),1),
-            new ItemStack(Load("frostbloom_tea"),1)
+            new ItemStack(Load("frostbloom_tea"),1),
+            new ItemStack(Load("hearth_bread"),1)
         };
     }
     public ItemStack Output(int index) => _outputs[index];

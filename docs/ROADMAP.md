@@ -99,3 +99,9 @@ Day 169–175: calibration, directional signals, two surveys, route chart and sa
 
 ## Week 26 — Forge of Quiet Stone
 Day 176–182: original forge, refinement and copper pickaxe, mineral yield, migration and combined export. [Plan](WEEK_26_PLAN.md). Next Week 27: optional ancient construct prototype; manual slice acceptance remains open.
+
+## Week 27 — Ancient Sentinel
+Day 183–189: optional mine sentinel, awakening, telegraphed pulse, one core and village display. [Plan](WEEK_27_PLAN.md).
+
+## Week 28 — Meadow Works
+Day 190–196: seasonal Goldenwheat, mill, flour and bread, trade page, artwork, migration and Windows package. [Plan](WEEK_28_PLAN.md). Next Week 29: optional sanctuary/care for small fantasy creatures prototype (pending canon and playtest).

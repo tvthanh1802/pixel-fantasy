@@ -62,7 +62,7 @@ public partial class Week10UxTest : Node
         var tools=village.GetNode<AdventureHud>("AdventureHud");
         var map=tools.GetNode<RegionMap>("Journal/RegionMap");
         Check("TC-379",tools.OpenJournal()&&tools.IsOpen&&game.IsPaused&&tree.Paused&&player.InputLocked);
-        Check("TC-380",map.Target=="Elara"&&map.LandmarkCount==14&&map.MapPosition(new Vector2(640,352)).IsEqualApprox(map.Size));
+        Check("TC-380",map.Target=="Elara"&&map.LandmarkCount==15&&map.MapPosition(new Vector2(640,352)).IsEqualApprox(map.Size));
         Check("TC-381",tools.GetNode<TextureRect>("Journal/JournalArt").Texture.GetSize()==new Vector2(208,92));
         Check("TC-382",!tools.OpenSettings()&&!village.TryInteract()&&farm.Farm.Day==1);
         tools.Close();Check("TC-383",!tree.Paused&&!player.InputLocked&&game.IsPlaying);
