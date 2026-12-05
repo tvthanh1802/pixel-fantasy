@@ -317,3 +317,6 @@ v0.34.0-dev: chart-gated expeditions, Sproutling helper, automatic next-dawn wor
 
 ## Day 252 · Weeks 35–36
 v0.36.0-dev: pump, dock, Willow Isle, six new persistent plots, shared chest and island helper task. Optional expansion beyond First Flow; manual Windows acceptance pending.
+
+## Day 266 · Weeks 37–38
+v0.38.0-dev: three Sunpear trees, persistent repeat harvest, apiary, nectar accumulation with blossoms and weather, localized goods sale and orchard map markers. Manual Windows acceptance pending.

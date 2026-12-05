@@ -124,3 +124,7 @@ Day 232–238: optional helper station and scheduled watering, save compatibilit
 ## Week 35–36 — Irrigation & Willow Isle
 Day 239–245: permanent three-plot village irrigation. [Plan](WEEK_35_PLAN.md).
 Day 246–252: independent island plots and dedicated helper assignment. [Plan](WEEK_36_PLAN.md).
+
+## Week 37–38 — Sunpear orchard & apiary
+Day 253–259: renewable orchard on Willow Isle. [Plan](WEEK_37_PLAN.md).
+Day 260–266: beehive, flower/weather synergy, honey and fruit market. [Plan](WEEK_38_PLAN.md).

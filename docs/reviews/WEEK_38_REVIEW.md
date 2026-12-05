@@ -1,0 +1,3 @@
+# Week 38 Review — v0.38.0-dev (2026-12-06)
+24/24 TC-1276–1299 PASS. Hive construction, bloom/clear-weather charge, cap/reset, capacity rejection, single-day idempotence, visible readiness, save and trade. Cold TC-1300–1301 PASS. Initial parallel run detected Godot GCHandle errors during old scene-transition suites; retaining managed PackedScenes in SceneManager cleared the issue in four focused retries and the final 42-suite plus two cold-process regression run. Final 1306 PASS; no errors/warnings in engine logs. Debug and ExportRelease 0 warnings/errors. Windows export/ZIP integrity passed. Manual Windows acceptance pending.
+SHA-256: `130dc6c8c274ae49a5d9ebfa75aa744230a1c8e93b48cb89ad6ee322b247277e`.

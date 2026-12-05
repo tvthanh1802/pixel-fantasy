@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Godot;
 
 namespace PixelFantasy.Core;
@@ -13,6 +14,8 @@ public partial class SceneManager : Node
     private bool _awaitingSceneChanged;
     private string _pendingPath = string.Empty;
     private GameManager _gameManager;
+    // Keep managed PackedScene references alive between visits. Instantiated scene nodes are still freed.
+    private readonly Dictionary<string,PackedScene> _sceneCache=new();
 
     public string CurrentScenePath => GetTree().CurrentScene?.SceneFilePath ?? string.Empty;
     public bool IsTransitioning => _pendingPath.Length != 0;
@@ -29,6 +32,7 @@ public partial class SceneManager : Node
         GetTree().SceneChanged -= OnSceneChanged;
         _awaitingSceneChanged = false;
         _pendingPath = string.Empty;
+        _sceneCache.Clear();
     }
 
     public Error ChangeScene(string scenePath)
@@ -64,9 +68,11 @@ public partial class SceneManager : Node
             return ReportFailure(scenePath, Error.FileNotFound);
         }
 
-        if (ResourceLoader.Load(scenePath) is not PackedScene scene)
+        if (!_sceneCache.TryGetValue(scenePath,out PackedScene scene))
         {
-            return ReportFailure(scenePath, Error.InvalidData);
+            scene=ResourceLoader.Load(scenePath) as PackedScene;
+            if(scene==null)return ReportFailure(scenePath,Error.InvalidData);
+            _sceneCache.Add(scenePath,scene);
         }
 
         _pendingPath = scenePath;

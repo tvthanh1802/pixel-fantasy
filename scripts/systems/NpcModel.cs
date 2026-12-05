@@ -44,6 +44,7 @@ public sealed class NpcModel
     public int Coins { get; private set; } = StarterCoins;
     internal bool CanCredit(int amount)=>amount>0&&Coins<=int.MaxValue-amount;
     internal void Credit(int amount)=>Coins+=amount;
+    internal void Debit(int amount)=>Coins-=amount;
     internal void PublishChanged()=>Changed?.Invoke();
     public FirstFlowStage Quest { get; private set; }
     public event Action Changed;
@@ -125,7 +126,7 @@ public sealed class NpcModel
 
     public TradeResult Sell(InventoryModel bag, string id)
     {
-        int price = id switch { "moonroot" => CropPrice, "sunberry" => CropCatalog.Get(CropKind.Sunberry).SellPrice, "frostbloom" => CropCatalog.Get(CropKind.Frostbloom).SellPrice, "goldenwheat" => CropCatalog.Get(CropKind.Goldenwheat).SellPrice, "wheat_flour" => 22, "aether_thread" => 28, "jadeleaf" => 12, "jade_tea" => 16, "wood" => WoodPrice, "stone" => StonePrice, "wooden_plank" or "stone_fitting" => ProcessedPrice, _ => 0 };
+        int price = id switch { "moonroot" => CropPrice, "sunberry" => CropCatalog.Get(CropKind.Sunberry).SellPrice, "frostbloom" => CropCatalog.Get(CropKind.Frostbloom).SellPrice, "goldenwheat" => CropCatalog.Get(CropKind.Goldenwheat).SellPrice, "wheat_flour" => 22, "aether_thread" => 28, "jadeleaf" => 12, "jade_tea" => 16, "sunpear"=>12, "sunhoney"=>24, "wood" => WoodPrice, "stone" => StonePrice, "wooden_plank" or "stone_fitting" => ProcessedPrice, _ => 0 };
         if (bag is null || price == 0 || Coins > int.MaxValue - price) return TradeResult.Unavailable;
         if (bag.Count(id) < 1) return TradeResult.MissingItem;
         Coins += price;

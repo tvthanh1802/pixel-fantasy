@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.38.0-dev (2026-12-06) · Weeks 37–38
+- Three permanent Sunpear trees, repeat fruit harvest and orchard sprites.
+- Beehive with flower and weather-based nectar, honey and fruit trade.
+- Six original assets and 44 additional checks.
+
 ## 0.36.0-dev (2026-12-06) · Weeks 35–36
 - Aether irrigation for three village plots, optional Willow Isle and six additional plots.
 - Island helper assignment, shared chest, new region save and original six-sprite atlas.

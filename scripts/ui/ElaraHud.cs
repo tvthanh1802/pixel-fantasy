@@ -21,7 +21,7 @@ public partial class ElaraHud : CanvasLayer
     private Button[] _cropOffers;
     private Button _shopPageButton;
     private int _shopPage;
-    private Button[] _grainOffers,_teaOffers;
+    private Button[] _grainOffers,_teaOffers,_orchardOffers;
     private NpcModel _model;
     private InventoryModel _bag;
     private ItemDefinition _seed;
@@ -95,7 +95,11 @@ public partial class ElaraHud : CanvasLayer
             MakeButton("SellJadeleaf","Sell Jadeleaf: 12c",282,186,266,()=>Trade(()=>_model.Sell(_bag,"jadeleaf"),3)),
             MakeButton("SellTea","Sell tea: 16c",14,220,260,()=>Trade(()=>_model.Sell(_bag,"jade_tea"),3))
         };
-        _shopPageButton = MakeButton("ShopPage", "New crops (2/4)", 14, 128, 230, () => { if (IsShopping) { _shopPage=(_shopPage+1)%4; Refresh(); } });
+        _orchardOffers=new[]{
+            MakeButton("SellSunpear","Sell Sunpear: 12c",14,186,260,()=>Trade(()=>_model.Sell(_bag,"sunpear"),4)),
+            MakeButton("SellSunhoney","Sell Sunhoney: 24c",282,186,266,()=>Trade(()=>_model.Sell(_bag,"sunhoney"),4))
+        };
+        _shopPageButton = MakeButton("ShopPage", "New crops (2/5)", 14, 128, 230, () => { if (IsShopping) { _shopPage=(_shopPage+1)%5; Refresh(); } });
         // In shop, Escape or Back returns to dialogue; separate bottom button avoids overlap.
         MakeButton("ShopBack", "Back", 448, 12, 99, ShowDialogue).Hide();
         _model.Changed += Refresh;
@@ -216,7 +220,7 @@ public partial class ElaraHud : CanvasLayer
         });
         _balance.Text = L.F("Coins: {0}    |    Seeds: {1}    Moonroot: {2}",_model.Coins,_bag.Count("moonroot_seed"),_bag.Count("moonroot"));
         _dialogue.Text = L.T(_shopping
-            ? (_shopPage==3 ? "Jadeleaf grows in spring and autumn, in 3 watered days. Brew tea at the garden." : _shopPage==2 ? "Goldenwheat grows in spring, summer and autumn, in 3 watered days. Grind at the village mill." : _shopPage==1 ? "Sunberry: spring/summer, 3 watered days. Frostbloom: autumn/winter, 4 watered days." : "I buy your harvest, raw resources and crafted components. What would you like?")
+            ? (_shopPage==4 ? "Sunpear trees and honey come from Willow Isle. I buy both." : _shopPage==3 ? "Jadeleaf grows in spring and autumn, in 3 watered days. Brew tea at the garden." : _shopPage==2 ? "Goldenwheat grows in spring, summer and autumn, in 3 watered days. Grind at the village mill." : _shopPage==1 ? "Sunberry: spring/summer, 3 watered days. Frostbloom: autumn/winter, 4 watered days." : "I buy your harvest, raw resources and crafted components. What would you like?")
             : _model.Quest == FirstFlowStage.NotStarted
             ? "Welcome, traveller! My research garden is drying out. The old channel runs from Greenwood. Could you find out why the water stopped?"
             : _model.Quest == FirstFlowStage.ChannelDiscovered
@@ -236,8 +240,10 @@ public partial class ElaraHud : CanvasLayer
         _grainOffers[0].Text=L.T("Buy Goldenwheat: 4c");_grainOffers[1].Text=L.T("Sell Goldenwheat: 9c");_grainOffers[2].Text=L.T("Sell flour: 22c");_grainOffers[3].Text=L.T("Sell thread: 28c");
         foreach(Button offer in _teaOffers)offer.Visible=_shopping&&_shopPage==3;
         _teaOffers[0].Text=L.T("Buy Jadeleaf: 5c");_teaOffers[1].Text=L.T("Sell Jadeleaf: 12c");_teaOffers[2].Text=L.T("Sell tea: 16c");
+        foreach(Button offer in _orchardOffers)offer.Visible=_shopping&&_shopPage==4;
+        _orchardOffers[0].Text=L.T("Sell Sunpear: 12c");_orchardOffers[1].Text=L.T("Sell Sunhoney: 24c");
         _shopPageButton.Visible = _shopping;
-        _shopPageButton.Text = L.T(_shopPage==0?"New crops (2/4)":_shopPage==1?"Grain & flour (3/4)":_shopPage==2?"Tea crops (4/4)":"General goods (1/4)");
+        _shopPageButton.Text = L.T(_shopPage==0?"New crops (2/5)":_shopPage==1?"Grain & flour (3/5)":_shopPage==2?"Tea crops (4/5)":_shopPage==3?"Orchard goods (5/5)":"General goods (1/5)");
         string[] newLabels = {"Buy Sunberry: 4c","Sell Sunberry: 10c","Buy Frostbloom: 5c","Sell Frostbloom: 14c"};
         for (int i=0;i<_cropOffers.Length;i++) _cropOffers[i].Text=L.T(newLabels[i]);
         _panel.GetNode<Button>("ShopBack").Visible = _shopping;

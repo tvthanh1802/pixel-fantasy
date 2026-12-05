@@ -95,6 +95,13 @@ public partial class Week08ColdSaveProbe : Node
                 farm.Farm.UpgradeLand();
                 foreach(var pair in new[]{("copper_ingot",2),("stone_fitting",2),("wooden_plank",3),("waystone_shard",1)})inventory.Bag.TryAdd(GD.Load<ItemDefinition>($"res://resources/items/{pair.Item1}.tres"),pair.Item2);
                 Check("TC-1256",farm.Farm.BuildIrrigation(inventory.Bag)==CareResult.Success&&farm.Farm.UnlockIsland(inventory.Bag,teaNpc.FarmHelper)==CareResult.Success&&save.TrySave("farmisland",out _,"user://probe_island.json"));
+                inventory.Bag.TryAdd(GD.Load<ItemDefinition>("res://resources/items/wood.tres"),1);
+                inventory.Bag.TryAdd(GD.Load<ItemDefinition>("res://resources/items/wooden_plank.tres"),3);
+                inventory.Bag.TryAdd(GD.Load<ItemDefinition>("res://resources/items/stone_fitting.tres"),1);
+                teaNpc.Orchard.Plant(0,farm.Farm,inventory.Bag,teaNpc.State);teaNpc.Orchard.BuildHive(farm.Farm,inventory.Bag);
+                for(int i=0;i<4;i++)farm.Farm.AdvanceDay();
+                Check("TC-1300",teaNpc.Orchard.HoneyCharge==1&&teaNpc.Orchard.Stage(0,farm.Farm.Day)==OrchardStage.Blossom&&save.TrySave("greenhaven",out _,"user://probe_orchard.json"));
+
 
 
 
@@ -132,6 +139,8 @@ public partial class Week08ColdSaveProbe : Node
                 var dispatch=GetNode<NpcSession>("/root/NpcSession");
                 Check("TC-1219",save.TryRead(out var dispatchSave,out _,"user://probe_dispatch.json")&&save.TryRestore(dispatchSave)&&dispatch.Expeditions.Capture()==new ExpeditionProgress(ExpeditionRoute.AncientMine,3,1)&&dispatch.FarmHelper.Capture()==new HelperProgress(true,4,0,0));
                 Check("TC-1257",save.TryRead(out var islandSave,out _,"user://probe_island.json")&&save.TryRestore(islandSave)&&farm.Farm.IrrigationBuilt&&farm.Farm.IslandUnlocked&&farm.Farm.TotalPlotCount==18&&islandSave.Region=="farmisland");
+                Check("TC-1301",save.TryRead(out var orchardSave,out _,"user://probe_orchard.json")&&save.TryRestore(orchardSave)&&dispatch.Orchard.HiveBuilt&&dispatch.Orchard.HoneyCharge==1&&dispatch.Orchard.Stage(0,farm.Farm.Day)==OrchardStage.Blossom);
+
 
 
 

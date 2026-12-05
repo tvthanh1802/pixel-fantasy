@@ -150,3 +150,6 @@ Run all previous suites plus week33_expedition_test (20), week34_farm_helper_tes
 
 ## Week 35–36
 Run 40 main suites plus cold writer/reader; target 1262 PASS. Windows x64 export v0.36.0-dev. Manual: pump channel position, dock entry/exit, island plot/chest/rest interactions, map and language fit.
+
+## Week 37–38
+Run 42 main suites and two cold probes, target 1306 PASS. Export v0.38.0-dev Windows x64. Manual orchard sign and three growth stages, honey indicator, rain delay and trade page.

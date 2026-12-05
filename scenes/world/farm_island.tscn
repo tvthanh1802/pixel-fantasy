@@ -12,6 +12,9 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/environment/greenhaven/ancient_oak.png" id="10_tree"]
 [ext_resource type="Texture2D" path="res://assets/sprites/environment/greenhaven/wildflowers.png" id="11_flower"]
 
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/island/beehive.png" id="w38_hive"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/inventory/sunhoney.png" id="w38_honey"]
+
 [sub_resource type="RectangleShape2D" id="HutShape"]
 size = Vector2(40,16)
 
@@ -168,6 +171,44 @@ PlotIndex = 17
 [node name="Soil" type="Sprite2D" parent="Entities/FarmPlot17"]
 
 [node name="Crop" type="Sprite2D" parent="Entities/FarmPlot17"]
+
+[node name="OrchardTree0" type="Node2D" parent="Entities"]
+position = Vector2(380,202)
+
+[node name="Sprite2D" type="Sprite2D" parent="Entities/OrchardTree0"]
+position = Vector2(0,-12)
+texture = ExtResource("7_sign")
+
+[node name="OrchardTree1" type="Node2D" parent="Entities"]
+position = Vector2(435,202)
+
+[node name="Sprite2D" type="Sprite2D" parent="Entities/OrchardTree1"]
+position = Vector2(0,-12)
+texture = ExtResource("7_sign")
+
+[node name="OrchardTree2" type="Node2D" parent="Entities"]
+position = Vector2(490,202)
+
+[node name="Sprite2D" type="Sprite2D" parent="Entities/OrchardTree2"]
+position = Vector2(0,-12)
+texture = ExtResource("7_sign")
+
+[node name="Beehive" type="Node2D" parent="Entities"]
+position = Vector2(384,126)
+
+[node name="Sign" type="Sprite2D" parent="Entities/Beehive"]
+position = Vector2(0,-12)
+texture = ExtResource("7_sign")
+
+[node name="Hive" type="Sprite2D" parent="Entities/Beehive"]
+position = Vector2(0,-16)
+texture = ExtResource("w38_hive")
+visible = false
+
+[node name="Honey" type="Sprite2D" parent="Entities/Beehive"]
+position = Vector2(0,-45)
+texture = ExtResource("w38_honey")
+visible = false
 
 [node name="SpawnPoints" type="Node2D" parent="."]
 

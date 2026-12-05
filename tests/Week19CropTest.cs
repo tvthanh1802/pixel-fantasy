@@ -83,7 +83,7 @@ public partial class Week19CropTest : Node
         buy.EmitSignal(BaseButton.SignalName.Pressed);
         Check("TC-758", inventory.Bag.Count(sun.Id) == 1);
         prefs.TryCommit(prefs.Current with{Language="en"});
-        Check("TC-759", buy.Text == "Buy Sunberry: 4c" && page.Text == "Grain & flour (3/4)");
+        Check("TC-759", buy.Text == "Buy Sunberry: 4c" && page.Text == "Grain & flour (3/5)");
         shop.Close();
         var plot=village.Entities.GetNode<FarmPlot>("FarmPlot0");player.GlobalPosition=plot.GlobalPosition;
         var hud=village.GetNode<InventoryHud>("InventoryHud");

@@ -99,3 +99,6 @@ Six original dispatch/helper sprites, see [provenance](WEEK_33_34_PROVENANCE.md)
 
 ## Week 35–36
 Six original island/environment sprites, all integrated. [Provenance](WEEK_35_36_PROVENANCE.md).
+
+## Week 37–38
+Six original orchard and apiary sprites integrated. [Provenance](WEEK_37_38_PROVENANCE.md).
