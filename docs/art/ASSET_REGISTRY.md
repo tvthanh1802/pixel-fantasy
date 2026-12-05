@@ -66,3 +66,6 @@ Original tier-2 cottage and land board sprites. [Provenance and paths](WEEK_18_H
 
 ## Week 19 crop varieties
 Ten generated sprites: Sunberry/Frostbloom three growth stages plus seed and harvest icons. [Provenance](WEEK_19_CROPS_PROVENANCE.md).
+
+## Week 20 cooking
+Four original generated sprites: outdoor cooking hearth, Moonroot stew, Sunberry jam, Frostbloom tea. [Provenance](WEEK_20_COOKING_PROVENANCE.md).

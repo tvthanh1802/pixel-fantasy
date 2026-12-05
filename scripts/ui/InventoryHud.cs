@@ -45,7 +45,7 @@ public partial class InventoryHud : CanvasLayer
 
         _root.AddChild(new ColorRect { Name="HeaderBackground",Position=new Vector2(8,5),Size=new Vector2(624,70),Color=new Color(0.035f,0.10f,0.08f,0.82f),MouseFilter=Control.MouseFilterEnum.Ignore });
         MakeLabel(_root, "GREENHAVEN  /  "+GetNode<ProfileSession>("/root/ProfileSession").PlayerName, new Vector2(14, 8), new Vector2(420, 24), 15);
-        MakeLabel(_root, "WASD  Move   E  Interact   I  Bag   1-8  Select", new Vector2(14, 29), new Vector2(610, 24), 13);
+        MakeLabel(_root, "WASD  Move   E  Interact   I  Bag   1-8  Select   F  Eat", new Vector2(14, 29), new Vector2(610, 24), 13);
         _calendar = MakeLabel(_root, "", new Vector2(14, 51), new Vector2(440, 24), 13);
         _calendar.AddThemeColorOverride("font_color", new Color(0.95f, 0.83f, 0.45f));
         TextureRect wateringCan = new()
@@ -106,6 +106,19 @@ public partial class InventoryHud : CanvasLayer
         _calendar.Text = L.F("Year {0} | {1} {2}",farm.Year,L.T(farm.SeasonName),farm.DayOfSeason);
 
     public void SetPrompt(string text) => _prompt.Text = IsOpen ? "" : L.T(text);
+
+    public bool TryEatSelected(CombatModel combat)
+    {
+        var result=CookingModel.Eat(_session.Bag,combat,SelectedItem?.Id,out int healed);
+        Notify(result switch
+        {
+            FoodResult.Success=>L.F("Recovered {0} HP",healed),
+            FoodResult.FullHealth=>"Health is already full.",
+            FoodResult.MissingFood=>"No food remaining.",
+            _=>"Select a cooked meal first."
+        });
+        return result==FoodResult.Success;
+    }
 
     public void Notify(string text)
     {
@@ -204,6 +217,8 @@ public partial class InventoryHud : CanvasLayer
         slot.Icon.Texture = stack?.Item.Icon;
         slot.Count.Text = stack?.Quantity.ToString() ?? "";
         slot.Button.TooltipText = L.T(stack?.Item.DisplayName ?? "Empty");
+        if(stack is ItemStack item && CookingModel.Food(item.Item.Id) is FoodSpec food)
+            slot.Button.TooltipText += "  " + L.F("+{0} HP (F)",food.Healing);
     }
 
     private static Label MakeLabel(Control parent, string text, Vector2 position, Vector2 size, int fontSize, bool centered = false)

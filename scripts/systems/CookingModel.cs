@@ -1,0 +1,57 @@
+using Godot;
+
+namespace PixelFantasy.Systems;
+
+public enum FoodResult { Success, FullHealth, MissingFood, Unavailable }
+
+public readonly record struct FoodSpec(string Id, int Healing);
+
+public sealed class CookingModel
+{
+    public const int RecipeCount = 3;
+    private readonly InventoryModel _bag;
+    private readonly ItemStack[][] _costs;
+    private readonly ItemStack[] _outputs;
+    public static FoodSpec? Food(string id) => id switch
+    {
+        "moonroot_stew" => new FoodSpec(id,2),
+        "sunberry_jam" => new FoodSpec(id,3),
+        "frostbloom_tea" => new FoodSpec(id,4),
+        _ => null
+    };
+
+    public CookingModel(InventoryModel bag)
+    {
+        _bag = bag;
+        ItemDefinition Load(string id) => GD.Load<ItemDefinition>($"res://resources/items/{id}.tres");
+        var moon = Load("moonroot");
+        _costs = new[] {
+            new[] { new ItemStack(moon,2) },
+            new[] { new ItemStack(Load("sunberry"),1), new ItemStack(moon,1) },
+            new[] { new ItemStack(Load("frostbloom"),1), new ItemStack(moon,1) }
+        };
+        _outputs = new[] {
+            new ItemStack(Load("moonroot_stew"),1),
+            new ItemStack(Load("sunberry_jam"),1),
+            new ItemStack(Load("frostbloom_tea"),1)
+        };
+    }
+    public ItemStack Output(int index) => _outputs[index];
+    public ItemStack[] Costs(int index) => (ItemStack[])_costs[index].Clone();
+    public CraftResult Preview(int index) => Execute(index,false);
+    public CraftResult Cook(int index) => Execute(index,true);
+    private CraftResult Execute(int index,bool commit) => index<0 || index>=RecipeCount || _bag is null
+        ? CraftResult.Unavailable : _bag.Exchange(_costs[index],_outputs[index],commit);
+
+    public static FoodResult Eat(InventoryModel bag,CombatModel combat,string id,out int restored)
+    {
+        restored=0;
+        if (bag is null || combat is null || combat.NeedsRetreat || Food(id) is not FoodSpec spec) return FoodResult.Unavailable;
+        if (bag.Count(id)<1) return FoodResult.MissingFood;
+        if (combat.Health==CombatModel.MaxHealth) return FoodResult.FullHealth;
+        restored=combat.Heal(spec.Healing);
+        // No concurrent game-thread mutation occurs between preflight and removal.
+        bag.TryRemove(id,1);
+        return FoodResult.Success;
+    }
+}

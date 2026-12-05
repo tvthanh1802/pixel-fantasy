@@ -103,7 +103,7 @@ public partial class GreenwoodWorld : World
             if (child is Label label && label.Text.StartsWith("GREENHAVEN"))
                 label.Text = "GREENWOOD  /  "+GetNode<ProfileSession>("/root/ProfileSession").PlayerName;
             else if (child is Label instructions && instructions.Text.StartsWith("WASD"))
-                instructions.Text = L.T("WASD Move   E Interact   Space Swing   I Bag");
+                instructions.Text = L.T("WASD Move   E Interact   Space Swing   I Bag   F Eat");
         _status = new Label { Name = "CombatStatus", Position = new Vector2(14, 51), Size = new Vector2(270, 24), MouseFilter = Control.MouseFilterEnum.Ignore };
         _status.AddThemeFontSizeOverride("font_size", 13);
         _status.AddThemeColorOverride("font_color", new Color("ffd78f"));
@@ -201,6 +201,12 @@ public partial class GreenwoodWorld : World
         return false;
     }
 
+    public bool TryEat()
+    {
+        if(_player.InputLocked || _hud.IsOpen || _puzzle.IsOpen || !_game.IsPlaying || _scenes.IsTransitioning || GetTree().Paused || _combat.NeedsRetreat)return false;
+        return _hud.TryEatSelected(_combat);
+    }
+
     public bool TryAttack()
     {
         if (_player.InputLocked || _hud.IsOpen || _puzzle.IsOpen || !_game.IsPlaying || _scenes.IsTransitioning || GetTree().Paused) return false;
@@ -236,6 +242,8 @@ public partial class GreenwoodWorld : World
             if (_hud.IsOpen) { _hud.Close(); _player.InputLocked = false; }
             else if (!_player.InputLocked) { _hud.Open(false); _player.InputLocked = true; }
         }
+        else if (input.IsActionPressed(InputActions.Eat)) TryEat();
+        else if (input is InputEventKey select && select.Pressed && !select.Echo && (long)select.PhysicalKeycode>=49 && (long)select.PhysicalKeycode<=56) _hud.Select((int)select.PhysicalKeycode-49);
         else if (input.IsActionPressed(InputActions.Interact)) TryInteract();
         else if (input.IsActionPressed(InputActions.Attack)) TryAttack();
         else return;

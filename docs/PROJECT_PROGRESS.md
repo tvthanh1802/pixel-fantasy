@@ -267,3 +267,9 @@ Title menu, original title art, schema 1 save, validated reload, overwrite and l
 - Select seeds from hotbar or bag; Elara's second trading page; bilingual prompts.
 - Optional plot species/progress and item IDs are validated on save/load; legacy Moonroot retains behavior.
 - [Plan](WEEK_19_PLAN.md) · [Review](reviews/WEEK_19_REVIEW.md).
+
+## Week 20 — Cooking & Food
+- Three produce-based recipes with 2/3/4 HP capped recovery; no changes to combat cooldown or retreat.
+- Original outdoor hearth and three food icons; bilingual modal and journal marker 10.
+- Food selection with hotbar/bag; F during active gameplay. Save bag/chest using existing schema.
+- [Plan](WEEK_20_PLAN.md) · [Review](reviews/WEEK_20_REVIEW.md).

@@ -36,6 +36,11 @@
 
 [ext_resource type="Texture2D" path="res://assets/sprites/environment/homestead/land_board.png" id="w18_board"]
 
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/homestead/cooking_hearth.png" id="w20_hearth"]
+
+[sub_resource type="RectangleShape2D" id="w20_hearth_shape"]
+size = Vector2(34, 14)
+
 [sub_resource type="RectangleShape2D" id="w16_person_shape"]
 size = Vector2(16, 12)
 
@@ -693,6 +698,18 @@ texture = ExtResource("w16_bench")
 [node name="Collider" type="CollisionShape2D" parent="Entities/CraftingWorkbench"]
 position = Vector2(0, -7)
 shape = SubResource("w16_bench_shape")
+
+[node name="CookingHearth" type="StaticBody2D" parent="Entities"]
+position = Vector2(165, 285)
+collision_mask = 0
+
+[node name="Sprite2D" type="Sprite2D" parent="Entities/CookingHearth"]
+position = Vector2(0, -24)
+texture = ExtResource("w20_hearth")
+
+[node name="Collider" type="CollisionShape2D" parent="Entities/CookingHearth"]
+position = Vector2(0, -6)
+shape = SubResource("w20_hearth_shape")
 
 [node name="DeadwoodSite" type="Node2D" parent="Entities"]
 position = Vector2(90, 270)

@@ -46,6 +46,14 @@ public sealed class CombatModel
         return true;
     }
 
+    internal int Heal(int amount)
+    {
+        if (NeedsRetreat || amount <= 0) return 0;
+        int gained = Math.Min(MaxHealth - Health, amount);
+        Health += gained;
+        return gained;
+    }
+
     public void Rest()
     {
         Health = MaxHealth;

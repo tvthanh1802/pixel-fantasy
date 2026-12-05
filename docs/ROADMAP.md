@@ -78,3 +78,6 @@ Day 120–126: tier 2 purchase, 12 plot capacity, house swap, bilingual land boa
 
 ## Week 19 — Crop Variety
 Day 127–133: crop catalog, two seasonal species, ten sprites, selection, shop page, migration, review and export. [Plan](WEEK_19_PLAN.md). Next Week 20: optional crop recipe/cooking prototype and produce-use loop, pending playtest and GDD fit.
+
+## Week 20 — Cooking & Food
+Day 134–140: produce recipes, original hearth and icons, modal, recover HP with selected food, save compatibility, tests and export. [Plan](WEEK_20_PLAN.md). Next Week 21: optional NPC friendship foundation (interaction, daily gifts, relationship progress and bilingual display), preserving The First Flow.

@@ -1,0 +1,97 @@
+using System;
+using System.Linq;
+using Godot;
+using PixelFantasy.Systems;
+using L=PixelFantasy.Systems.LocaleText;
+
+namespace PixelFantasy.UI;
+
+public partial class CookingHud : CanvasLayer
+{
+    private InventoryModel _bag;
+    private CookingModel _model;
+    private PreferenceSession _prefs;
+    private Control _root;
+    private Panel _panel;
+    private Label _title,_hint,_feedback;
+    private Label[] _names,_costs;
+    private Button[] _cook;
+    private Button _close;
+    public bool IsOpen => _root is not null && _root.Visible;
+    public event Action Closed;
+    public event Action Cooked;
+
+    public void Configure(InventoryModel bag)
+    {
+        _bag=bag;_model=new CookingModel(bag);_prefs=GetNode<PreferenceSession>("/root/PreferenceSession");
+        Layer=8;
+        _root=new Control{Name="Root",MouseFilter=Control.MouseFilterEnum.Stop};AddChild(_root);
+        _root.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        _root.AddChild(new ColorRect{Size=new Vector2(640,360),Color=new Color(0,0,0,.45f),MouseFilter=Control.MouseFilterEnum.Stop});
+        _panel=new Panel{Name="Panel",Position=new Vector2(28,25),Size=new Vector2(584,310)};
+        _panel.AddThemeStyleboxOverride("panel",new StyleBoxFlat{BgColor=new Color("29372a"),BorderColor=new Color("d5b077"),BorderWidthLeft=2,BorderWidthRight=2,BorderWidthTop=2,BorderWidthBottom=2});_root.AddChild(_panel);
+        _panel.AddChild(new TextureRect{Name="Hearth",Position=new Vector2(13,10),Size=new Vector2(77,77),Texture=GD.Load<Texture2D>("res://assets/sprites/environment/homestead/cooking_hearth.png"),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCentered,TextureFilter=CanvasItem.TextureFilterEnum.Nearest,MouseFilter=Control.MouseFilterEnum.Ignore});
+        _title=LabelAt("Title",102,10,460,26,19);
+        _hint=LabelAt("Hint",102,40,460,52,14);_hint.AutowrapMode=TextServer.AutowrapMode.WordSmart;
+        _names=new Label[CookingModel.RecipeCount];_costs=new Label[CookingModel.RecipeCount];_cook=new Button[CookingModel.RecipeCount];
+        for(int i=0;i<CookingModel.RecipeCount;i++)
+        {
+            int idx=i,y=96+i*58;
+            _panel.AddChild(new TextureRect{Name="Icon"+i,Position=new Vector2(14,y+3),Size=new Vector2(38,38),Texture=_model.Output(i).Item.Icon,ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCentered,TextureFilter=CanvasItem.TextureFilterEnum.Nearest,MouseFilter=Control.MouseFilterEnum.Ignore});
+            _names[i]=LabelAt("Recipe"+i,65,y,390,22,15);
+            _costs[i]=LabelAt("Costs"+i,65,y+23,395,24,12);
+            _cook[i]=ButtonAt("Cook"+i,465,y+6,104,()=>TryCook(idx));
+        }
+        _feedback=LabelAt("Feedback",14,273,440,30,12);_feedback.AddThemeColorOverride("font_color",new Color("f7dc93"));
+        _close=ButtonAt("Close",465,269,104,Close);
+        _bag.Changed+=Refresh;_prefs.Changed+=Refresh;
+        _root.Hide();Refresh();
+    }
+
+    private Label LabelAt(string name,int x,int y,int w,int h,int font)
+    {
+        var label=new Label{Name=name,Position=new Vector2(x,y),Size=new Vector2(w,h),MouseFilter=Control.MouseFilterEnum.Ignore};
+        label.AddThemeFontSizeOverride("font_size",font);_panel.AddChild(label);return label;
+    }
+    private Button ButtonAt(string name,int x,int y,int w,Action action)
+    {
+        var b=new Button{Name=name,Position=new Vector2(x,y),Size=new Vector2(w,32),FocusMode=Control.FocusModeEnum.None};
+        b.AddThemeFontSizeOverride("font_size",13);b.Pressed+=action;_panel.AddChild(b);return b;
+    }
+    public void Open(){_feedback.Text="";_root.Show();Refresh();}
+    public void Close(){if(!IsOpen)return;_root.Hide();Closed?.Invoke();}
+    public CraftResult TryCook(int index)
+    {
+        if(!IsOpen||GetTree().Paused||index<0||index>=CookingModel.RecipeCount)return CraftResult.Unavailable;
+        var result=_model.Cook(index);
+        _feedback.Text=result==CraftResult.Success?L.F("Cooked: {0}",L.T(_model.Output(index).Item.DisplayName)):L.T(Status(result));
+        if(result==CraftResult.Success)Cooked?.Invoke();
+        Refresh();return result;
+    }
+    private static string Status(CraftResult result)=>result switch
+    {
+        CraftResult.Success=>"Cook",
+        CraftResult.MissingMaterials=>"Need materials",
+        CraftResult.BackpackFull=>"Bag full",
+        _=>"Unavailable"
+    };
+    private void Refresh()
+    {
+        _title.Text=L.T("GREEN MEADOW  /  Cooking");
+        _hint.Text=L.T("Cook crops into meals. Select food in your bag or hotbar and press F to recover HP.");
+        _hint.AddThemeFontSizeOverride("font_size",_prefs.Current.LargeDialogue?16:14);
+        _close.Text=L.T("Close (Esc)");
+        for(int i=0;i<CookingModel.RecipeCount;i++)
+        {
+            var item=_model.Output(i).Item;
+            _names[i].Text=L.F("{0}  (+{1} HP)",L.T(item.DisplayName),CookingModel.Food(item.Id).Value.Healing);
+            _costs[i].Text=string.Join("  |  ",_model.Costs(i).Select(c=>L.F("{0}: {1}/{2}",L.T(c.Item.DisplayName),_bag.Count(c.Item.Id),c.Quantity)));
+            var result=_model.Preview(i);_cook[i].Text=L.T(Status(result));_cook[i].Disabled=result!=CraftResult.Success;
+        }
+    }
+    public override void _ExitTree()
+    {
+        if(_bag!=null)_bag.Changed-=Refresh;
+        if(_prefs!=null)_prefs.Changed-=Refresh;
+    }
+}

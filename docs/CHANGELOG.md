@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.20.0-dev (2026-12-06) · Week 20 Cooking
+- Three recipes (Moonroot stew, Sunberry jam, Frostbloom tea) and four original sprites.
+- Green Meadow hearth and bilingual cooking UI, journal marker 10.
+- Select food and F to recover HP, capped at 5 with existing save and combat semantics.
+- 42 additional automated checks.
+
 ## 0.19.0-dev (2026-12-06) · Week 19 Crop Variety
 - Sunberry (spring/summer, 3 days) and Frostbloom (autumn/winter, 4 days), 10 original sprites.
 - Seed selection via hotbar/bag, bilingual Elara shop second page, crop-specific interaction and harvest.

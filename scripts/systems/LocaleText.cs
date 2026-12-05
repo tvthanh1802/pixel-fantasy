@@ -14,6 +14,23 @@ public static class LocaleText
     public static int TranslationCount => Vietnamese.Count;
     private static readonly Dictionary<string,string> Vietnamese = new()
     {
+        ["Moonroot stew"]="Canh Nguyệt Căn",
+        ["Sunberry jam"]="Mứt Nhật Dương",
+        ["Frostbloom tea"]="Trà Băng Hoa",
+        ["GREEN MEADOW  /  Cooking"]="GREEN MEADOW  /  Nấu ăn",
+        ["E  Cook meals"]="E  Nấu món ăn",
+        ["Cook"]="Nấu",
+        ["Cooked: {0}"]="Đã nấu: {0}",
+        ["{0}  (+{1} HP)"]="{0}  (+{1} máu)",
+        ["Cook crops into meals. Select food in your bag or hotbar and press F to recover HP."]="Nấu nông sản thành món ăn. Chọn món trong túi hoặc thanh nhanh, nhấn F để hồi máu.",
+        ["Recovered {0} HP"]="Đã hồi {0} máu",
+        ["+{0} HP (F)"]="+{0} máu (F)",
+        ["Health is already full."]="Máu đã đầy.",
+        ["No food remaining."]="Không còn món ăn.",
+        ["Select a cooked meal first."]="Hãy chọn một món ăn trước.",
+        ["WASD  Move   E  Interact   I  Bag   1-8  Select   F  Eat"]="WASD Đi   E Tương tác   I Túi   1-8 Chọn   F Ăn",
+        ["WASD Move   E Interact   Space Swing   I Bag   F Eat"]="WASD Đi   E Tương tác   Space Đánh   I Túi   F Ăn",
+        ["Blue: you | Gold: objective | 7 Wood, 8 Stone, 9 Land, 10 Cooking"]="Xanh: bạn | Vàng: mục tiêu | 7 Gỗ, 8 Đá, 9 Đất, 10 Bếp",
         ["Sunberry"]="Quả Nhật Dương",
         ["Sunberry seed"]="Hạt Nhật Dương",
         ["Frostbloom"]="Băng Hoa",

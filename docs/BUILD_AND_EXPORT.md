@@ -117,3 +117,6 @@ Run all prior suites plus `res://tests/week18_land_test.tscn` (50 checks) and tw
 
 ## Week 19 · 0.19.0-dev
 Run all prior suites plus `res://tests/week19_crop_test.tscn` (39 checks) and two added cold-save probes. Target 776 PASS. Export `builds/windows/v0.19.0-dev/PixelFantasy.exe`. Manual: check both shop pages/languages, selected seeds, crop render and season change, harvest and restart.
+
+## Week 20 · 0.20.0-dev
+Run all prior suites plus `res://tests/week20_cooking_test.tscn` (40 checks) and two added cold-save probes. Target 818 PASS. Export `builds/windows/v0.20.0-dev/PixelFantasy.exe`. Manual: inspect hearth, map, both languages, modal lock, craft and consume on low/full HP, cooldown and restart.
