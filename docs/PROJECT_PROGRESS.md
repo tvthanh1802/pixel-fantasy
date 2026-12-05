@@ -326,3 +326,6 @@ v0.42.0-dev: two livestock shelters and residents with daily care, persistent pe
 
 ## Day 364 · Weeks 43–52
 v0.52.0-dev: three animal types, greenhouse 3 plots, sixth crop, artisan food, weekly deliveries and reputation, Mooncap and crystal sites, lighthouse and greenhouse emitter. 21 original sprites, 11 hearth recipes, nine shop pages, 17 island markers. 1442 PASS, no compiler errors/warnings. Manual Windows acceptance pending. [Audit](reviews/WEEK_40_52_AUDIT.md).
+
+## Week 60 — Quality and Tide Cove
+v0.60.0-dev — weeks 53–60 implement storage, dedicated greenhouse, optional timing fishing, alternating deliveries and east cove. 44 new test IDs TC-1438–1481; dedicated Windows playtest still pending.

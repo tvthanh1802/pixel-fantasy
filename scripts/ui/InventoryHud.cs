@@ -26,7 +26,10 @@ public partial class InventoryHud : CanvasLayer
     private Slot[] _hotbar;
     private Slot[] _bag;
     private Slot[] _chest;
+    private const int PageSize=16;
+    private int _bagPage,_chestPage;private Label _bagPageLabel,_chestPageLabel;private Button _bagPrev,_bagNext,_chestPrev,_chestNext;
     private int _selectedIndex;
+    public int BagPage=>_bagPage;public int ChestPage=>_chestPage;
     private double _feedbackTime;
 
     public bool IsOpen { get; private set; }
@@ -82,6 +85,16 @@ public partial class InventoryHud : CanvasLayer
         _panel.AddChild(_chestArea);
         MakeLabel(_chestArea, "Storage chest", new Vector2(14, 7), new Vector2(230, 25), 16);
         _chest = MakeGrid(_chestArea, 14, 35, true);
+        _bagPageLabel=MakeLabel(_panel,"",new Vector2(179,36),new Vector2(75,22),12,true);
+        _bagPrev=SmallButton(_panel,"BagPrev",179,60,34,"<",()=>TurnPage(false,-1));
+        _bagNext=SmallButton(_panel,"BagNext",216,60,34,">",()=>TurnPage(false,1));
+        SmallButton(_panel,"SortBag",179,95,71,L.T("Sort"),()=>{if(IsOpen){_session.Bag.Sort(8);if(_selectedIndex>=8)Select(0);}});
+        _chestPageLabel=MakeLabel(_chestArea,"",new Vector2(175,36),new Vector2(75,22),12,true);
+        _chestPrev=SmallButton(_chestArea,"ChestPrev",175,60,34,"<",()=>TurnPage(true,-1));
+        _chestNext=SmallButton(_chestArea,"ChestNext",212,60,34,">",()=>TurnPage(true,1));
+        SmallButton(_chestArea,"SortChest",175,95,71,L.T("Sort"),()=>{if(IsOpen&&ChestOpen)_session.Chest.Sort();});
+        SmallButton(_panel,"ToHotbar",179,130,71,L.T("To hotbar"),()=>{if(IsOpen&&!ChestOpen&&_selectedIndex>=8){int index=0;for(int i=0;i<8;i++)if(_session.Bag.GetSlot(i)==null){index=i;break;}MoveSelectedToHotbar(index);}});
+        _panel.GetNode<Button>("ToHotbar").TooltipText=L.T("Move to first empty hotbar slot, or swap slot 1.");
         _detail = MakeLabel(_panel, "", new Vector2(20, 165), new Vector2(492, 24), 12);
         _session.Bag.Changed += Refresh;
         _session.Chest.Changed += Refresh;
@@ -130,6 +143,7 @@ public partial class InventoryHud : CanvasLayer
     {
         IsOpen = true;
         ChestOpen = chest;
+        _bagPage=_selectedIndex/PageSize;_chestPage=0;
         _panel.Show();
         _chestArea.Visible = chest;
         _prompt.Text = "";
@@ -153,12 +167,12 @@ public partial class InventoryHud : CanvasLayer
 
     private Slot[] MakeGrid(Control parent, int x, int y, bool chest)
     {
-        Slot[] slots = new Slot[16];
+        Slot[] slots = new Slot[PageSize];
         for (int i = 0; i < slots.Length; i++)
         {
             int index = i;
             slots[i] = MakeSlot(parent, new Vector2(x + i % 4 * 38, y + i / 4 * 32),
-                () => OnSlotPressed(index, chest));
+                () => OnSlotPressed(index+(chest?_chestPage:_bagPage)*PageSize, chest));
             slots[i].Button.Name = (chest ? "ChestSlot" : "BagSlot") + i;
         }
         return slots;
@@ -176,6 +190,23 @@ public partial class InventoryHud : CanvasLayer
             : "Destination is full");
     }
 
+    private Button SmallButton(Control parent,string name,int x,int y,int width,string text,System.Action action)
+    {
+        var button=new Button{Name=name,Position=new Vector2(x,y),Size=new Vector2(width,26),Text=text,FocusMode=Control.FocusModeEnum.None};
+        button.AddThemeFontSizeOverride("font_size",11);parent.AddChild(button);button.Pressed+=action;return button;
+    }
+    public bool TurnPage(bool chest,int delta)
+    {
+        if(!IsOpen||(chest&&!ChestOpen)||delta is not (-1 or 1))return false;
+        int current=chest?_chestPage:_bagPage,max=((chest?_session.Chest.Capacity:_session.Bag.Capacity)-1)/PageSize;
+        int next=Mathf.Clamp(current+delta,0,max);if(next==current)return false;
+        if(chest)_chestPage=next;else _bagPage=next;Refresh();return true;
+    }
+    public bool MoveSelectedToHotbar(int slot)
+    {
+        if(!IsOpen||ChestOpen||slot<0||slot>=8||_selectedIndex<8||_session.Bag.GetSlot(_selectedIndex)==null)return false;
+        if(!_session.Bag.Swap(_selectedIndex,slot))return false;Select(slot);return true;
+    }
     private Slot MakeSlot(Control parent, Vector2 position, System.Action pressed)
     {
         TextureButton button = new()
@@ -203,9 +234,12 @@ public partial class InventoryHud : CanvasLayer
         for (int i = 0; i < _hotbar.Length; i++) Render(_hotbar[i], _session.Bag.GetSlot(i), i == _selectedIndex);
         for (int i = 0; i < _bag.Length; i++)
         {
-            Render(_bag[i], _session.Bag.GetSlot(i), i == _selectedIndex);
-            Render(_chest[i], _session.Chest.GetSlot(i), false);
+            Render(_bag[i], _session.Bag.GetSlot(i+_bagPage*PageSize), i+_bagPage*PageSize == _selectedIndex);
+            Render(_chest[i], _session.Chest.GetSlot(i+_chestPage*PageSize), false);
         }
+        _bagPageLabel.Text=$"{_bagPage+1}/{_session.Bag.Capacity/PageSize}";_chestPageLabel.Text=$"{_chestPage+1}/{_session.Chest.Capacity/PageSize}";
+        _bagPrev.Disabled=_bagPage==0;_bagNext.Disabled=(_bagPage+1)*PageSize>=_session.Bag.Capacity;_chestPrev.Disabled=_chestPage==0;_chestNext.Disabled=(_chestPage+1)*PageSize>=_session.Chest.Capacity;
+        _panel.GetNode<Button>("ToHotbar").Visible=!ChestOpen;_panel.GetNode<Button>("ToHotbar").Disabled=_selectedIndex<8||SelectedItem==null;
         ItemStack? selection = _session.Bag.GetSlot(_selectedIndex);
         _detail.Text = ChestOpen ? L.T("Click a stack to transfer it. I / Esc: close.")
             : (selection is ItemStack stack ? L.T(stack.Item.DisplayName) + " x" + stack.Quantity : L.T("Empty slot")) + "   |   "+L.T("I / Esc: close");

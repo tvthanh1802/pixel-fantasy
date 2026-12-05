@@ -21,6 +21,7 @@ public sealed class SaveData
     public required string[] Collected { get; init; }
     public required bool StarterSuppliesClaimed { get; init; }
     public IslandOrderProgress IslandOrders {get;init;}
+    public bool TideShrineRestored {get;init;}
     public bool LighthouseSurveyed {get;init;}
     public bool LighthouseRestored {get;init;}
     public bool GreenhouseIrrigation {get;init;}

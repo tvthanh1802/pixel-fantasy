@@ -21,11 +21,11 @@ public sealed class FishingModel
         if(!bag.TryConsumePair("wooden_plank",pond?4:2,"stone_fitting",pond?3:1))return CareResult.MissingMaterials;
         _state=pond?_state with{Pond=true}:_state with{Dock=true};bag.PublishChanged();Changed?.Invoke();return CareResult.Success;
     }
-    public CareResult Cast(FarmingModel farm,InventoryModel bag)
+    public CareResult Cast(FarmingModel farm,InventoryModel bag,bool bonus=false)
     {
         if(!Available(farm,bag)||!DockBuilt||farm.Day<LastCastDay)return CareResult.Unavailable;
         if(farm.Day==LastCastDay)return CareResult.AlreadyDone;
-        var result=bag.Exchange(new[]{new ItemStack(Item("goldenwheat"),1)},new ItemStack(Item(CatchId(farm.Day)),1),true,false);
+        var result=bag.Exchange(new[]{new ItemStack(Item("goldenwheat"),1)},new ItemStack(Item(CatchId(farm.Day)),bonus?2:1),true,false);
         if(result!=CraftResult.Success)return result==CraftResult.BackpackFull?CareResult.BackpackFull:CareResult.MissingMaterials;
         _state=_state with{LastCastDay=farm.Day};bag.PublishChanged();Changed?.Invoke();return CareResult.Success;
     }

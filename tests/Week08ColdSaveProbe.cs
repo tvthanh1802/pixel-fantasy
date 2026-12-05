@@ -113,6 +113,16 @@ public partial class Week08ColdSaveProbe : Node
                 farm.Farm.BuildGreenhouse(inventory.Bag);farm.Farm.SurveyLighthouse();farm.Farm.RestoreLighthouse(inventory.Bag);farm.Farm.BuildGreenhouseIrrigation(inventory.Bag);
                 farm.Farm.TryPlant(18,inventory.Bag,GD.Load<ItemDefinition>("res://resources/items/starleaf_seed.tres"));teaNpc.IslandOrders.Deliver(0,farm.Farm,inventory.Bag,teaNpc.State);
                 Check("TC-1436",farm.Farm.GreenhouseIrrigation&&farm.Farm.GetPlot(18).Watered&&teaNpc.IslandOrders.Completed==1&&livestock.Get(LivestockKind.Duck).Pending==1&&save.TrySave("farmisland",out _,"user://probe_island_expansion.json"));
+                inventory.Bag.TryAdd(GD.Load<ItemDefinition>("res://resources/items/aether_crystal.tres"),2);
+                inventory.Bag.TryAdd(GD.Load<ItemDefinition>("res://resources/items/sunhoney.tres"),2);
+                farm.Farm.RestoreTideShrine(inventory.Bag);
+                inventory.Gathering.Gather("farmisland/tideflower",farm.Farm.Day,out _,farm.Farm);
+                inventory.Chest.TryAdd(GD.Load<ItemDefinition>("res://resources/items/wood.tres"),1);
+                int flowerSlot=0;while(flowerSlot<inventory.Bag.Capacity&&inventory.Bag.GetSlot(flowerSlot)?.Item.Id!="tideflower")flowerSlot++;
+                inventory.Bag.Swap(flowerSlot,31);
+                int lastChest=0;while(lastChest<inventory.Chest.Capacity&&inventory.Chest.GetSlot(lastChest)?.Item.Id!="wood")lastChest++;
+                inventory.Chest.Swap(lastChest,47);
+                Check("TC-1480",farm.Farm.TideShrineRestored&&inventory.Bag.GetSlot(31)?.Item.Id=="tideflower"&&inventory.Chest.GetSlot(47)?.Item.Id=="wood"&&save.TrySave("greenhouse",out _,"user://probe_quality.json"));
 
 
 
@@ -157,6 +167,7 @@ public partial class Week08ColdSaveProbe : Node
                 Check("TC-1359",save.TryRead(out var animalSave,out _,"user://probe_livestock.json")&&save.TryRestore(animalSave)&&dispatch.Livestock.Get(LivestockKind.Hen).Pending==1&&dispatch.Livestock.Get(LivestockKind.Cow).Pending==1&&!dispatch.Livestock.Ready(LivestockKind.Cow,farm.Farm.Day));
                 Check("TC-1361",save.TryRead(out var fishSave,out _,"user://probe_fishing.json")&&save.TryRestore(fishSave)&&dispatch.Fishing.Stocked&&dispatch.Fishing.FeedDay==farm.Farm.Day&&!dispatch.Fishing.Ready(farm.Farm.Day));
                 Check("TC-1437",save.TryRead(out var expansion,out _,"user://probe_island_expansion.json")&&save.TryRestore(expansion)&&dispatch.Livestock.Get(LivestockKind.Duck).Pending==1&&farm.Farm.GreenhouseIrrigation&&farm.Farm.GetPlot(18).Kind==CropKind.Starleaf&&farm.Farm.GetPlot(18).Watered&&dispatch.IslandOrders.Completed==1);
+                Check("TC-1481",save.TryRead(out var quality,out _,"user://probe_quality.json")&&save.TryRestore(quality)&&quality.Region=="greenhouse"&&farm.Farm.TideShrineRestored&&inventory.Bag.GetSlot(31)?.Item.Id=="tideflower"&&inventory.Chest.GetSlot(47)?.Item.Id=="wood"&&inventory.Gathering.Remaining("farmisland/tideflower",farm.Farm.Day)==3);
 
 
 

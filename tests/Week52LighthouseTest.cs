@@ -68,7 +68,7 @@ public partial class Week52LighthouseTest : Node
         player.GlobalPosition=crystal.GlobalPosition;Check("TC-1429",island.TryInteract()&&inv.Bag.Count("aether_crystal")==5);
         player.GlobalPosition=light.GlobalPosition;Check("TC-1430",island.TryInteract()&&farm.LighthouseSurveyed&&light.GetNode<Sprite2D>("Ruined").Visible);
         Check("TC-1431",island.TryInteract()&&light.GetNode<Sprite2D>("Restored").Visible&&!light.GetNode<Sprite2D>("Ruined").Visible);
-        player.GlobalPosition=gh.GlobalPosition;Check("TC-1432",island.TryInteract()&&island.TryInteract()&&gh.GetNode<Sprite2D>("Emitter").Visible);
+        player.GlobalPosition=gh.GlobalPosition;Check("TC-1432",island.TryInteract()&&farm.BuildGreenhouseIrrigation(inv.Bag)==CareResult.Success&&gh.GetNode<Sprite2D>("Emitter").Visible);
         farm.TryPlant(18,inv.Bag,Item("moonroot_seed"));farm.AdvanceDay();
         Check("TC-1433",save.TrySave("farmisland",out _)&&save.TryRead(out var data,out _)&&data.GreenhouseIrrigation&&data.LighthouseRestored&&data.GreenhousePlots[0].Watered);
         save.NewGame();Check("TC-1434",!farm.LighthouseRestored&&save.TryRead(out data,out _)&&save.TryRestore(data)&&farm.LighthouseRestored&&farm.GreenhouseIrrigation&&inv.Gathering.Remaining("farmisland/crystal",farm.Day)==3);

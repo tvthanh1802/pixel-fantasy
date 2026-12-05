@@ -159,3 +159,6 @@ Run 44 main suites and two cold probes, target 1366 PASS. Export v0.42.0-dev Win
 
 ## Week 43–52 candidate
 Run 47 main suites and two cold probes, target 1442 PASS. Export v0.52.0-dev Windows x64. Manual check: duck habitat, greenhouse structure/three plots, new crop frames, shop and cooking both-direction paging, weekly board, island gathering sites, lighthouse before/after, emitter, save compatibility.
+
+## Week 60 — Quality and Tide Cove
+Week 60: 48 main suites and two cold probes, target 1486 PASS. Export v0.60.0-dev Windows x64. Manual check: legacy save migration on copies; second bag and third chest page; return from greenhouse; collision; timing fishing; alternate order menu; tide shrine and flower.

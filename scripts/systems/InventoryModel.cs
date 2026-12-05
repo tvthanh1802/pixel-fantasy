@@ -151,6 +151,34 @@ public sealed class InventoryModel
         return true;
     }
 
+    // Compact and sort by stable ID, preserving the first N slots (hotbar).
+    public bool Sort(int keepFirst=0)
+    {
+        if(keepFirst<0||keepFirst>Capacity)return false;
+        var groups=new System.Collections.Generic.SortedDictionary<string,(ItemDefinition Item,int Quantity)>(StringComparer.Ordinal);
+        for(int i=keepFirst;i<Capacity;i++)if(_slots[i] is ItemStack stack)
+        {
+            if(groups.TryGetValue(stack.Item.Id,out var group))
+            {
+                if(group.Item.MaxStack!=stack.Item.MaxStack)return false;
+                groups[stack.Item.Id]=(group.Item,group.Quantity+stack.Quantity);
+            }
+            else groups.Add(stack.Item.Id,(stack.Item,stack.Quantity));
+        }
+        int index=keepFirst;
+        var next=(ItemStack?[])_slots.Clone();Array.Clear(next,keepFirst,Capacity-keepFirst);
+        foreach(var entry in groups.Values)
+        {
+            int remain=entry.Quantity;
+            while(remain>0){if(index>=Capacity)return false;int n=Math.Min(remain,entry.Item.MaxStack);next[index++]=new(entry.Item,n);remain-=n;}
+        }
+        Array.Copy(next,_slots,Capacity);Changed?.Invoke();return true;
+    }
+    public bool Swap(int a,int b)
+    {
+        if(!ValidIndex(a)||!ValidIndex(b)||a==b)return false;
+        (_slots[a],_slots[b])=(_slots[b],_slots[a]);Changed?.Invoke();return true;
+    }
     private bool ValidIndex(int index) => index >= 0 && index < Capacity;
 
     private void AddUnchecked(ItemDefinition item, int quantity)

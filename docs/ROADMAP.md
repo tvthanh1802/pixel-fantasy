@@ -170,3 +170,27 @@ Day 351–357: Survey then restore using 4 fittings + 3 Aether crystals; permane
 
 ## Week 52 — Greenhouse Aether irrigation
 Day 358–364: After greenhouse and lighthouse, install emitter for 2 copper ingots + 2 crystals. Water all greenhouse growing plots at dawn and on planting, no outdoor effects. Final regression and export. [Plan](WEEK_52_PLAN.md).
+
+## Week 53 — Storage capacity
+Day 365–371: 32 bag / 48 chest slots, exact legacy 16-slot migration and no changes to hotbar indices. [Plan](WEEK_53_PLAN.md).
+
+## Week 54 — Inventory navigation
+Day 372–378: Two bag pages, three chest pages, stable sort and explicit hotbar move/swap. [Plan](WEEK_54_PLAN.md).
+
+## Week 55 — Greenhouse interior
+Day 379–385: Dedicated indoor scene with three shared plots, exit, chest, emitter and collision footprints. [Plan](WEEK_55_PLAN.md).
+
+## Week 56 — Visual and runtime polish
+Day 386–392: Bounded animal idle, timed water splash, cached crop art and skip unchanged rendering; reusable guide chime. [Plan](WEEK_56_PLAN.md).
+
+## Week 57 — Timing fishing
+Day 393–399: Optional R near built dock; green zone gives two fish, otherwise one; E keeps guaranteed catch. One bait and daily stamp. [Plan](WEEK_57_PLAN.md).
+
+## Week 58 — Rotating island orders
+Day 400–406: Alternate weekly menu; preserve existing week/mask; simulate 56 days and verify reward/rank/duplicate invariants. [Plan](WEEK_58_PLAN.md).
+
+## Week 59 — East tide cove
+Day 407–413: Extend island 40×22 to 56×22; shrine restored with lighthouse prerequisite, 2 crystals + 2 Sunhoney. [Plan](WEEK_59_PLAN.md).
+
+## Week 60 — Tideflower and release QA
+Day 414–420: Renewable Tideflower (3-day recovery, 32c sale), map 19 markers, full regression, compatible saves and candidate export. [Plan](WEEK_60_PLAN.md).

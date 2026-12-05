@@ -70,8 +70,8 @@ public partial class Week44DuckGreenhouseTest : Node
         player.GlobalPosition=site.GlobalPosition;Check("TC-1380",island.TryInteract()&&hud.IsOpen&&hud.GetNode<Button>("Root/Panel/Build").Disabled);hud.Close();
         fish=session.Fishing;fish.Build(farm,inv.Bag,false);fish.Build(farm,inv.Bag,true);
         player.GlobalPosition=site.GlobalPosition;Check("TC-1381",island.TryInteract()&&hud.TryBuild()==CareResult.Success&&hud.TryAdopt()==TradeResult.Success&&hud.TryFeed()==CareResult.Success&&site.GetNode<Sprite2D>("Animal").Visible);hud.Close();
-        var greenhouse=island.Entities.GetNode<Node2D>("Greenhouse");var plot=island.Entities.GetNode<FarmPlot>("FarmPlot18");Check("TC-1382",!plot.Visible);
-        player.GlobalPosition=greenhouse.GlobalPosition;Check("TC-1383",island.TryInteract()&&plot.Visible&&greenhouse.GetNode<Sprite2D>("Structure").Visible);
+        var greenhouse=island.Entities.GetNode<Node2D>("Greenhouse");Check("TC-1382",!farm.IsValid(18)&&island.Entities.GetNodeOrNull<FarmPlot>("FarmPlot18")==null);
+        player.GlobalPosition=greenhouse.GlobalPosition;Check("TC-1383",island.TryInteract()&&farm.IsValid(18)&&greenhouse.GetNode<Sprite2D>("Structure").Visible);
         inv.Bag.TryAdd(Item("sunberry_seed"),1);farm.TryPlant(18,inv.Bag,Item("sunberry_seed"));farm.TryWater(18);farm.AdvanceDay();
         Check("TC-1384",save.TrySave("farmisland",out _)&&save.TryRead(out var data,out _)&&data.GreenhouseBuilt&&data.GreenhousePlots[0].Growth==1&&data.Livestock.Duck.Pending==1);
         save.NewGame();Check("TC-1385",!farm.GreenhouseBuilt&&save.TryRead(out data,out _)&&save.TryRestore(data)&&farm.GreenhouseBuilt&&farm.GetPlot(18).Growth==1&&session.Livestock.Ready(duck,farm.Day));

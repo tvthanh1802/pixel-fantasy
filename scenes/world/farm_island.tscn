@@ -39,6 +39,9 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/environment/island/lighthouse_restored.png" id="w51_new"]
 [ext_resource type="Texture2D" path="res://assets/sprites/environment/island/greenhouse_emitter.png" id="w52_emitter"]
 
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/island/tide_shrine_old.png" id="w59_shrine_old"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/island/tide_shrine_restored.png" id="w59_shrine_new"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/inventory/tideflower.png" id="w60_flower"]
 [sub_resource type="RectangleShape2D" id="HutShape"]
 size = Vector2(40,16)
 
@@ -48,7 +51,7 @@ script = ExtResource("1_world")
 PlayerScene = ExtResource("2_player")
 Entities = NodePath("Entities")
 PlayerSpawn = NodePath("SpawnPoints/PlayerSpawn")
-CameraBounds = Rect2i(0,0,640,352)
+CameraBounds = Rect2i(0,0,896,352)
 
 [node name="Ground" type="TileMapLayer" parent="."]
 z_index = -2
@@ -399,33 +402,19 @@ position = Vector2(0,-29)
 texture = ExtResource("w51_new")
 visible = false
 
-[node name="FarmPlot18" type="Node2D" parent="Entities"]
-position = Vector2(324,101)
-script = ExtResource("4_plot")
-PlotIndex = 18
-
-[node name="Soil" type="Sprite2D" parent="Entities/FarmPlot18"]
-
-[node name="Crop" type="Sprite2D" parent="Entities/FarmPlot18"]
-
-[node name="FarmPlot19" type="Node2D" parent="Entities"]
-position = Vector2(340,101)
-script = ExtResource("4_plot")
-PlotIndex = 19
-
-[node name="Soil" type="Sprite2D" parent="Entities/FarmPlot19"]
-
-[node name="Crop" type="Sprite2D" parent="Entities/FarmPlot19"]
-
-[node name="FarmPlot20" type="Node2D" parent="Entities"]
-position = Vector2(356,101)
-script = ExtResource("4_plot")
-PlotIndex = 20
-
-[node name="Soil" type="Sprite2D" parent="Entities/FarmPlot20"]
-
-[node name="Crop" type="Sprite2D" parent="Entities/FarmPlot20"]
-
+[node name="TideShrine" type="Node2D" parent="Entities"]
+position = Vector2(728,182)
+[node name="Ruined" type="Sprite2D" parent="Entities/TideShrine"]
+position = Vector2(0,-25)
+texture = ExtResource("w59_shrine_old")
+[node name="Restored" type="Sprite2D" parent="Entities/TideShrine"]
+position = Vector2(0,-25)
+texture = ExtResource("w59_shrine_new")
+visible = false
+[node name="Tideflower" type="Node2D" parent="Entities"]
+position = Vector2(785,216)
+[node name="Sprite2D" type="Sprite2D" parent="Entities/Tideflower"]
+texture = ExtResource("w60_flower")
 [node name="SpawnPoints" type="Node2D" parent="."]
 
 [node name="PlayerSpawn" type="Marker2D" parent="SpawnPoints"]

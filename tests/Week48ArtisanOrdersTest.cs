@@ -50,9 +50,9 @@ public partial class Week48ArtisanOrdersTest : Node
         Check("TC-1394",m.Deliver(0,farm,bag,npc)==RequestResult.Unavailable&&m.Completed==1&&bag.Count("starleaf")==2);
         Check("TC-1395",m.Deliver(1,farm,bag,npc)==RequestResult.Success&&m.Deliver(2,farm,bag,npc)==RequestResult.Success&&m.Rank==1&&m.Completed==3);
         Check("TC-1396",IslandOrdersModel.Valid(m.Capture(),farm.Day,true)&&!IslandOrdersModel.Valid(new(1,7,4),farm.Day,true)&&!IslandOrdersModel.Valid(m.Capture(),farm.Day,false));
-        for(int i=0;i<7;i++)farm.AdvanceDay();Check("TC-1397",!m.Delivered(0,farm.Day)&&m.Reward(0)==43&&m.Rank==1);
-        npc.Restore(int.MaxValue,FirstFlowStage.NotStarted,0,new[]{Rune.Water,Rune.Moon,Rune.Leaf});Check("TC-1398",m.Deliver(0,farm,bag,npc)==RequestResult.CoinLimit&&bag.Count("starleaf")==2);
-        npc.Restore(0,FirstFlowStage.NotStarted,0,new[]{Rune.Water,Rune.Moon,Rune.Leaf});Check("TC-1399",m.Deliver(0,farm,bag,npc)==RequestResult.Success&&npc.Coins==43&&m.Completed==4);
+        for(int i=0;i<7;i++)farm.AdvanceDay();Check("TC-1397",!m.Delivered(0,farm.Day)&&m.Reward(0,farm.Day)==41&&m.Rank==1);
+        bag.TryAdd(Item("silverfin"),2);npc.Restore(int.MaxValue,FirstFlowStage.NotStarted,0,new[]{Rune.Water,Rune.Moon,Rune.Leaf});Check("TC-1398",m.Deliver(0,farm,bag,npc)==RequestResult.CoinLimit&&bag.Count("silverfin")==2);
+        npc.Restore(0,FirstFlowStage.NotStarted,0,new[]{Rune.Water,Rune.Moon,Rune.Leaf});Check("TC-1399",m.Deliver(0,farm,bag,npc)==RequestResult.Success&&npc.Coins==41&&m.Completed==4);
         Check("TC-1400",m.Deliver(2,farm,bag,npc)==RequestResult.MissingItems&&!m.Delivered(2,farm.Day));
         var save=tree.Root.GetNode<SaveSession>("SaveSession");save.ActivePath=_path;var prefs=tree.Root.GetNode<PreferenceSession>("PreferenceSession");prefs.ActivePath=_prefs;prefs.TryCommit(PlayerPreferences.Defaults with{Language="vi"});
         var inv=tree.Root.GetNode<SessionInventory>("SessionInventory");var scenes=tree.Root.GetNode<SceneManager>("SceneManager");farm=tree.Root.GetNode<FarmingSession>("FarmingSession").Farm;var session=tree.Root.GetNode<NpcSession>("NpcSession");m=session.IslandOrders;

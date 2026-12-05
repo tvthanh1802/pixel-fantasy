@@ -114,7 +114,8 @@ public partial class ElaraHud : CanvasLayer
         _duckOffers=new[]{
             MakeButton("SellDuckEgg","Sell duck egg: 18c",14,186,260,()=>Trade(()=>_model.Sell(_bag,"duck_egg"),7)),
             MakeButton("SellDuckPastry","Sell duck pastry: 46c",282,186,266,()=>Trade(()=>_model.Sell(_bag,"duck_pastry"),7)),
-            MakeButton("SellSoup","Sell Mooncap soup: 23c",14,220,260,()=>Trade(()=>_model.Sell(_bag,"mooncap_soup"),7))
+            MakeButton("SellSoup","Sell Mooncap soup: 23c",14,220,260,()=>Trade(()=>_model.Sell(_bag,"mooncap_soup"),7)),
+            MakeButton("SellTideflower","Sell Tideflower: 32c",282,220,266,()=>Trade(()=>_model.Sell(_bag,"tideflower"),7))
         };
         _artisanOffers=new[]{
             MakeButton("BuyStarleaf","Buy Starleaf: 6c",14,186,260,()=>Trade(()=>BuyVariety(CropKind.Starleaf),8)),
@@ -271,7 +272,7 @@ public partial class ElaraHud : CanvasLayer
         foreach(Button offer in _fishOffers)offer.Visible=_shopping&&_shopPage==6;
         string[] fishLabels={"Sell Silverfin: 15c","Sell Amberfin: 28c","Sell herb fish: 32c","Sell Mooncap: 10c"};for(int i=0;i<_fishOffers.Length;i++)_fishOffers[i].Text=L.T(fishLabels[i]);
         foreach(Button offer in _duckOffers)offer.Visible=_shopping&&_shopPage==7;
-        string[] duckLabels={"Sell duck egg: 18c","Sell duck pastry: 46c","Sell Mooncap soup: 23c"};for(int i=0;i<_duckOffers.Length;i++)_duckOffers[i].Text=L.T(duckLabels[i]);
+        string[] duckLabels={"Sell duck egg: 18c","Sell duck pastry: 46c","Sell Mooncap soup: 23c","Sell Tideflower: 32c"};for(int i=0;i<_duckOffers.Length;i++)_duckOffers[i].Text=L.T(duckLabels[i]);
         foreach(Button offer in _artisanOffers)offer.Visible=_shopping&&_shopPage==8;
         string[] artisanLabels={"Buy Starleaf: 6c","Sell Starleaf: 16c","Sell tonic: 38c","Sell pear juice: 30c"};for(int i=0;i<_artisanOffers.Length;i++)_artisanOffers[i].Text=L.T(artisanLabels[i]);
         _shopPageButton.Visible = _shopPrevButton.Visible = _shopping;_shopPrevButton.Text=L.T("Previous page");

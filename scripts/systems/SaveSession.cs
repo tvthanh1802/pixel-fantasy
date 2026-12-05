@@ -90,16 +90,16 @@ public partial class SaveSession : Node
         _friendship=GetNode<NpcSession>("/root/NpcSession").Friendship;
         _combat = GetNode<CombatSession>("/root/CombatSession").State;
         _construct=GetNode<CombatSession>("/root/CombatSession").Construct;
-        foreach (string id in new[] { "wood", "stone", "moonroot_seed", "moonroot", "sunberry", "sunberry_seed", "frostbloom", "frostbloom_seed", "moonroot_stew", "sunberry_jam", "frostbloom_tea", "wooden_plank", "stone_fitting", "watering_wand", GatheringModel.AxeId, GatheringModel.PickaxeId, "copper_ore", "aether_crystal", "aether_lantern","copper_ingot",GatheringModel.CopperPickaxeId,"ancient_core","goldenwheat","goldenwheat_seed","wheat_flour","hearth_bread","moon_fluff","fern_feather","aether_thread","jadeleaf_seed","jadeleaf","jade_tea","garden_charm","waystone_shard","sunpear","sunhoney","farm_egg","meadow_milk","meadow_cheese","golden_omelet","silverfin","amberfin","herb_fish","duck_egg","duck_pastry","starleaf","starleaf_seed","starleaf_tonic","sunpear_juice","mooncap","mooncap_soup" })
+        foreach (string id in new[] { "wood", "stone", "moonroot_seed", "moonroot", "sunberry", "sunberry_seed", "frostbloom", "frostbloom_seed", "moonroot_stew", "sunberry_jam", "frostbloom_tea", "wooden_plank", "stone_fitting", "watering_wand", GatheringModel.AxeId, GatheringModel.PickaxeId, "copper_ore", "aether_crystal", "aether_lantern","copper_ingot",GatheringModel.CopperPickaxeId,"ancient_core","goldenwheat","goldenwheat_seed","wheat_flour","hearth_bread","moon_fluff","fern_feather","aether_thread","jadeleaf_seed","jadeleaf","jade_tea","garden_charm","waystone_shard","sunpear","sunhoney","farm_egg","meadow_milk","meadow_cheese","golden_omelet","silverfin","amberfin","herb_fish","duck_egg","duck_pastry","starleaf","starleaf_seed","starleaf_tonic","sunpear_juice","mooncap","mooncap_soup","tideflower" })
             _items.Add(id, GD.Load<ItemDefinition>($"res://resources/items/{id}.tres"));
     }
 
     public static string RegionPath(string region) => region switch
     {
-        "greenhaven" => GreenwoodWorld.VillagePath, "greenwood" => GreenwoodWorld.Path, "ancientmine" => AncientMineWorld.Path, "farmisland"=>FarmIslandWorld.Path, _ => null
+        "greenhaven" => GreenwoodWorld.VillagePath, "greenwood" => GreenwoodWorld.Path, "ancientmine" => AncientMineWorld.Path, "greenhouse"=>GreenhouseWorld.Path,"farmisland"=>FarmIslandWorld.Path, _ => null
     };
 
-    public static string RegionName(string region)=>region switch {"greenhaven"=>"Greenhaven","greenwood"=>"Greenwood","ancientmine"=>"Ancient Mine","farmisland"=>"Willow Isle",_=>region};
+    public static string RegionName(string region)=>region switch {"greenhaven"=>"Greenhaven","greenwood"=>"Greenwood","ancientmine"=>"Ancient Mine","greenhouse"=>"Greenhouse","farmisland"=>"Willow Isle",_=>region};
 
     public SaveData Capture(string region) => new()
     {
@@ -108,7 +108,7 @@ public partial class SaveSession : Node
         Gathered=_inventory.Gathering.Capture(),
         Collected=_inventory.CaptureCollected().OrderBy(id=>id,StringComparer.Ordinal).ToArray(),
         StarterSuppliesClaimed=_farming.StarterSuppliesClaimed,
-        IslandOrders=_orders.Capture(),LighthouseSurveyed=_farming.Farm.LighthouseSurveyed,LighthouseRestored=_farming.Farm.LighthouseRestored,GreenhouseIrrigation=_farming.Farm.GreenhouseIrrigation,Fishing=_fishing.Capture(),Livestock=_livestock.Capture(),Orchard=_orchard.Capture(),IrrigationBuilt=_farming.Farm.IrrigationBuilt,IslandUnlocked=_farming.Farm.IslandUnlocked,IslandPlots=_farming.Farm.CaptureIslandPlots(),GreenhouseBuilt=_farming.Farm.GreenhouseBuilt,GreenhousePlots=_farming.Farm.CaptureGreenhousePlots(),Expeditions=_expeditions.Capture(),FarmHelper=_helper.Capture(),TeaGarden=_teaGarden.Capture(),Sanctuary=_sanctuary.Capture(),Construct=_construct.Capture(),Cartography=_cartography.Capture(),Memories=_memory.Capture(),
+        IslandOrders=_orders.Capture(),TideShrineRestored=_farming.Farm.TideShrineRestored,LighthouseSurveyed=_farming.Farm.LighthouseSurveyed,LighthouseRestored=_farming.Farm.LighthouseRestored,GreenhouseIrrigation=_farming.Farm.GreenhouseIrrigation,Fishing=_fishing.Capture(),Livestock=_livestock.Capture(),Orchard=_orchard.Capture(),IrrigationBuilt=_farming.Farm.IrrigationBuilt,IslandUnlocked=_farming.Farm.IslandUnlocked,IslandPlots=_farming.Farm.CaptureIslandPlots(),GreenhouseBuilt=_farming.Farm.GreenhouseBuilt,GreenhousePlots=_farming.Farm.CaptureGreenhousePlots(),Expeditions=_expeditions.Capture(),FarmHelper=_helper.Capture(),TeaGarden=_teaGarden.Capture(),Sanctuary=_sanctuary.Capture(),Construct=_construct.Capture(),Cartography=_cartography.Capture(),Memories=_memory.Capture(),
         Requests=_requests.Capture(),
         ElaraFriendship=_friendship.Get(FriendNpc.Elara),GarrickFriendship=_friendship.Get(FriendNpc.Garrick),
         Coins=_npc.Coins, Quest=_npc.Quest, RestoredDay=_npc.RestoredDay, Runes=_npc.Puzzle.Capture(),
@@ -126,7 +126,7 @@ public partial class SaveSession : Node
     private bool TryResolveSlots(SaveSlot[] values,int capacity,out ItemStack?[] slots)
     {
         slots=new ItemStack?[capacity];
-        if(values is null || values.Length!=capacity)return false;
+        if(values is null || (values.Length!=capacity&&values.Length!=SessionInventory.LegacyCapacity))return false;
         for(int i=0;i<values.Length;i++)
         {
             SaveSlot value=values[i];
@@ -152,8 +152,10 @@ public partial class SaveSession : Node
         if(!ExpeditionModel.Valid(data.Expeditions,data.Day,data.Cartography)||!FarmHelperModel.Valid(data.FarmHelper,data.Day,data.Expeditions,data.IslandUnlocked)||(data.Schema<3&&(data.Expeditions!=default||data.FarmHelper!=default)))return false;
         if(data.IslandPlots==null||data.IslandPlots.Length!=(data.IslandUnlocked?FarmingModel.IslandPlotCount:0)||data.IslandPlots.Any(p=>!CropCatalog.Valid(p))||
             (data.IrrigationBuilt&&data.Tier!=LandTier.Cottage)||(data.IslandUnlocked&&(!data.IrrigationBuilt||!data.FarmHelper.Built))||(data.Region=="farmisland"&&!data.IslandUnlocked)||(data.Schema<3&&(data.IslandUnlocked||data.IrrigationBuilt)))return false;
+        if(data.Region=="greenhouse"&&!data.GreenhouseBuilt)return false;
         if(data.GreenhousePlots==null||data.GreenhousePlots.Length!=(data.GreenhouseBuilt?FarmingModel.GreenhousePlotCount:0)||data.GreenhousePlots.Any(p=>!CropCatalog.Valid(p))||(data.GreenhouseBuilt&&(!data.IslandUnlocked||data.Schema<3)))return false;
         if(!IslandOrdersModel.Valid(data.IslandOrders,data.Day,data.IslandUnlocked)||(data.Schema<3&&data.IslandOrders!=default)||(!data.IslandUnlocked&&(data.LighthouseSurveyed||data.LighthouseRestored||data.GreenhouseIrrigation||data.Gathered.Any(s=>s.Id.StartsWith("farmisland/"))))||(data.LighthouseRestored&&!data.LighthouseSurveyed)||(data.GreenhouseIrrigation&&(!data.GreenhouseBuilt||!data.LighthouseRestored)))return false;
+        if((data.TideShrineRestored&&!data.LighthouseRestored)||(!data.TideShrineRestored&&data.Gathered.Any(s=>s.Id=="farmisland/tideflower")))return false;
         if(!FishingModel.Valid(data.Fishing,data.Day,data.IslandUnlocked)||(data.Schema<3&&data.Fishing!=default))return false;
         if(!LivestockModel.Valid(data.Livestock,data.Day,data.IslandUnlocked,data.Fishing.Pond)||(data.Schema<3&&data.Livestock!=default))return false;
         if(!OrchardModel.Valid(data.Orchard,data.Day,data.IslandUnlocked)||(data.Schema<3&&data.Orchard!=default))return false;
@@ -187,7 +189,7 @@ public partial class SaveSession : Node
         _inventory.Bag.RestoreSlots(bag);
         _inventory.Chest.RestoreSlots(chest);
         _farming.RestoreStarterSupplies(data.StarterSuppliesClaimed);
-        _farming.Farm.Restore(data.Day,data.Plots,data.Schema>=3?data.MinuteOfDay.Value:FarmingModel.MorningMinute,data.Tier,data.IrrigationBuilt,data.IslandUnlocked,data.IslandPlots,data.GreenhouseBuilt,data.GreenhousePlots,data.LighthouseSurveyed,data.LighthouseRestored,data.GreenhouseIrrigation);
+        _farming.Farm.Restore(data.Day,data.Plots,data.Schema>=3?data.MinuteOfDay.Value:FarmingModel.MorningMinute,data.Tier,data.IrrigationBuilt,data.IslandUnlocked,data.IslandPlots,data.GreenhouseBuilt,data.GreenhousePlots,data.LighthouseSurveyed,data.LighthouseRestored,data.GreenhouseIrrigation,data.TideShrineRestored);
         _orders.Restore(data.IslandOrders);_fishing.Restore(data.Fishing);_livestock.Restore(data.Livestock);_orchard.Restore(data.Orchard);_expeditions.Restore(data.Expeditions);_helper.Restore(data.FarmHelper);_teaGarden.Restore(data.TeaGarden);_sanctuary.Restore(data.Sanctuary);_construct.Restore(data.Construct);_memory.Restore(data.Memories);_cartography.Restore(data.Cartography);
         _requests.Restore(data.Requests);
         _friendship.Restore(data.ElaraFriendship,data.GarrickFriendship);

@@ -1,0 +1,80 @@
+[gd_scene format=3]
+[ext_resource type="Script" path="res://scripts/world/GreenhouseWorld.cs" id="1_world"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
+[ext_resource type="TileSet" path="res://resources/tilesets/greenhaven_terrain.tres" id="3_tiles"]
+[ext_resource type="Script" path="res://scripts/world/FarmPlot.cs" id="4_plot"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/island/greenhouse_bench.png" id="bench"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/island/greenhouse_shelf.png" id="shelf"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/island/greenhouse_door.png" id="door"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/island/greenhouse_emitter.png" id="emitter"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/island/greenhouse_sign.png" id="sign"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/greenhaven/storage_chest.png" id="chest"]
+[node name="GreenhouseInterior" type="Node2D" node_paths=PackedStringArray("Entities","PlayerSpawn")]
+texture_filter = 1
+script = ExtResource("1_world")
+PlayerScene = ExtResource("2_player")
+Entities = NodePath("Entities")
+PlayerSpawn = NodePath("SpawnPoints/PlayerSpawn")
+CameraBounds = Rect2i(0,0,640,352)
+[node name="Ground" type="TileMapLayer" parent="."]
+z_index = -2
+collision_enabled = false
+tile_set = ExtResource("3_tiles")
+[node name="Water" type="TileMapLayer" parent="."]
+z_index = -1
+tile_set = ExtResource("3_tiles")
+[node name="Entities" type="Node2D" parent="."]
+y_sort_enabled = true
+[node name="IslandExit" type="Node2D" parent="Entities"]
+position = Vector2(320,265)
+[node name="Sprite2D" type="Sprite2D" parent="Entities/IslandExit"]
+position = Vector2(0,-19)
+texture = ExtResource("door")
+[node name="StorageChest" type="Node2D" parent="Entities"]
+position = Vector2(220,228)
+[node name="Sprite2D" type="Sprite2D" parent="Entities/StorageChest"]
+position = Vector2(0,-10)
+texture = ExtResource("chest")
+[node name="Emitter" type="Node2D" parent="Entities"]
+position = Vector2(405,168)
+[node name="Sprite2D" type="Sprite2D" parent="Entities/Emitter"]
+position = Vector2(0,-10)
+texture = ExtResource("emitter")
+[node name="Sign" type="Sprite2D" parent="Entities/Emitter"]
+texture = ExtResource("sign")
+[node name="ShelfLeft" type="Node2D" parent="Entities"]
+position = Vector2(215,119)
+[node name="Sprite2D" type="Sprite2D" parent="Entities/ShelfLeft"]
+position = Vector2(0,-18)
+texture = ExtResource("shelf")
+[node name="ShelfRight" type="Node2D" parent="Entities"]
+position = Vector2(430,119)
+[node name="Sprite2D" type="Sprite2D" parent="Entities/ShelfRight"]
+position = Vector2(0,-18)
+texture = ExtResource("shelf")
+[node name="Bench" type="Node2D" parent="Entities"]
+position = Vector2(320,146)
+[node name="Sprite2D" type="Sprite2D" parent="Entities/Bench"]
+position = Vector2(0,-9)
+texture = ExtResource("bench")
+[node name="FarmPlot18" type="Node2D" parent="Entities"]
+position = Vector2(304,165)
+script = ExtResource("4_plot")
+PlotIndex = 18
+[node name="Soil" type="Sprite2D" parent="Entities/FarmPlot18"]
+[node name="Crop" type="Sprite2D" parent="Entities/FarmPlot18"]
+[node name="FarmPlot19" type="Node2D" parent="Entities"]
+position = Vector2(320,165)
+script = ExtResource("4_plot")
+PlotIndex = 19
+[node name="Soil" type="Sprite2D" parent="Entities/FarmPlot19"]
+[node name="Crop" type="Sprite2D" parent="Entities/FarmPlot19"]
+[node name="FarmPlot20" type="Node2D" parent="Entities"]
+position = Vector2(336,165)
+script = ExtResource("4_plot")
+PlotIndex = 20
+[node name="Soil" type="Sprite2D" parent="Entities/FarmPlot20"]
+[node name="Crop" type="Sprite2D" parent="Entities/FarmPlot20"]
+[node name="SpawnPoints" type="Node2D" parent="."]
+[node name="PlayerSpawn" type="Marker2D" parent="SpawnPoints"]
+position = Vector2(320,240)

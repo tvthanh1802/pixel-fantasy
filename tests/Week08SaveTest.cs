@@ -47,7 +47,7 @@ public partial class Week08SaveTest : Node
         npc.AcceptFirstFlow();npc.DiscoverChannel();npc.RotateRune(0);
         Check("TC-298", save.TrySave("greenhaven",out _,_path) && File.Exists(local));
         Check("TC-299", save.TryRead(out SaveData before,out _,_path) && before.Quest==FirstFlowStage.ChannelDiscovered && before.Runes[0]==Rune.Moon);
-        Check("TC-300", before.Bag.Length==16 && before.Chest.Length==16 && before.Plots[0].Watered && before.Coins==14);
+        Check("TC-300", before.Bag.Length==SessionInventory.BagCapacity && before.Chest.Length==SessionInventory.ChestCapacity && before.Plots[0].Watered && before.Coins==14);
         string original=File.ReadAllText(local);
         Check("TC-301", !save.TrySave("unknown",out _,_path) && File.ReadAllText(local)==original);
         // invalid file reads must not mutate state or overwrite the previous disk contents

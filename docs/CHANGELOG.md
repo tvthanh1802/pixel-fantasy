@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.60.0-dev (2026-12-06) · Weeks 53–60
+- 32-slot bag and 48-slot chest, legacy migration, paging, sort and hotbar swap.
+- Greenhouse interior, building collision, animal idle, water effect and shared art cache.
+- Optional timing fishing, alternate weekly orders, larger east cove, shrine and Tideflower.
+- Six original art assets; bilingual UI and 44 extra test cases.
+
 ## 0.52.0-dev (2026-12-06) · Weeks 43–52
 - Reed ducks, duck pastry, three greenhouse plots and Starleaf.
 - Artisan tonic and juice, weekly three-order market and three reputation ranks.

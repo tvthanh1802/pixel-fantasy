@@ -6,8 +6,9 @@ namespace PixelFantasy.Systems;
 // Autoload: scene transitions preserve inventory and collected identifiers, but not disk saves.
 public partial class SessionInventory : Node
 {
-    public InventoryModel Bag { get; } = new(16);
-    public InventoryModel Chest { get; } = new(16);
+    public const int LegacyCapacity=16,BagCapacity=32,ChestCapacity=48;
+    public InventoryModel Bag { get; } = new(BagCapacity);
+    public InventoryModel Chest { get; } = new(ChestCapacity);
     public GatheringModel Gathering {get;}
     public SessionInventory()=>Gathering=new GatheringModel(Bag);
     private readonly HashSet<string> _collected = new();

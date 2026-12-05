@@ -71,7 +71,7 @@ public partial class Week03LivingWorldTest : Node
         {
             Check("TC-144", isolated.TryCollect("test/wood", wood, 3) && !isolated.TryCollect("test/wood", wood, 3)
                 && isolated.Bag.Count("wood") == 3);
-            Check("TC-145", isolated.Bag.TryAdd(wood, 16 * wood.MaxStack - 3) &&
+            Check("TC-145", isolated.Bag.TryAdd(wood, isolated.Bag.Capacity * wood.MaxStack - 3) &&
                 !isolated.TryCollect("test/stone", stone, 1) && !isolated.IsCollected("test/stone"));
         }
         finally { isolated.Free(); }

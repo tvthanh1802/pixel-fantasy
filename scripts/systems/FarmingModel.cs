@@ -18,6 +18,13 @@ public sealed class FarmingModel
     public const int GreenhouseStart=MaxPlotCount+IslandPlotCount;
     public const int GreenhousePlotCount=3;
     public bool GreenhouseBuilt {get;private set;}
+    public bool TideShrineRestored {get;private set;}
+    public CareResult RestoreTideShrine(InventoryModel bag)
+    {
+        if(!IslandUnlocked||!LighthouseRestored||TideShrineRestored||bag==null)return CareResult.Unavailable;
+        if(!bag.TryConsumePair("aether_crystal",2,"sunhoney",2))return CareResult.MissingMaterials;
+        TideShrineRestored=true;bag.PublishChanged();Changed?.Invoke();return CareResult.Success;
+    }
     public bool LighthouseSurveyed {get;private set;}
     public bool LighthouseRestored {get;private set;}
     public bool GreenhouseIrrigation {get;private set;}
@@ -115,11 +122,11 @@ public sealed class FarmingModel
 
     internal FarmPlotState[] CapturePlots() => _plots[..ActivePlotCount];
 
-    internal void Restore(int day, FarmPlotState[] plots, double minute = MorningMinute, LandTier tier = LandTier.Homestead, bool irrigation=false, bool island=false, FarmPlotState[] islandPlots=null,bool greenhouse=false,FarmPlotState[] greenhousePlots=null,bool lighthouseSurveyed=false,bool lighthouseRestored=false,bool greenhouseIrrigation=false)
+    internal void Restore(int day, FarmPlotState[] plots, double minute = MorningMinute, LandTier tier = LandTier.Homestead, bool irrigation=false, bool island=false, FarmPlotState[] islandPlots=null,bool greenhouse=false,FarmPlotState[] greenhousePlots=null,bool lighthouseSurveyed=false,bool lighthouseRestored=false,bool greenhouseIrrigation=false,bool tideShrineRestored=false)
     {
         Day = day;
         _minute = minute;
-        Tier=tier;IrrigationBuilt=irrigation;IslandUnlocked=island;GreenhouseBuilt=greenhouse&&island;LighthouseSurveyed=lighthouseSurveyed&&island;LighthouseRestored=lighthouseRestored&&LighthouseSurveyed;GreenhouseIrrigation=greenhouseIrrigation&&GreenhouseBuilt&&LighthouseRestored;
+        Tier=tier;IrrigationBuilt=irrigation;IslandUnlocked=island;GreenhouseBuilt=greenhouse&&island;LighthouseSurveyed=lighthouseSurveyed&&island;LighthouseRestored=lighthouseRestored&&LighthouseSurveyed;GreenhouseIrrigation=greenhouseIrrigation&&GreenhouseBuilt&&LighthouseRestored;TideShrineRestored=tideShrineRestored&&LighthouseRestored;
         Array.Clear(_plots);
         Array.Copy(plots, _plots, ActivePlotCount);
         if(IslandUnlocked&&islandPlots!=null)Array.Copy(islandPlots,0,_plots,MaxPlotCount,IslandPlotCount);

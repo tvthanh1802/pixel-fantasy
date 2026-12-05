@@ -8,17 +8,24 @@ public partial class FarmPlot : Node2D
     [Export] public int PlotIndex { get; set; }
     private Sprite2D _crop;
     private Sprite2D _soil;
-    private Texture2D _dry;
-    private Texture2D _wet;
-    private Texture2D _sprout;
-    private Texture2D _young;
-    private Texture2D _mature;
-    private readonly Texture2D[,] _varieties = new Texture2D[System.Enum.GetValues<CropKind>().Length-1,3];
+    private static Texture2D _dry;
+    private static Texture2D _wet;
+    private static Texture2D _sprout;
+    private static Texture2D _young;
+    private static Texture2D _mature;
+    private static readonly Texture2D[,] _varieties = new Texture2D[System.Enum.GetValues<CropKind>().Length-1,3];
+
+    private bool _rendered;
+    private FarmPlotState _last;
+    public int RenderUpdates { get; private set; }
+    public static int TextureLoadCount { get; private set; }
 
     public override void _Ready()
     {
         _crop = GetNode<Sprite2D>("Crop");
         _soil = GetNode<Sprite2D>("Soil");
+        if (_dry != null) return;
+        TextureLoadCount++;
         Texture2D atlas = GD.Load<Texture2D>("res://assets/tilesets/greenhaven/greenhaven_terrain.png");
         _dry = new AtlasTexture { Atlas = atlas, Region = new Rect2(0, 48, 16, 16) };
         _wet = new AtlasTexture { Atlas = atlas, Region = new Rect2(16, 48, 16, 16) };
@@ -32,6 +39,8 @@ public partial class FarmPlot : Node2D
 
     public void Render(FarmPlotState state)
     {
+        if (_rendered && _last == state) return;
+        _rendered = true; _last = state; RenderUpdates++;
         _soil.Texture = state.Watered ? _wet : _dry;
         _crop.Texture = state.Kind != CropKind.Moonroot && state.Stage != CropStage.Empty ? _varieties[(int)state.Kind-1,(int)state.Stage-1] : state.Stage switch
         {
