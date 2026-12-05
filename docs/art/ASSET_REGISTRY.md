@@ -87,3 +87,6 @@ Six original generated cartography/forge sprites; see [provenance](WEEK_25_26_PR
 
 ## Weeks 27–28
 Eleven original generated sentinel and wheat production sprites; see [provenance](WEEK_27_28_PROVENANCE.md).
+
+## Week 29–30
+Nine original generated sanctuary sprites; see [provenance](WEEK_29_30_PROVENANCE.md).

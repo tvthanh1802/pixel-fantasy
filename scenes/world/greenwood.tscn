@@ -19,6 +19,10 @@
 [ext_resource type="Script" path="res://scripts/world/SurveyBeacon.cs" id="w25_beacon"]
 [ext_resource type="Texture2D" path="res://assets/sprites/environment/lore/beacon.png" id="w25_art"]
 
+[ext_resource type="Script" path="res://scripts/world/WildCreature.cs" id="w29_wild"]
+[ext_resource type="Texture2D" path="res://assets/sprites/creatures/moonhare_awake.png" id="w29_hare"]
+[ext_resource type="Texture2D" path="res://assets/sprites/creatures/fernfinch_awake.png" id="w29_finch"]
+
 [sub_resource type="RectangleShape2D" id="horizontal"]
 size = Vector2(784, 16)
 [sub_resource type="RectangleShape2D" id="vertical"]
@@ -506,6 +510,24 @@ Site = 1
 [node name="Sprite2D" type="Sprite2D" parent="Entities/SurveyBeacon"]
 position = Vector2(0, -16)
 texture = ExtResource("w25_art")
+
+[node name="WildMoonhare" type="Node2D" parent="Entities"]
+position = Vector2(115,286)
+script = ExtResource("w29_wild")
+Kind = 0
+
+[node name="Sprite2D" type="Sprite2D" parent="Entities/WildMoonhare"]
+position = Vector2(0,-8)
+texture = ExtResource("w29_hare")
+
+[node name="WildFernfinch" type="Node2D" parent="Entities"]
+position = Vector2(615,282)
+script = ExtResource("w29_wild")
+Kind = 1
+
+[node name="Sprite2D" type="Sprite2D" parent="Entities/WildFernfinch"]
+position = Vector2(0,-8)
+texture = ExtResource("w29_finch")
 
 [node name="SpawnPoints" type="Node2D" parent="."]
 [node name="PlayerSpawn" type="Marker2D" parent="SpawnPoints"]

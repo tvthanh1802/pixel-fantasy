@@ -52,6 +52,14 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/environment/greenhaven/windmill.png" id="w28_mill"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/inventory/ancient_core.png" id="w27_core"]
 
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/greenhaven/sanctuary.png" id="w29_shelter"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/greenhaven/sanctuary_trough.png" id="w30_trough"]
+[ext_resource type="Texture2D" path="res://assets/sprites/creatures/moonhare_awake.png" id="w29_hare"]
+[ext_resource type="Texture2D" path="res://assets/sprites/creatures/fernfinch_awake.png" id="w29_finch"]
+
+[sub_resource type="RectangleShape2D" id="RectSanctuary"]
+size = Vector2(38,14)
+
 [sub_resource type="RectangleShape2D" id="RectMill"]
 size = Vector2(35,16)
 
@@ -823,6 +831,38 @@ position = Vector2(497,190)
 texture = ExtResource("w27_core")
 scale = Vector2(0.65,0.65)
 visible = false
+
+[node name="SanctuarySite" type="StaticBody2D" parent="Entities"]
+position = Vector2(510,300)
+
+[node name="SiteSign" type="Sprite2D" parent="Entities/SanctuarySite"]
+position = Vector2(0,-12)
+texture = ExtResource("w18_board")
+
+[node name="Shelter" type="Sprite2D" parent="Entities/SanctuarySite"]
+position = Vector2(0,-25)
+texture = ExtResource("w29_shelter")
+visible = false
+
+[node name="Trough" type="Sprite2D" parent="Entities/SanctuarySite"]
+position = Vector2(24,4)
+texture = ExtResource("w30_trough")
+visible = false
+
+[node name="Moonhare" type="Sprite2D" parent="Entities/SanctuarySite"]
+position = Vector2(-24,8)
+texture = ExtResource("w29_hare")
+visible = false
+
+[node name="Fernfinch" type="Sprite2D" parent="Entities/SanctuarySite"]
+position = Vector2(12,15)
+texture = ExtResource("w29_finch")
+visible = false
+
+[node name="Collider" type="CollisionShape2D" parent="Entities/SanctuarySite"]
+position = Vector2(0,-7)
+shape = SubResource("RectSanctuary")
+disabled = true
 
 [node name="SpawnPoints" type="Node2D" parent="."]
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.30.0-dev (2026-12-06) · Weeks 29–30
+- Observe Moonhare and Fernfinch, build and populate the optional sanctuary.
+- Daily care, trust, persistent next-day gifts, Aether thread and sale.
+- Nine original generated sprites, bilingual UI, 51 additional checks.
+
 ## 0.28.0-dev (2026-12-06) · Weeks 27–28
 - Optional ancient sentinel encounter with charged pulse, one-time core and research table display.
 - Goldenwheat, seed trade, windmill flour, hearth bread and sale of flour.

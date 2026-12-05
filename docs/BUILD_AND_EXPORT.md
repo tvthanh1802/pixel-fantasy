@@ -138,3 +138,6 @@ Run all prior suites plus `res://tests/week25_cartography_test.tscn` (26 checks)
 
 ## Week 27–28 · 0.28.0-dev
 Run all prior suites plus `res://tests/week27_construct_test.tscn` (26), `res://tests/week28_mill_test.tscn` (24), and two additional cold probes. Target 1094 PASS. Export `builds/windows/v0.28.0-dev/PixelFantasy.exe`. Manual: sentinel encounter and dodge timing, walking route, mill, crop visuals, shop and cooking layout at 640×360 both languages; save/restart.
+
+## Week 29–30 · 0.30.0-dev
+Run all prior suites plus `res://tests/week29_sanctuary_test.tscn` (25), `res://tests/week30_care_test.tscn` (24) and two added cold probes. Target 1145 PASS. Export `builds/windows/v0.30.0-dev/PixelFantasy.exe`. Manual Windows acceptance: wildlife/sanctuary terrain, shelter collision, both languages and large dialogue, day/night, gift and sale.

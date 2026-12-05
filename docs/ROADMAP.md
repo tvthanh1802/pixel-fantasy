@@ -105,3 +105,9 @@ Day 183–189: optional mine sentinel, awakening, telegraphed pulse, one core an
 
 ## Week 28 — Meadow Works
 Day 190–196: seasonal Goldenwheat, mill, flour and bread, trade page, artwork, migration and Windows package. [Plan](WEEK_28_PLAN.md). Next Week 29: optional sanctuary/care for small fantasy creatures prototype (pending canon and playtest).
+
+## Week 29 — Living Sanctuary
+Day 197–203: observe two original magical creatures, build refuge, invite residents, visible sleeping poses and optional saved progression. [Plan](WEEK_29_PLAN.md).
+
+## Week 30 — Gentle Care & Gifts
+Day 204–210: daily pet/feed, durable next-day gifts, Aether thread crafting, trade, compatibility and export. [Plan](WEEK_30_PLAN.md). Next Week 31: optional tea garden and herbal cultivation prototype; Week 32: community gathering and garden friendship expansion. Manual acceptance remains open.

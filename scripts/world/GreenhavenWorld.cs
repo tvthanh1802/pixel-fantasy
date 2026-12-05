@@ -47,6 +47,11 @@ public partial class GreenhavenWorld : World
     private ConstructModel _construct;
     private Node2D _mill;
     private MillModel _milling;
+    private SanctuaryModel _sanctuary;
+    private SanctuaryHud _sanctuaryHud;
+    private Node2D _sanctuarySite;
+    private Sprite2D _shelter,_troughArt,_hare,_finch;
+    private Texture2D[] _creatureArt;
     private Sprite2D _coreDisplay;
     private AdventureHud _adventure;
     private Sprite2D _aetherLantern;
@@ -134,6 +139,13 @@ public partial class GreenhavenWorld : World
         _routeChart=Entities.GetNode<Sprite2D>("RouteChart");_cartography.Changed+=RefreshResearch;RefreshResearch();
         _forge=Entities.GetNode<Node2D>("Forge");_mill=Entities.GetNode<Node2D>("Windmill");_milling=new MillModel(_session.Bag);
         _construct=GetNode<CombatSession>("/root/CombatSession").Construct;
+        _sanctuary=GetNode<NpcSession>("/root/NpcSession").Sanctuary;
+        _sanctuarySite=Entities.GetNode<Node2D>("SanctuarySite");
+        _shelter=_sanctuarySite.GetNode<Sprite2D>("Shelter");_troughArt=_sanctuarySite.GetNode<Sprite2D>("Trough");
+        _hare=_sanctuarySite.GetNode<Sprite2D>("Moonhare");_finch=_sanctuarySite.GetNode<Sprite2D>("Fernfinch");
+        _creatureArt=new[]{GD.Load<Texture2D>("res://assets/sprites/creatures/moonhare_awake.png"),GD.Load<Texture2D>("res://assets/sprites/creatures/moonhare_sleep.png"),GD.Load<Texture2D>("res://assets/sprites/creatures/fernfinch_awake.png"),GD.Load<Texture2D>("res://assets/sprites/creatures/fernfinch_sleep.png")};
+        _sanctuary.Changed+=RefreshSanctuary;_farming.Farm.Changed+=RefreshSanctuary;_farming.Farm.ClockChanged+=RefreshCreaturePose;RefreshSanctuary();
+        _sanctuaryHud=new SanctuaryHud{Name="SanctuaryHud"};AddChild(_sanctuaryHud);_sanctuaryHud.Configure(_sanctuary,_session.Bag,_farming.Farm);_sanctuaryHud.Closed+=()=>_player.InputLocked=false;
         _coreDisplay=Entities.GetNode<Sprite2D>("SentinelCoreDisplay");_construct.Changed+=RefreshCore;RefreshCore();
         _mineGate=Entities.GetNode<Node2D>("MineGate");
         var lantern=new Node2D{Name="WorkshopLantern",Position=new Vector2(405,263)};Entities.AddChild(lantern);
@@ -149,6 +161,18 @@ public partial class GreenhavenWorld : World
         var chime=new Sprite2D{Name="WindChime",Texture=GD.Load<Texture2D>("res://assets/sprites/environment/greenhaven/wind_chime.png"),Position=new Vector2(23,-40),ZIndex=1};_cottage.AddChild(chime);
     }
 
+    private void RefreshSanctuary()
+    {
+        _shelter.Visible=_troughArt.Visible=_sanctuary.Built;
+        _sanctuarySite.GetNode<Sprite2D>("SiteSign").Visible=!_sanctuary.Built;
+        _sanctuarySite.GetNode<CollisionShape2D>("Collider").SetDeferred("disabled",!_sanctuary.Built);
+        _hare.Visible=_sanctuary.Get(SanctuaryKind.Moonhare).Adopted;_finch.Visible=_sanctuary.Get(SanctuaryKind.Fernfinch).Adopted;
+        RefreshCreaturePose();
+    }
+    private void RefreshCreaturePose()
+    {
+        bool night=_farming.Farm.Part==Daypart.Night;_hare.Texture=_creatureArt[night?1:0];_finch.Texture=_creatureArt[night?3:2];
+    }
     private void RefreshCore()=>_coreDisplay.Visible=_construct.Claimed;
     private void RefreshResearch(){_researchJournal.Visible=_memory.ReviewedCount>0;_routeChart.Visible=_cartography.Charted;}
     public bool NearLyra()=>_player!=null&&FindNearest(_player.GlobalPosition)==_lyra;
@@ -169,6 +193,7 @@ public partial class GreenhavenWorld : World
         if(_memory!=null)_memory.Changed-=RefreshResearch;
         if(_cartography!=null)_cartography.Changed-=RefreshResearch;
         if(_construct!=null)_construct.Changed-=RefreshCore;
+        if(_sanctuary!=null){_sanctuary.Changed-=RefreshSanctuary;_farming.Farm.Changed-=RefreshSanctuary;_farming.Farm.ClockChanged-=RefreshCreaturePose;}
         if (_quest is not null) _quest.Changed -= RefreshGarden;
         if(_session!=null){_session.Bag.Changed-=RefreshLantern;_session.Chest.Changed-=RefreshLantern;}
     }
@@ -236,6 +261,7 @@ public partial class GreenhavenWorld : World
         if (nearest == _elara) _elara.Face(_player.GlobalPosition - _elara.GlobalPosition);
         _hud.SetPrompt(nearest is ResourcePickup pickup ? L.F("E  Pick up {0}",L.T(pickup.Item.DisplayName))
             : nearest is GatheringSite gathering ? gathering.Prompt()
+            : nearest == _sanctuarySite ? "E  Living sanctuary"
             : nearest == _mill ? "E  Grind 2 Goldenwheat into flour"
             : nearest == _forge ? "E  Use forge"
             : nearest == _lyra ? "E  Talk to Lyra"
@@ -255,6 +281,7 @@ public partial class GreenhavenWorld : World
     public override void _UnhandledInput(InputEvent input)
     {
         if (_player is null || _hud is null || !_game.IsPlaying || GetTree().Paused || _scenes.IsTransitioning) return;
+        if(_sanctuaryHud.IsOpen){if(input is InputEventKey closeSanctuary&&closeSanctuary.Pressed&&!closeSanctuary.Echo&&closeSanctuary.Keycode==Key.Escape)_sanctuaryHud.Close();GetViewport().SetInputAsHandled();return;}
         if (_requests.IsOpen)
         {
             if(input is InputEventKey closeBoard&&closeBoard.Pressed&&!closeBoard.Echo&&closeBoard.Keycode==Key.Escape)_requests.Close();
@@ -317,7 +344,7 @@ public partial class GreenhavenWorld : World
         {
             if (child is not Node2D candidate || candidate.IsQueuedForDeletion()) continue;
             if(candidate is FarmPlot locked && !_farming.Farm.IsValid(locked.PlotIndex))continue;
-            if (candidate != _chest && candidate != _cottage && candidate != _elara && candidate != _forestGate && candidate != _mineGate && candidate != _forge && candidate != _mill && candidate != _lyra && candidate != _garrick && candidate != _workbench && candidate != _landBoard && candidate != _hearth && candidate != _requestBoard && candidate is not FarmPlot && candidate is not GatheringSite &&
+            if (candidate != _chest && candidate != _cottage && candidate != _elara && candidate != _forestGate && candidate != _mineGate && candidate != _forge && candidate != _mill && candidate != _sanctuarySite && candidate != _lyra && candidate != _garrick && candidate != _workbench && candidate != _landBoard && candidate != _hearth && candidate != _requestBoard && candidate is not FarmPlot && candidate is not GatheringSite &&
                 (candidate is not ResourcePickup pickup || !pickup.IsAvailable(_session))) continue;
             float distance = position.DistanceSquaredTo(candidate.GlobalPosition);
             if (distance > best || (selected is not null && distance == best)) continue;
@@ -347,6 +374,7 @@ public partial class GreenhavenWorld : World
     {
         if (_player is null || _player.InputLocked || _hud.IsOpen || _elaraHud.IsOpen || !_game.IsPlaying || GetTree().Paused || _scenes.IsTransitioning) return false;
         Node2D nearest = FindNearest(_player.GlobalPosition);
+        if(nearest==_sanctuarySite){_player.InputLocked=true;_sanctuaryHud.Open();return true;}
         if(nearest==_mill)
         {
             var result=_milling.Grind();_hud.Notify(result==CraftResult.Success?"Milled: Wheat flour":result==CraftResult.BackpackFull?"Backpack is full":"Need 2 Goldenwheat");

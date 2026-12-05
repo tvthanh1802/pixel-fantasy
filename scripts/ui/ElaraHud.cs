@@ -87,7 +87,8 @@ public partial class ElaraHud : CanvasLayer
         _grainOffers=new[]{
             MakeButton("BuyWheat","Buy Goldenwheat: 4c",14,186,260,()=>TradeGrain(()=>BuyVariety(CropKind.Goldenwheat))),
             MakeButton("SellWheat","Sell Goldenwheat: 9c",282,186,266,()=>TradeGrain(()=>_model.Sell(_bag,"goldenwheat"))),
-            MakeButton("SellFlour","Sell flour: 22c",14,220,260,()=>TradeGrain(()=>_model.Sell(_bag,"wheat_flour")))
+            MakeButton("SellFlour","Sell flour: 22c",14,220,260,()=>TradeGrain(()=>_model.Sell(_bag,"wheat_flour"))),
+            MakeButton("SellThread","Sell thread: 28c",282,220,266,()=>TradeGrain(()=>_model.Sell(_bag,"aether_thread")))
         };
         _shopPageButton = MakeButton("ShopPage", "New crops (2/3)", 14, 128, 230, () => { if (IsShopping) { _shopPage=(_shopPage+1)%3; Refresh(); } });
         // In shop, Escape or Back returns to dialogue; separate bottom button avoids overlap.
@@ -227,7 +228,7 @@ public partial class ElaraHud : CanvasLayer
         foreach (Button offer in _offers) offer.Visible = _shopping && _shopPage==0;
         foreach (Button offer in _cropOffers) offer.Visible = _shopping && _shopPage==1;
         foreach(Button offer in _grainOffers)offer.Visible=_shopping&&_shopPage==2;
-        _grainOffers[0].Text=L.T("Buy Goldenwheat: 4c");_grainOffers[1].Text=L.T("Sell Goldenwheat: 9c");_grainOffers[2].Text=L.T("Sell flour: 22c");
+        _grainOffers[0].Text=L.T("Buy Goldenwheat: 4c");_grainOffers[1].Text=L.T("Sell Goldenwheat: 9c");_grainOffers[2].Text=L.T("Sell flour: 22c");_grainOffers[3].Text=L.T("Sell thread: 28c");
         _shopPageButton.Visible = _shopping;
         _shopPageButton.Text = L.T(_shopPage==0?"New crops (2/3)":_shopPage==1?"Grain & flour (3/3)":"General goods (1/3)");
         string[] newLabels = {"Buy Sunberry: 4c","Sell Sunberry: 10c","Buy Frostbloom: 5c","Sell Frostbloom: 14c"};

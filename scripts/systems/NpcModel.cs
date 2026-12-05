@@ -125,7 +125,7 @@ public sealed class NpcModel
 
     public TradeResult Sell(InventoryModel bag, string id)
     {
-        int price = id switch { "moonroot" => CropPrice, "sunberry" => CropCatalog.Get(CropKind.Sunberry).SellPrice, "frostbloom" => CropCatalog.Get(CropKind.Frostbloom).SellPrice, "goldenwheat" => CropCatalog.Get(CropKind.Goldenwheat).SellPrice, "wheat_flour" => 22, "wood" => WoodPrice, "stone" => StonePrice, "wooden_plank" or "stone_fitting" => ProcessedPrice, _ => 0 };
+        int price = id switch { "moonroot" => CropPrice, "sunberry" => CropCatalog.Get(CropKind.Sunberry).SellPrice, "frostbloom" => CropCatalog.Get(CropKind.Frostbloom).SellPrice, "goldenwheat" => CropCatalog.Get(CropKind.Goldenwheat).SellPrice, "wheat_flour" => 22, "aether_thread" => 28, "wood" => WoodPrice, "stone" => StonePrice, "wooden_plank" or "stone_fitting" => ProcessedPrice, _ => 0 };
         if (bag is null || price == 0 || Coins > int.MaxValue - price) return TradeResult.Unavailable;
         if (bag.Count(id) < 1) return TradeResult.MissingItem;
         Coins += price;

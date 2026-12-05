@@ -74,6 +74,14 @@ public partial class Week08ColdSaveProbe : Node
                 inventory.Bag.TryAdd(GD.Load<ItemDefinition>("res://resources/items/wood.tres"),1);
                 var mill28=new MillModel(inventory.Bag);
                 Check("TC-1088",c27.Construct.Claim(inventory.Bag)&&mill28.Grind()==CraftResult.Success&&mill28.Grind()==CraftResult.Success&&new CookingModel(inventory.Bag).Cook(3)==CraftResult.Success&&save.TrySave("greenhaven",out _,"user://probe_construct_mill.json"));
+                save.NewGame();
+                var sanctuary=GetNode<NpcSession>("/root/NpcSession").Sanctuary;
+                foreach(var pair in new[]{("wooden_plank",4),("stone_fitting",2),("moonroot",2),("goldenwheat",2)})inventory.Bag.TryAdd(GD.Load<ItemDefinition>($"res://resources/items/{pair.Item1}.tres"),pair.Item2);
+                sanctuary.Build(inventory.Bag);
+                foreach(var k in new[]{SanctuaryKind.Moonhare,SanctuaryKind.Fernfinch}){sanctuary.Observe(k);sanctuary.Invite(k);}
+                for(int day=1;day<=2;day++){foreach(var k in new[]{SanctuaryKind.Moonhare,SanctuaryKind.Fernfinch}){sanctuary.Pet(k,day);sanctuary.Feed(k,day,inventory.Bag);}farm.Farm.AdvanceDay();}
+                Check("TC-1139",sanctuary.Ready(SanctuaryKind.Moonhare,3)&&sanctuary.Collect(SanctuaryKind.Moonhare,3,inventory.Bag)==CareResult.Success&&save.TrySave("greenhaven",out _,"user://probe_sanctuary.json"));
+
 
 
             }
@@ -102,6 +110,8 @@ public partial class Week08ColdSaveProbe : Node
                 Check("TC-985",GetNode<NpcSession>("/root/NpcSession").Memory.Capture()==new MemoryProgress(MemoryClue.ForestInscription|MemoryClue.MineRecord,MemoryClue.MineRecord)&&save.PreviewSlot(1).Data.Memories==default);
                 Check("TC-1037",save.TryRead(out var forged,out _,"user://probe_cartography_forge.json")&&save.TryRestore(forged)&&GetNode<NpcSession>("/root/NpcSession").Cartography.Charted&&inventory.Bag.Count(GatheringModel.CopperPickaxeId)==1&&inventory.Gathering.Yield(GatherKind.Copper)==4);
                 Check("TC-1089",save.TryRead(out var newer,out _,"user://probe_construct_mill.json")&&save.TryRestore(newer)&&GetNode<CombatSession>("/root/CombatSession").Construct.Claimed&&inventory.Bag.Count("ancient_core")==1&&inventory.Bag.Count("wheat_flour")==1&&inventory.Bag.Count("hearth_bread")==1);
+                Check("TC-1140",save.TryRead(out var sanctuarySave,out _,"user://probe_sanctuary.json")&&save.TryRestore(sanctuarySave)&&GetNode<NpcSession>("/root/NpcSession").Sanctuary.Ready(SanctuaryKind.Fernfinch,3)&&!GetNode<NpcSession>("/root/NpcSession").Sanctuary.Ready(SanctuaryKind.Moonhare,3)&&inventory.Bag.Count("moon_fluff")==1);
+
 
 
             }
