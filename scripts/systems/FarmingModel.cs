@@ -86,6 +86,23 @@ public sealed class FarmingModel
         return true;
     }
 
+    // The wand waters the selected plot and its immediate orthogonal neighbours.
+    // No extra growth, no watering empty/mature plots, and no diagonal reach.
+    public int TryWaterWithWand(int index, InventoryModel bag)
+    {
+        if (!IsValid(index) || bag is null || bag.Count(CraftingModel.WandId) == 0 ||
+            _plots[index].Stage is CropStage.Empty or CropStage.Mature) return 0;
+        int count=0;
+        for(int i=0;i<PlotCount;i++)
+        {
+            if(Math.Abs(i%3-index%3)+Math.Abs(i/3-index/3)>1 ||
+                _plots[i].Stage is CropStage.Empty or CropStage.Mature || _plots[i].Watered)continue;
+            _plots[i]=_plots[i] with {Watered=true};count++;
+        }
+        if(count>0)Changed?.Invoke();
+        return count;
+    }
+
     public bool TryHarvest(int index, InventoryModel bag, ItemDefinition crop, ItemDefinition seed)
     {
         if (!IsValid(index) || bag is null || _plots[index].Stage != CropStage.Mature ||

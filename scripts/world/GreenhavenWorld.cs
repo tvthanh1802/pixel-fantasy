@@ -35,6 +35,8 @@ public partial class GreenhavenWorld : World
     private WorldAudio _audio;
     private DayNightCycle _cycle;
     private WeatherPresentation _weather;
+    private Node2D _garrick, _workbench;
+    private CraftingHud _crafting;
 
     public override void _Ready()
     {
@@ -90,6 +92,11 @@ public partial class GreenhavenWorld : World
         _audio=new WorldAudio{Name="WorldAudio"};AddChild(_audio);_audio.Configure(_player,_quest,false,((Node2D)_trough.GetParent()).GlobalPosition);
         _cycle=new DayNightCycle{Name="DayNightCycle"};AddChild(_cycle);_cycle.Configure(_player,_hud,false);
         _weather=new WeatherPresentation{Name="WeatherPresentation"};AddChild(_weather);_weather.Configure(this,_hud,false);
+        _garrick=Entities.GetNode<Node2D>("Garrick");
+        _workbench=Entities.GetNode<Node2D>("CraftingWorkbench");
+        _crafting=new CraftingHud{Name="CraftingHud"};AddChild(_crafting);_crafting.Configure(_session.Bag,_session.Chest);
+        _crafting.Closed+=()=>_player.InputLocked=false;
+        _crafting.Crafted+=()=>_audio.Emit(WorldCue.Pickup,_workbench.GlobalPosition);
         RefreshSchedule();
         var chime=new Sprite2D{Name="WindChime",Texture=GD.Load<Texture2D>("res://assets/sprites/environment/greenhaven/wind_chime.png"),Position=new Vector2(23,-40),ZIndex=1};_cottage.AddChild(chime);
     }
@@ -152,6 +159,8 @@ public partial class GreenhavenWorld : World
         _hud.SetPrompt(nearest is ResourcePickup pickup ? L.F("E  Pick up {0}",L.T(pickup.Item.DisplayName))
             : nearest == _forestGate ? "E  Enter Greenwood"
             : nearest == _elara ? "E  Talk to Elara"
+            : nearest == _garrick ? "E  Talk to Garrick"
+            : nearest == _workbench ? "E  Open workshop"
             : nearest == _chest ? "E  Open storage chest"
             : nearest == _cottage ? "E  Rest until tomorrow"
             : nearest is FarmPlot plot ? PlotPrompt(plot) : "");
@@ -160,6 +169,12 @@ public partial class GreenhavenWorld : World
     public override void _UnhandledInput(InputEvent input)
     {
         if (_player is null || _hud is null || !_game.IsPlaying || GetTree().Paused || _scenes.IsTransitioning) return;
+        if (_crafting.IsOpen)
+        {
+            if (input is InputEventKey close && close.Pressed && !close.Echo && close.Keycode==Key.Escape) _crafting.Close();
+            GetViewport().SetInputAsHandled();
+            return;
+        }
         if (_elaraHud.IsOpen)
         {
             if (input is InputEventKey esc && esc.Pressed && !esc.Echo && esc.Keycode == Key.Escape) _elaraHud.Back();
@@ -193,7 +208,7 @@ public partial class GreenhavenWorld : World
         foreach (Node child in Entities.GetChildren())
         {
             if (child is not Node2D candidate || candidate.IsQueuedForDeletion()) continue;
-            if (candidate != _chest && candidate != _cottage && candidate != _elara && candidate != _forestGate && candidate is not FarmPlot &&
+            if (candidate != _chest && candidate != _cottage && candidate != _elara && candidate != _forestGate && candidate != _garrick && candidate != _workbench && candidate is not FarmPlot &&
                 (candidate is not ResourcePickup pickup || !pickup.IsAvailable(_session))) continue;
             float distance = position.DistanceSquaredTo(candidate.GlobalPosition);
             if (distance > best || (selected is not null && distance == best)) continue;
@@ -207,6 +222,13 @@ public partial class GreenhavenWorld : World
     {
         if (_player is null || _player.InputLocked || _hud.IsOpen || _elaraHud.IsOpen || !_game.IsPlaying || GetTree().Paused || _scenes.IsTransitioning) return false;
         Node2D nearest = FindNearest(_player.GlobalPosition);
+        if (nearest == _garrick || nearest == _workbench)
+        {
+            _player.InputLocked=true;
+            _crafting.Open();
+            _audio.Emit(WorldCue.Talk,nearest.GlobalPosition);
+            return true;
+        }
         if (nearest == _forestGate)
             return _scenes.ChangeScene(GreenwoodWorld.Path) == Error.Ok;
         if (nearest == _elara)
@@ -248,8 +270,17 @@ public partial class GreenhavenWorld : World
             }
             else
             {
-                success = _farming.Farm.TryWater(plot.PlotIndex);
-                feedback = success ? "Moonroot watered" : "Already watered today";
+                if(_session.Bag.Count(CraftingModel.WandId)>0)
+                {
+                    int count=_farming.Farm.TryWaterWithWand(plot.PlotIndex,_session.Bag);
+                    success=count>0;
+                    feedback=success?L.F("Watering wand: {0} plots watered",count):"Already watered today";
+                }
+                else
+                {
+                    success = _farming.Farm.TryWater(plot.PlotIndex);
+                    feedback = success ? "Moonroot watered" : "Already watered today";
+                }
             }
             if(success && state.Stage==CropStage.Empty)_profile.Observe(GuideFlags.Plant);
             else if(success && state.Stage!=CropStage.Mature)_profile.Observe(GuideFlags.Water);
@@ -288,6 +319,6 @@ public partial class GreenhavenWorld : World
     {
         if (!_hud.IsOpen) return;
         _hud.Close();
-        _player.InputLocked = _elaraHud.IsOpen;
+        _player.InputLocked = _elaraHud.IsOpen || _crafting.IsOpen;
     }
 }

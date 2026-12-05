@@ -1,0 +1,34 @@
+using Godot;
+
+namespace PixelFantasy.Systems;
+
+public enum CraftResult { Success, MissingMaterials, BackpackFull, AlreadyOwned, Unavailable }
+
+// Optional crafting prototype. Stable item IDs live in the existing save inventory.
+public sealed class CraftingModel
+{
+    public const string WandId = "watering_wand";
+    public const int RecipeCount = 3;
+    private readonly ItemStack[][] _costs;
+    private readonly ItemStack[] _outputs;
+    private readonly InventoryModel _bag, _chest;
+    public CraftingModel(InventoryModel bag, InventoryModel chest)
+    {
+        _bag=bag;_chest=chest;
+        ItemDefinition Load(string id) => GD.Load<ItemDefinition>($"res://resources/items/{id}.tres");
+        var wood=Load("wood");var stone=Load("stone");var plank=Load("wooden_plank");
+        var fitting=Load("stone_fitting");var wand=Load(WandId);
+        _costs=new[]{new[]{new ItemStack(wood,2)},new[]{new ItemStack(stone,2)},new[]{new ItemStack(plank,1),new ItemStack(fitting,1)}};
+        _outputs=new[]{new ItemStack(plank,1),new ItemStack(fitting,1),new ItemStack(wand,1)};
+    }
+    public ItemStack Output(int index) => _outputs[index];
+    public ItemStack[] Costs(int index) => (ItemStack[])_costs[index].Clone();
+    public CraftResult Preview(int index) => Execute(index,false);
+    public CraftResult Craft(int index) => Execute(index,true);
+    private CraftResult Execute(int index,bool commit)
+    {
+        if(index<0||index>=RecipeCount)return CraftResult.Unavailable;
+        if(index==2&&(_bag.Count(WandId)>0||_chest.Count(WandId)>0))return CraftResult.AlreadyOwned;
+        return _bag.Exchange(_costs[index],_outputs[index],commit);
+    }
+}

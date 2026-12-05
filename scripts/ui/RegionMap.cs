@@ -24,7 +24,7 @@ public partial class RegionMap : Control
         _ground=world.GetNode<TileMapLayer>(forest?"Ground":"Environment/Ground");
         _water=world.GetNode<TileMapLayer>(forest?"Water":"Environment/Water");
         foreach(var entry in forest?new[]{("VillageExit","Village exit"),("AncientChannel","Ancient channel")}:
-            new[]{("Cottage","Cottage"),("StorageChest","Chest"),("FarmPlot0","Farm"),("Elara","Elara"),("ForestGate","Forest gate")})
+            new[]{("Cottage","Cottage"),("StorageChest","Chest"),("FarmPlot0","Farm"),("Elara","Elara"),("ForestGate","Forest gate"),("CraftingWorkbench","Workshop")})
             _markers.Add((entry.Item1,entry.Item2,world.Entities.GetNode<Node2D>(entry.Item1)));
         MouseFilter=MouseFilterEnum.Ignore;
         TextureFilter=TextureFilterEnum.Nearest;

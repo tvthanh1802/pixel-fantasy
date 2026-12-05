@@ -74,7 +74,7 @@ public partial class SaveSession : Node
         _farming = GetNode<FarmingSession>("/root/FarmingSession");
         _npc = GetNode<NpcSession>("/root/NpcSession").State;
         _combat = GetNode<CombatSession>("/root/CombatSession").State;
-        foreach (string id in new[] { "wood", "stone", "moonroot_seed", "moonroot" })
+        foreach (string id in new[] { "wood", "stone", "moonroot_seed", "moonroot", "wooden_plank", "stone_fitting", "watering_wand" })
             _items.Add(id, GD.Load<ItemDefinition>($"res://resources/items/{id}.tres"));
     }
 

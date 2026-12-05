@@ -241,3 +241,9 @@ Title menu, original title art, schema 1 save, validated reload, overwrite and l
 - Cloud/rain tint, scene-owned decorative puddles, bounded rain streaks, original Ambience-bus loop, reduced-motion compatibility.
 - No extra save fields; older rainy-day snapshots hydrate only growing plants on restore. Bilingual UI and guide.
 - [Plan](WEEK_15_PLAN.md) · [Review](reviews/WEEK_15_REVIEW.md).
+
+## Week 16 — Crafting
+- Garrick, his workbench, three recipes, six original sprites and bilingual workshop.
+- Atomic crafting and output capacity preview. No extra save fields or mandatory quest gates.
+- Watering wand improves manual watering for nearby plots while kept in bag; storage disables the benefit.
+- [Plan](WEEK_16_PLAN.md) · [Review](reviews/WEEK_16_REVIEW.md).

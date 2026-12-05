@@ -66,3 +66,6 @@ Day 092–098: active clock, 16-minute day hypothesis, four dayparts, region lig
 
 ## Week 15 — Weather
 Day 099–105: seasonal deterministic weather, forecast, crop hydration, lighting, original puddle/ambient audio, localization, compatibility and regression. [Plan](WEEK_15_PLAN.md). Next: crafting foundation (Garrick, simple tool/workbench prototypes) subject to slice playtest; no quest expansion required for current demo.
+
+## Week 16 — Crafting foundation
+Day 106–112: optional Garrick workshop, three recipes, inventory transaction, original sprites, watering wand, bilingual UI, saved item IDs and regression. [Plan](WEEK_16_PLAN.md). Next Week 17: sustainable gathering prototype and resource economy (material renewal, no blocking existing quest); manual slice acceptance still open.

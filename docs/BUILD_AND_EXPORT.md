@@ -105,3 +105,6 @@ Run all prior suites plus `res://tests/week14_day_night_test.tscn` (37 checks), 
 
 ## Week 15 · 0.15.0-dev
 Run all previous suites plus `res://tests/week15_weather_test.tscn` (36 checks), +1 cold test for deterministic weather across save slots. Target 590. Export `builds/windows/v0.15.0-dev/PixelFantasy.exe`. Manual: sleep from day 5 to 6; inspect rain, puddles, sky tint, HUD, forecast, automatic watering, planting during rain, cross-region continuity, reduced motion and Ambience mixer; save/restart same weather. Seasonal weighting and subjective sound/light quality require playtest.
+
+## Week 16 · 0.16.0-dev
+Run all prior suites plus `res://tests/week16_crafting_test.tscn` (37 checks) and two new cold save checks. Target 629. Export `builds/windows/v0.16.0-dev/PixelFantasy.exe`. Manual: follow Week 16 plan; inspect sprites, workshop spacing, modal input, affordability, wand watering, both languages and restart.

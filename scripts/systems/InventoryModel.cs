@@ -75,6 +75,25 @@ public sealed class InventoryModel
         return true;
     }
 
+    // Simulate removal and output insertion on a private copy. Publish exactly once on commit.
+    internal CraftResult Exchange(ItemStack[] costs, ItemStack output, bool commit)
+    {
+        if (costs is null || costs.Length == 0 || output.Item is null || output.Quantity <= 0)
+            return CraftResult.Unavailable;
+        var trial = new InventoryModel(Capacity);
+        Array.Copy(_slots, trial._slots, Capacity);
+        foreach (ItemStack cost in costs)
+            if (cost.Item is null || !trial.TryRemove(cost.Item.Id, cost.Quantity))
+                return CraftResult.MissingMaterials;
+        if (!trial.TryAdd(output.Item, output.Quantity)) return CraftResult.BackpackFull;
+        if (commit)
+        {
+            Array.Copy(trial._slots, _slots, Capacity);
+            Changed?.Invoke();
+        }
+        return CraftResult.Success;
+    }
+
     public bool TryRemove(string itemId, int quantity)
     {
         if (string.IsNullOrWhiteSpace(itemId) || quantity <= 0 || Count(itemId) < quantity) return false;

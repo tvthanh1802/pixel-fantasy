@@ -37,7 +37,12 @@ public partial class Week08ColdSaveProbe : Node
                 save.ActivePath="user://probe_slots.json";save.SelectSlot(1);farm.Farm.AdvanceTime(320);
                 Check("TC-507",save.TrySave("greenhaven",out _));
                 save.NewGame();profile.Restore("Linh","ember",GuideFlags.None,false);save.SelectSlot(2);
-                farm.Farm.Restore(6,new FarmPlotState[6]);farm.Farm.AdvanceTime(700);Check("TC-508",save.TrySave("greenwood",out _));
+                farm.Farm.Restore(6,new FarmPlotState[6]);farm.Farm.AdvanceTime(700);
+                inventory.Bag.TryAdd(GD.Load<ItemDefinition>("res://resources/items/wood.tres"),2);
+                inventory.Bag.TryAdd(GD.Load<ItemDefinition>("res://resources/items/stone.tres"),2);
+                var crafting=new CraftingModel(inventory.Bag,inventory.Chest);
+                Check("TC-623",crafting.Craft(0)==CraftResult.Success&&crafting.Craft(1)==CraftResult.Success&&crafting.Craft(2)==CraftResult.Success);
+                Check("TC-508",save.TrySave("greenwood",out _));
             }
             else if(args.Contains("--read"))
             {
@@ -52,6 +57,7 @@ public partial class Week08ColdSaveProbe : Node
                 Check("TC-510",save.PreviewSlot(2).Data.PlayerName=="Linh"&&save.PreviewSlot(3).State==AdventureSlotState.Empty);
                 Check("TC-548",save.PreviewSlot(1).Data.MinuteOfDay==720&&save.PreviewSlot(2).Data.MinuteOfDay==1147.5);
                 Check("TC-585",WeatherCalendar.ForDay(save.PreviewSlot(1).Data.Day)==WeatherKind.Sunny&&WeatherCalendar.ForDay(save.PreviewSlot(2).Data.Day)==WeatherKind.Rainy);
+                Check("TC-624",save.PreviewSlot(2).Data.Bag.Any(x=>x?.Id==CraftingModel.WandId)&&!save.PreviewSlot(1).Data.Bag.Any(x=>x?.Id==CraftingModel.WandId));
                 Check("TC-366",profile.PlayerName=="Alden Jr"&&profile.Outfit=="azure"&&profile.Completed==(GuideFlags.Chest|GuideFlags.Elara)&&profile.GuideHidden);
             }
             else { GD.PushError("Pass --write or --read."); fail++; }

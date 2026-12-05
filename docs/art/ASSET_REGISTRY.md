@@ -54,3 +54,6 @@ See [onboarding provenance](ONBOARDING_ASSET_PROVENANCE.md): Travelling Season i
 
 ## Week 15
 [Rain puddle and ambience provenance](WEEK_15_WEATHER_PROVENANCE.md) — original transparent 28×12 decal, original six-second procedural loop.
+
+## Week 16 — Workshop
+Six original generated and processed assets: Garrick front/portrait, crafting workbench, wooden plank, stone fitting, watering wand. [Provenance and paths](WEEK_16_CRAFTING_PROVENANCE.md).

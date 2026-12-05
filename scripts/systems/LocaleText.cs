@@ -14,6 +14,22 @@ public static class LocaleText
     public static int TranslationCount => Vietnamese.Count;
     private static readonly Dictionary<string,string> Vietnamese = new()
     {
+        ["Wooden plank"]="Ván gỗ",
+        ["Stone fitting"]="Linh kiện đá",
+        ["Watering wand"]="Trượng tưới cây",
+        ["GARRICK  /  Workshop"]="GARRICK  /  Xưởng chế tạo",
+        ["Old tools, new hands. Keep a watering wand in your bag to water nearby plots together."]="Công cụ cổ, bàn tay mới. Giữ trượng tưới cây trong túi để tưới các luống liền kề.",
+        ["E  Talk to Garrick"]="E  Nói chuyện với Garrick",
+        ["E  Open workshop"]="E  Mở xưởng chế tạo",
+        ["Craft"]="Chế tạo",
+        ["Need materials"]="Thiếu vật liệu",
+        ["Bag full"]="Túi đầy",
+        ["Already owned"]="Đã sở hữu",
+        ["Unavailable"]="Không khả dụng",
+        ["Crafted: {0}"]="Đã chế tạo: {0}",
+        ["{0}: {1}/{2}"]="{0}: {1}/{2}",
+        ["Watering wand: {0} plots watered"]="Trượng tưới: đã tưới {0} luống",
+        ["1 Cottage\n2 Chest\n3 Farm\n4 Elara\n5 Forest gate\n6 Workshop"]="1 Nhà\n2 Rương\n3 Vườn\n4 Elara\n5 Cổng rừng\n6 Xưởng chế tạo",
         ["Echoes of Aetheria"]="Tiếng vọng Aetheria",
         ["THE FIRST FLOW  /  VERTICAL SLICE"]="DÒNG CHẢY ĐẦU TIÊN  /  BẢN THỬ",
         ["Continue adventure"]="Tiếp tục hành trình",

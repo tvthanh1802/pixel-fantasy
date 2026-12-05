@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.16.0-dev (2026-12-06) · Week 16 Crafting
+- Garrick and workbench with six original sprites and bilingual crafting panel.
+- Three recipes; atomic exchange, capacity and missing-material feedback, unique tool across bag/chest.
+- Watering wand waters orthogonal neighbouring growing plots when carried; no extra growth.
+- New save inventory IDs, schema unchanged; 39 added checks (37 main, two independent-process).
+
 ## 0.15.0-dev (2026-12-06) · Week 15 Weather
 
 - Deterministic sunny/cloudy/rainy calendar by season, bilingual today/tomorrow UI.
