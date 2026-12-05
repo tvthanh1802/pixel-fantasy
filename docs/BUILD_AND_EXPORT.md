@@ -144,3 +144,6 @@ Run all prior suites plus `res://tests/week29_sanctuary_test.tscn` (25), `res://
 
 ## Week 31–32 · 0.32.0-dev
 Run prior suites and week31_tea_garden_test (21), week32_tea_friendship_test (16), two new cold probes. Target 1184 PASS. Export Windows x64 v0.32.0-dev. Manual: walking to pavilion, UI fit, tea crop and tea sharing.
+
+## Weeks 33–34
+Run all previous suites plus week33_expedition_test (20), week34_farm_helper_test (18), and two cold-process checks in the existing probe. Target 1224 PASS. Export Windows x64 v0.34.0-dev. Manual: check board and station reachability, localized panel fit, day/night helper and assignment across regions.

@@ -85,6 +85,14 @@ public partial class Week08ColdSaveProbe : Node
                 var teaNpc=GetNode<NpcSession>("/root/NpcSession");
                 foreach(var pair in new[]{("wooden_plank",3),("stone_fitting",1),("jade_tea",2)})inventory.Bag.TryAdd(GD.Load<ItemDefinition>($"res://resources/items/{pair.Item1}.tres"),pair.Item2);
                 Check("TC-1178",teaNpc.TeaGarden.Build(inventory.Bag)==CareResult.Success&&teaNpc.TeaGarden.Share(FriendNpc.Elara,1,inventory.Bag,teaNpc.Friendship,out _)==FriendshipResult.Success&&teaNpc.TeaGarden.Share(FriendNpc.Garrick,1,inventory.Bag,teaNpc.Friendship,out _)==FriendshipResult.Success&&teaNpc.TeaGarden.Claim(inventory.Bag,teaNpc.Friendship)==CareResult.Success&&save.TrySave("greenhaven",out _,"user://probe_tea.json"));
+                save.NewGame();
+                foreach(var clue in new[]{MemoryClue.ForestInscription,MemoryClue.MineRecord}){teaNpc.Memory.Discover(clue);teaNpc.Memory.Interpret(clue);}
+                teaNpc.Cartography.Calibrate(teaNpc.Memory);teaNpc.Cartography.Survey(SurveySite.Greenwood);teaNpc.Cartography.Survey(SurveySite.AncientMine);teaNpc.Cartography.Chart();
+                foreach(var pair in new[]{("hearth_bread",1),("wooden_plank",3),("goldenwheat",1),("jade_tea",1),("copper_ingot",1)})inventory.Bag.TryAdd(GD.Load<ItemDefinition>($"res://resources/items/{pair.Item1}.tres"),pair.Item2);
+                teaNpc.Expeditions.Launch(ExpeditionRoute.Greenwood,1,inventory.Bag,teaNpc.Cartography);farm.Farm.AdvanceDay();farm.Farm.AdvanceDay();
+                teaNpc.Expeditions.Collect(3,inventory.Bag);teaNpc.FarmHelper.Build(inventory.Bag,teaNpc.Expeditions);
+                Check("TC-1218",teaNpc.FarmHelper.Schedule(3,inventory.Bag)==CareResult.Success&&teaNpc.Expeditions.Launch(ExpeditionRoute.AncientMine,3,inventory.Bag,teaNpc.Cartography)==CareResult.Success&&save.TrySave("greenhaven",out _,"user://probe_dispatch.json"));
+
 
 
 
@@ -117,6 +125,9 @@ public partial class Week08ColdSaveProbe : Node
                 Check("TC-1089",save.TryRead(out var newer,out _,"user://probe_construct_mill.json")&&save.TryRestore(newer)&&GetNode<CombatSession>("/root/CombatSession").Construct.Claimed&&inventory.Bag.Count("ancient_core")==1&&inventory.Bag.Count("wheat_flour")==1&&inventory.Bag.Count("hearth_bread")==1);
                 Check("TC-1140",save.TryRead(out var sanctuarySave,out _,"user://probe_sanctuary.json")&&save.TryRestore(sanctuarySave)&&GetNode<NpcSession>("/root/NpcSession").Sanctuary.Ready(SanctuaryKind.Fernfinch,3)&&!GetNode<NpcSession>("/root/NpcSession").Sanctuary.Ready(SanctuaryKind.Moonhare,3)&&inventory.Bag.Count("moon_fluff")==1);
                 Check("TC-1179",save.TryRead(out var teaSave,out _,"user://probe_tea.json")&&save.TryRestore(teaSave)&&GetNode<NpcSession>("/root/NpcSession").TeaGarden.CharmClaimed&&inventory.Bag.Count("garden_charm")==1&&GetNode<NpcSession>("/root/NpcSession").Friendship.Get(FriendNpc.Elara).LastTeaDay==1);
+                var dispatch=GetNode<NpcSession>("/root/NpcSession");
+                Check("TC-1219",save.TryRead(out var dispatchSave,out _,"user://probe_dispatch.json")&&save.TryRestore(dispatchSave)&&dispatch.Expeditions.Capture()==new ExpeditionProgress(ExpeditionRoute.AncientMine,3,1)&&dispatch.FarmHelper.Capture()==new HelperProgress(true,4,0,0));
+
 
 
 

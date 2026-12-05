@@ -311,3 +311,6 @@ v0.30.0-dev candidate: Living Sanctuary and Gentle Care, optional observation/bu
 
 ## Day 224 · Weeks 31–32
 Jadeleaf crop, tea pavilion, brewing and shared tea friendship charm; candidate v0.32.0-dev. See plans and reviews. Manual Windows acceptance pending.
+
+## Day 238 · Weeks 33–34
+v0.34.0-dev: chart-gated expeditions, Sproutling helper, automatic next-dawn work after manual scheduling, six original sprites, two new region landmarks. Manual Windows acceptance pending.

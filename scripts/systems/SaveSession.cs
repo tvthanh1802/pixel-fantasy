@@ -72,6 +72,7 @@ public partial class SaveSession : Node
     private ConstructModel _construct;
     private SanctuaryModel _sanctuary;
     private TeaGardenModel _teaGarden;
+    private ExpeditionModel _expeditions;private FarmHelperModel _helper;
     private ProfileSession _profile;
 
     public override void _Ready()
@@ -80,6 +81,7 @@ public partial class SaveSession : Node
         _inventory = GetNode<SessionInventory>("/root/SessionInventory");
         _farming = GetNode<FarmingSession>("/root/FarmingSession");
         _npc = GetNode<NpcSession>("/root/NpcSession").State;
+        _expeditions=GetNode<NpcSession>("/root/NpcSession").Expeditions;_helper=GetNode<NpcSession>("/root/NpcSession").FarmHelper;
         _teaGarden=GetNode<NpcSession>("/root/NpcSession").TeaGarden;
         _sanctuary=GetNode<NpcSession>("/root/NpcSession").Sanctuary;
         _cartography=GetNode<NpcSession>("/root/NpcSession").Cartography;
@@ -88,7 +90,7 @@ public partial class SaveSession : Node
         _friendship=GetNode<NpcSession>("/root/NpcSession").Friendship;
         _combat = GetNode<CombatSession>("/root/CombatSession").State;
         _construct=GetNode<CombatSession>("/root/CombatSession").Construct;
-        foreach (string id in new[] { "wood", "stone", "moonroot_seed", "moonroot", "sunberry", "sunberry_seed", "frostbloom", "frostbloom_seed", "moonroot_stew", "sunberry_jam", "frostbloom_tea", "wooden_plank", "stone_fitting", "watering_wand", GatheringModel.AxeId, GatheringModel.PickaxeId, "copper_ore", "aether_crystal", "aether_lantern","copper_ingot",GatheringModel.CopperPickaxeId,"ancient_core","goldenwheat","goldenwheat_seed","wheat_flour","hearth_bread","moon_fluff","fern_feather","aether_thread","jadeleaf_seed","jadeleaf","jade_tea","garden_charm" })
+        foreach (string id in new[] { "wood", "stone", "moonroot_seed", "moonroot", "sunberry", "sunberry_seed", "frostbloom", "frostbloom_seed", "moonroot_stew", "sunberry_jam", "frostbloom_tea", "wooden_plank", "stone_fitting", "watering_wand", GatheringModel.AxeId, GatheringModel.PickaxeId, "copper_ore", "aether_crystal", "aether_lantern","copper_ingot",GatheringModel.CopperPickaxeId,"ancient_core","goldenwheat","goldenwheat_seed","wheat_flour","hearth_bread","moon_fluff","fern_feather","aether_thread","jadeleaf_seed","jadeleaf","jade_tea","garden_charm","waystone_shard" })
             _items.Add(id, GD.Load<ItemDefinition>($"res://resources/items/{id}.tres"));
     }
 
@@ -106,7 +108,7 @@ public partial class SaveSession : Node
         Gathered=_inventory.Gathering.Capture(),
         Collected=_inventory.CaptureCollected().OrderBy(id=>id,StringComparer.Ordinal).ToArray(),
         StarterSuppliesClaimed=_farming.StarterSuppliesClaimed,
-        TeaGarden=_teaGarden.Capture(),Sanctuary=_sanctuary.Capture(),Construct=_construct.Capture(),Cartography=_cartography.Capture(),Memories=_memory.Capture(),
+        Expeditions=_expeditions.Capture(),FarmHelper=_helper.Capture(),TeaGarden=_teaGarden.Capture(),Sanctuary=_sanctuary.Capture(),Construct=_construct.Capture(),Cartography=_cartography.Capture(),Memories=_memory.Capture(),
         Requests=_requests.Capture(),
         ElaraFriendship=_friendship.Get(FriendNpc.Elara),GarrickFriendship=_friendship.Get(FriendNpc.Garrick),
         Coins=_npc.Coins, Quest=_npc.Quest, RestoredDay=_npc.RestoredDay, Runes=_npc.Puzzle.Capture(),
@@ -147,6 +149,7 @@ public partial class SaveSession : Node
             !GatheringModel.Validate(data.Gathered,data.Day) || data.Collected is null || data.Collected.Length>_pickupIds.Count)return false;
         if(!FriendshipModel.Valid(data.ElaraFriendship,data.Day)||!FriendshipModel.Valid(data.GarrickFriendship,data.Day)||
             (data.Schema<3&&(data.ElaraFriendship!=default||data.GarrickFriendship!=default)))return false;
+        if(!ExpeditionModel.Valid(data.Expeditions,data.Day,data.Cartography)||!FarmHelperModel.Valid(data.FarmHelper,data.Day,data.Expeditions)||(data.Schema<3&&(data.Expeditions!=default||data.FarmHelper!=default)))return false;
         if(!TeaGardenModel.Valid(data.TeaGarden,data.ElaraFriendship,data.GarrickFriendship)||(data.Schema<3&&data.TeaGarden!=default))return false;
         if(!SanctuaryModel.Valid(data.Sanctuary,data.Day)||(data.Schema<3&&data.Sanctuary!=default))return false;
         if(!ConstructModel.Valid(data.Construct)||(data.Schema<3&&data.Construct!=default))return false;
@@ -178,7 +181,7 @@ public partial class SaveSession : Node
         _inventory.Chest.RestoreSlots(chest);
         _farming.RestoreStarterSupplies(data.StarterSuppliesClaimed);
         _farming.Farm.Restore(data.Day,data.Plots,data.Schema>=3?data.MinuteOfDay.Value:FarmingModel.MorningMinute,data.Tier);
-        _teaGarden.Restore(data.TeaGarden);_sanctuary.Restore(data.Sanctuary);_construct.Restore(data.Construct);_memory.Restore(data.Memories);_cartography.Restore(data.Cartography);
+        _expeditions.Restore(data.Expeditions);_helper.Restore(data.FarmHelper);_teaGarden.Restore(data.TeaGarden);_sanctuary.Restore(data.Sanctuary);_construct.Restore(data.Construct);_memory.Restore(data.Memories);_cartography.Restore(data.Cartography);
         _requests.Restore(data.Requests);
         _friendship.Restore(data.ElaraFriendship,data.GarrickFriendship);
         _npc.Restore(data.Coins,data.Quest,data.RestoredDay,data.Runes);

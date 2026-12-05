@@ -61,6 +61,11 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/environment/greenhaven/tea_table.png" id="w32_table"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/inventory/garden_charm.png" id="w32_charm"]
 
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/greenhaven/expedition_board.png" id="w33_board"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/greenhaven/expedition_satchel.png" id="w33_bag"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/greenhaven/helper_station.png" id="w34_station"]
+[ext_resource type="Texture2D" path="res://assets/sprites/creatures/sproutling_awake.png" id="w34_spirit"]
+
 [sub_resource type="RectangleShape2D" id="RectTeaGarden"]
 size = Vector2(36,14)
 
@@ -898,6 +903,34 @@ visible = false
 position = Vector2(0,-6)
 shape = SubResource("RectTeaGarden")
 disabled = true
+
+[node name="ExpeditionBoard" type="Node2D" parent="Entities"]
+position = Vector2(387,195)
+
+[node name="Sprite2D" type="Sprite2D" parent="Entities/ExpeditionBoard"]
+position = Vector2(0,-17)
+texture = ExtResource("w33_board")
+
+[node name="Satchel" type="Sprite2D" parent="Entities/ExpeditionBoard"]
+position = Vector2(20,0)
+texture = ExtResource("w33_bag")
+
+[node name="HelperSite" type="Node2D" parent="Entities"]
+position = Vector2(185,305)
+
+[node name="Sign" type="Sprite2D" parent="Entities/HelperSite"]
+position = Vector2(0,-12)
+texture = ExtResource("w18_board")
+
+[node name="Station" type="Sprite2D" parent="Entities/HelperSite"]
+position = Vector2(0,-16)
+texture = ExtResource("w34_station")
+visible = false
+
+[node name="Spirit" type="Sprite2D" parent="Entities/HelperSite"]
+position = Vector2(18,3)
+texture = ExtResource("w34_spirit")
+visible = false
 
 [node name="SpawnPoints" type="Node2D" parent="."]
 

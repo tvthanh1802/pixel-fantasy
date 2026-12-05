@@ -116,3 +116,7 @@ Day 204–210: daily pet/feed, durable next-day gifts, Aether thread crafting, t
 Day 211–217: seasonal tea crop, pavilion construction, brewing/trade and original art. [Plan](WEEK_31_PLAN.md).
 ## Week 32 — Tea & Friendship
 Day 218–224: daily shared tea, friendship milestone charm, save and combined export. [Plan](WEEK_32_PLAN.md). Next: optional expeditions and farm helper prototype.
+
+## Week 33–34 — Expeditions & Sproutling
+Day 225–231: chart-gated dispatch board, two routes and guaranteed rewards. [Plan](WEEK_33_PLAN.md).
+Day 232–238: optional helper station and scheduled watering, save compatibility, original art and Windows candidate. [Plan](WEEK_34_PLAN.md).

@@ -1,0 +1,2 @@
+# Week 33 — Expeditions (Days 225–231)
+Optional dispatch board unlocked by Lyra's completed route chart. Greenwood: 1 bread + 1 plank, 2 game days, 1 waystone shard + 3 wood. Ancient Mine: 1 tea + 1 copper ingot, 3 days, 1 shard + 3 copper ore. One active route; atomic collection, no random or offline rewards. Days 225–227 model and save; 228–229 original art and UI; 230–231 tests and route integration.

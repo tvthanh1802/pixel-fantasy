@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.34.0-dev (2026-12-06) · Weeks 33–34
+- Two chart-gated expedition routes, transactional material rewards and saved progress.
+- Sproutling helper station, single next-dawn watering assignment, six original sprites and 40 additional checks.
+
 ## 0.32.0-dev (2026-12-06) · Weeks 31–32
 - Jadeleaf crop, tea garden pavilion and brew/trade loop.
 - Daily tea friendship, garden charm, nine original sprites and 39 additional checks.

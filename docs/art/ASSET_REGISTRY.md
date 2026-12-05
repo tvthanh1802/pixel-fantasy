@@ -93,3 +93,6 @@ Nine original generated sanctuary sprites; see [provenance](WEEK_29_30_PROVENANC
 
 ## Week 31–32
 Nine original tea garden sprites; see [provenance](WEEK_31_32_PROVENANCE.md).
+
+## Weeks 33–34
+Six original dispatch/helper sprites, see [provenance](WEEK_33_34_PROVENANCE.md). All six integrated in Greenhaven and item inventory UI.

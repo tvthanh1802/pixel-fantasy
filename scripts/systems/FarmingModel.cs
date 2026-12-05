@@ -35,6 +35,7 @@ public sealed class FarmingModel
     public WeatherKind Weather => WeatherCalendar.ForDay(Day);
     public WeatherKind? TomorrowWeather => WeatherCalendar.Tomorrow(Day);
     public event Action ClockChanged;
+    public event Action DayAdvanced;
 
     public static string FormatTime(double minute) => $"{(int)minute / 60:00}:{(int)minute % 60:00}";
     public static bool ValidMinute(double minute) => double.IsFinite(minute) && minute >= MorningMinute && minute < MidnightMinute;
@@ -135,6 +136,16 @@ public sealed class FarmingModel
         return true;
     }
 
+    internal int WaterDryPlots(int max)
+    {
+        int count=0;
+        for(int i=0;i<ActivePlotCount&&count<max;i++)
+        {
+            if(_plots[i].Stage is not (CropStage.Sprout or CropStage.Young)||_plots[i].Watered)continue;
+            _plots[i]=_plots[i] with{Watered=true};count++;
+        }
+        return count;
+    }
     private void HydrateRain()
     {
         if (Weather != WeatherKind.Rainy) return;
@@ -169,6 +180,7 @@ public sealed class FarmingModel
             _plots[i] = plot with { Watered = false };
         }
         HydrateRain();
+        DayAdvanced?.Invoke();
         Changed?.Invoke();
         ClockChanged?.Invoke();
     }

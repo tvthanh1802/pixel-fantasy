@@ -248,3 +248,6 @@ NpcSession owns SanctuaryModel; optional SanctuaryProgress schema 3 tracks built
 
 ## Week 31–32
 TeaGardenModel owns optional build/charm state, atomic material costs, brew exchange and claim. FriendshipState adds optional LastTeaDay; daily shares credit capped points independently. Save validation links charm and friendship day stamps and exact inventory count. CropKind.Jadeleaf appended; existing growth/harvest unchanged.
+
+## Week 33–34 — Expeditions and helper
+NpcSession owns ExpeditionModel and FarmHelperModel. Schema 3 adds optional progress records with chart and completion prerequisites, validated day stamps and bounded quantities. Launch consumes both provisions atomically; reward collection rolls back active state if the inventory cannot accept both outputs. Game-day duration only. FarmingModel.DayAdvanced fires after daily growth and rain hydration, before normal change notifications; NpcSession invokes helper dawn once, watering up to three dry growing plots without intermediate notifications. Save restore does not trigger work. Helper construction and assignment consume fixed costs; assignment clears at dawn even if rain already hydrated the farm. Scene-local modal and two map markers are driven by the actual Greenhaven nodes, with local language and state subscriptions.
