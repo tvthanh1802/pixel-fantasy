@@ -14,6 +14,23 @@ public sealed class FarmingModel
 {
     public const int PlotCount = 6; // Starter count, stable for old saves and supplies.
     public const int MaxPlotCount = 12;
+    public const int IslandPlotCount = 6;
+    public bool IrrigationBuilt {get;private set;}
+    public bool IslandUnlocked {get;private set;}
+    public int TotalPlotCount => IslandUnlocked ? MaxPlotCount+IslandPlotCount : ActivePlotCount;
+    public CareResult BuildIrrigation(InventoryModel bag)
+    {
+        if(IrrigationBuilt||Tier!=LandTier.Cottage||bag==null)return CareResult.Unavailable;
+        if(!bag.TryConsumePair("copper_ingot",2,"stone_fitting",2))return CareResult.MissingMaterials;
+        IrrigationBuilt=true;bag.PublishChanged();Changed?.Invoke();return CareResult.Success;
+    }
+    public CareResult UnlockIsland(InventoryModel bag,FarmHelperModel helper)
+    {
+        if(IslandUnlocked||!IrrigationBuilt||helper?.Built!=true||bag==null)return CareResult.Unavailable;
+        if(!bag.TryConsumePair("wooden_plank",3,"waystone_shard",1))return CareResult.MissingMaterials;
+        IslandUnlocked=true;bag.PublishChanged();Changed?.Invoke();return CareResult.Success;
+    }
+    internal FarmPlotState[] CaptureIslandPlots()=>IslandUnlocked?_plots[MaxPlotCount..]:Array.Empty<FarmPlotState>();
     public LandTier Tier { get; private set; } = LandTier.Homestead;
     public int ActivePlotCount => CapacityFor(Tier);
     public static int CapacityFor(LandTier tier) => tier switch { LandTier.Homestead=>PlotCount, LandTier.Cottage=>MaxPlotCount, _=>0 };
@@ -56,7 +73,7 @@ public sealed class FarmingModel
         _minute = next;
         if ((int)_minute != previous) ClockChanged?.Invoke();
     }
-    private readonly FarmPlotState[] _plots = new FarmPlotState[MaxPlotCount];
+    private readonly FarmPlotState[] _plots = new FarmPlotState[MaxPlotCount+IslandPlotCount];
 
     public event Action Changed;
     public int Day { get; private set; } = 1;
@@ -67,20 +84,21 @@ public sealed class FarmingModel
 
     internal FarmPlotState[] CapturePlots() => _plots[..ActivePlotCount];
 
-    internal void Restore(int day, FarmPlotState[] plots, double minute = MorningMinute, LandTier tier = LandTier.Homestead)
+    internal void Restore(int day, FarmPlotState[] plots, double minute = MorningMinute, LandTier tier = LandTier.Homestead, bool irrigation=false, bool island=false, FarmPlotState[] islandPlots=null)
     {
         Day = day;
         _minute = minute;
-        Tier=tier;
+        Tier=tier;IrrigationBuilt=irrigation;IslandUnlocked=island;
         Array.Clear(_plots);
         Array.Copy(plots, _plots, ActivePlotCount);
+        if(IslandUnlocked&&islandPlots!=null)Array.Copy(islandPlots,0,_plots,MaxPlotCount,IslandPlotCount);
         HydrateRain();
         Changed?.Invoke();
         ClockChanged?.Invoke();
     }
 
     public FarmPlotState GetPlot(int index) => IsValid(index) ? _plots[index] : default;
-    public bool IsValid(int index) => index >= 0 && index < ActivePlotCount;
+    public bool IsValid(int index) => index >= 0 && index < TotalPlotCount;
 
     public bool TryPlant(int index, InventoryModel bag, ItemDefinition seed)
     {
@@ -110,7 +128,7 @@ public sealed class FarmingModel
         if (!IsValid(index) || bag is null || bag.Count(CraftingModel.WandId) == 0 ||
             _plots[index].Stage is CropStage.Empty or CropStage.Mature) return 0;
         int count=0;
-        for(int i=0;i<ActivePlotCount;i++)
+        for(int i=index>=MaxPlotCount?MaxPlotCount:0;i<(index>=MaxPlotCount?TotalPlotCount:ActivePlotCount);i++)
         {
             if(Math.Abs(i%3-index%3)+Math.Abs(i/3-index/3)>1 ||
                 _plots[i].Stage is CropStage.Empty or CropStage.Mature || _plots[i].Watered)continue;
@@ -136,10 +154,10 @@ public sealed class FarmingModel
         return true;
     }
 
-    internal int WaterDryPlots(int max)
+    internal int WaterDryPlots(int max,int start=0,int end=MaxPlotCount)
     {
         int count=0;
-        for(int i=0;i<ActivePlotCount&&count<max;i++)
+        for(int i=start;i<Math.Min(end,TotalPlotCount)&&count<max;i++)
         {
             if(_plots[i].Stage is not (CropStage.Sprout or CropStage.Young)||_plots[i].Watered)continue;
             _plots[i]=_plots[i] with{Watered=true};count++;
@@ -149,7 +167,7 @@ public sealed class FarmingModel
     private void HydrateRain()
     {
         if (Weather != WeatherKind.Rainy) return;
-        for (int i = 0; i < ActivePlotCount; i++)
+        for (int i = 0; i < TotalPlotCount; i++)
             if (_plots[i].Stage is CropStage.Sprout or CropStage.Young)
                 _plots[i] = _plots[i] with { Watered = true };
     }
@@ -162,7 +180,7 @@ public sealed class FarmingModel
         int growthSeason = SeasonIndex;
         Day++;
         _minute = minute;
-        for (int i = 0; i < ActivePlotCount; i++)
+        for (int i = 0; i < TotalPlotCount; i++)
         {
             FarmPlotState plot = _plots[i];
             if (plot.Watered && plot.Stage is CropStage.Sprout or CropStage.Young &&
@@ -180,6 +198,7 @@ public sealed class FarmingModel
             _plots[i] = plot with { Watered = false };
         }
         HydrateRain();
+        if(IrrigationBuilt)WaterDryPlots(3,0,3);
         DayAdvanced?.Invoke();
         Changed?.Invoke();
         ClockChanged?.Invoke();

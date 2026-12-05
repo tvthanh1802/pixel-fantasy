@@ -66,6 +66,10 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/environment/greenhaven/helper_station.png" id="w34_station"]
 [ext_resource type="Texture2D" path="res://assets/sprites/creatures/sproutling_awake.png" id="w34_spirit"]
 
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/island/irrigation_pump.png" id="w35_pump"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/island/water_channel.png" id="w35_channel"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/island/boat_dock.png" id="w36_boat"]
+
 [sub_resource type="RectangleShape2D" id="RectTeaGarden"]
 size = Vector2(36,14)
 
@@ -931,6 +935,30 @@ visible = false
 position = Vector2(18,3)
 texture = ExtResource("w34_spirit")
 visible = false
+
+[node name="IrrigationSite" type="Node2D" parent="Entities"]
+position = Vector2(280,238)
+
+[node name="Sign" type="Sprite2D" parent="Entities/IrrigationSite"]
+position = Vector2(0,-12)
+texture = ExtResource("w18_board")
+
+[node name="Pump" type="Sprite2D" parent="Entities/IrrigationSite"]
+position = Vector2(0,-18)
+texture = ExtResource("w35_pump")
+visible = false
+
+[node name="Channel" type="Sprite2D" parent="Entities/IrrigationSite"]
+position = Vector2(-48,-7)
+texture = ExtResource("w35_channel")
+visible = false
+
+[node name="IslandDock" type="Node2D" parent="Entities"]
+position = Vector2(552,151)
+
+[node name="Boat" type="Sprite2D" parent="Entities/IslandDock"]
+position = Vector2(0,-17)
+texture = ExtResource("w36_boat")
 
 [node name="SpawnPoints" type="Node2D" parent="."]
 

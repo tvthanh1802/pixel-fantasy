@@ -314,3 +314,6 @@ Jadeleaf crop, tea pavilion, brewing and shared tea friendship charm; candidate 
 
 ## Day 238 · Weeks 33–34
 v0.34.0-dev: chart-gated expeditions, Sproutling helper, automatic next-dawn work after manual scheduling, six original sprites, two new region landmarks. Manual Windows acceptance pending.
+
+## Day 252 · Weeks 35–36
+v0.36.0-dev: pump, dock, Willow Isle, six new persistent plots, shared chest and island helper task. Optional expansion beyond First Flow; manual Windows acceptance pending.

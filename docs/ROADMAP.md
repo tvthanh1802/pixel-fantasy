@@ -120,3 +120,7 @@ Day 218–224: daily shared tea, friendship milestone charm, save and combined e
 ## Week 33–34 — Expeditions & Sproutling
 Day 225–231: chart-gated dispatch board, two routes and guaranteed rewards. [Plan](WEEK_33_PLAN.md).
 Day 232–238: optional helper station and scheduled watering, save compatibility, original art and Windows candidate. [Plan](WEEK_34_PLAN.md).
+
+## Week 35–36 — Irrigation & Willow Isle
+Day 239–245: permanent three-plot village irrigation. [Plan](WEEK_35_PLAN.md).
+Day 246–252: independent island plots and dedicated helper assignment. [Plan](WEEK_36_PLAN.md).

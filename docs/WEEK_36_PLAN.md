@@ -1,0 +1,2 @@
+# Week 36 — Willow Isle (Days 246–252)
+Prototype optional island unlocked with 3 planks + 1 shard, irrigation and helper station. Six separate plots, shoreline water collision, dock transitions, shared chest, rest hut, journal, explicit island helper order for up to five plots. Existing plots remain unchanged. Balance provisional. Days 246–249 world/gameplay, 250–251 save/UI/tests, 252 Windows candidate.

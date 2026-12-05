@@ -50,6 +50,6 @@ public partial class World : Node2D
         camera.MakeCurrent();
         camera.ResetSmoothing();
         camera.ForceUpdateScroll();
-        if(this is GreenhavenWorld or GreenwoodWorld)AddChild(new AmbientMotes{Name="AmbientMotes",Bounds=CameraBounds,ZIndex=2});
+        if(this is GreenhavenWorld or GreenwoodWorld or FarmIslandWorld)AddChild(new AmbientMotes{Name="AmbientMotes",Bounds=CameraBounds,ZIndex=2});
     }
 }

@@ -147,3 +147,6 @@ Run prior suites and week31_tea_garden_test (21), week32_tea_friendship_test (16
 
 ## Weeks 33–34
 Run all previous suites plus week33_expedition_test (20), week34_farm_helper_test (18), and two cold-process checks in the existing probe. Target 1224 PASS. Export Windows x64 v0.34.0-dev. Manual: check board and station reachability, localized panel fit, day/night helper and assignment across regions.
+
+## Week 35–36
+Run 40 main suites plus cold writer/reader; target 1262 PASS. Windows x64 export v0.36.0-dev. Manual: pump channel position, dock entry/exit, island plot/chest/rest interactions, map and language fit.

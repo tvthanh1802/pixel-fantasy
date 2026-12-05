@@ -50,7 +50,7 @@ public partial class GreenhavenWorld : World
     private SanctuaryModel _sanctuary;
     private SanctuaryHud _sanctuaryHud;
     private Texture2D _helperAwake,_helperSleep;private ExpeditionHud _dispatchHud;private Node2D _dispatchBoard,_helperSite;private FarmHelperModel _helper;private TeaGardenModel _teaGarden;private TeaGardenHud _teaHud;private Node2D _teaSite;
-    private Node2D _sanctuarySite;
+    private Node2D _sanctuarySite,_irrigationSite,_islandDock;private FarmExpansionHud _expansionHud;
     private Sprite2D _shelter,_troughArt,_hare,_finch;
     private Texture2D[] _creatureArt;
     private Sprite2D _coreDisplay;
@@ -93,6 +93,7 @@ public partial class GreenhavenWorld : World
         _hud = new InventoryHud { Name = "InventoryHud" };
         AddChild(_hud);
         _hud.Configure(_session);
+        _irrigationSite=Entities.GetNode<Node2D>("IrrigationSite");_islandDock=Entities.GetNode<Node2D>("IslandDock");
         _farming.Farm.Changed += RefreshFarm;
         RefreshFarm();
         _elara = Entities.GetNode<Elara>("Elara");
@@ -152,6 +153,7 @@ public partial class GreenhavenWorld : World
         _dispatchBoard=Entities.GetNode<Node2D>("ExpeditionBoard");_helperSite=Entities.GetNode<Node2D>("HelperSite");_helper=GetNode<NpcSession>("/root/NpcSession").FarmHelper;
         _dispatchHud=new ExpeditionHud{Name="ExpeditionHud"};AddChild(_dispatchHud);_dispatchHud.Configure(GetNode<NpcSession>("/root/NpcSession"),_session.Bag,_farming.Farm);_dispatchHud.Closed+=()=>_player.InputLocked=false;
         _helperAwake=GD.Load<Texture2D>("res://assets/sprites/creatures/sproutling_awake.png");_helperSleep=GD.Load<Texture2D>("res://assets/sprites/creatures/sproutling_sleep.png");
+        _expansionHud=new FarmExpansionHud{Name="FarmExpansionHud"};AddChild(_expansionHud);_expansionHud.Configure(_farming.Farm,_session.Bag,_helper);_expansionHud.Closed+=()=>_player.InputLocked=false;
         _helper.Changed+=RefreshHelper;_farming.Farm.ClockChanged+=RefreshHelper;RefreshHelper();
         _coreDisplay=Entities.GetNode<Sprite2D>("SentinelCoreDisplay");_construct.Changed+=RefreshCore;RefreshCore();
         _mineGate=Entities.GetNode<Node2D>("MineGate");
@@ -236,6 +238,9 @@ public partial class GreenhavenWorld : World
                 plot.Visible=_farming.Farm.IsValid(plot.PlotIndex);
                 plot.Render(_farming.Farm.GetPlot(plot.PlotIndex));
             }
+        _irrigationSite.GetNode<Sprite2D>("Pump").Visible=_irrigationSite.GetNode<Sprite2D>("Channel").Visible=_farming.Farm.IrrigationBuilt;
+        _irrigationSite.GetNode<Sprite2D>("Sign").Visible=!_farming.Farm.IrrigationBuilt;
+        _islandDock.GetNode<Sprite2D>("Boat").Modulate=_farming.Farm.IslandUnlocked?Colors.White:new Color(.55f,.55f,.55f);
         _houseSprite.Texture=_farming.Farm.Tier==LandTier.Cottage?_houseUpgraded:_houseStarter;
         _hud.SetCalendar(_farming.Farm);
     }
@@ -283,6 +288,8 @@ public partial class GreenhavenWorld : World
         if (nearest == _elara) _elara.Face(_player.GlobalPosition - _elara.GlobalPosition);
         _hud.SetPrompt(nearest is ResourcePickup pickup ? L.F("E  Pick up {0}",L.T(pickup.Item.DisplayName))
             : nearest is GatheringSite gathering ? gathering.Prompt()
+            : nearest == _irrigationSite ? "E  Irrigation and island"
+            : nearest == _islandDock ? (_farming.Farm.IslandUnlocked?"E  Sail to Willow Isle":"E  Unlock Willow Isle")
             : nearest == _dispatchBoard ? "E  Expeditions"
             : nearest == _helperSite ? "E  Farm helper"
             : nearest == _teaSite ? "E  Tea garden"
@@ -306,6 +313,7 @@ public partial class GreenhavenWorld : World
     public override void _UnhandledInput(InputEvent input)
     {
         if (_player is null || _hud is null || !_game.IsPlaying || GetTree().Paused || _scenes.IsTransitioning) return;
+        if(_expansionHud.IsOpen){if(input is InputEventKey e&&e.Pressed&&!e.Echo&&e.Keycode==Key.Escape)_expansionHud.Close();GetViewport().SetInputAsHandled();return;}
         if(_dispatchHud.IsOpen){if(input is InputEventKey closeDispatch&&closeDispatch.Pressed&&!closeDispatch.Echo&&closeDispatch.Keycode==Key.Escape)_dispatchHud.Close();GetViewport().SetInputAsHandled();return;}
         if(_teaHud.IsOpen){if(input is InputEventKey closeTea&&closeTea.Pressed&&!closeTea.Echo&&closeTea.Keycode==Key.Escape)_teaHud.Close();GetViewport().SetInputAsHandled();return;}
         if(_sanctuaryHud.IsOpen){if(input is InputEventKey closeSanctuary&&closeSanctuary.Pressed&&!closeSanctuary.Echo&&closeSanctuary.Keycode==Key.Escape)_sanctuaryHud.Close();GetViewport().SetInputAsHandled();return;}
@@ -371,7 +379,7 @@ public partial class GreenhavenWorld : World
         {
             if (child is not Node2D candidate || candidate.IsQueuedForDeletion()) continue;
             if(candidate is FarmPlot locked && !_farming.Farm.IsValid(locked.PlotIndex))continue;
-            if (candidate != _chest && candidate != _cottage && candidate != _elara && candidate != _forestGate && candidate != _mineGate && candidate != _forge && candidate != _mill && candidate != _sanctuarySite && candidate != _teaSite && candidate != _dispatchBoard && candidate != _helperSite && candidate != _lyra && candidate != _garrick && candidate != _workbench && candidate != _landBoard && candidate != _hearth && candidate != _requestBoard && candidate is not FarmPlot && candidate is not GatheringSite &&
+            if (candidate != _chest && candidate != _cottage && candidate != _elara && candidate != _forestGate && candidate != _mineGate && candidate != _forge && candidate != _mill && candidate != _sanctuarySite && candidate != _teaSite && candidate != _irrigationSite && candidate != _islandDock && candidate != _dispatchBoard && candidate != _helperSite && candidate != _lyra && candidate != _garrick && candidate != _workbench && candidate != _landBoard && candidate != _hearth && candidate != _requestBoard && candidate is not FarmPlot && candidate is not GatheringSite &&
                 (candidate is not ResourcePickup pickup || !pickup.IsAvailable(_session))) continue;
             float distance = position.DistanceSquaredTo(candidate.GlobalPosition);
             if (distance > best || (selected is not null && distance == best)) continue;
@@ -401,6 +409,8 @@ public partial class GreenhavenWorld : World
     {
         if (_player is null || _player.InputLocked || _hud.IsOpen || _elaraHud.IsOpen || !_game.IsPlaying || GetTree().Paused || _scenes.IsTransitioning) return false;
         Node2D nearest = FindNearest(_player.GlobalPosition);
+        if(nearest==_islandDock&&_farming.Farm.IslandUnlocked)return _scenes.ChangeScene(FarmIslandWorld.Path)==Error.Ok;
+        if(nearest==_irrigationSite||nearest==_islandDock){_player.InputLocked=true;_expansionHud.Open();return true;}
         if(nearest==_dispatchBoard||nearest==_helperSite){_player.InputLocked=true;_dispatchHud.Open(nearest==_helperSite);return true;}
         if(nearest==_teaSite){_player.InputLocked=true;_teaHud.Open();return true;}
         if(nearest==_sanctuarySite){_player.InputLocked=true;_sanctuaryHud.Open();return true;}

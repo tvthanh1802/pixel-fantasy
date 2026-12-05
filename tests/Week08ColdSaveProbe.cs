@@ -92,6 +92,10 @@ public partial class Week08ColdSaveProbe : Node
                 teaNpc.Expeditions.Launch(ExpeditionRoute.Greenwood,1,inventory.Bag,teaNpc.Cartography);farm.Farm.AdvanceDay();farm.Farm.AdvanceDay();
                 teaNpc.Expeditions.Collect(3,inventory.Bag);teaNpc.FarmHelper.Build(inventory.Bag,teaNpc.Expeditions);
                 Check("TC-1218",teaNpc.FarmHelper.Schedule(3,inventory.Bag)==CareResult.Success&&teaNpc.Expeditions.Launch(ExpeditionRoute.AncientMine,3,inventory.Bag,teaNpc.Cartography)==CareResult.Success&&save.TrySave("greenhaven",out _,"user://probe_dispatch.json"));
+                farm.Farm.UpgradeLand();
+                foreach(var pair in new[]{("copper_ingot",2),("stone_fitting",2),("wooden_plank",3),("waystone_shard",1)})inventory.Bag.TryAdd(GD.Load<ItemDefinition>($"res://resources/items/{pair.Item1}.tres"),pair.Item2);
+                Check("TC-1256",farm.Farm.BuildIrrigation(inventory.Bag)==CareResult.Success&&farm.Farm.UnlockIsland(inventory.Bag,teaNpc.FarmHelper)==CareResult.Success&&save.TrySave("farmisland",out _,"user://probe_island.json"));
+
 
 
 
@@ -127,6 +131,8 @@ public partial class Week08ColdSaveProbe : Node
                 Check("TC-1179",save.TryRead(out var teaSave,out _,"user://probe_tea.json")&&save.TryRestore(teaSave)&&GetNode<NpcSession>("/root/NpcSession").TeaGarden.CharmClaimed&&inventory.Bag.Count("garden_charm")==1&&GetNode<NpcSession>("/root/NpcSession").Friendship.Get(FriendNpc.Elara).LastTeaDay==1);
                 var dispatch=GetNode<NpcSession>("/root/NpcSession");
                 Check("TC-1219",save.TryRead(out var dispatchSave,out _,"user://probe_dispatch.json")&&save.TryRestore(dispatchSave)&&dispatch.Expeditions.Capture()==new ExpeditionProgress(ExpeditionRoute.AncientMine,3,1)&&dispatch.FarmHelper.Capture()==new HelperProgress(true,4,0,0));
+                Check("TC-1257",save.TryRead(out var islandSave,out _,"user://probe_island.json")&&save.TryRestore(islandSave)&&farm.Farm.IrrigationBuilt&&farm.Farm.IslandUnlocked&&farm.Farm.TotalPlotCount==18&&islandSave.Region=="farmisland");
+
 
 
 

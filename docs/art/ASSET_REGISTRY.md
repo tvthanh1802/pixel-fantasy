@@ -96,3 +96,6 @@ Nine original tea garden sprites; see [provenance](WEEK_31_32_PROVENANCE.md).
 
 ## Weeks 33–34
 Six original dispatch/helper sprites, see [provenance](WEEK_33_34_PROVENANCE.md). All six integrated in Greenhaven and item inventory UI.
+
+## Week 35–36
+Six original island/environment sprites, all integrated. [Provenance](WEEK_35_36_PROVENANCE.md).

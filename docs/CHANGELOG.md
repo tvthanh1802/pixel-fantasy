@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.36.0-dev (2026-12-06) · Weeks 35–36
+- Aether irrigation for three village plots, optional Willow Isle and six additional plots.
+- Island helper assignment, shared chest, new region save and original six-sprite atlas.
+
 ## 0.34.0-dev (2026-12-06) · Weeks 33–34
 - Two chart-gated expedition routes, transactional material rewards and saved progress.
 - Sproutling helper station, single next-dawn watering assignment, six original sprites and 40 additional checks.

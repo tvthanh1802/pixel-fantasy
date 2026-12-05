@@ -1,0 +1,175 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/FarmIslandWorld.cs" id="1_world"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
+[ext_resource type="TileSet" path="res://resources/tilesets/greenhaven_terrain.tres" id="3_tiles"]
+[ext_resource type="Script" path="res://scripts/world/FarmPlot.cs" id="4_plot"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/island/boat_dock.png" id="5_boat"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/island/island_hut.png" id="6_hut"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/island/island_sign.png" id="7_sign"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/island/helper_watering.png" id="8_helper"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/greenhaven/storage_chest.png" id="9_chest"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/greenhaven/ancient_oak.png" id="10_tree"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/greenhaven/wildflowers.png" id="11_flower"]
+
+[sub_resource type="RectangleShape2D" id="HutShape"]
+size = Vector2(40,16)
+
+[node name="FarmIsland" type="Node2D" node_paths=PackedStringArray("Entities","PlayerSpawn")]
+texture_filter = 1
+script = ExtResource("1_world")
+PlayerScene = ExtResource("2_player")
+Entities = NodePath("Entities")
+PlayerSpawn = NodePath("SpawnPoints/PlayerSpawn")
+CameraBounds = Rect2i(0,0,640,352)
+
+[node name="Ground" type="TileMapLayer" parent="."]
+z_index = -2
+collision_enabled = false
+tile_set = ExtResource("3_tiles")
+
+[node name="Water" type="TileMapLayer" parent="."]
+z_index = -1
+tile_set = ExtResource("3_tiles")
+
+[node name="Entities" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="VillageExit" type="Node2D" parent="Entities"]
+position = Vector2(120,200)
+
+[node name="Sprite2D" type="Sprite2D" parent="Entities/VillageExit"]
+position = Vector2(0,-17)
+texture = ExtResource("5_boat")
+
+[node name="IslandHut" type="StaticBody2D" parent="Entities"]
+position = Vector2(220,106)
+
+[node name="Sprite2D" type="Sprite2D" parent="Entities/IslandHut"]
+position = Vector2(0,-22)
+texture = ExtResource("6_hut")
+
+[node name="Collider" type="CollisionShape2D" parent="Entities/IslandHut"]
+shape = SubResource("HutShape")
+
+[node name="StorageChest" type="Node2D" parent="Entities"]
+position = Vector2(265,107)
+
+[node name="Sprite2D" type="Sprite2D" parent="Entities/StorageChest"]
+position = Vector2(0,-10)
+texture = ExtResource("9_chest")
+
+[node name="IslandHelper" type="Node2D" parent="Entities"]
+position = Vector2(320,174)
+
+[node name="Sprite2D" type="Sprite2D" parent="Entities/IslandHelper"]
+position = Vector2(0,-10)
+texture = ExtResource("8_helper")
+
+[node name="IslandSign" type="Node2D" parent="Entities"]
+position = Vector2(155,165)
+
+[node name="Sprite2D" type="Sprite2D" parent="Entities/IslandSign"]
+position = Vector2(0,-13)
+texture = ExtResource("7_sign")
+
+[node name="Oak1" type="Node2D" parent="Entities"]
+position = Vector2(140,100)
+
+[node name="Sprite2D" type="Sprite2D" parent="Entities/Oak1"]
+position = Vector2(0,-25)
+texture = ExtResource("10_tree")
+
+[node name="Oak2" type="Node2D" parent="Entities"]
+position = Vector2(502,244)
+
+[node name="Sprite2D" type="Sprite2D" parent="Entities/Oak2"]
+position = Vector2(0,-25)
+texture = ExtResource("10_tree")
+
+[node name="Flowers1" type="Node2D" parent="Entities"]
+position = Vector2(297,125)
+
+[node name="Sprite2D" type="Sprite2D" parent="Entities/Flowers1"]
+position = Vector2(0,0)
+texture = ExtResource("11_flower")
+
+[node name="Flowers2" type="Node2D" parent="Entities"]
+position = Vector2(420,230)
+
+[node name="Sprite2D" type="Sprite2D" parent="Entities/Flowers2"]
+position = Vector2(0,0)
+texture = ExtResource("11_flower")
+
+[node name="Flowers3" type="Node2D" parent="Entities"]
+position = Vector2(180,255)
+
+[node name="Sprite2D" type="Sprite2D" parent="Entities/Flowers3"]
+position = Vector2(0,0)
+texture = ExtResource("11_flower")
+
+[node name="Flowers4" type="Node2D" parent="Entities"]
+position = Vector2(470,170)
+
+[node name="Sprite2D" type="Sprite2D" parent="Entities/Flowers4"]
+position = Vector2(0,0)
+texture = ExtResource("11_flower")
+
+[node name="FarmPlot12" type="Node2D" parent="Entities"]
+position = Vector2(216,168)
+script = ExtResource("4_plot")
+PlotIndex = 12
+
+[node name="Soil" type="Sprite2D" parent="Entities/FarmPlot12"]
+
+[node name="Crop" type="Sprite2D" parent="Entities/FarmPlot12"]
+
+[node name="FarmPlot13" type="Node2D" parent="Entities"]
+position = Vector2(232,168)
+script = ExtResource("4_plot")
+PlotIndex = 13
+
+[node name="Soil" type="Sprite2D" parent="Entities/FarmPlot13"]
+
+[node name="Crop" type="Sprite2D" parent="Entities/FarmPlot13"]
+
+[node name="FarmPlot14" type="Node2D" parent="Entities"]
+position = Vector2(248,168)
+script = ExtResource("4_plot")
+PlotIndex = 14
+
+[node name="Soil" type="Sprite2D" parent="Entities/FarmPlot14"]
+
+[node name="Crop" type="Sprite2D" parent="Entities/FarmPlot14"]
+
+[node name="FarmPlot15" type="Node2D" parent="Entities"]
+position = Vector2(216,184)
+script = ExtResource("4_plot")
+PlotIndex = 15
+
+[node name="Soil" type="Sprite2D" parent="Entities/FarmPlot15"]
+
+[node name="Crop" type="Sprite2D" parent="Entities/FarmPlot15"]
+
+[node name="FarmPlot16" type="Node2D" parent="Entities"]
+position = Vector2(232,184)
+script = ExtResource("4_plot")
+PlotIndex = 16
+
+[node name="Soil" type="Sprite2D" parent="Entities/FarmPlot16"]
+
+[node name="Crop" type="Sprite2D" parent="Entities/FarmPlot16"]
+
+[node name="FarmPlot17" type="Node2D" parent="Entities"]
+position = Vector2(248,184)
+script = ExtResource("4_plot")
+PlotIndex = 17
+
+[node name="Soil" type="Sprite2D" parent="Entities/FarmPlot17"]
+
+[node name="Crop" type="Sprite2D" parent="Entities/FarmPlot17"]
+
+[node name="SpawnPoints" type="Node2D" parent="."]
+
+[node name="PlayerSpawn" type="Marker2D" parent="SpawnPoints"]
+position = Vector2(160,200)
