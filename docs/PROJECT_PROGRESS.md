@@ -181,3 +181,6 @@ Demo vẫn theo The First Flow. Không thêm farming, NPC hoặc combat ngoài p
 
 ## Day 022–028 · Homestead & Farming
 Cottage, six plots, Moonroot seed/crop, wet soil, three crop stages, sleep/calendar, atomic harvest, persistent session. Review: [Week 04](reviews/WEEK_04_REVIEW.md). Next Week 05: Elara NPC and dialogue.
+
+## Day 029–035 · Greenhaven & NPC
+Elara's original atlas and garden, dialogue, initial The First Flow quest, seed shop, selling resources, state retention. See [Week 05](reviews/WEEK_05_REVIEW.md). Next Week 06: Greenwood exploration and Slime.

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.0-dev (2026-12-05) · Week 05 candidate
+
+- Elara, four-way facing, idle bob, portrait and two research garden props.
+- Starter quest The First Flow and session objective; no restoration yet.
+- Coin balance, seed shop, crop/wood/stone selling; atomic failure and modal input.
+- 32 new checks TC-191–222, all prior regression checks maintained.
+
 ## 0.4.0-dev (2026-12-05) · Week 04 candidate
 
 - Cottage, six planting plots, seven new PNG assets including three Moonroot stages, seed, crop item and watering can.

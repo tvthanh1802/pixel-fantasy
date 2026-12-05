@@ -22,6 +22,17 @@
 [ext_resource type="Script" path="res://scripts/world/FarmPlot.cs" id="20_plot"]
 [ext_resource type="Texture2D" path="res://assets/sprites/environment/homestead/cottage.png" id="21_cottage"]
 
+[ext_resource type="Script" path="res://scripts/world/Elara.cs" id="22_elara"]
+[ext_resource type="Texture2D" path="res://assets/sprites/npc/elara/front.png" id="23_front"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/garden/planter.png" id="24_planter"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/garden/workbench.png" id="25_bench"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_elara"]
+size = Vector2(12, 8)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_planter"]
+size = Vector2(28, 12)
+
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_cottage"]
 size = Vector2(56, 18)
 
@@ -508,6 +519,43 @@ z_index = -1
 
 [node name="Crop" type="Sprite2D" parent="Entities/FarmPlot5"]
 visible = false
+
+[node name="Elara" type="StaticBody2D" parent="Entities"]
+position = Vector2(408, 112)
+collision_mask = 0
+script = ExtResource("22_elara")
+
+[node name="Sprite2D" type="Sprite2D" parent="Entities/Elara"]
+position = Vector2(0, -16)
+texture = ExtResource("23_front")
+
+[node name="Collider" type="CollisionShape2D" parent="Entities/Elara"]
+position = Vector2(0, -4)
+shape = SubResource("RectangleShape2D_elara")
+
+[node name="ResearchPlanter" type="StaticBody2D" parent="Entities"]
+position = Vector2(420, 78)
+collision_mask = 0
+
+[node name="Sprite2D" type="Sprite2D" parent="Entities/ResearchPlanter"]
+position = Vector2(0, -12)
+texture = ExtResource("24_planter")
+
+[node name="Collider" type="CollisionShape2D" parent="Entities/ResearchPlanter"]
+position = Vector2(0, -5)
+shape = SubResource("RectangleShape2D_planter")
+
+[node name="HerbWorkbench" type="StaticBody2D" parent="Entities"]
+position = Vector2(345, 82)
+collision_mask = 0
+
+[node name="Sprite2D" type="Sprite2D" parent="Entities/HerbWorkbench"]
+position = Vector2(0, -12)
+texture = ExtResource("25_bench")
+
+[node name="Collider" type="CollisionShape2D" parent="Entities/HerbWorkbench"]
+position = Vector2(0, -5)
+shape = SubResource("RectangleShape2D_planter")
 
 [node name="SpawnPoints" type="Node2D" parent="."]
 

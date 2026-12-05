@@ -1,0 +1,38 @@
+using Godot;
+
+namespace PixelFantasy.World;
+
+public partial class Elara : StaticBody2D
+{
+    private Sprite2D _sprite;
+    private Texture2D _front;
+    private Texture2D _side;
+    private Texture2D _back;
+    private double _idleTime;
+    public Vector2 Facing { get; private set; } = Vector2.Down;
+
+    public override void _Ready()
+    {
+        _sprite = GetNode<Sprite2D>("Sprite2D");
+        _front = GD.Load<Texture2D>("res://assets/sprites/npc/elara/front.png");
+        _side = GD.Load<Texture2D>("res://assets/sprites/npc/elara/side.png");
+        _back = GD.Load<Texture2D>("res://assets/sprites/npc/elara/back.png");
+        Face(Vector2.Down);
+    }
+
+    public void Face(Vector2 direction)
+    {
+        if (direction.IsZeroApprox()) return;
+        Facing = Mathf.Abs(direction.X) > Mathf.Abs(direction.Y)
+            ? (direction.X < 0 ? Vector2.Left : Vector2.Right)
+            : (direction.Y < 0 ? Vector2.Up : Vector2.Down);
+        _sprite.Texture = Facing == Vector2.Up ? _back : Facing == Vector2.Down ? _front : _side;
+        _sprite.FlipH = Facing == Vector2.Right;
+    }
+
+    public override void _Process(double delta)
+    {
+        _idleTime += delta;
+        _sprite.Position = new Vector2(0, -16 - ((int)(_idleTime * 1.5) % 2));
+    }
+}

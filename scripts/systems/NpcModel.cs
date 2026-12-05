@@ -1,0 +1,59 @@
+using System;
+
+namespace PixelFantasy.Systems;
+
+public enum FirstFlowStage { NotStarted, InvestigateGreenwood }
+
+public enum TradeResult { Success, InsufficientCoins, BackpackFull, MissingItem, Unavailable }
+
+// Session-only quest and small fixed-price shop; no disk or currency simulation yet.
+public sealed class NpcModel
+{
+    public const int StarterCoins = 12;
+    public const int SeedPrice = 3;
+    public const int CropPrice = 6;
+    public const int WoodPrice = 2;
+    public const int StonePrice = 2;
+
+    public int Coins { get; private set; } = StarterCoins;
+    public FirstFlowStage Quest { get; private set; }
+    public event Action Changed;
+
+    public bool AcceptFirstFlow()
+    {
+        if (Quest != FirstFlowStage.NotStarted) return false;
+        Quest = FirstFlowStage.InvestigateGreenwood;
+        Changed?.Invoke();
+        return true;
+    }
+
+    public TradeResult BuySeed(InventoryModel bag, ItemDefinition item)
+    {
+        if (bag is null || item?.Id != "moonroot_seed") return TradeResult.Unavailable;
+        if (Coins < SeedPrice) return TradeResult.InsufficientCoins;
+        if (!bag.CanAdd(item, 1)) return TradeResult.BackpackFull;
+        Coins -= SeedPrice;
+        if (!bag.TryAdd(item, 1))
+        {
+            Coins += SeedPrice;
+            return TradeResult.BackpackFull;
+        }
+        Changed?.Invoke();
+        return TradeResult.Success;
+    }
+
+    public TradeResult Sell(InventoryModel bag, string id)
+    {
+        int price = id switch { "moonroot" => CropPrice, "wood" => WoodPrice, "stone" => StonePrice, _ => 0 };
+        if (bag is null || price == 0 || Coins > int.MaxValue - price) return TradeResult.Unavailable;
+        if (bag.Count(id) < 1) return TradeResult.MissingItem;
+        Coins += price;
+        if (!bag.TryRemove(id, 1))
+        {
+            Coins -= price;
+            return TradeResult.MissingItem;
+        }
+        Changed?.Invoke();
+        return TradeResult.Success;
+    }
+}

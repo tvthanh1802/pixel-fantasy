@@ -64,3 +64,8 @@ Mục tiêu 158 test, xác nhận mỗi suite có đủ ID. F5 → Enter Greenha
 
 ## Week 04 candidate · 0.4.0-dev
 Run all previous suites plus `res://tests/week04_farming_test.tscn` (32 additional cases, target 190). Export to `builds/windows/v0.4.0-dev/PixelFantasy.exe`. On Windows: Enter Greenhaven, take six seeds, plant/water, rest twice with watering between, harvest and replant, verify scene transition retention and date.
+
+## Week 05 candidate · 0.5.0-dev
+Run all previous suites plus `res://tests/week05_npc_test.tscn` (32 additional cases, target 222).
+ExportRelease Windows desktop target: `builds/windows/v0.5.0-dev/PixelFantasy.exe`.
+Windows acceptance: enter Greenhaven, talk to Elara, accept mission, trade, close modal, leave and return, verify bag/coins/quest. Actual Windows manual acceptance remains pending.

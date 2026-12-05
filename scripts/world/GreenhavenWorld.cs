@@ -16,6 +16,8 @@ public partial class GreenhavenWorld : World
     private InventoryHud _hud;
     private FarmingSession _farming;
     private Node2D _cottage;
+    private Elara _elara;
+    private ElaraHud _elaraHud;
 
     public override void _Ready()
     {
@@ -38,6 +40,11 @@ public partial class GreenhavenWorld : World
         _hud.Configure(_session);
         _farming.Farm.Changed += RefreshFarm;
         RefreshFarm();
+        _elara = Entities.GetNode<Elara>("Elara");
+        _elaraHud = new ElaraHud { Name = "ElaraHud" };
+        AddChild(_elaraHud);
+        _elaraHud.Configure(GetNode<NpcSession>("/root/NpcSession").State, _session.Bag, _farming.Seed);
+        _elaraHud.Closed += () => _player.InputLocked = false;
     }
 
     public override void _ExitTree()
@@ -67,7 +74,9 @@ public partial class GreenhavenWorld : World
     {
         if (_player is null || _hud is null) return;
         Node2D nearest = FindNearest(_player.GlobalPosition);
+        if (nearest == _elara) _elara.Face(_player.GlobalPosition - _elara.GlobalPosition);
         _hud.SetPrompt(nearest is ResourcePickup pickup ? "E  Pick up " + pickup.Item.DisplayName
+            : nearest == _elara ? "E  Talk to Elara"
             : nearest == _chest ? "E  Open storage chest"
             : nearest == _cottage ? "E  Rest until tomorrow"
             : nearest is FarmPlot plot ? PlotPrompt(plot) : "");
@@ -76,6 +85,13 @@ public partial class GreenhavenWorld : World
     public override void _UnhandledInput(InputEvent input)
     {
         if (_player is null || _hud is null || !_game.IsPlaying || GetTree().Paused) return;
+        if (_elaraHud.IsOpen)
+        {
+            if (input is InputEventKey esc && esc.Pressed && !esc.Echo && esc.Keycode == Key.Escape) _elaraHud.Back();
+            else if (input.IsActionPressed(InputActions.Interact)) _elaraHud.Advance();
+            GetViewport().SetInputAsHandled();
+            return;
+        }
         if (input.IsActionPressed(InputActions.Inventory) ||
             (_hud.IsOpen && input is InputEventKey escape && escape.Pressed && !escape.Echo && escape.Keycode == Key.Escape))
         {
@@ -102,7 +118,7 @@ public partial class GreenhavenWorld : World
         foreach (Node child in Entities.GetChildren())
         {
             if (child is not Node2D candidate || candidate.IsQueuedForDeletion()) continue;
-            if (candidate != _chest && candidate != _cottage && candidate is not FarmPlot &&
+            if (candidate != _chest && candidate != _cottage && candidate != _elara && candidate is not FarmPlot &&
                 (candidate is not ResourcePickup pickup || !pickup.IsAvailable(_session))) continue;
             float distance = position.DistanceSquaredTo(candidate.GlobalPosition);
             if (distance > best || (selected is not null && distance == best)) continue;
@@ -114,8 +130,15 @@ public partial class GreenhavenWorld : World
 
     public bool TryInteract()
     {
-        if (_player is null || _hud.IsOpen || !_game.IsPlaying || GetTree().Paused) return false;
+        if (_player is null || _hud.IsOpen || _elaraHud.IsOpen || !_game.IsPlaying || GetTree().Paused) return false;
         Node2D nearest = FindNearest(_player.GlobalPosition);
+        if (nearest == _elara)
+        {
+            _elara.Face(_player.GlobalPosition - _elara.GlobalPosition);
+            _elaraHud.Open();
+            _player.InputLocked = true;
+            return true;
+        }
         if (nearest is ResourcePickup pickup)
         {
             string name = pickup.Item.DisplayName;
@@ -167,6 +190,7 @@ public partial class GreenhavenWorld : World
 
     public void OpenInventory(bool chest)
     {
+        if (_elaraHud.IsOpen) return;
         _hud.Open(chest);
         _player.InputLocked = true;
     }
@@ -174,6 +198,6 @@ public partial class GreenhavenWorld : World
     public void CloseInventory()
     {
         _hud.Close();
-        _player.InputLocked = false;
+        _player.InputLocked = _elaraHud.IsOpen;
     }
 }

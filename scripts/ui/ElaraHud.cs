@@ -1,0 +1,177 @@
+using System;
+using Godot;
+using PixelFantasy.Systems;
+
+namespace PixelFantasy.UI;
+
+public partial class ElaraHud : CanvasLayer
+{
+    private Control _root;
+    private Panel _panel;
+    private ColorRect _shield;
+    private Label _dialogue;
+    private Label _balance;
+    private Label _objective;
+    private Label _feedback;
+    private Button _accept;
+    private Button _trade;
+    private Button _back;
+    private Button[] _offers;
+    private NpcModel _model;
+    private InventoryModel _bag;
+    private ItemDefinition _seed;
+    private bool _shopping;
+    public bool IsOpen => _panel is not null && _panel.Visible;
+    public bool IsShopping => IsOpen && _shopping;
+    public event Action Closed;
+
+    public void Configure(NpcModel model, InventoryModel bag, ItemDefinition seed)
+    {
+        _model = model;
+        _bag = bag;
+        _seed = seed;
+        Layer = 6;
+        _root = new Control { Name = "Root", MouseFilter = Control.MouseFilterEnum.Ignore, TextureFilter = CanvasItem.TextureFilterEnum.Nearest };
+        AddChild(_root);
+        _root.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        _objective = MakeLabel(_root, "Objective", new Vector2(340, 52), new Vector2(286, 24), 12);
+        _objective.HorizontalAlignment = HorizontalAlignment.Right;
+        _objective.AddThemeColorOverride("font_color", new Color("f7dc93"));
+
+        _shield = new ColorRect { Name = "Backdrop", Color = new Color(0, 0, 0, 0.25f), Visible = false, MouseFilter = Control.MouseFilterEnum.Stop };
+        _root.AddChild(_shield);
+        _shield.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        _panel = new Panel { Name = "DialoguePanel", Position = new Vector2(40, 82), Size = new Vector2(560, 238), Visible = false, MouseFilter = Control.MouseFilterEnum.Stop };
+        _panel.AddThemeStyleboxOverride("panel", new StyleBoxFlat {
+            BgColor = new Color("1c3029"), BorderColor = new Color("d5b077"),
+            BorderWidthTop = 2, BorderWidthBottom = 2, BorderWidthLeft = 2, BorderWidthRight = 2
+        });
+        _root.AddChild(_panel);
+        TextureRect portrait = new() { Name = "Portrait", Position = new Vector2(14, 15), Size = new Vector2(110, 110),
+            Texture = GD.Load<Texture2D>("res://assets/sprites/npc/elara/portrait.png"),
+            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+            MouseFilter = Control.MouseFilterEnum.Ignore };
+        _panel.AddChild(portrait);
+        MakeLabel(_panel, "Title", new Vector2(138, 12), new Vector2(390, 25), 19).Text = "ELARA  /  Seed Keeper";
+        _dialogue = MakeLabel(_panel, "Dialogue", new Vector2(138, 42), new Vector2(404, 90), 15);
+        _dialogue.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        _balance = MakeLabel(_panel, "Balance", new Vector2(14, 126), new Vector2(530, 22), 14);
+        _feedback = MakeLabel(_panel, "Feedback", new Vector2(14, 196), new Vector2(530, 24), 13);
+        _feedback.AddThemeColorOverride("font_color", new Color("f7dc93"));
+        _accept = MakeButton("Accept", "Accept The First Flow", 14, 158, 220, () => AcceptQuest());
+        _trade = MakeButton("Trade", "Trade seeds & goods", 246, 158, 190, ShowShop);
+        _back = MakeButton("Close", "Close (Esc)", 444, 158, 104, Back);
+        _offers = new[] {
+            MakeButton("BuySeed", "Buy seed: 3c", 14, 158, 126, () => Trade(() => _model.BuySeed(_bag, _seed))),
+            MakeButton("SellCrop", "Sell Moonroot: 6c", 146, 158, 141, () => Trade(() => _model.Sell(_bag, "moonroot"))),
+            MakeButton("SellWood", "Sell wood: 2c", 293, 158, 125, () => Trade(() => _model.Sell(_bag, "wood"))),
+            MakeButton("SellStone", "Sell stone: 2c", 424, 158, 124, () => Trade(() => _model.Sell(_bag, "stone"))) };
+        // In shop, Escape or Back returns to dialogue; separate bottom button avoids overlap.
+        MakeButton("ShopBack", "Back", 448, 12, 99, ShowDialogue).Hide();
+        _model.Changed += Refresh;
+        _bag.Changed += Refresh;
+        Refresh();
+    }
+
+    public override void _ExitTree()
+    {
+        if (_model is not null) _model.Changed -= Refresh;
+        if (_bag is not null) _bag.Changed -= Refresh;
+    }
+
+    private static Label MakeLabel(Control parent, string name, Vector2 pos, Vector2 size, int fontSize)
+    {
+        Label label = new() { Name = name, Position = pos, Size = size, MouseFilter = Control.MouseFilterEnum.Ignore };
+        label.AddThemeFontSizeOverride("font_size", fontSize);
+        parent.AddChild(label);
+        return label;
+    }
+
+    private Button MakeButton(string name, string text, float x, float y, float width, Action action)
+    {
+        Button button = new() { Name = name, Text = text, Position = new Vector2(x,y), Size = new Vector2(width,32), FocusMode = Control.FocusModeEnum.None };
+        button.AddThemeFontSizeOverride("font_size", 13);
+        button.Pressed += action;
+        _panel.AddChild(button);
+        return button;
+    }
+
+    public void Open()
+    {
+        _shield.Show();
+        _panel.Show();
+        ShowDialogue();
+    }
+
+    public void Close()
+    {
+        if (!IsOpen) return;
+        _panel.Hide();
+        _shield.Hide();
+        Closed?.Invoke();
+    }
+
+    public void Back()
+    {
+        if (_shopping) ShowDialogue();
+        else Close();
+    }
+
+    public void Advance()
+    {
+        if (!_shopping && _model.Quest == FirstFlowStage.NotStarted) AcceptQuest();
+        else if (!_shopping) Close();
+    }
+
+    private void AcceptQuest()
+    {
+        if (!IsOpen || _shopping) return;
+        if (_model.AcceptFirstFlow()) _feedback.Text = "Quest started: The First Flow";
+        Refresh();
+    }
+
+    public void ShowShop()
+    {
+        if (!IsOpen) return;
+        _shopping = true;
+        _feedback.Text = "Trade one item at a time.";
+        Refresh();
+    }
+
+    private void ShowDialogue()
+    {
+        _shopping = false;
+        _feedback.Text = "";
+        Refresh();
+    }
+
+    private void Trade(Func<TradeResult> action)
+    {
+        if (!IsShopping) return;
+        _feedback.Text = action() switch {
+            TradeResult.Success => "Trade complete!",
+            TradeResult.InsufficientCoins => "Not enough coins.",
+            TradeResult.BackpackFull => "Backpack is full.",
+            TradeResult.MissingItem => "You don't have that item.",
+            _ => "Trade unavailable."
+        };
+        Refresh();
+    }
+
+    private void Refresh()
+    {
+        _objective.Text = _model.Quest == FirstFlowStage.NotStarted ? "Visit Elara near the dry trough" : "THE FIRST FLOW: Find Greenwood's source";
+        _balance.Text = $"Coins: {_model.Coins}    |    Seeds: {_bag.Count("moonroot_seed")}    Moonroot: {_bag.Count("moonroot")}";
+        _dialogue.Text = _shopping
+            ? "I can trade seeds for coins and buy your harvest, wood or stone. What would you like?"
+            : _model.Quest == FirstFlowStage.NotStarted
+            ? "Welcome, traveller! My research garden is drying out. The old channel runs from Greenwood. Could you find out why the water stopped?"
+            : "The source is in Greenwood. Look for the old water channel; the rare plants need its flow. Come back when you know more.";
+        _accept.Visible = !_shopping && _model.Quest == FirstFlowStage.NotStarted;
+        _trade.Visible = !_shopping;
+        _back.Visible = !_shopping;
+        foreach (Button offer in _offers) offer.Visible = _shopping;
+        _panel.GetNode<Button>("ShopBack").Visible = _shopping;
+        _panel.GetNode<Label>("Title").Text = _shopping ? "ELARA  /  Trade" : "ELARA  /  Seed Keeper";
+    }
+}

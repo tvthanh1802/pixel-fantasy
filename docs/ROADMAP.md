@@ -32,3 +32,7 @@ Week 04–08 dự kiến: Homestead & Farming → NPC → Greenwood → Aethercr
 
 ## Week 04 — Homestead & Farming
 Day 022–028: cottage/art, 6 plots, seed/water, rest/calendar, harvest, UI/persistence, regression/export. See [Week 04 plan](WEEK_04_PLAN.md). Next Week 05 — Greenhaven & NPC.
+
+## Week 05 — Greenhaven & NPC
+
+Day 029–035: Elara art and garden, NPC interaction, dialogue, starter quest, small shop, persistence and candidate export. See [Week 05 plan](WEEK_05_PLAN.md).

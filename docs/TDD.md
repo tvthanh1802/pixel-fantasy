@@ -176,3 +176,6 @@ Xem thêm [Art Direction](art/ART_DIRECTION.md), [Asset Registry](art/ASSET_REGI
 - TryPlant consumes seed; TryWater sets a daily state; AdvanceDay promotes only watered Sprout/Young then resets watering; TryHarvest commits root and seed through InventoryModel.TryAddBatch; failed batch rolls back.
 - FarmPlot renders dry/wet atlas region and stage sprite. GreenhavenWorld retains nearest interaction routing and subscribes/unsubscribes farm Changed. Cottage triggers a day advance (no real-time clock). HUD reads year/season/day.
 - Model state lives in session only; disks, weather, land upgrades, skills and sales outside Week 04.
+
+## Week 05 — NPC / quest / trade
+NpcSession owns NpcModel across scene transitions. NpcModel owns coin count and first quest state; InventoryModel remains owner of bag quantities. Model trade checks capacity/balance/item existence before mutation, and notifies after success. Elara is a StaticBody2D with directional sprite and idle animation; GreenhavenWorld coordinates proximity and exclusive modal input, ElaraHud renders dialogue, offers, objective and feedback. No disk persistence or full economy.

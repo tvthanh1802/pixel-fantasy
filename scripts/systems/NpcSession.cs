@@ -1,0 +1,8 @@
+using Godot;
+
+namespace PixelFantasy.Systems;
+
+public partial class NpcSession : Node
+{
+    public NpcModel State { get; } = new();
+}

@@ -21,3 +21,6 @@ Atlas hàng 0–3: idle down/left/right/up; 4–7: walk cùng thứ tự. Mỗi 
 
 ## Week 04 additions
 Original generated cottage (80×80), Moonroot seed and watering can (24×24), crop sprites (16×16, 20×24, 24×28), mature-derived item icon (24×24). Clean alpha and nearest scaling; AI-generated solely for PixelFantasy. Preview composite illustrates possible mixed growth, not runtime screenshot. Visual approval pending.
+
+## Week 05
+Six original Elara and garden sprites. See [Elara asset provenance](ELARA_ASSET_PROVENANCE.md).
