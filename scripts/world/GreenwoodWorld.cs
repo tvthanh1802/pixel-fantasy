@@ -76,6 +76,7 @@ public partial class GreenwoodWorld : World
         SaveHud saveHud = new() { Name = "SaveHud" };
         AddChild(saveHud);
         saveHud.Configure(_player, "greenwood");
+        AdventureHud tools=new(){Name="AdventureHud"};AddChild(tools);tools.Configure(this,_player,true);
     }
 
     public override void _ExitTree()

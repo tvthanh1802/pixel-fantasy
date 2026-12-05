@@ -1,0 +1,67 @@
+using System.Collections.Generic;
+using Godot;
+using PixelFantasy.Player;
+using PixelFantasy.Systems;
+using PixelFantasy.World;
+
+namespace PixelFantasy.UI;
+
+// Terrain comes from TileMapLayer, markers from real scene nodes; no duplicate coordinates.
+public partial class RegionMap : Control
+{
+    private PixelFantasy.World.World _world;
+    private PlayerController _player;
+    private TileMapLayer _ground, _water;
+    private PreferenceSession _preferences;
+    private readonly List<(string Name, string Label, Node2D Node)> _markers = new();
+    public string Target { get; private set; }
+    public int LandmarkCount => _markers.Count;
+    public void Configure(PixelFantasy.World.World world,PlayerController player,bool forest)
+    {
+        _world=world;_player=player;_preferences=GetNode<PreferenceSession>("/root/PreferenceSession");
+        _ground=world.GetNode<TileMapLayer>(forest?"Ground":"Environment/Ground");
+        _water=world.GetNode<TileMapLayer>(forest?"Water":"Environment/Water");
+        foreach(var entry in forest?new[]{("VillageExit","Village exit"),("AncientChannel","Ancient channel")}:
+            new[]{("Cottage","Cottage"),("StorageChest","Chest"),("FarmPlot0","Farm"),("Elara","Elara"),("ForestGate","Forest gate")})
+            _markers.Add((entry.Item1,entry.Item2,world.Entities.GetNode<Node2D>(entry.Item1)));
+        MouseFilter=MouseFilterEnum.Ignore;
+    }
+    public void SetTarget(string target){Target=target;QueueRedraw();}
+    public Vector2 MapPosition(Vector2 worldPosition)
+    {
+        var bounds=_world.CameraBounds;
+        return new Vector2((worldPosition.X-bounds.Position.X)/bounds.Size.X*Size.X,
+            (worldPosition.Y-bounds.Position.Y)/bounds.Size.Y*Size.Y);
+    }
+    public override void _Draw()
+    {
+        if(_world is null)return;
+        DrawRect(new Rect2(Vector2.Zero,Size),new Color("172b24"));
+        DrawLayer(_ground,false);DrawLayer(_water,true);
+        foreach(var marker in _markers)
+        {
+            Vector2 p=MapPosition(marker.Node.GlobalPosition);
+            bool target=marker.Name==Target;
+            Color fill=target?new Color("ffd260"):new Color("c8e5c4");
+            if(_preferences.Current.HighContrastMap)fill=target?Colors.Yellow:Colors.White;
+            DrawRect(new Rect2(p-new Vector2(5,5),new Vector2(10,10)),Colors.Black);
+            DrawRect(new Rect2(p-new Vector2(3,3),new Vector2(6,6)),fill);
+            if(target)DrawRect(new Rect2(p-new Vector2(8,8),new Vector2(16,16)),fill,false,2);
+            DrawString(ThemeDB.FallbackFont,p+new Vector2(7,-5),(_markers.IndexOf(marker)+1).ToString(),HorizontalAlignment.Left,-1,12,Colors.White);
+        }
+        Vector2 player=MapPosition(_player.GlobalPosition);
+        DrawCircle(player,5,Colors.Black);DrawCircle(player,3,_preferences.Current.HighContrastMap?Colors.Cyan:new Color("81eaff"));
+        DrawRect(new Rect2(Vector2.Zero,Size),new Color("d5b077"),false,2);
+    }
+    private void DrawLayer(TileMapLayer layer,bool water)
+    {
+        foreach(Vector2I cell in layer.GetUsedCells())
+        {
+            Vector2I atlas=layer.GetCellAtlasCoords(cell);
+            Vector2 center=layer.ToGlobal(layer.MapToLocal(cell));
+            Vector2 size=MapPosition(new Vector2(16,16))-MapPosition(Vector2.Zero);
+            Color color=water?new Color("478a91"):atlas.Y==1?new Color("b9a171"):atlas.Y==3?new Color("9c866e"):new Color("668956");
+            DrawRect(new Rect2(MapPosition(center)-size/2,size+new Vector2(.5f,.5f)),color);
+        }
+    }
+}

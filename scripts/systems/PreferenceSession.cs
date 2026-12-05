@@ -1,0 +1,83 @@
+using System;
+using System.IO;
+using System.Text.Json;
+using Godot;
+
+namespace PixelFantasy.Systems;
+
+public sealed record PlayerPreferences(int MasterVolume, bool ReducedMotion, bool LargeDialogue, bool HighContrastMap)
+{
+    public static PlayerPreferences Defaults => new(80, false, false, false);
+    public bool IsValid => MasterVolume is >= 0 and <= 100;
+}
+
+public partial class PreferenceSession : Node
+{
+    public const string Path = "user://preferences_v1.json";
+    internal string ActivePath { get; set; } = Path;
+    public PlayerPreferences Current { get; private set; } = PlayerPreferences.Defaults;
+    public event Action Changed;
+
+    public override void _Ready()
+    {
+        Load();
+    }
+
+    public bool Load()
+    {
+        PlayerPreferences next = PlayerPreferences.Defaults;
+        bool loaded = false;
+        try
+        {
+            string local = ProjectSettings.GlobalizePath(ActivePath);
+            if (File.Exists(local) && new FileInfo(local).Length < 4096)
+            {
+                using JsonDocument document = JsonDocument.Parse(File.ReadAllText(local));
+                var root = document.RootElement;
+                if (root.GetProperty("Schema").GetInt32() == 1)
+                {
+                    var candidate = new PlayerPreferences(root.GetProperty("MasterVolume").GetInt32(),
+                        root.GetProperty("ReducedMotion").GetBoolean(), root.GetProperty("LargeDialogue").GetBoolean(),
+                        root.GetProperty("HighContrastMap").GetBoolean());
+                    if (candidate.IsValid) { next = candidate; loaded = true; }
+                }
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or InvalidOperationException or FormatException or System.Collections.Generic.KeyNotFoundException) { }
+        Apply(next);
+        return loaded;
+    }
+
+    public bool TryCommit(PlayerPreferences value)
+    {
+        if (value is null || !value.IsValid) return false;
+        string file = ProjectSettings.GlobalizePath(ActivePath), temp = file + ".tmp";
+        try
+        {
+            string json = JsonSerializer.Serialize(new {Schema=1, value.MasterVolume, value.ReducedMotion, value.LargeDialogue, value.HighContrastMap});
+            using (var stream = new FileStream(temp, FileMode.Create, System.IO.FileAccess.Write, FileShare.None))
+            {
+                stream.Write(System.Text.Encoding.UTF8.GetBytes(json));
+                stream.Flush(true);
+            }
+            File.Move(temp, file, true);
+            Apply(value);
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException) { return false; }
+        finally
+        {
+            try { if (File.Exists(temp)) File.Delete(temp); }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
+        }
+    }
+
+    private void Apply(PlayerPreferences value)
+    {
+        Current = value;
+        AudioServer.SetBusMute(0, value.MasterVolume == 0);
+        AudioServer.SetBusVolumeDb(0, Mathf.LinearToDb(Mathf.Max(0.001f, value.MasterVolume / 100f)));
+        Changed?.Invoke();
+    }
+}

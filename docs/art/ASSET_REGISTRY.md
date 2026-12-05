@@ -36,3 +36,6 @@ Title screen background [provenance](TITLE_ASSET_PROVENANCE.md).
 
 ## Week 09
 See [onboarding provenance](ONBOARDING_ASSET_PROVENANCE.md): Travelling Season illustration, azure and ember outfit atlases, and original guide chime.
+
+## Week 10
+[Journal illustration provenance](JOURNAL_ASSET_PROVENANCE.md). The functional map derives from scene geometry and is not generated artwork.

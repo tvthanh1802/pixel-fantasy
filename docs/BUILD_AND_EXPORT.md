@@ -87,3 +87,6 @@ Six additional checks, target 336 total. Export to `builds/windows/v0.8.0-dev/Pi
 
 ## Week 09 · 0.9.0-dev
 Run all previous suites plus `res://tests/week09_onboarding_test.tscn` (31 checks), plus one extra check on cold reader, target 368 total. Export to `builds/windows/v0.9.0-dev/PixelFantasy.exe`. On Windows, test cancel/back, name entry, three outfits, prologue, guide action feedback, outfit across map transitions, schema 1 loading and save/reload. Verify actual audio and visual legibility.
+
+## Week 10 · 0.10.0-dev
+Run all prior suites plus `res://tests/week10_ux_test.tscn` (31 checks). Cold probe adds two checks for settings persistence, target 401 total. Export directory `builds/windows/v0.10.0-dev`. Manual test Settings from title and world, slider/mute, reduced ambient motion, large dialogue, contrast, map controls M/F1/Esc, safe pause in Greenwood, persistence after executable restart. Preference file independent of save: `user://preferences_v1.json`.

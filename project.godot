@@ -24,6 +24,7 @@ FarmingSession="*res://scripts/systems/FarmingSession.cs"
 NpcSession="*res://scripts/systems/NpcSession.cs"
 CombatSession="*res://scripts/systems/CombatSession.cs"
 ProfileSession="*res://scripts/systems/ProfileSession.cs"
+PreferenceSession="*res://scripts/systems/PreferenceSession.cs"
 SaveSession="*res://scripts/systems/SaveSession.cs"
 
 [display]

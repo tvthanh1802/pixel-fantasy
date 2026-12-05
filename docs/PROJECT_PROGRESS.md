@@ -3,10 +3,10 @@
 | Mục | Giá trị |
 | --- | --- |
 | Project | PixelFantasy |
-| Phiên bản | v0.9.0-dev |
-| Giai đoạn | Visual Polish & Player Onboarding |
-| Tuần | Week 09 |
-| Buổi | Day 063 candidate |
+| Phiên bản | v0.10.0-dev |
+| Giai đoạn | UX & Accessibility |
+| Tuần | Week 10 |
+| Buổi | Day 070 candidate |
 | Cập nhật | 2026-12-06 |
 
 ## Day 007 · Weekly Review & Windows Build
@@ -201,3 +201,10 @@ Title menu, original title art, schema 1 save, validated reload, overwrite and l
 - Schema 1 remains readable with Wanderer/classic/hidden guide defaults.
 - Original prologue illustration, palette variants, original chime and ambient motes.
 - Candidate technical acceptance; Windows manual and external playtest remain open. See [review](reviews/WEEK_09_REVIEW.md).
+
+## Week 10 — UX and Accessibility
+
+- Settings from title/world: master volume, reduced ambient animation, bigger Elara dialogue, high contrast map markers. Apply saves independently from gameplay, Cancel discards draft.
+- Journal in Greenhaven/Greenwood shows actual terrain, landmarks, player and stage-aware objective. Both world dialogs pause all gameplay and respect existing modal locks.
+- Original journal art. Game save schema unchanged (2), schema 1 compatible.
+- See [Week 10 review](reviews/WEEK_10_REVIEW.md).

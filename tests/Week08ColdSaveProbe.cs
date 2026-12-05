@@ -14,6 +14,7 @@ public partial class Week08ColdSaveProbe : Node
         try
         {
             var save=GetNode<SaveSession>("/root/SaveSession");
+            var prefs=GetNode<PreferenceSession>("/root/PreferenceSession");
             var profile=GetNode<ProfileSession>("/root/ProfileSession");
             var inventory=GetNode<SessionInventory>("/root/SessionInventory");
             var farm=GetNode<FarmingSession>("/root/FarmingSession");
@@ -23,6 +24,7 @@ public partial class Week08ColdSaveProbe : Node
             string a="user://probe_before.json",b="user://probe_restored.json",c="user://probe_next_day.json";
             if(args.Contains("--write"))
             {
+                Check("TC-398",prefs.TryCommit(new PlayerPreferences(45,true,true,true)));
                 profile.Restore("Alden Jr", "azure", GuideFlags.Chest|GuideFlags.Elara, true);
                 farm.EnsureStarterSupplies(inventory);
                 npc.AcceptFirstFlow();npc.DiscoverChannel();
@@ -38,6 +40,7 @@ public partial class Week08ColdSaveProbe : Node
                 Check("TC-334",npc.Quest==FirstFlowStage.NotStarted && save.TryRead(out SaveData before,out _,a) && save.TryRestore(before) && npc.Quest==FirstFlowStage.ChannelDiscovered && !npc.IsFlowRestored);
                 Check("TC-335",save.TryRead(out SaveData restored,out _,b) && save.TryRestore(restored) && npc.IsFlowRestored && npc.Quest==FirstFlowStage.FlowRestored && restored.Region=="greenwood" && npc.Puzzle.IsAligned);
                 Check("TC-336",save.TryRead(out SaveData next,out _,c) && save.TryRestore(next) && npc.Quest==FirstFlowStage.RewardClaimed && npc.HasNewGarden(farm.Farm.Day) && inventory.Bag.Count(farm.Seed.Id)==3 && !npc.ClaimFlowReward(inventory.Bag,farm.Seed));
+                Check("TC-399",prefs.Current==new PlayerPreferences(45,true,true,true));
                 Check("TC-366",profile.PlayerName=="Alden Jr"&&profile.Outfit=="azure"&&profile.Completed==(GuideFlags.Chest|GuideFlags.Elara)&&profile.GuideHidden);
             }
             else { GD.PushError("Pass --write or --read."); fail++; }

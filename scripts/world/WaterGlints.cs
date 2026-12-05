@@ -6,10 +6,12 @@ namespace PixelFantasy.World;
 public partial class WaterGlints : Node2D
 {
     private double _phase;
+    private PixelFantasy.Systems.PreferenceSession _preferences;
+    public override void _Ready()=>_preferences=GetNode<PixelFantasy.Systems.PreferenceSession>("/root/PreferenceSession");
     [Export] public float Length { get; set; } = 22;
     public override void _Process(double delta)
     {
-        if (!Visible) return;
+        if (!Visible || _preferences.Current.ReducedMotion) return;
         _phase = (_phase + delta * 12) % Length;
         QueueRedraw();
     }

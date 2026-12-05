@@ -12,6 +12,7 @@ public partial class TitleMenu : Control
     private Label _status;
     private Button _continue;
     private bool _starting;
+    private SettingsPanel _settings;
 
     public override void _Ready()
     {
@@ -28,10 +29,12 @@ public partial class TitleMenu : Control
         AddLabel("Chapter","THE FIRST FLOW  /  VERTICAL SLICE",29,98,268,20,11,new Color("c3d6bf"));
         _continue=AddButton("Continue","Continue adventure",29,137,260,38,()=>ContinueGame());
         AddButton("NewGame","New adventure",29,183,260,38,()=>StartNew());
-        AddButton("Quit","Quit",29,229,260,38,()=>GetTree().Quit());
+        AddButton("Settings","Settings",29,229,126,38,()=>_settings.Open());
+        AddButton("Quit","Quit",163,229,126,38,()=>GetTree().Quit());
         _status=AddLabel("Status","",29,276,260,45,13,new Color("fbe3a6"));
         _status.AutowrapMode=TextServer.AutowrapMode.WordSmart;
         AddLabel("Version",GameInfo.Version,29,321,260,18,11,new Color("b9cebd"));
+        _settings=new SettingsPanel{Name="SettingsPanel"};AddChild(_settings);
         Refresh();
     }
 
@@ -50,15 +53,23 @@ public partial class TitleMenu : Control
         _continue.Disabled=!_save.TryRead(out _,out string message,_save.ActivePath);
         _status.Text=message+(_continue.Disabled?"":"\nNew adventure preserves the save until you save again.");
     }
+    public override void _Input(InputEvent input)
+    {
+        if(input is not InputEventKey key || !key.Pressed || key.Echo || _starting || _settings is null)return;
+        if(_settings.Visible && key.Keycode is Key.Escape or Key.F1)
+        { _settings.Cancel();GetViewport().SetInputAsHandled(); }
+        else if(!_settings.Visible && key.Keycode==Key.F1)
+        { _settings.Open();GetViewport().SetInputAsHandled(); }
+    }
     public bool StartNew()
     {
-        if(_starting || _scenes.IsTransitioning)return false;
+        if(_starting || _scenes.IsTransitioning || _settings.Visible)return false;
         _starting=_scenes.ChangeScene(CharacterCreation.Path)==Error.Ok;
         return _starting;
     }
     public bool ContinueGame()
     {
-        if(_starting || _scenes.IsTransitioning)return false;
+        if(_starting || _scenes.IsTransitioning || _settings.Visible)return false;
         if(!_save.TryRead(out SaveData data,out string message,_save.ActivePath)){_status.Text=message;return false;}
         if(!_save.TryRestore(data)){_status.Text="Unable to restore save.";return false;}
         _starting=_scenes.ChangeScene(SaveSession.RegionPath(data.Region))==Error.Ok;

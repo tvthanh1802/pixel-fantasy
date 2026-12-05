@@ -48,3 +48,6 @@ Day 050–056: [plan](WEEK_08_PLAN.md), save validation, title menu, three check
 
 ## Week 09 — Visual Polish & Player Onboarding
 Day 057–063: profile, outfits, Travelling Season opening, five-action guide, HUD and ambient FX, compatible save revision, regression and Windows package. [Plan](WEEK_09_PLAN.md). Next Week 10: focused player feedback and UX/accessibility polish; avoid expanding beyond The First Flow until playtest.
+
+## Week 10 — User Experience & Accessibility
+Day 064–070: preference model, title/world Settings, actual-region Journal, objective marker, readable dialogue and original art, tests and export. [Plan](WEEK_10_PLAN.md). Next Week 11: gameplay feedback and sound/ambience polish; keep The First Flow scope before broader demo expansion.

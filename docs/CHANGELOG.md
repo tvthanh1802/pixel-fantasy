@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.10.0-dev (2026-12-06) · Week 10 UX candidate
+
+- Shared title/world Settings: persistent master volume, reduced motion, large dialogue, map contrast.
+- Current-region Quest Journal (M), actual terrain/landmarks/player location and stage-aware target. New original journal illustration.
+- Settings (F1), journal and Esc modal workflow; pause movement and combat while open.
+- Expanded Elara dialogue space; no game-save schema change.
+- 33 new automated checks including separate-process settings persistence.
+
 ## 0.9.0-dev (2026-12-06) · Week 09 Onboarding candidate
 
 - New adventure opens name/outfit creation and three-page canonical prologue; Cancel preserves session and save.

@@ -1,0 +1,85 @@
+using Godot;
+using PixelFantasy.Core;
+using PixelFantasy.Player;
+using PixelFantasy.Systems;
+using PixelFantasy.World;
+
+namespace PixelFantasy.UI;
+
+public partial class AdventureHud : CanvasLayer
+{
+    private PlayerController _player;
+    private GameManager _game;
+    private SceneManager _scenes;
+    private NpcModel _quest;
+    private FarmingModel _farm;
+    private Control _buttons, _journal;
+    private SettingsPanel _settings;
+    private RegionMap _map;
+    private Label _objective;
+    private bool _forest, _ownsPause;
+    public bool IsOpen => _ownsPause;
+
+    public void Configure(PixelFantasy.World.World world,PlayerController player,bool forest)
+    {
+        _player=player;_forest=forest;Layer=12;ProcessMode=ProcessModeEnum.Always;
+        _game=GetNode<GameManager>("/root/GameManager");_scenes=GetNode<SceneManager>("/root/SceneManager");
+        _quest=GetNode<NpcSession>("/root/NpcSession").State;_farm=GetNode<FarmingSession>("/root/FarmingSession").Farm;
+        _buttons=new Control{Name="Buttons",MouseFilter=Control.MouseFilterEnum.Ignore};AddChild(_buttons);_buttons.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        ButtonAt(_buttons,"Map","Map (M)",493,303,68,()=>OpenJournal());
+        ButtonAt(_buttons,"Settings","Settings",565,303,67,()=>OpenSettings());
+        _journal=new Control{Name="Journal",MouseFilter=Control.MouseFilterEnum.Stop};AddChild(_journal);_journal.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        _journal.AddChild(new ColorRect{Size=new Vector2(640,360),Color=new Color("142820"),MouseFilter=Control.MouseFilterEnum.Stop});
+        LabelAt(_journal,forest?"GREENWOOD  /  JOURNAL":"GREENHAVEN  /  JOURNAL",20,12,600,29,20);
+        _map=new RegionMap{Name="RegionMap",Position=new Vector2(20,50),Size=new Vector2(372,207)};_journal.AddChild(_map);_map.Configure(world,player,forest);
+        var art=new TextureRect{Name="JournalArt",Position=new Vector2(412,50),Size=new Vector2(208,92),Texture=GD.Load<Texture2D>("res://assets/sprites/ui/journal_art.png"),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCovered,MouseFilter=Control.MouseFilterEnum.Ignore};_journal.AddChild(art);
+        LabelAt(_journal,forest?"1 Village exit\n2 Ancient channel":"1 Cottage\n2 Chest\n3 Farm\n4 Elara\n5 Forest gate",412,145,208,113,13);
+        LabelAt(_journal,"Blue dot: you   |   Gold square: objective",20,260,600,22,12);
+        _objective=LabelAt(_journal,"",20,285,475,60,15);_objective.AutowrapMode=TextServer.AutowrapMode.WordSmart;
+        ButtonAt(_journal,"Close","Close (Esc)",516,306,104,Close);
+        _journal.Hide();
+        _settings=new SettingsPanel{Name="SettingsPanel"};AddChild(_settings);_settings.Closed+=Close;
+    }
+
+    private bool Acquire()
+    {
+        if(_ownsPause || _player.InputLocked || _scenes.IsTransitioning || !_game.IsPlaying)return false;
+        if(!_game.PauseGame())return false;
+        _ownsPause=true;_player.InputLocked=true;_buttons.Hide();return true;
+    }
+    public bool OpenJournal()
+    {
+        if(!Acquire())return false;
+        var objective=QuestJournal.Resolve(_forest,_quest.Quest,_quest.HasNewGarden(_farm.Day));
+        _objective.Text=objective.Description;_map.SetTarget(objective.Target);_journal.Show();return true;
+    }
+    public bool OpenSettings(){if(!Acquire())return false;_settings.Open();return true;}
+    public void Close()
+    {
+        if(!_ownsPause)return;
+        _ownsPause=false;
+        _journal.Hide();_settings.Hide();_player.InputLocked=false;
+        _game.ResumeGame();_buttons.Show();
+    }
+    public override void _Process(double delta)
+    {
+        if(_buttons is not null)_buttons.Visible=!_ownsPause&&!_player.InputLocked&&!_scenes.IsTransitioning&&_game.IsPlaying;
+    }
+    public override void _Input(InputEvent input)
+    {
+        if(input is not InputEventKey key || !key.Pressed || key.Echo)return;
+        if(_ownsPause && (key.Keycode is Key.Escape or Key.M or Key.F1)){Close();GetViewport().SetInputAsHandled();}
+        else if(!_ownsPause && (key.Keycode==Key.M?OpenJournal():key.Keycode==Key.F1&&OpenSettings()))GetViewport().SetInputAsHandled();
+    }
+    public override void _ExitTree(){if(_ownsPause && GodotObject.IsInstanceValid(_game))_game.ResumeGame();}
+    private static void ButtonAt(Control parent,string name,string text,int x,int y,int w,System.Action action)
+    {
+        var b=new Button{Name=name,Text=text,Position=new Vector2(x,y),Size=new Vector2(w,21),FocusMode=Control.FocusModeEnum.None};
+        b.AddThemeFontSizeOverride("font_size",11);b.Pressed+=action;parent.AddChild(b);
+    }
+    private static Label LabelAt(Control parent,string text,int x,int y,int w,int h,int font)
+    {
+        var label=new Label{Text=text,Position=new Vector2(x,y),Size=new Vector2(w,h),MouseFilter=Control.MouseFilterEnum.Ignore};
+        label.AddThemeFontSizeOverride("font_size",font);label.AddThemeColorOverride("font_color",new Color("fbe3a6"));parent.AddChild(label);return label;
+    }
+}

@@ -22,12 +22,15 @@ public partial class ElaraHud : CanvasLayer
     private ItemDefinition _seed;
     private FarmingModel _farm;
     private bool _shopping;
+    private PreferenceSession _preferences;
     public bool IsOpen => _panel is not null && _panel.Visible;
     public bool IsShopping => IsOpen && _shopping;
     public event Action Closed;
 
     public void Configure(NpcModel model, InventoryModel bag, ItemDefinition seed, FarmingModel farm)
     {
+        _preferences=GetNode<PreferenceSession>("/root/PreferenceSession");
+        _preferences.Changed+=Refresh;
         _model = model;
         _bag = bag;
         _seed = seed;
@@ -43,7 +46,7 @@ public partial class ElaraHud : CanvasLayer
         _shield = new ColorRect { Name = "Backdrop", Color = new Color(0, 0, 0, 0.25f), Visible = false, MouseFilter = Control.MouseFilterEnum.Stop };
         _root.AddChild(_shield);
         _shield.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-        _panel = new Panel { Name = "DialoguePanel", Position = new Vector2(40, 82), Size = new Vector2(560, 238), Visible = false, MouseFilter = Control.MouseFilterEnum.Stop };
+        _panel = new Panel { Name = "DialoguePanel", Position = new Vector2(40, 64), Size = new Vector2(560, 266), Visible = false, MouseFilter = Control.MouseFilterEnum.Stop };
         _panel.AddThemeStyleboxOverride("panel", new StyleBoxFlat {
             BgColor = new Color("1c3029"), BorderColor = new Color("d5b077"),
             BorderWidthTop = 2, BorderWidthBottom = 2, BorderWidthLeft = 2, BorderWidthRight = 2
@@ -54,20 +57,20 @@ public partial class ElaraHud : CanvasLayer
             ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
             MouseFilter = Control.MouseFilterEnum.Ignore };
         _panel.AddChild(portrait);
-        MakeLabel(_panel, "Title", new Vector2(138, 12), new Vector2(390, 25), 19).Text = "ELARA  /  Seed Keeper";
-        _dialogue = MakeLabel(_panel, "Dialogue", new Vector2(138, 42), new Vector2(404, 90), 15);
+        MakeLabel(_panel, "Title", new Vector2(138, 12), new Vector2(300, 25), 19).Text = "ELARA  /  Seed Keeper";
+        _dialogue = MakeLabel(_panel, "Dialogue", new Vector2(138, 42), new Vector2(404, 118), 15);
         _dialogue.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        _balance = MakeLabel(_panel, "Balance", new Vector2(14, 126), new Vector2(530, 22), 14);
-        _feedback = MakeLabel(_panel, "Feedback", new Vector2(14, 196), new Vector2(530, 24), 13);
+        _balance = MakeLabel(_panel, "Balance", new Vector2(14, 154), new Vector2(530, 22), 14);
+        _feedback = MakeLabel(_panel, "Feedback", new Vector2(14, 224), new Vector2(530, 24), 13);
         _feedback.AddThemeColorOverride("font_color", new Color("f7dc93"));
-        _accept = MakeButton("Accept", "Accept The First Flow", 14, 158, 220, () => AcceptQuest());
-        _trade = MakeButton("Trade", "Trade seeds & goods", 246, 158, 190, ShowShop);
-        _back = MakeButton("Close", "Close (Esc)", 444, 158, 104, Back);
+        _accept = MakeButton("Accept", "Accept The First Flow", 14, 186, 220, () => AcceptQuest());
+        _trade = MakeButton("Trade", "Trade seeds & goods", 246, 186, 190, ShowShop);
+        _back = MakeButton("Close", "Close (Esc)", 444, 186, 104, Back);
         _offers = new[] {
-            MakeButton("BuySeed", "Buy seed: 3c", 14, 158, 126, () => Trade(() => _model.BuySeed(_bag, _seed))),
-            MakeButton("SellCrop", "Sell Moonroot: 6c", 146, 158, 141, () => Trade(() => _model.Sell(_bag, "moonroot"))),
-            MakeButton("SellWood", "Sell wood: 2c", 293, 158, 125, () => Trade(() => _model.Sell(_bag, "wood"))),
-            MakeButton("SellStone", "Sell stone: 2c", 424, 158, 124, () => Trade(() => _model.Sell(_bag, "stone"))) };
+            MakeButton("BuySeed", "Buy seed: 3c", 14, 186, 126, () => Trade(() => _model.BuySeed(_bag, _seed))),
+            MakeButton("SellCrop", "Sell Moonroot: 6c", 146, 186, 141, () => Trade(() => _model.Sell(_bag, "moonroot"))),
+            MakeButton("SellWood", "Sell wood: 2c", 293, 186, 125, () => Trade(() => _model.Sell(_bag, "wood"))),
+            MakeButton("SellStone", "Sell stone: 2c", 424, 186, 124, () => Trade(() => _model.Sell(_bag, "stone"))) };
         // In shop, Escape or Back returns to dialogue; separate bottom button avoids overlap.
         MakeButton("ShopBack", "Back", 448, 12, 99, ShowDialogue).Hide();
         _model.Changed += Refresh;
@@ -78,6 +81,7 @@ public partial class ElaraHud : CanvasLayer
 
     public override void _ExitTree()
     {
+        if (_preferences is not null) _preferences.Changed -= Refresh;
         if (_model is not null) _model.Changed -= Refresh;
         if (_bag is not null) _bag.Changed -= Refresh;
         if (_farm is not null) _farm.Changed -= Refresh;
@@ -166,6 +170,7 @@ public partial class ElaraHud : CanvasLayer
 
     private void Refresh()
     {
+        _dialogue.AddThemeFontSizeOverride("font_size",_preferences.Current.LargeDialogue?18:15);
         _objective.Text = _model.Quest switch {
             FirstFlowStage.NotStarted => "Visit Elara near the dry trough",
             FirstFlowStage.ChannelDiscovered => "THE FIRST FLOW: Align the runes",
