@@ -1,6 +1,7 @@
 using Godot;
 using PixelFantasy.Core;
 using PixelFantasy.Systems;
+using L = PixelFantasy.Systems.LocaleText;
 using PixelFantasy.World;
 
 namespace PixelFantasy.UI;
@@ -13,11 +14,15 @@ public partial class TitleMenu : Control
     private Button _continue;
     private bool _starting;
     private SettingsPanel _settings;
+    private PreferenceSession _preferences;
+    private Button _recover;
 
     public override void _Ready()
     {
-        _save=GetNode<SaveSession>("/root/SaveSession");
+        _preferences=GetNode<PreferenceSession>("/root/PreferenceSession");
         _scenes=GetNode<SceneManager>("/root/SceneManager");
+        _scenes.SceneChangeFailed+=OnSceneFailure;
+        _save=GetNode<SaveSession>("/root/SaveSession");
         GameManager game=GetNode<GameManager>("/root/GameManager");
         if(!game.IsPlaying)game.StartGame();
         TextureRect background=new() { Name="Background",Texture=GD.Load<Texture2D>("res://assets/sprites/ui/title_background.png"),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCovered,MouseFilter=MouseFilterEnum.Ignore };
@@ -34,24 +39,51 @@ public partial class TitleMenu : Control
         _status=AddLabel("Status","",29,276,260,45,13,new Color("fbe3a6"));
         _status.AutowrapMode=TextServer.AutowrapMode.WordSmart;
         AddLabel("Version",GameInfo.Version,29,321,260,18,11,new Color("b9cebd"));
-        _settings=new SettingsPanel{Name="SettingsPanel"};AddChild(_settings);
+        _recover=AddButton("Recover","Recover backup",345,298,260,38,()=>RecoverGame());
+        _settings=new SettingsPanel{Name="SettingsPanel",AllowLanguageChange=true};AddChild(_settings);
+        _preferences.Changed+=Refresh;
         Refresh();
     }
 
     private Label AddLabel(string name,string value,int x,int y,int w,int h,int font,Color color)
     {
-        Label label=new(){Name=name,Text=value,Position=new Vector2(x,y),Size=new Vector2(w,h),MouseFilter=MouseFilterEnum.Ignore};
-        label.AddThemeFontSizeOverride("font_size",font);label.AddThemeColorOverride("font_color",color);AddChild(label);return label;
+        Label label=new(){Name=name,Text=L.T(value),Position=new Vector2(x,y),Size=new Vector2(w,h),MouseFilter=MouseFilterEnum.Ignore};
+        label.SetMeta("locale_key",value);label.AddThemeFontSizeOverride("font_size",font);label.AddThemeColorOverride("font_color",color);AddChild(label);return label;
     }
     private Button AddButton(string name,string value,int x,int y,int w,int h,System.Action action)
     {
-        Button button=new(){Name=name,Text=value,Position=new Vector2(x,y),Size=new Vector2(w,h),FocusMode=FocusModeEnum.None};
-        button.AddThemeFontSizeOverride("font_size",16);button.Pressed+=action;AddChild(button);return button;
+        Button button=new(){Name=name,Text=L.T(value),Position=new Vector2(x,y),Size=new Vector2(w,h),FocusMode=FocusModeEnum.None};
+        button.SetMeta("locale_key",value);button.AddThemeFontSizeOverride("font_size",16);button.Pressed+=action;AddChild(button);return button;
     }
     private void Refresh()
     {
+        foreach(Node node in GetChildren())
+        {
+            if(!node.HasMeta("locale_key"))continue;
+            string value=L.T(node.GetMeta("locale_key").AsString());
+            if(node is Label label)label.Text=value;
+            else if(node is Button button)button.Text=value;
+        }
         _continue.Disabled=!_save.TryRead(out _,out string message,_save.ActivePath);
-        _status.Text=message+(_continue.Disabled?"":"\nNew adventure preserves the save until you save again.");
+        _recover.Visible=_continue.Disabled&&_save.TryReadBackup(out _,out _,_save.ActivePath);
+        _status.Text=message+(_recover.Visible?"\n"+L.T("Backup available."):_continue.Disabled?"":"\n"+L.T("New adventure preserves the save until you save again."));
+    }
+    public override void _ExitTree()
+    {
+        if(_preferences is not null)_preferences.Changed-=Refresh;
+        if(_scenes is not null)_scenes.SceneChangeFailed-=OnSceneFailure;
+    }
+    private void OnSceneFailure(string path,Error error)
+    {
+        if(!_scenes.IsTransitioning)_starting=false;
+    }
+    public bool RecoverGame()
+    {
+        if(_starting||_scenes.IsTransitioning||_settings.Visible||!_recover.Visible)return false;
+        if(!_save.TryReadBackup(out SaveData data,out string message,_save.ActivePath)){_status.Text=message;return false;}
+        if(!_save.TryRestore(data))return false;
+        _starting=_scenes.ChangeScene(SaveSession.RegionPath(data.Region))==Error.Ok;
+        return _starting;
     }
     public override void _Input(InputEvent input)
     {
@@ -71,7 +103,7 @@ public partial class TitleMenu : Control
     {
         if(_starting || _scenes.IsTransitioning || _settings.Visible)return false;
         if(!_save.TryRead(out SaveData data,out string message,_save.ActivePath)){_status.Text=message;return false;}
-        if(!_save.TryRestore(data)){_status.Text="Unable to restore save.";return false;}
+        if(!_save.TryRestore(data)){_status.Text=L.T("Unable to restore save.");return false;}
         _starting=_scenes.ChangeScene(SaveSession.RegionPath(data.Region))==Error.Ok;
         return _starting;
     }

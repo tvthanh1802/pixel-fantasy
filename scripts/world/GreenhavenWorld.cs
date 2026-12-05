@@ -2,6 +2,7 @@ using Godot;
 using PixelFantasy.Core;
 using PixelFantasy.Player;
 using PixelFantasy.Systems;
+using L = PixelFantasy.Systems.LocaleText;
 using PixelFantasy.UI;
 
 namespace PixelFantasy.World;
@@ -10,6 +11,7 @@ public partial class GreenhavenWorld : World
 {
     public const float InteractionRange = 24.0f;
     private GameManager _game;
+    private SceneManager _scenes;
     private SessionInventory _session;
     private PlayerController _player;
     private Node2D _chest;
@@ -37,6 +39,9 @@ public partial class GreenhavenWorld : World
         base._Ready();
         _profile=GetNode<ProfileSession>("/root/ProfileSession");
         _game = GetNode<GameManager>("/root/GameManager");
+        _scenes = GetNode<SceneManager>("/root/SceneManager");
+        GetNode<CanvasLayer>("DebugUI").Visible=OS.IsDebugBuild();
+        GetNode<Button>("DebugUI/Return").Text=L.T("Prototype");
         _session = GetNode<SessionInventory>("/root/SessionInventory");
         _player = Entities.GetNodeOrNull<PlayerController>("Player");
         _chest = Entities.GetNode<Node2D>("StorageChest");
@@ -125,7 +130,7 @@ public partial class GreenhavenWorld : World
         if (_player is null || _hud is null) return;
         Node2D nearest = FindNearest(_player.GlobalPosition);
         if (nearest == _elara) _elara.Face(_player.GlobalPosition - _elara.GlobalPosition);
-        _hud.SetPrompt(nearest is ResourcePickup pickup ? "E  Pick up " + pickup.Item.DisplayName
+        _hud.SetPrompt(nearest is ResourcePickup pickup ? L.F("E  Pick up {0}",L.T(pickup.Item.DisplayName))
             : nearest == _forestGate ? "E  Enter Greenwood"
             : nearest == _elara ? "E  Talk to Elara"
             : nearest == _chest ? "E  Open storage chest"
@@ -135,7 +140,7 @@ public partial class GreenhavenWorld : World
 
     public override void _UnhandledInput(InputEvent input)
     {
-        if (_player is null || _hud is null || !_game.IsPlaying || GetTree().Paused) return;
+        if (_player is null || _hud is null || !_game.IsPlaying || GetTree().Paused || _scenes.IsTransitioning) return;
         if (_elaraHud.IsOpen)
         {
             if (input is InputEventKey esc && esc.Pressed && !esc.Echo && esc.Keycode == Key.Escape) _elaraHud.Back();
@@ -181,10 +186,10 @@ public partial class GreenhavenWorld : World
 
     public bool TryInteract()
     {
-        if (_player is null || _hud.IsOpen || _elaraHud.IsOpen || !_game.IsPlaying || GetTree().Paused) return false;
+        if (_player is null || _player.InputLocked || _hud.IsOpen || _elaraHud.IsOpen || !_game.IsPlaying || GetTree().Paused || _scenes.IsTransitioning) return false;
         Node2D nearest = FindNearest(_player.GlobalPosition);
         if (nearest == _forestGate)
-            return GetNode<SceneManager>("/root/SceneManager").ChangeScene(GreenwoodWorld.Path) == Error.Ok;
+            return _scenes.ChangeScene(GreenwoodWorld.Path) == Error.Ok;
         if (nearest == _elara)
         {
             _elara.Face(_player.GlobalPosition - _elara.GlobalPosition);
@@ -196,7 +201,7 @@ public partial class GreenhavenWorld : World
         }
         if (nearest is ResourcePickup pickup)
         {
-            string name = pickup.Item.DisplayName;
+            string name = L.T(pickup.Item.DisplayName);
             int quantity = pickup.Quantity;
             if (!pickup.TryCollect(_session))
             {
@@ -238,7 +243,7 @@ public partial class GreenhavenWorld : World
             _farming.Farm.AdvanceDay();
             _audio.Emit(WorldCue.Rest,_cottage.GlobalPosition);
             _profile.Observe(GuideFlags.Rest);
-            _hud.Notify("Good morning! " + _farming.Farm.SeasonName + " " + _farming.Farm.DayOfSeason);
+            _hud.Notify(L.F("Good morning! {0} {1}",L.T(_farming.Farm.SeasonName),_farming.Farm.DayOfSeason));
             return true;
         }
         if (nearest == _chest)
@@ -253,13 +258,14 @@ public partial class GreenhavenWorld : World
 
     public void OpenInventory(bool chest)
     {
-        if (_elaraHud.IsOpen) return;
+        if (_elaraHud.IsOpen || _hud.IsOpen || _player.InputLocked || !_game.IsPlaying || GetTree().Paused || _scenes.IsTransitioning) return;
         _hud.Open(chest);
         _player.InputLocked = true;
     }
 
     public void CloseInventory()
     {
+        if (!_hud.IsOpen) return;
         _hud.Close();
         _player.InputLocked = _elaraHud.IsOpen;
     }

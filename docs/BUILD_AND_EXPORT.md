@@ -93,3 +93,6 @@ Run all prior suites plus `res://tests/week10_ux_test.tscn` (31 checks). Cold pr
 
 ## Week 11 · 0.11.0-dev
 Run all prior suites plus `res://tests/week11_audio_test.tscn` (32 checks); cold reader adds one mixer check, target 434. Export directory `builds/windows/v0.11.0-dev`. Manual test headphones/speakers, master/SFX/ambience mute and restart, walk/collision footsteps, positive vs rejected interaction, forest combat, pause and restore, check positional water at both sites, reload without repeated completion chime. Inspect wind-chime scale and reduced-motion sparkle suppression.
+
+## Week 12 · 0.12.0-dev
+Run all prior main suites plus `res://tests/week12_bilingual_test.tscn` (44 checks). Cold reader verifies the Vietnamese setting survives a process restart (+1 check). Total 479. Export to `builds/windows/v0.12.0-dev/PixelFantasy.exe`. Manual acceptance: title Settings → Language → Tiếng Việt → Apply; check Vietnamese diacritics, character creation, dialogue (including large font), inventory, journal, puzzle, notifications and English switch-back. Restart and check language persistence. Use a disposable test save to verify Recover backup; never corrupt a real player's save.

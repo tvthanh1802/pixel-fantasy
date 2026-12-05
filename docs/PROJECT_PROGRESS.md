@@ -215,3 +215,10 @@ Title menu, original title art, schema 1 save, validated reload, overwrite and l
 - Master/SFX/Ambience buses, preferences schema 2 compatible with schema 1.
 - Real interaction and quest events only; no change to save schema, rewards or mechanics.
 - See [Week 11 review](reviews/WEEK_11_REVIEW.md).
+
+## Week 12 — Bilingual playtest and QA
+
+- Language selector in title Settings, English default, Tiếng Việt translations throughout the playable slice. Preference schema 3; no game-save migration required.
+- Valid previous checkpoint backup with explicit title recovery, cached region terrain and strengthened modal/transition guards.
+- Original restored garden journal art. All 479 headless checks passed; manual Windows playtest / visual checks remain open.
+- See [Week 12 plan](WEEK_12_PLAN.md) and [review](reviews/WEEK_12_REVIEW.md).

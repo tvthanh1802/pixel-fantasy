@@ -5,10 +5,10 @@ using Godot;
 
 namespace PixelFantasy.Systems;
 
-public sealed record PlayerPreferences(int MasterVolume, bool ReducedMotion, bool LargeDialogue, bool HighContrastMap, int SfxVolume=70, int AmbienceVolume=45)
+public sealed record PlayerPreferences(int MasterVolume, bool ReducedMotion, bool LargeDialogue, bool HighContrastMap, int SfxVolume=70, int AmbienceVolume=45, string Language="en")
 {
     public static PlayerPreferences Defaults => new(80, false, false, false);
-    public bool IsValid => MasterVolume is >= 0 and <= 100 && SfxVolume is >= 0 and <= 100 && AmbienceVolume is >= 0 and <= 100;
+    public bool IsValid => MasterVolume is >= 0 and <= 100 && SfxVolume is >= 0 and <= 100 && AmbienceVolume is >= 0 and <= 100 && LocaleText.ValidLanguage(Language);
 }
 
 public partial class PreferenceSession : Node
@@ -36,13 +36,14 @@ public partial class PreferenceSession : Node
                 using JsonDocument document = JsonDocument.Parse(File.ReadAllText(local));
                 var root = document.RootElement;
                 int schema=root.GetProperty("Schema").GetInt32();
-                if (schema is 1 or 2)
+                if (schema is 1 or 2 or 3)
                 {
                     var candidate = new PlayerPreferences(root.GetProperty("MasterVolume").GetInt32(),
                         root.GetProperty("ReducedMotion").GetBoolean(), root.GetProperty("LargeDialogue").GetBoolean(),
                         root.GetProperty("HighContrastMap").GetBoolean(),
-                        schema==2?root.GetProperty("SfxVolume").GetInt32():70,
-                        schema==2?root.GetProperty("AmbienceVolume").GetInt32():45);
+                        schema>=2?root.GetProperty("SfxVolume").GetInt32():70,
+                        schema>=2?root.GetProperty("AmbienceVolume").GetInt32():45,
+                        schema>=3?root.GetProperty("Language").GetString():"en");
                     if (candidate.IsValid) { next = candidate; loaded = true; }
                 }
             }
@@ -58,7 +59,7 @@ public partial class PreferenceSession : Node
         string file = ProjectSettings.GlobalizePath(ActivePath), temp = file + ".tmp";
         try
         {
-            string json = JsonSerializer.Serialize(new {Schema=2, value.MasterVolume, value.ReducedMotion, value.LargeDialogue, value.HighContrastMap,value.SfxVolume,value.AmbienceVolume});
+            string json = JsonSerializer.Serialize(new {Schema=3, value.MasterVolume, value.ReducedMotion, value.LargeDialogue, value.HighContrastMap,value.SfxVolume,value.AmbienceVolume,value.Language});
             using (var stream = new FileStream(temp, FileMode.Create, System.IO.FileAccess.Write, FileShare.None))
             {
                 stream.Write(System.Text.Encoding.UTF8.GetBytes(json));
@@ -90,6 +91,7 @@ public partial class PreferenceSession : Node
     private void Apply(PlayerPreferences value)
     {
         Current = value;
+        LocaleText.SetLanguage(value.Language);
         SetBus("Master",value.MasterVolume);SetBus("SFX",value.SfxVolume);SetBus("Ambience",value.AmbienceVolume);
         Changed?.Invoke();
     }

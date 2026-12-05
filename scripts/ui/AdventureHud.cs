@@ -2,6 +2,7 @@ using Godot;
 using PixelFantasy.Core;
 using PixelFantasy.Player;
 using PixelFantasy.Systems;
+using L = PixelFantasy.Systems.LocaleText;
 using PixelFantasy.World;
 
 namespace PixelFantasy.UI;
@@ -17,6 +18,7 @@ public partial class AdventureHud : CanvasLayer
     private SettingsPanel _settings;
     private RegionMap _map;
     private Label _objective;
+    private TextureRect _art;
     private bool _forest, _ownsPause;
     public bool IsOpen => _ownsPause;
 
@@ -32,7 +34,7 @@ public partial class AdventureHud : CanvasLayer
         _journal.AddChild(new ColorRect{Size=new Vector2(640,360),Color=new Color("142820"),MouseFilter=Control.MouseFilterEnum.Stop});
         LabelAt(_journal,forest?"GREENWOOD  /  JOURNAL":"GREENHAVEN  /  JOURNAL",20,12,600,29,20);
         _map=new RegionMap{Name="RegionMap",Position=new Vector2(20,50),Size=new Vector2(372,207)};_journal.AddChild(_map);_map.Configure(world,player,forest);
-        var art=new TextureRect{Name="JournalArt",Position=new Vector2(412,50),Size=new Vector2(208,92),Texture=GD.Load<Texture2D>("res://assets/sprites/ui/journal_art.png"),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCovered,MouseFilter=Control.MouseFilterEnum.Ignore};_journal.AddChild(art);
+        _art=new TextureRect{Name="JournalArt",Position=new Vector2(412,50),Size=new Vector2(208,92),Texture=GD.Load<Texture2D>("res://assets/sprites/ui/journal_art.png"),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCovered,MouseFilter=Control.MouseFilterEnum.Ignore};_journal.AddChild(_art);
         LabelAt(_journal,forest?"1 Village exit\n2 Ancient channel":"1 Cottage\n2 Chest\n3 Farm\n4 Elara\n5 Forest gate",412,145,208,113,13);
         LabelAt(_journal,"Blue dot: you   |   Gold square: objective",20,260,600,22,12);
         _objective=LabelAt(_journal,"",20,285,475,60,15);_objective.AutowrapMode=TextServer.AutowrapMode.WordSmart;
@@ -51,7 +53,8 @@ public partial class AdventureHud : CanvasLayer
     {
         if(!Acquire())return false;
         var objective=QuestJournal.Resolve(_forest,_quest.Quest,_quest.HasNewGarden(_farm.Day));
-        _objective.Text=objective.Description;_map.SetTarget(objective.Target);_journal.Show();return true;
+        _art.Texture=GD.Load<Texture2D>(_quest.Quest==FirstFlowStage.RewardClaimed&&_quest.HasNewGarden(_farm.Day)?"res://assets/sprites/ui/restored_garden_journal.png":"res://assets/sprites/ui/journal_art.png");
+        _objective.Text=L.T(objective.Description);_map.SetTarget(objective.Target);_journal.Show();return true;
     }
     public bool OpenSettings(){if(!Acquire())return false;_settings.Open();return true;}
     public void Close()
@@ -74,12 +77,12 @@ public partial class AdventureHud : CanvasLayer
     public override void _ExitTree(){if(_ownsPause && GodotObject.IsInstanceValid(_game))_game.ResumeGame();}
     private static void ButtonAt(Control parent,string name,string text,int x,int y,int w,System.Action action)
     {
-        var b=new Button{Name=name,Text=text,Position=new Vector2(x,y),Size=new Vector2(w,21),FocusMode=Control.FocusModeEnum.None};
+        var b=new Button{Name=name,Text=L.T(text),Position=new Vector2(x,y),Size=new Vector2(w,21),FocusMode=Control.FocusModeEnum.None};
         b.AddThemeFontSizeOverride("font_size",11);b.Pressed+=action;parent.AddChild(b);
     }
     private static Label LabelAt(Control parent,string text,int x,int y,int w,int h,int font)
     {
-        var label=new Label{Text=text,Position=new Vector2(x,y),Size=new Vector2(w,h),MouseFilter=Control.MouseFilterEnum.Ignore};
+        var label=new Label{Text=L.T(text),Position=new Vector2(x,y),Size=new Vector2(w,h),MouseFilter=Control.MouseFilterEnum.Ignore};
         label.AddThemeFontSizeOverride("font_size",font);label.AddThemeColorOverride("font_color",new Color("fbe3a6"));parent.AddChild(label);return label;
     }
 }

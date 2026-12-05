@@ -2,6 +2,7 @@ using Godot;
 using PixelFantasy.Core;
 using PixelFantasy.Player;
 using PixelFantasy.Systems;
+using L = PixelFantasy.Systems.LocaleText;
 using PixelFantasy.UI;
 
 namespace PixelFantasy.World;
@@ -99,7 +100,7 @@ public partial class GreenwoodWorld : World
             if (child is Label label && label.Text.StartsWith("GREENHAVEN"))
                 label.Text = "GREENWOOD  /  "+GetNode<ProfileSession>("/root/ProfileSession").PlayerName;
             else if (child is Label instructions && instructions.Text.StartsWith("WASD"))
-                instructions.Text = "WASD Move   E Interact   Space Swing   I Bag";
+                instructions.Text = L.T("WASD Move   E Interact   Space Swing   I Bag");
         _status = new Label { Name = "CombatStatus", Position = new Vector2(14, 51), Size = new Vector2(270, 24), MouseFilter = Control.MouseFilterEnum.Ignore };
         _status.AddThemeFontSizeOverride("font_size", 13);
         _status.AddThemeColorOverride("font_color", new Color("ffd78f"));
@@ -144,11 +145,11 @@ public partial class GreenwoodWorld : World
     {
         if (_hud is null) return;
         if (_status is null) SetupLabels();
-        _status.Text = $"HP: {_combat.Health}/{CombatModel.MaxHealth}   Slime: {_combat.SlimeHealth}/{CombatModel.SlimeMaxHealth}";
-        _objective.Text = _quest.IsFlowRestored ? "Water flows - return to Elara" : _quest.Quest == FirstFlowStage.ChannelDiscovered ? "Align the ancient runes" : "Explore: find the ancient channel";
+        _status.Text = L.F("HP: {0}/{1}   Slime: {2}/{3}",_combat.Health,CombatModel.MaxHealth,_combat.SlimeHealth,CombatModel.SlimeMaxHealth);
+        _objective.Text = L.T(_quest.IsFlowRestored ? "Water flows - return to Elara" : _quest.Quest == FirstFlowStage.ChannelDiscovered ? "Align the ancient runes" : "Explore: find the ancient channel");
         Node2D near = Nearest();
         _hud.SetPrompt(near == _exit ? "E  Return to Greenhaven" : near == _ruin ? (_quest.IsFlowRestored ? "E  Inspect flowing channel" : _quest.Quest == FirstFlowStage.ChannelDiscovered ? "E  Align ancient runes" : "E  Inspect ancient channel") :
-            near is ResourcePickup p ? "E  Pick up " + p.Item.DisplayName : "");
+            near is ResourcePickup p ? L.F("E  Pick up {0}",L.T(p.Item.DisplayName)) : "");
     }
 
     private Node2D Nearest()
@@ -167,7 +168,7 @@ public partial class GreenwoodWorld : World
 
     public bool TryInteract()
     {
-        if (_hud.IsOpen || _puzzle.IsOpen || !_game.IsPlaying || _scenes.IsTransitioning || GetTree().Paused || _combat.NeedsRetreat) return false;
+        if (_player.InputLocked || _hud.IsOpen || _puzzle.IsOpen || !_game.IsPlaying || _scenes.IsTransitioning || GetTree().Paused || _combat.NeedsRetreat) return false;
         Node2D near = Nearest();
         if (near == _exit) return _scenes.ChangeScene(VillagePath) == Error.Ok;
         if (near == _ruin)
@@ -185,7 +186,7 @@ public partial class GreenwoodWorld : World
         }
         if (near is ResourcePickup pickup)
         {
-            string item = pickup.Item.DisplayName;
+            string item = L.T(pickup.Item.DisplayName);
             int quantity = pickup.Quantity;
             bool ok = pickup.TryCollect(_bag);
             _hud.Notify(ok ? $"+{quantity} {item}" : "Backpack is full");
@@ -197,7 +198,7 @@ public partial class GreenwoodWorld : World
 
     public bool TryAttack()
     {
-        if (_hud.IsOpen || _puzzle.IsOpen || !_game.IsPlaying || _scenes.IsTransitioning || GetTree().Paused) return false;
+        if (_player.InputLocked || _hud.IsOpen || _puzzle.IsOpen || !_game.IsPlaying || _scenes.IsTransitioning || GetTree().Paused) return false;
         Vector2 offset = _slime.GlobalPosition - _player.GlobalPosition;
         bool hit = offset.Length() <= Reach && (offset.IsZeroApprox() || _player.FacingDirection.Dot(offset.Normalized()) >= 0.35f);
         int prior = _combat.SlimeHealth;
@@ -228,7 +229,7 @@ public partial class GreenwoodWorld : World
             (_hud.IsOpen && input is InputEventKey key && key.Pressed && !key.Echo && key.Keycode == Key.Escape))
         {
             if (_hud.IsOpen) { _hud.Close(); _player.InputLocked = false; }
-            else { _hud.Open(false); _player.InputLocked = true; }
+            else if (!_player.InputLocked) { _hud.Open(false); _player.InputLocked = true; }
         }
         else if (input.IsActionPressed(InputActions.Interact)) TryInteract();
         else if (input.IsActionPressed(InputActions.Attack)) TryAttack();

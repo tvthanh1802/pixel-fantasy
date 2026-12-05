@@ -54,3 +54,6 @@ Day 064–070: preference model, title/world Settings, actual-region Journal, ob
 
 ## Week 11 — Living World & Audio Polish
 Day 071–077: original synthesized audio, region loops, mixer preferences, positive action cues, combat/flow feedback and original chime sprite, regression/export. [Plan](WEEK_11_PLAN.md). Week 12: QA stabilization and structured playtest candidate; prioritize actual player observations before scope expansion.
+
+## Week 12 — Bilingual Playtest & QA
+Day 078–084: persistent English/Vietnamese title settings, translated playable slice, validated backup recovery, cached terrain, modal guards, new journal art and testing. [Plan](WEEK_12_PLAN.md). Next: actual playtest, review translations and layout on desktop, then fix issues before public demo.

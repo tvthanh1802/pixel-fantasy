@@ -1,6 +1,7 @@
 using Godot;
 using PixelFantasy.Player;
 using PixelFantasy.Systems;
+using L = PixelFantasy.Systems.LocaleText;
 
 namespace PixelFantasy.UI;
 
@@ -44,7 +45,7 @@ public partial class GuideHud : CanvasLayer
     private void Refresh()
     {
         _back.Visible=_hint.Visible=!_profile.GuideHidden;
-        _hint.Text=$"GUIDE  /  {_profile.Hint}";
-        _toggle.Text=_profile.GuideHidden?"Show guide":"Hide guide";
+        _hint.Text=L.F("GUIDE  /  {0}",L.T(_profile.Hint));
+        _toggle.Text=L.T(_profile.GuideHidden?"Show guide":"Hide guide");
     }
 }

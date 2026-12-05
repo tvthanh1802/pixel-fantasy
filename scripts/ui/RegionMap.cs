@@ -12,6 +12,8 @@ public partial class RegionMap : Control
     private PixelFantasy.World.World _world;
     private PlayerController _player;
     private TileMapLayer _ground, _water;
+    private Texture2D _terrain;
+    public int TerrainBuildCount {get;private set;}
     private PreferenceSession _preferences;
     private readonly List<(string Name, string Label, Node2D Node)> _markers = new();
     public string Target { get; private set; }
@@ -25,6 +27,12 @@ public partial class RegionMap : Control
             new[]{("Cottage","Cottage"),("StorageChest","Chest"),("FarmPlot0","Farm"),("Elara","Elara"),("ForestGate","Forest gate")})
             _markers.Add((entry.Item1,entry.Item2,world.Entities.GetNode<Node2D>(entry.Item1)));
         MouseFilter=MouseFilterEnum.Ignore;
+        TextureFilter=TextureFilterEnum.Nearest;
+        var size=world.CameraBounds.Size/16;
+        var image=Image.CreateEmpty(Mathf.CeilToInt(size.X),Mathf.CeilToInt(size.Y),false,Image.Format.Rgba8);
+        image.Fill(new Color("172b24"));
+        DrawLayer(image,_ground,false);DrawLayer(image,_water,true);
+        _terrain=ImageTexture.CreateFromImage(image);TerrainBuildCount++;
     }
     public void SetTarget(string target){Target=target;QueueRedraw();}
     public Vector2 MapPosition(Vector2 worldPosition)
@@ -37,7 +45,7 @@ public partial class RegionMap : Control
     {
         if(_world is null)return;
         DrawRect(new Rect2(Vector2.Zero,Size),new Color("172b24"));
-        DrawLayer(_ground,false);DrawLayer(_water,true);
+        if(_terrain!=null)DrawTextureRect(_terrain,new Rect2(Vector2.Zero,Size),false);
         foreach(var marker in _markers)
         {
             Vector2 p=MapPosition(marker.Node.GlobalPosition);
@@ -53,15 +61,16 @@ public partial class RegionMap : Control
         DrawCircle(player,5,Colors.Black);DrawCircle(player,3,_preferences.Current.HighContrastMap?Colors.Cyan:new Color("81eaff"));
         DrawRect(new Rect2(Vector2.Zero,Size),new Color("d5b077"),false,2);
     }
-    private void DrawLayer(TileMapLayer layer,bool water)
+    private void DrawLayer(Image image,TileMapLayer layer,bool water)
     {
         foreach(Vector2I cell in layer.GetUsedCells())
         {
             Vector2I atlas=layer.GetCellAtlasCoords(cell);
             Vector2 center=layer.ToGlobal(layer.MapToLocal(cell));
-            Vector2 size=MapPosition(new Vector2(16,16))-MapPosition(Vector2.Zero);
+            Vector2 pixel=(center-_world.CameraBounds.Position)/16;
+            int x=Mathf.FloorToInt(pixel.X),y=Mathf.FloorToInt(pixel.Y);
             Color color=water?new Color("478a91"):atlas.Y==1?new Color("b9a171"):atlas.Y==3?new Color("9c866e"):new Color("668956");
-            DrawRect(new Rect2(MapPosition(center)-size/2,size+new Vector2(.5f,.5f)),color);
+            if(x>=0&&y>=0&&x<image.GetWidth()&&y<image.GetHeight())image.SetPixel(x,y,color);
         }
     }
 }

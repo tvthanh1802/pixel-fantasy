@@ -1,6 +1,7 @@
 using Godot;
 using PixelFantasy.Core;
 using PixelFantasy.Systems;
+using L = PixelFantasy.Systems.LocaleText;
 using PixelFantasy.World;
 
 namespace PixelFantasy.UI;
@@ -31,7 +32,7 @@ public partial class CharacterCreation : Control
         Shade(_form,14,14,300,332);
         LabelAt(_form,"CREATE YOUR WANDERER",28,25,276,30,19);
         LabelAt(_form,"Your name",28,65,260,22,14);
-        _name=new LineEdit{Name="NameInput",Text=ProfileSession.DefaultName,MaxLength=20,Position=new Vector2(28,90),Size=new Vector2(260,30)};_form.AddChild(_name);
+        _name=new LineEdit{Name="NameInput",Text=L.T(ProfileSession.DefaultName),MaxLength=20,Position=new Vector2(28,90),Size=new Vector2(260,30)};_form.AddChild(_name);
         LabelAt(_form,"Choose a travel outfit",28,126,260,24,14);
         _preview=new TextureRect{Name="Preview",Position=new Vector2(28,153),Size=new Vector2(96,96),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.Scale};_form.AddChild(_preview);
         for(int i=0;i<Outfits.Length;i++)
@@ -55,13 +56,13 @@ public partial class CharacterCreation : Control
         if(index<0 || index>=Outfits.Length || _page>=0)return;
         _outfit=index;
         _preview.Texture=ProfileSession.Frames(Outfits[index]).GetFrameTexture("idle_down",0);
-        _status.Text="Selected: "+new[]{"Moss green","Azure blue","Ember red"}[index];
+        _status.Text=L.F("Selected: {0}",L.T(new[]{"Moss green","Azure blue","Ember red"}[index]));
     }
 
     public bool ConfirmProfile()
     {
         if(_page>=0 || _starting)return false;
-        if(!ProfileSession.ValidName(_name.Text.Trim())){_status.Text="Use 1-20 letters, digits, spaces, or hyphens.";return false;}
+        if(!ProfileSession.ValidName(_name.Text.Trim())){_status.Text=L.T("Use 1-20 letters, digits, spaces, or hyphens.");return false;}
         _name.Text=_name.Text.Trim();_name.ReleaseFocus();
         _page=0;RenderStory();return true;
     }
@@ -84,7 +85,7 @@ public partial class CharacterCreation : Control
     private void RenderStory()
     {
         _form.Visible=_page<0;_prologue.Visible=_page>=0;
-        if(_page>=0){_story.Text=$"{_page+1} / {Story.Length}  —  {Story[_page]}";_next.Text=_page==Story.Length-1?"Begin adventure":"Next";}
+        if(_page>=0){_story.Text=$"{_page+1} / {Story.Length}  —  {L.T(Story[_page])}";_next.Text=L.T(_page==Story.Length-1?"Begin adventure":"Next");}
     }
     private static void Shade(Control parent,int x,int y,int w,int h)
     {
@@ -92,12 +93,12 @@ public partial class CharacterCreation : Control
     }
     private static Label LabelAt(Control parent,string value,int x,int y,int w,int h,int font)
     {
-        var label=new Label{Text=value,Position=new Vector2(x,y),Size=new Vector2(w,h),MouseFilter=MouseFilterEnum.Ignore};
+        var label=new Label{Text=L.T(value),Position=new Vector2(x,y),Size=new Vector2(w,h),MouseFilter=MouseFilterEnum.Ignore};
         label.AddThemeFontSizeOverride("font_size",font);label.AddThemeColorOverride("font_color",new Color("fbe3a6"));parent.AddChild(label);return label;
     }
     private static Button ButtonAt(Control parent,string name,string text,int x,int y,int w,int h,System.Action action)
     {
-        var button=new Button{Name=name,Text=text,Position=new Vector2(x,y),Size=new Vector2(w,h),FocusMode=FocusModeEnum.None};
+        var button=new Button{Name=name,Text=L.T(text),Position=new Vector2(x,y),Size=new Vector2(w,h),FocusMode=FocusModeEnum.None};
         button.AddThemeFontSizeOverride("font_size",13);button.Pressed+=action;parent.AddChild(button);return button;
     }
 }

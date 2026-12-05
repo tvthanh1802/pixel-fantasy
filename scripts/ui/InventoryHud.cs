@@ -1,5 +1,6 @@
 using Godot;
 using PixelFantasy.Systems;
+using L = PixelFantasy.Systems.LocaleText;
 
 namespace PixelFantasy.UI;
 
@@ -101,13 +102,13 @@ public partial class InventoryHud : CanvasLayer
     }
 
     public void SetCalendar(FarmingModel farm) =>
-        _calendar.Text = "Year " + farm.Year + " | " + farm.SeasonName + " " + farm.DayOfSeason;
+        _calendar.Text = L.F("Year {0} | {1} {2}",farm.Year,L.T(farm.SeasonName),farm.DayOfSeason);
 
-    public void SetPrompt(string text) => _prompt.Text = IsOpen ? "" : text;
+    public void SetPrompt(string text) => _prompt.Text = IsOpen ? "" : L.T(text);
 
     public void Notify(string text)
     {
-        _feedback.Text = text;
+        _feedback.Text = L.T(text);
         _feedbackTime = 2.5;
     }
 
@@ -157,7 +158,7 @@ public partial class InventoryHud : CanvasLayer
         InventoryModel destination = chest ? _session.Bag : _session.Chest;
         if (source.GetSlot(index) is not ItemStack stack) return;
         Notify(source.TryTransferTo(index, destination, stack.Quantity)
-            ? (chest ? "Taken: " : "Stored: ") + stack.Item.DisplayName + " x" + stack.Quantity
+            ? L.F(chest?"Taken: {0} x{1}":"Stored: {0} x{1}",L.T(stack.Item.DisplayName),stack.Quantity)
             : "Destination is full");
     }
 
@@ -192,8 +193,8 @@ public partial class InventoryHud : CanvasLayer
             Render(_chest[i], _session.Chest.GetSlot(i), false);
         }
         ItemStack? selection = _session.Bag.GetSlot(_selectedIndex);
-        _detail.Text = ChestOpen ? "Click a stack to transfer it. I / Esc: close."
-            : (selection is ItemStack stack ? stack.Item.DisplayName + " x" + stack.Quantity : "Empty slot") + "   |   I / Esc: close";
+        _detail.Text = ChestOpen ? L.T("Click a stack to transfer it. I / Esc: close.")
+            : (selection is ItemStack stack ? L.T(stack.Item.DisplayName) + " x" + stack.Quantity : L.T("Empty slot")) + "   |   "+L.T("I / Esc: close");
     }
 
     private void Render(Slot slot, ItemStack? stack, bool selected)
@@ -201,14 +202,14 @@ public partial class InventoryHud : CanvasLayer
         slot.Button.TextureNormal = selected ? _selected : _normal;
         slot.Icon.Texture = stack?.Item.Icon;
         slot.Count.Text = stack?.Quantity.ToString() ?? "";
-        slot.Button.TooltipText = stack?.Item.DisplayName ?? "Empty";
+        slot.Button.TooltipText = L.T(stack?.Item.DisplayName ?? "Empty");
     }
 
     private static Label MakeLabel(Control parent, string text, Vector2 position, Vector2 size, int fontSize, bool centered = false)
     {
         Label label = new()
         {
-            Text = text, Position = position, Size = size,
+            Text = L.T(text), Position = position, Size = size,
             MouseFilter = Control.MouseFilterEnum.Ignore,
             HorizontalAlignment = centered ? HorizontalAlignment.Center : HorizontalAlignment.Left
         };

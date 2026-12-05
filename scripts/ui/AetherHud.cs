@@ -1,6 +1,7 @@
 using System;
 using Godot;
 using PixelFantasy.Systems;
+using L = PixelFantasy.Systems.LocaleText;
 
 namespace PixelFantasy.UI;
 
@@ -54,14 +55,14 @@ public partial class AetherHud : CanvasLayer
 
     private Label MakeLabel(string name,string text,int x,int y,int width,int font)
     {
-        Label label = new() { Name=name, Text=text, Position=new Vector2(x,y), Size=new Vector2(width,22), HorizontalAlignment=HorizontalAlignment.Center, MouseFilter=Control.MouseFilterEnum.Ignore };
+        Label label = new() { Name=name, Text=L.T(text), Position=new Vector2(x,y), Size=new Vector2(width,22), HorizontalAlignment=HorizontalAlignment.Center, MouseFilter=Control.MouseFilterEnum.Ignore };
         label.AddThemeFontSizeOverride("font_size",font);
         _panel.AddChild(label);
         return label;
     }
     private Button MakeButton(string name,string title,int x,int y,int w,int h,Action action)
     {
-        Button b=new() { Name=name, Text=title, Position=new Vector2(x,y), Size=new Vector2(w,h), FocusMode=Control.FocusModeEnum.None };
+        Button b=new() { Name=name, Text=L.T(title), Position=new Vector2(x,y), Size=new Vector2(w,h), FocusMode=Control.FocusModeEnum.None };
         b.AddThemeFontSizeOverride("font_size",14);
         b.Pressed+=action;
         _panel.AddChild(b);
@@ -70,7 +71,7 @@ public partial class AetherHud : CanvasLayer
     public void Open()
     {
         if (_quest.Quest!=FirstFlowStage.ChannelDiscovered) return;
-        _shade.Show(); _panel.Show(); _feedback.Text="Rotate each rune, then activate."; Refresh();
+        _shade.Show(); _panel.Show(); _feedback.Text=L.T("Rotate each rune, then activate."); Refresh();
     }
     public void Close()
     {
@@ -80,12 +81,12 @@ public partial class AetherHud : CanvasLayer
     public bool Rotate(int index)
     {
         if(!IsOpen || !_quest.RotateRune(index)) return false;
-        _feedback.Text="The stone rune turns."; Refresh(); return true;
+        _feedback.Text=L.T("The stone rune turns."); Refresh(); return true;
     }
     public bool Submit()
     {
         if(!IsOpen) return false;
-        if(!_quest.RestoreFlow(_farm.Day)) { _feedback.Text="The runes do not align. Read the inscription."; return false; }
+        if(!_quest.RestoreFlow(_farm.Day)) { _feedback.Text=L.T("The runes do not align. Read the inscription."); return false; }
         Close(); return true;
     }
     private void Refresh()
@@ -93,7 +94,7 @@ public partial class AetherHud : CanvasLayer
         for(int i=0;i<_dials.Length;i++)
         {
             Rune rune=_quest.Puzzle.GetRune(i);
-            _dials[i].Text=rune.ToString();
+            _dials[i].Text=L.T(rune.ToString());
             _dials[i].Icon=_icons[(int)rune];
         }
     }

@@ -126,8 +126,8 @@ public partial class SaveSession : Node
     public bool TrySave(string region,out string message,string path=SavePath)
     {
         SaveData data=Capture(region);
-        if(!Validate(data,out _,out _)){message="Cannot save this state.";return false;}
-        string file=ProjectSettings.GlobalizePath(path), temp=file+".tmp";
+        if(!Validate(data,out _,out _)){message=LocaleText.T("Cannot save this state.");return false;}
+        string file=ProjectSettings.GlobalizePath(path), temp=file+".tmp", backupTemp=file+".bak.tmp";
         try
         {
             string json=JsonSerializer.Serialize(data,JsonOptions);
@@ -136,21 +136,32 @@ public partial class SaveSession : Node
                 byte[] bytes=System.Text.Encoding.UTF8.GetBytes(json);
                 stream.Write(bytes);stream.Flush(true);
             }
+            // Rotate only a validated primary. An unreadable primary cannot replace the last good backup.
+            if(TryRead(out _,out _,path))
+            {
+                using(var input=new FileStream(file,FileMode.Open,System.IO.FileAccess.Read,FileShare.Read))
+                using(var backup=new FileStream(backupTemp,FileMode.Create,System.IO.FileAccess.Write,FileShare.None))
+                { input.CopyTo(backup);backup.Flush(true); }
+                if(!TryRead(out _,out _,path+".bak.tmp"))throw new IOException("Backup validation failed.");
+                File.Move(backupTemp,file+".bak",true);
+            }
             File.Move(temp,file,true);
-            message="Progress saved.";return true;
+            message=LocaleText.T("Progress saved.");return true;
         }
         catch(Exception ex) when(ex is IOException or UnauthorizedAccessException or ArgumentException)
         {
-            message="Save failed. Previous save unchanged.";return false;
+            message=LocaleText.T("Save failed. Previous save unchanged.");return false;
         }
         finally
         {
             // A failed write never replaces the previous checkpoint.
-            try { if(File.Exists(temp)) File.Delete(temp); }
+            try { if(File.Exists(temp)) File.Delete(temp); if(File.Exists(backupTemp))File.Delete(backupTemp); }
             catch(IOException) { }
             catch(UnauthorizedAccessException) { }
         }
     }
+
+    public bool TryReadBackup(out SaveData data,out string message,string path=SavePath) => TryRead(out data,out message,path+".bak");
 
     public bool TryRead(out SaveData data,out string message,string path=SavePath)
     {
@@ -158,14 +169,14 @@ public partial class SaveSession : Node
         try
         {
             string file=ProjectSettings.GlobalizePath(path);
-            if(!File.Exists(file)){message="No saved adventure yet.";return false;}
+            if(!File.Exists(file)){message=LocaleText.T("No saved adventure yet.");return false;}
             using var stream=new FileStream(file,FileMode.Open,System.IO.FileAccess.Read,FileShare.Read);
-            if(stream.Length>MaxBytes){message="Save file is too large.";return false;}
+            if(stream.Length>MaxBytes){message=LocaleText.T("Save file is too large.");return false;}
             SaveData candidate=JsonSerializer.Deserialize<SaveData>(stream,JsonOptions);
-            if(!Validate(candidate,out _,out _)){message="Save invalid or incompatible.";return false;}
-            data=candidate;message=$"Day {data.Day} / {data.Region}";return true;
+            if(!Validate(candidate,out _,out _)){message=LocaleText.T("Save invalid or incompatible.");return false;}
+            data=candidate;message=LocaleText.F("Day {0} / {1}",data.Day,data.Region=="greenhaven"?"Greenhaven":"Greenwood");return true;
         }
         catch(Exception ex) when(ex is IOException or UnauthorizedAccessException or JsonException or ArgumentException)
-        {message="Save unreadable. Your file was kept.";return false;}
+        {message=LocaleText.T("Save unreadable. Your file was kept.");return false;}
     }
 }

@@ -42,3 +42,6 @@ See [onboarding provenance](ONBOARDING_ASSET_PROVENANCE.md): Travelling Season i
 
 ## Week 11
 [Audio and wind chime provenance](WEEK_11_AUDIO_PROVENANCE.md) — 11 original cues, 3 ambience loops, 24×32 transparent wind chime.
+
+## Week 12
+[Restored garden journal art provenance](WEEK_12_JOURNAL_PROVENANCE.md) — original illustrated completion card, 208×92.

@@ -1,6 +1,7 @@
 using System;
 using Godot;
 using PixelFantasy.Systems;
+using L = PixelFantasy.Systems.LocaleText;
 
 namespace PixelFantasy.UI;
 
@@ -9,6 +10,9 @@ public partial class SettingsPanel : Control
     private PreferenceSession _preferences;
     private HSlider _volume, _sfx, _ambience;
     private Label _status;
+    private OptionButton _language;
+    private Panel _panel;
+    public bool AllowLanguageChange { get; set; }
     private CheckButton _motion, _dialogue, _contrast;
     public event Action Closed;
 
@@ -20,14 +24,18 @@ public partial class SettingsPanel : Control
         AddChild(new ColorRect { Color=new Color(0.02f,0.05f,0.04f,0.92f), Size=new Vector2(640,360), MouseFilter=MouseFilterEnum.Stop });
         var panel = new Panel { Name="Panel", Position=new Vector2(88,19), Size=new Vector2(464,322) };
         panel.AddThemeStyleboxOverride("panel",new StyleBoxFlat { BgColor=new Color("20372f"), BorderColor=new Color("d5b077"), BorderWidthLeft=2, BorderWidthRight=2, BorderWidthTop=2, BorderWidthBottom=2 });
-        AddChild(panel);
+        AddChild(panel);_panel=panel;
         LabelAt(panel,"SETTINGS  /  Comfort",22,12,420,30,21);
-        _volume=SliderAt(panel,"Volume","Master",44);
-        _sfx=SliderAt(panel,"SfxVolume","Effects",78);
-        _ambience=SliderAt(panel,"AmbienceVolume","Ambience",112);
-        _motion=CheckAt(panel,"ReducedMotion","Reduce ambient animation",22,147);
-        _dialogue=CheckAt(panel,"LargeDialogue","Larger NPC dialogue text",22,179);
-        _contrast=CheckAt(panel,"HighContrastMap","High-contrast map markers",22,211);
+        LabelAt(panel,"Language",22,43,116,24,14);
+        _language=new OptionButton{Name="Language",Position=new Vector2(140,41),Size=new Vector2(302,27),Disabled=!AllowLanguageChange};
+        _language.AddItem("English",0);_language.AddItem("Tiếng Việt",1);panel.AddChild(_language);
+        if(!AllowLanguageChange)_language.TooltipText=L.T("Language can be changed at the title menu.");
+        _volume=SliderAt(panel,"Volume","Master",75);
+        _sfx=SliderAt(panel,"SfxVolume","Effects",101);
+        _ambience=SliderAt(panel,"AmbienceVolume","Ambience",127);
+        _motion=CheckAt(panel,"ReducedMotion","Reduce ambient animation",22,155);
+        _dialogue=CheckAt(panel,"LargeDialogue","Larger NPC dialogue text",22,185);
+        _contrast=CheckAt(panel,"HighContrastMap","High-contrast map markers",22,215);
         _status=LabelAt(panel,"",22,247,420,22,12);
         ButtonAt(panel,"Defaults","Defaults",22,278,120,ResetDraft);
         ButtonAt(panel,"Cancel","Cancel",154,278,120,Cancel);
@@ -37,12 +45,13 @@ public partial class SettingsPanel : Control
 
     public void Open()
     {
-        Fill(_preferences.Current);_status.Text="";Show();_volume.GrabFocus();
+        RefreshText();Fill(_preferences.Current);_status.Text="";Show();_volume.GrabFocus();
     }
 
     private void Fill(PlayerPreferences values)
     {
         _volume.Value=values.MasterVolume;_sfx.Value=values.SfxVolume;_ambience.Value=values.AmbienceVolume;
+        _language.Select((AllowLanguageChange?values.Language:_preferences.Current.Language)=="vi"?1:0);
         _motion.ButtonPressed=values.ReducedMotion;_dialogue.ButtonPressed=values.LargeDialogue;_contrast.ButtonPressed=values.HighContrastMap;
     }
 
@@ -50,8 +59,8 @@ public partial class SettingsPanel : Control
     public bool Apply()
     {
         if (!Visible) return false;
-        if (!_preferences.TryCommit(new PlayerPreferences((int)_volume.Value,_motion.ButtonPressed,_dialogue.ButtonPressed,_contrast.ButtonPressed,(int)_sfx.Value,(int)_ambience.Value)))
-        { _status.Text="Could not save preferences. Please try again.";return false; }
+        if (!_preferences.TryCommit(new PlayerPreferences((int)_volume.Value,_motion.ButtonPressed,_dialogue.ButtonPressed,_contrast.ButtonPressed,(int)_sfx.Value,(int)_ambience.Value,AllowLanguageChange?(_language.Selected==1?"vi":"en"):_preferences.Current.Language)))
+        { _status.Text=L.T("Could not save preferences. Please try again.");return false; }
         Cancel();return true;
     }
     public void Cancel(){if(!Visible)return;Hide();Closed?.Invoke();}
@@ -60,6 +69,16 @@ public partial class SettingsPanel : Control
         if(input is InputEventKey key && key.Pressed && !key.Echo && key.Keycode==Key.Escape){Cancel();AcceptEvent();}
     }
 
+    private void RefreshText()
+    {
+        foreach(Node node in _panel.GetChildren())
+        {
+            if(!node.HasMeta("locale_key"))continue;
+            string text=L.T(node.GetMeta("locale_key").AsString());
+            if(node is Label label)label.Text=text;
+            else if(node is Button button)button.Text=text;
+        }
+    }
     private static HSlider SliderAt(Control parent,string name,string label,int y)
     {
         LabelAt(parent,label,22,y,116,25,14);
@@ -69,15 +88,15 @@ public partial class SettingsPanel : Control
     }
     private static Label LabelAt(Control parent,string text,int x,int y,int w,int h,int size)
     {
-        var l=new Label{Text=text,Position=new Vector2(x,y),Size=new Vector2(w,h),MouseFilter=MouseFilterEnum.Ignore};
-        l.AddThemeFontSizeOverride("font_size",size);l.AddThemeColorOverride("font_color",new Color("fbe3a6"));parent.AddChild(l);return l;
+        var l=new Label{Text=L.T(text),Position=new Vector2(x,y),Size=new Vector2(w,h),MouseFilter=MouseFilterEnum.Ignore};
+        l.AddThemeFontSizeOverride("font_size",size);l.AddThemeColorOverride("font_color",new Color("fbe3a6"));if(!string.IsNullOrEmpty(text))l.SetMeta("locale_key",text);parent.AddChild(l);return l;
     }
     private static CheckButton CheckAt(Control parent,string name,string text,int x,int y)
     {
-        var b=new CheckButton{Name=name,Text=text,Position=new Vector2(x,y),Size=new Vector2(420,32)};b.AddThemeFontSizeOverride("font_size",15);parent.AddChild(b);return b;
+        var b=new CheckButton{Name=name,Text=L.T(text),Position=new Vector2(x,y),Size=new Vector2(420,32)};b.AddThemeFontSizeOverride("font_size",15);b.SetMeta("locale_key",text);parent.AddChild(b);return b;
     }
     private static void ButtonAt(Control parent,string name,string text,int x,int y,int w,Action action)
     {
-        var b=new Button{Name=name,Text=text,Position=new Vector2(x,y),Size=new Vector2(w,30)};b.Pressed+=action;parent.AddChild(b);
+        var b=new Button{Name=name,Text=L.T(text),Position=new Vector2(x,y),Size=new Vector2(w,30)};b.SetMeta("locale_key",text);b.Pressed+=action;parent.AddChild(b);
     }
 }

@@ -1,6 +1,7 @@
 using System;
 using Godot;
 using PixelFantasy.Systems;
+using L = PixelFantasy.Systems.LocaleText;
 
 namespace PixelFantasy.UI;
 
@@ -97,7 +98,7 @@ public partial class ElaraHud : CanvasLayer
 
     private Button MakeButton(string name, string text, float x, float y, float width, Action action)
     {
-        Button button = new() { Name = name, Text = text, Position = new Vector2(x,y), Size = new Vector2(width,32), FocusMode = Control.FocusModeEnum.None };
+        Button button = new() { Name = name, Text = L.T(text), Position = new Vector2(x,y), Size = new Vector2(width,32), FocusMode = Control.FocusModeEnum.None };
         button.AddThemeFontSizeOverride("font_size", 13);
         button.Pressed += action;
         _panel.AddChild(button);
@@ -135,8 +136,8 @@ public partial class ElaraHud : CanvasLayer
     {
         if (!IsOpen || _shopping) return;
         if (_model.Quest == FirstFlowStage.FlowRestored)
-            _feedback.Text = _model.ClaimFlowReward(_bag, _seed) ? "+3 Moonroot seeds! The First Flow complete." : "Backpack full. Make room and return.";
-        else if (_model.AcceptFirstFlow()) _feedback.Text = "Quest started: The First Flow";
+            _feedback.Text = L.T(_model.ClaimFlowReward(_bag, _seed) ? "+3 Moonroot seeds! The First Flow complete." : "Backpack full. Make room and return.");
+        else if (_model.AcceptFirstFlow()) _feedback.Text = L.T("Quest started: The First Flow");
         Refresh();
     }
 
@@ -144,7 +145,7 @@ public partial class ElaraHud : CanvasLayer
     {
         if (!IsOpen) return;
         _shopping = true;
-        _feedback.Text = "Trade one item at a time.";
+        _feedback.Text = L.T("Trade one item at a time.");
         Refresh();
     }
 
@@ -158,28 +159,28 @@ public partial class ElaraHud : CanvasLayer
     private void Trade(Func<TradeResult> action)
     {
         if (!IsShopping) return;
-        _feedback.Text = action() switch {
+        _feedback.Text = L.T(action() switch {
             TradeResult.Success => "Trade complete!",
             TradeResult.InsufficientCoins => "Not enough coins.",
             TradeResult.BackpackFull => "Backpack is full.",
             TradeResult.MissingItem => "You don't have that item.",
             _ => "Trade unavailable."
-        };
+        });
         Refresh();
     }
 
     private void Refresh()
     {
         _dialogue.AddThemeFontSizeOverride("font_size",_preferences.Current.LargeDialogue?18:15);
-        _objective.Text = _model.Quest switch {
+        _objective.Text = L.T(_model.Quest switch {
             FirstFlowStage.NotStarted => "Visit Elara near the dry trough",
             FirstFlowStage.ChannelDiscovered => "THE FIRST FLOW: Align the runes",
             FirstFlowStage.FlowRestored => "THE FIRST FLOW: Return to Elara",
             FirstFlowStage.RewardClaimed => "THE FIRST FLOW: Complete",
             _ => "THE FIRST FLOW: Find Greenwood's source"
-        };
-        _balance.Text = $"Coins: {_model.Coins}    |    Seeds: {_bag.Count("moonroot_seed")}    Moonroot: {_bag.Count("moonroot")}";
-        _dialogue.Text = _shopping
+        });
+        _balance.Text = L.F("Coins: {0}    |    Seeds: {1}    Moonroot: {2}",_model.Coins,_bag.Count("moonroot_seed"),_bag.Count("moonroot"));
+        _dialogue.Text = L.T(_shopping
             ? "I can trade seeds for coins and buy your harvest, wood or stone. What would you like?"
             : _model.Quest == FirstFlowStage.NotStarted
             ? "Welcome, traveller! My research garden is drying out. The old channel runs from Greenwood. Could you find out why the water stopped?"
@@ -189,13 +190,13 @@ public partial class ElaraHud : CanvasLayer
             ? "Listen! Water is flowing again. Please take these three Moonroot seeds as thanks."
             : _model.Quest == FirstFlowStage.RewardClaimed
             ? (_model.HasNewGarden(_farm.Day) ? "Look at the new Moonroot seedlings! The garden is recovering." : "Thank you! Come back tomorrow to see what grows.")
-            : "The source is in Greenwood. Look for the old water channel; the rare plants need its flow. Come back when you know more.";
+            : "The source is in Greenwood. Look for the old water channel; the rare plants need its flow. Come back when you know more.");
         _accept.Visible = !_shopping && (_model.Quest == FirstFlowStage.NotStarted || _model.Quest == FirstFlowStage.FlowRestored);
-        _accept.Text = _model.Quest == FirstFlowStage.FlowRestored ? "Claim 3 Moonroot seeds" : "Accept The First Flow";
+        _accept.Text = L.T(_model.Quest == FirstFlowStage.FlowRestored ? "Claim 3 Moonroot seeds" : "Accept The First Flow");
         _trade.Visible = !_shopping;
         _back.Visible = !_shopping;
         foreach (Button offer in _offers) offer.Visible = _shopping;
         _panel.GetNode<Button>("ShopBack").Visible = _shopping;
-        _panel.GetNode<Label>("Title").Text = _shopping ? "ELARA  /  Trade" : "ELARA  /  Seed Keeper";
+        _panel.GetNode<Label>("Title").Text = L.T(_shopping ? "ELARA  /  Trade" : "ELARA  /  Seed Keeper");
     }
 }

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.12.0-dev (2026-12-06) · Week 12 Bilingual Playtest candidate
+
+- English/Tiếng Việt in title Settings, immediate title refresh; language persists independently from game save.
+- Vietnamese catalog for creation, prologue, inventory, farming, Elara, quest journal, puzzle, combat feedback and save UI.
+- Preferences schema 3 reads schemas 1/2 with English default. Game-save schema remains 2.
+- Validated previous checkpoint backup and explicit recovery; map texture cached, modal and transition guards.
+- Original restored-garden journal card. 45 additional automated checks; total 479.
+
 ## 0.11.0-dev (2026-12-06) · Week 11 Audio Polish candidate
 
 - Original action Foley and region ambience, spatial water after restoration; no duplicate completion sound on scene reload.
