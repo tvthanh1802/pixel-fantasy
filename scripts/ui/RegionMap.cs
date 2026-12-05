@@ -21,10 +21,11 @@ public partial class RegionMap : Control
     public void Configure(PixelFantasy.World.World world,PlayerController player,bool forest)
     {
         _world=world;_player=player;_preferences=GetNode<PreferenceSession>("/root/PreferenceSession");
-        _ground=world.GetNode<TileMapLayer>(forest?"Ground":"Environment/Ground");
-        _water=world.GetNode<TileMapLayer>(forest?"Water":"Environment/Water");
-        foreach(var entry in forest?new[]{("VillageExit","Village exit"),("AncientChannel","Ancient channel"),("DeadwoodSite","Deadwood"),("SlateSite","Slate deposit")}:
-            new[]{("Cottage","Cottage"),("StorageChest","Chest"),("FarmPlot0","Farm"),("Elara","Elara"),("ForestGate","Forest gate"),("CraftingWorkbench","Workshop"),("DeadwoodSite","Deadwood"),("SlateSite","Slate deposit"),("LandBoard","Land management"),("CookingHearth","Cooking"),("CommunityBoard","Requests")})
+        bool mine=world is AncientMineWorld;
+        _ground=world.GetNode<TileMapLayer>(forest||mine?"Ground":"Environment/Ground");
+        _water=world.GetNode<TileMapLayer>(mine?"Walls":forest?"Water":"Environment/Water");
+        foreach(var entry in mine?new[]{("VillageExit","Village exit"),("Copper1","Copper vein"),("Copper2","Copper vein"),("Aether","Aether crystal vein")}:forest?new[]{("VillageExit","Village exit"),("AncientChannel","Ancient channel"),("DeadwoodSite","Deadwood"),("SlateSite","Slate deposit")}:
+            new[]{("Cottage","Cottage"),("StorageChest","Chest"),("FarmPlot0","Farm"),("Elara","Elara"),("ForestGate","Forest gate"),("CraftingWorkbench","Workshop"),("DeadwoodSite","Deadwood"),("SlateSite","Slate deposit"),("LandBoard","Land management"),("CookingHearth","Cooking"),("CommunityBoard","Requests"),("MineGate","Ancient Mine")})
             _markers.Add((entry.Item1,entry.Item2,world.Entities.GetNode<Node2D>(entry.Item1)));
         MouseFilter=MouseFilterEnum.Ignore;
         TextureFilter=TextureFilterEnum.Nearest;
@@ -69,7 +70,7 @@ public partial class RegionMap : Control
             Vector2 center=layer.ToGlobal(layer.MapToLocal(cell));
             Vector2 pixel=(center-_world.CameraBounds.Position)/16;
             int x=Mathf.FloorToInt(pixel.X),y=Mathf.FloorToInt(pixel.Y);
-            Color color=water?new Color("478a91"):atlas.Y==1?new Color("b9a171"):atlas.Y==3?new Color("9c866e"):new Color("668956");
+            Color color=_world is AncientMineWorld?(water?new Color("252e42"):new Color("7e8591")):water?new Color("478a91"):atlas.Y==1?new Color("b9a171"):atlas.Y==3?new Color("9c866e"):new Color("668956");
             if(x>=0&&y>=0&&x<image.GetWidth()&&y<image.GetHeight())image.SetPixel(x,y,color);
         }
     }

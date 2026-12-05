@@ -7,7 +7,7 @@ public sealed record AdventureSlotPreview(int Slot, AdventureSlotState State, Sa
 {
     public string Summary => Data is null ? LocaleText.T(State == AdventureSlotState.Empty ? "Empty adventure" : "Save unreadable")
         : LocaleText.F("{0} · Day {1} · {2} · {3}", Data.Schema == 1 ? LocaleText.T(ProfileSession.DefaultName) : Data.PlayerName,
-            Data.Day, Data.Region == "greenhaven" ? "Greenhaven" : "Greenwood", FarmingModel.FormatTime(Data.Schema>=3?Data.MinuteOfDay.Value:FarmingModel.MorningMinute));
+            Data.Day, LocaleText.T(SaveSession.RegionName(Data.Region)), FarmingModel.FormatTime(Data.Schema>=3?Data.MinuteOfDay.Value:FarmingModel.MorningMinute));
 
     public string Milestone => LocaleText.T(State switch
     {

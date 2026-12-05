@@ -19,15 +19,15 @@ public partial class DayNightCycle : Node2D
     private Label _clock;
     private readonly System.Collections.Generic.List<PointLight2D> _lights = new();
     private int _lastDay;
-    private bool _forest;
+    private bool _forest,_mine;
     private Label _forestDate;
     public Color WorldTint => _tint.Color;
     public int LanternCount => _lights.Count;
     public float LanternEnergy => _lights.Count==0?0:_lights[0].Energy;
 
-    public void Configure(PlayerController player,InventoryHud hud,bool forest)
+    public void Configure(PlayerController player,InventoryHud hud,bool forest,bool mine=false)
     {
-        _player=player;_hud=hud;_forest=forest;
+        _player=player;_hud=hud;_forest=forest;_mine=mine;
         _game=GetNode<GameManager>("/root/GameManager");
         _scenes=GetNode<SceneManager>("/root/SceneManager");
         _farm=GetNode<FarmingSession>("/root/FarmingSession").Farm;
@@ -82,14 +82,14 @@ public partial class DayNightCycle : Node2D
 
     private void Render()
     {
-        _tint.Color=WeatherTint(TintAt(_farm.MinuteOfDay),_farm.Weather);
+        _tint.Color=_mine?new Color("8e99b0"):WeatherTint(TintAt(_farm.MinuteOfDay),_farm.Weather);
         float energy=Mathf.Clamp((float)(_farm.MinuteOfDay-1020)/120f,0,1)*.95f;
         foreach(var light in _lights)
         {
             light.Energy=energy;
             light.Enabled=energy>.001f;
         }
-        string text=$"{_farm.ClockText} · {L.T(FarmingModel.PartName(_farm.Part))} · {L.T(WeatherCalendar.Name(_farm.Weather))}";
+        string text=$"{_farm.ClockText} · {L.T(FarmingModel.PartName(_farm.Part))} · {L.T(_mine?"Underground":WeatherCalendar.Name(_farm.Weather))}";
         if(_clock.Text!=text)_clock.Text=text;
         if(_forest) { string date=L.F("Year {0} | {1} {2}",_farm.Year,L.T(_farm.SeasonName),_farm.DayOfSeason); if(_forestDate.Text!=date)_forestDate.Text=date; }
     }

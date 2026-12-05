@@ -20,9 +20,9 @@ public partial class GatheringSite : Node2D
         _model=GetNode<SessionInventory>("/root/SessionInventory").Gathering;
         _farm=GetNode<FarmingSession>("/root/FarmingSession").Farm;
         if(!GatheringModel.TryKind(SiteId,out _kind)){GD.PushError("Invalid gathering site: "+SiteId);return;}
-        string prefix=_kind==GatherKind.Wood?"deadwood":"slate";
+        string prefix=_kind switch {GatherKind.Wood=>"deadwood",GatherKind.Stone=>"slate",GatherKind.Copper=>"copper",_=>"aether"};
         _ready=GD.Load<Texture2D>($"res://assets/sprites/environment/gathering/{prefix}_ready.png");
-        _depleted=GD.Load<Texture2D>($"res://assets/sprites/environment/gathering/{prefix}_depleted.png");
+        _depleted=GD.Load<Texture2D>($"res://assets/sprites/environment/gathering/{(_kind is GatherKind.Copper or GatherKind.Aether?"mine":prefix)}_depleted.png");
         _sprite=new Sprite2D{Name="Sprite2D",Position=new Vector2(0,-10)};
         AddChild(_sprite);_farm.Changed+=Refresh;Refresh();
     }
@@ -30,7 +30,7 @@ public partial class GatheringSite : Node2D
     public void Refresh(){if(_sprite!=null)_sprite.Texture=Available?_ready:_depleted;}
     public string Prompt()
     {
-        string name=L.T(_kind==GatherKind.Wood?"Deadwood":"Slate deposit");
+        string name=L.T(GatheringModel.SiteName(_kind));
         int remaining=_model.Remaining(SiteId,_farm.Day);
         return remaining==0?L.F("E  Gather {0} (+{1})",name,_model.Yield(_kind)):L.F("{0} recovers in {1} day(s)",name,remaining);
     }
@@ -40,7 +40,7 @@ public partial class GatheringSite : Node2D
         Refresh();
         if(result==GatherResult.Success)
         {
-            hud.Notify(L.F("Gathered: {0} x{1}",L.T(_kind==GatherKind.Wood?"Wood":"Stone"),quantity));
+            hud.Notify(L.F("Gathered: {0} x{1}",L.T(GD.Load<ItemDefinition>($"res://resources/items/{GatheringModel.ItemId(_kind)}.tres").DisplayName),quantity));
             audio.Emit(WorldCue.Pickup,GlobalPosition);
             return true;
         }

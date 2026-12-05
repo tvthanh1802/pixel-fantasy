@@ -1,0 +1,54 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/AncientMineWorld.cs" id="1_world"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
+[ext_resource type="TileSet" path="res://resources/tilesets/mine_terrain.tres" id="3_tiles"]
+[ext_resource type="Script" path="res://scripts/world/GatheringSite.cs" id="4_site"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/mine/entrance.png" id="5_exit"]
+
+[node name="AncientMine" type="Node2D" node_paths=PackedStringArray("Entities","PlayerSpawn")]
+texture_filter = 1
+script = ExtResource("1_world")
+PlayerScene = ExtResource("2_player")
+Entities = NodePath("Entities")
+PlayerSpawn = NodePath("SpawnPoints/PlayerSpawn")
+CameraBounds = Rect2i(0,0,640,352)
+
+[node name="Ground" type="TileMapLayer" parent="."]
+z_index = -2
+collision_enabled = false
+tile_set = ExtResource("3_tiles")
+
+[node name="Walls" type="TileMapLayer" parent="."]
+z_index = -1
+tile_set = ExtResource("3_tiles")
+
+[node name="Entities" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="VillageExit" type="Node2D" parent="Entities"]
+position = Vector2(105,250)
+
+[node name="Sprite2D" type="Sprite2D" parent="Entities/VillageExit"]
+position = Vector2(0,-24)
+texture = ExtResource("5_exit")
+
+[node name="Copper1" type="Node2D" parent="Entities"]
+position = Vector2(200,92)
+script = ExtResource("4_site")
+SiteId = "ancientmine/copper1"
+
+[node name="Copper2" type="Node2D" parent="Entities"]
+position = Vector2(260,248)
+script = ExtResource("4_site")
+SiteId = "ancientmine/copper2"
+
+[node name="Aether" type="Node2D" parent="Entities"]
+position = Vector2(535,120)
+script = ExtResource("4_site")
+SiteId = "ancientmine/aether"
+
+[node name="SpawnPoints" type="Node2D" parent="."]
+
+[node name="PlayerSpawn" type="Marker2D" parent="SpawnPoints"]
+position = Vector2(137,250)

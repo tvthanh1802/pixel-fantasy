@@ -40,6 +40,8 @@
 
 [ext_resource type="Texture2D" path="res://assets/sprites/environment/greenhaven/community_board.png" id="w22_board"]
 
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/mine/entrance.png" id="w23_gate"]
+
 [sub_resource type="RectangleShape2D" id="w22_board_shape"]
 size = Vector2(30, 10)
 
@@ -736,6 +738,13 @@ texture = ExtResource("w22_board")
 [node name="Collider" type="CollisionShape2D" parent="Entities/CommunityBoard"]
 position = Vector2(0, -4)
 shape = SubResource("w22_board_shape")
+
+[node name="MineGate" type="Node2D" parent="Entities"]
+position = Vector2(590, 310)
+
+[node name="Sprite2D" type="Sprite2D" parent="Entities/MineGate"]
+position = Vector2(0, -24)
+texture = ExtResource("w23_gate")
 
 [node name="SpawnPoints" type="Node2D" parent="."]
 

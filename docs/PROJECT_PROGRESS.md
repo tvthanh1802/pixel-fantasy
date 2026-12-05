@@ -286,3 +286,10 @@ Title menu, original title art, schema 1 save, validated reload, overwrite and l
 - Atomic bag/coin/friendship rewards, no deadlines or duplicate claims, independent from The First Flow.
 - Optional backward-compatible save fields and restart/profile checks.
 - [Plan](WEEK_22_PLAN.md) · [Review](reviews/WEEK_22_REVIEW.md).
+
+## Week 23 — Ancient Mine
+- Third explorable region, connected underground chambers, wall collision and entry/exit to Greenhaven.
+- Copper and Aether gathering, hand/pickaxe yield, three renewable veins.
+- Six original generated sprites and original mine tileset, cyan lights and region journal.
+- Garrick's Aether lantern recipe with visible workshop upgrade; saved item ownership and mine region.
+- [Plan](WEEK_23_PLAN.md) · [Review](reviews/WEEK_23_REVIEW.md).

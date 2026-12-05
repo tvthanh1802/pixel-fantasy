@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.23.0-dev (2026-12-06) · Week 23 Ancient Mine
+- New Ancient Mine region, connected chambers and wall physics, three renewable ore/crystal sites.
+- Six original generated props/icons and custom terrain atlas, local lighting and bilingual journal, region save/load.
+- Aether lantern workshop recipe and visible village upgrade.
+- 44 additional automated checks.
+
 ## 0.22.0-dev (2026-12-06) · Week 22 Community Requests
 - Three optional board requests, live inventory progress and one-time coin/friendship rewards.
 - Bilingual request panel, original notice board and scroll art, journal marker 11.

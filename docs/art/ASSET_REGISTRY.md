@@ -75,3 +75,6 @@ Two original generated 32×32 UI sprites: handshake friendship emblem and wrappe
 
 ## Week 22 community requests
 Two original generated sprites: 40×40 community notice board and 32×32 scroll icon. [Provenance](WEEK_22_REQUESTS_PROVENANCE.md).
+
+## Week 23 Ancient Mine
+Six original generated props/icons and one code-authored mine terrain atlas. [Provenance](WEEK_23_MINE_PROVENANCE.md).

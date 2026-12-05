@@ -87,3 +87,6 @@ Day 141–147: two NPC friendship records, independent daily conversations/gifts
 
 ## Week 22 — Community Requests
 Day 148–154: notice board, three optional tasks, transactional rewards, live progress, bilingual UI, original art and compatible save fields. [Plan](WEEK_22_PLAN.md). Next Week 23: Ancient Mine foundation prototype (small ore-gathering exploration area, return materials to Greenhaven, preserve existing slice). Manual slice acceptance remains open.
+
+## Week 23 — Ancient Mine
+Day 155–161: mine region, ore/crystal gathering, connected chambers and lights, original sprites, workshop lantern, bilingual journal and compatible save/load. [Plan](WEEK_23_PLAN.md). Next Week 24: Lyra and Memory Journal foundation prototype (archaeology and mine lore, return knowledge to Greenhaven; no required progression gate). Manual slice acceptance remains open.

@@ -83,7 +83,7 @@ public partial class CraftingHud : CanvasLayer
     private void Refresh()
     {
         _title.Text=L.T("GARRICK  /  Workshop");
-        _hint.Text=L.T(_page==0?"Old tools, new hands. Keep a watering wand in your bag to water nearby plots together.":"Carry an axe or pickaxe to gather three materials instead of one.");
+        _hint.Text=L.T(_page==0?"Old tools, new hands. Keep a watering wand in your bag to water nearby plots together.":"Carry gathering tools for triple yield. Craft a lantern from mine materials.");
         _pageButton.Text=L.T(_page==0?"Tools (2/2)":"Recipes (1/2)");
         _hint.AddThemeFontSizeOverride("font_size",_prefs.Current.LargeDialogue?16:14);
         _close.Text=L.T("Close (Esc)");

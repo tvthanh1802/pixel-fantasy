@@ -1,0 +1,103 @@
+using Godot;
+using PixelFantasy.Core;
+using PixelFantasy.Player;
+using PixelFantasy.Systems;
+using PixelFantasy.UI;
+using L=PixelFantasy.Systems.LocaleText;
+
+namespace PixelFantasy.World;
+
+// A small safe exploration area: no new enemies or main-quest gate.
+public partial class AncientMineWorld : World
+{
+    public const string Path="res://scenes/world/ancient_mine.tscn";
+    private GameManager _game;
+    private SceneManager _scenes;
+    private SessionInventory _session;
+    private PlayerController _player;
+    private InventoryHud _hud;
+    private Node2D _exit;
+    private WorldAudio _audio;
+    private DayNightCycle _cycle;
+    private CombatModel _combat;
+
+    // Two chambers with a wide connecting passage and irregular stone walls.
+    public static bool IsFloor(int x,int y) =>
+        (x>=3&&x<=18&&y>=3&&y<=18 && !(x<=5&&y<=5) && !(x>=16&&y>=16)) ||
+        (x>=18&&x<=24&&y>=9&&y<=13) ||
+        (x>=24&&x<=36&&y>=3&&y<=18 && !(x>=34&&y<=5) && !(x>=34&&y>=16));
+
+    public static Texture2D GlowTexture()
+    {
+        var gradient=new Gradient();gradient.SetColor(0,Colors.White);gradient.SetColor(1,new Color(1,1,1,0));
+        return new GradientTexture2D{Gradient=gradient,Width=128,Height=128,Fill=GradientTexture2D.FillEnum.Radial,FillFrom=new Vector2(.5f,.5f),FillTo=new Vector2(1,.5f)};
+    }
+    public override void _Ready()
+    {
+        var floor=GetNode<TileMapLayer>("Ground");var walls=GetNode<TileMapLayer>("Walls");
+        for(int y=0;y<22;y++)for(int x=0;x<40;x++)
+        {
+            var c=new Vector2I(x,y);
+            if(IsFloor(x,y))floor.SetCell(c,0,new Vector2I((x*7+y*13)%3,0));
+            else walls.SetCell(c,0,new Vector2I(3,0));
+        }
+        base._Ready();
+        _game=GetNode<GameManager>("/root/GameManager");_scenes=GetNode<SceneManager>("/root/SceneManager");
+        _session=GetNode<SessionInventory>("/root/SessionInventory");_player=Entities.GetNode<PlayerController>("Player");
+        _combat=GetNode<CombatSession>("/root/CombatSession").State;_exit=Entities.GetNode<Node2D>("VillageExit");
+        _hud=new InventoryHud{Name="InventoryHud"};AddChild(_hud);_hud.Configure(_session);
+        foreach(Node node in _hud.GetNode<Control>("HUD").GetChildren())
+            if(node is Label label&&label.Text.StartsWith("GREENHAVEN"))label.Text=L.T("Ancient Mine").ToUpperInvariant()+"  /  "+GetNode<ProfileSession>("/root/ProfileSession").PlayerName;
+            else if(node is Label controls&&controls.Text.StartsWith("WASD"))controls.Text=L.T("WASD  Move   E  Interact   I  Bag   1-8  Select   F  Eat");
+        var save=new SaveHud{Name="SaveHud"};AddChild(save);save.Configure(_player,"ancientmine");
+        var tools=new AdventureHud{Name="AdventureHud"};AddChild(tools);tools.Configure(this,_player,true);
+        _audio=new WorldAudio{Name="WorldAudio"};AddChild(_audio);_audio.Configure(_player,GetNode<NpcSession>("/root/NpcSession").State,true,Vector2.Zero,true);
+        _cycle=new DayNightCycle{Name="DayNightCycle"};AddChild(_cycle);_cycle.Configure(_player,_hud,true,true);
+        foreach(var pos in new[]{new Vector2(145,104),new Vector2(280,200),new Vector2(403,160),new Vector2(513,248)})
+        {
+            var post=new Node2D{Position=pos};Entities.AddChild(post);
+            post.AddChild(new Sprite2D{Texture=GD.Load<Texture2D>("res://assets/sprites/environment/mine/lantern.png"),Position=new Vector2(0,-16)});
+            post.AddChild(new PointLight2D{Texture=GlowTexture(),Position=new Vector2(0,-20),Color=new Color("77e4e0"),Energy=.9f});
+        }
+    }
+    private bool Active=>_player!=null&&!_player.InputLocked&&!_hud.IsOpen&&_game.IsPlaying&&!_scenes.IsTransitioning&&!GetTree().Paused;
+    public Node2D Nearest()
+    {
+        Node2D selected=null;float best=24*24;
+        foreach(Node node in Entities.GetChildren())
+        {
+            if(node is not Node2D candidate||(candidate!=_exit&&candidate is not GatheringSite))continue;
+            float distance=_player.GlobalPosition.DistanceSquaredTo(candidate.GlobalPosition);
+            if(distance<=best){selected=candidate;best=distance;}
+        }
+        return selected;
+    }
+    public override void _Process(double delta)
+    {
+        if(_hud==null)return;
+        _cycle.Tick(delta);
+        var near=Nearest();_hud.SetPrompt(near==_exit?"E  Return to Greenhaven":near is GatheringSite site?site.Prompt():"");
+    }
+    public bool TryInteract()
+    {
+        if(!Active)return false;
+        var near=Nearest();
+        if(near==_exit)return _scenes.ChangeScene(GreenwoodWorld.VillagePath)==Error.Ok;
+        return near is GatheringSite site&&site.Interact(_hud,_audio);
+    }
+    public bool TryEat()=>Active&&_hud.TryEatSelected(_combat);
+    public override void _UnhandledInput(InputEvent input)
+    {
+        if(!_game.IsPlaying||GetTree().Paused||_scenes.IsTransitioning)return;
+        if(input.IsActionPressed(InputActions.Inventory)||(_hud.IsOpen&&input is InputEventKey esc&&esc.Pressed&&!esc.Echo&&esc.Keycode==Key.Escape))
+        {
+            if(_hud.IsOpen){_hud.Close();_player.InputLocked=false;}
+            else if(!_player.InputLocked){_hud.Open(false);_player.InputLocked=true;}
+        }
+        else if(input.IsActionPressed(InputActions.Interact))TryInteract();
+        else if(input.IsActionPressed(InputActions.Eat))TryEat();
+        else if(input is InputEventKey key&&key.Pressed&&!key.Echo&&(long)key.PhysicalKeycode>=49&&(long)key.PhysicalKeycode<=56)_hud.Select((int)key.PhysicalKeycode-49);
+        else return;
+        GetViewport().SetInputAsHandled();
+    }
+}

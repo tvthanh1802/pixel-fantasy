@@ -35,8 +35,8 @@ public partial class Week16CraftingTest : Node
         var seed=GD.Load<ItemDefinition>("res://resources/items/moonroot_seed.tres");
         var bag=new InventoryModel(3);var chest=new InventoryModel(3);
         var craft=new CraftingModel(bag,chest);int changes=0;bag.Changed+=()=>changes++;
-        Check("TC-586",CraftingModel.RecipeCount==5&&craft.Output(2).Item.Id==CraftingModel.WandId);
-        Check("TC-587",craft.Craft(-1)==CraftResult.Unavailable&&craft.Craft(5)==CraftResult.Unavailable);
+        Check("TC-586",CraftingModel.RecipeCount==6&&craft.Output(2).Item.Id==CraftingModel.WandId);
+        Check("TC-587",craft.Craft(-1)==CraftResult.Unavailable&&craft.Craft(6)==CraftResult.Unavailable);
         Check("TC-588",craft.Preview(0)==CraftResult.MissingMaterials&&craft.Craft(0)==CraftResult.MissingMaterials&&changes==0);
         bag.TryAdd(wood,3);bag.TryAdd(stone,3);bag.TryAdd(seed,1);int before=changes;
         Check("TC-589",craft.Preview(0)==CraftResult.BackpackFull&&craft.Craft(0)==CraftResult.BackpackFull&&bag.Count("wood")==3&&changes==before);

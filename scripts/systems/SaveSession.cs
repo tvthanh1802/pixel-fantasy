@@ -78,14 +78,16 @@ public partial class SaveSession : Node
         _requests=GetNode<NpcSession>("/root/NpcSession").Requests;
         _friendship=GetNode<NpcSession>("/root/NpcSession").Friendship;
         _combat = GetNode<CombatSession>("/root/CombatSession").State;
-        foreach (string id in new[] { "wood", "stone", "moonroot_seed", "moonroot", "sunberry", "sunberry_seed", "frostbloom", "frostbloom_seed", "moonroot_stew", "sunberry_jam", "frostbloom_tea", "wooden_plank", "stone_fitting", "watering_wand", GatheringModel.AxeId, GatheringModel.PickaxeId })
+        foreach (string id in new[] { "wood", "stone", "moonroot_seed", "moonroot", "sunberry", "sunberry_seed", "frostbloom", "frostbloom_seed", "moonroot_stew", "sunberry_jam", "frostbloom_tea", "wooden_plank", "stone_fitting", "watering_wand", GatheringModel.AxeId, GatheringModel.PickaxeId, "copper_ore", "aether_crystal", "aether_lantern" })
             _items.Add(id, GD.Load<ItemDefinition>($"res://resources/items/{id}.tres"));
     }
 
     public static string RegionPath(string region) => region switch
     {
-        "greenhaven" => GreenwoodWorld.VillagePath, "greenwood" => GreenwoodWorld.Path, _ => null
+        "greenhaven" => GreenwoodWorld.VillagePath, "greenwood" => GreenwoodWorld.Path, "ancientmine" => AncientMineWorld.Path, _ => null
     };
+
+    public static string RegionName(string region)=>region switch {"greenhaven"=>"Greenhaven","greenwood"=>"Greenwood","ancientmine"=>"Ancient Mine",_=>region};
 
     public SaveData Capture(string region) => new()
     {
@@ -228,7 +230,7 @@ public partial class SaveSession : Node
             if(stream.Length>MaxBytes){message=LocaleText.T("Save file is too large.");return false;}
             SaveData candidate=JsonSerializer.Deserialize<SaveData>(stream,JsonOptions);
             if(!Validate(candidate,out _,out _)){message=LocaleText.T("Save invalid or incompatible.");return false;}
-            data=candidate;message=LocaleText.F("Day {0} / {1}",data.Day,data.Region=="greenhaven"?"Greenhaven":"Greenwood");return true;
+            data=candidate;message=LocaleText.F("Day {0} / {1}",data.Day,LocaleText.T(RegionName(data.Region)));return true;
         }
         catch(Exception ex) when(ex is IOException or UnauthorizedAccessException or JsonException or ArgumentException)
         {message=LocaleText.T("Save unreadable. Your file was kept.");return false;}
