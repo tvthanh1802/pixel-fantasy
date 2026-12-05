@@ -1,0 +1,158 @@
+[
+  {
+    "name": "ancient_oak",
+    "path": "assets/sprites/environment/greenhaven/ancient_oak.png",
+    "size": [
+      56,
+      64
+    ],
+    "anchor": [
+      28,
+      62
+    ],
+    "status": "visual_candidate"
+  },
+  {
+    "name": "young_tree",
+    "path": "assets/sprites/environment/greenhaven/young_tree.png",
+    "size": [
+      32,
+      40
+    ],
+    "anchor": [
+      16,
+      38
+    ],
+    "status": "visual_candidate"
+  },
+  {
+    "name": "mossy_rock",
+    "path": "assets/sprites/environment/greenhaven/mossy_rock.png",
+    "size": [
+      24,
+      24
+    ],
+    "anchor": [
+      12,
+      22
+    ],
+    "status": "visual_candidate"
+  },
+  {
+    "name": "leafy_bush",
+    "path": "assets/sprites/environment/greenhaven/leafy_bush.png",
+    "size": [
+      24,
+      24
+    ],
+    "anchor": [
+      12,
+      22
+    ],
+    "status": "visual_candidate"
+  },
+  {
+    "name": "fallen_wood",
+    "path": "assets/sprites/environment/greenhaven/fallen_wood.png",
+    "size": [
+      24,
+      16
+    ],
+    "anchor": [
+      12,
+      14
+    ],
+    "status": "visual_candidate"
+  },
+  {
+    "name": "loose_stone",
+    "path": "assets/sprites/environment/greenhaven/loose_stone.png",
+    "size": [
+      16,
+      16
+    ],
+    "anchor": [
+      8,
+      14
+    ],
+    "status": "visual_candidate"
+  },
+  {
+    "name": "wildflowers",
+    "path": "assets/sprites/environment/greenhaven/wildflowers.png",
+    "size": [
+      24,
+      16
+    ],
+    "anchor": [
+      12,
+      14
+    ],
+    "status": "visual_candidate"
+  },
+  {
+    "name": "aether_flowers",
+    "path": "assets/sprites/environment/greenhaven/aether_flowers.png",
+    "size": [
+      24,
+      24
+    ],
+    "anchor": [
+      12,
+      22
+    ],
+    "status": "visual_candidate"
+  },
+  {
+    "name": "village_well",
+    "path": "assets/sprites/environment/greenhaven/village_well.png",
+    "size": [
+      48,
+      56
+    ],
+    "anchor": [
+      24,
+      54
+    ],
+    "status": "visual_candidate"
+  },
+  {
+    "name": "storage_chest",
+    "path": "assets/sprites/environment/greenhaven/storage_chest.png",
+    "size": [
+      32,
+      24
+    ],
+    "anchor": [
+      16,
+      22
+    ],
+    "status": "visual_candidate"
+  },
+  {
+    "name": "water_trough_dry",
+    "path": "assets/sprites/environment/greenhaven/water_trough_dry.png",
+    "size": [
+      48,
+      32
+    ],
+    "anchor": [
+      24,
+      30
+    ],
+    "status": "visual_candidate"
+  },
+  {
+    "name": "water_trough_flowing",
+    "path": "assets/sprites/environment/greenhaven/water_trough_flowing.png",
+    "size": [
+      48,
+      32
+    ],
+    "anchor": [
+      24,
+      30
+    ],
+    "status": "visual_candidate"
+  }
+]
