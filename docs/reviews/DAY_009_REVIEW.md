@@ -15,7 +15,7 @@ Lưu ý: không tìm thấy bản prompt Day 009 gốc/PF-046–050 trong nguồ
 - Audit tile atlas hiện có: 96×16 px, 6 cell 16×16; ghi nhận rõ các giới hạn của placeholder.
 - Ghi [Pixel Art Standard](../art/PIXEL_ART_STANDARD.md): pure 2D pixel art, nearest filtering, integer scale và grid 16×16.
 - Lưu concept Greenhaven, Greenwood và Wanderer ở dạng reference-only.
-- Tạo atlas mẫu Greenhaven 6 tile 16×16 và props hoa 16×16 bằng raster pixel-grid tự tạo; đưa vào scene preview cô lập, không thay runtime asset.
+- Tạo `assets/tilesets/day009/greenhaven_sample_atlas.png` (6 tile 16×16) và `assets/sprites/nature/flower_clump_sample.png` (16×16) bằng raster pixel-grid tự tạo; đưa vào scene preview cô lập, không thay runtime asset.
 - Tạo scene tĩnh cô lập `scenes/art/nature_village_preview.tscn`; không thay đổi gameplay runtime.
 
 ## Không làm trong Day 009
