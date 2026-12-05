@@ -4,10 +4,18 @@
 | --- | --- |
 | Project | PixelFantasy |
 | Phiên bản | v0.1.0-dev |
-| Giai đoạn | Foundation & Core |
-| Tuần | Week 01 |
-| Buổi | Day 007 |
-| Cập nhật | 2026-11-29 |
+| Giai đoạn | Art Foundation (candidate) |
+| Tuần | Week 02 |
+| Buổi | Day 009 · pending acceptance |
+| Cập nhật | 2026-12-05 |
+
+## Day 009 · Art Foundation & Asset Audit
+
+**PARTIAL · PENDING OWNER ACCEPTANCE.** Đã thêm asset manifest/license registry, tiêu chuẩn pure 2D pixel art, audit atlas 16×16 và scene preview Nature + Village cô lập. Tile atlas hiện tại vẫn là placeholder 6 cell; chưa có production art được duyệt.
+
+- Giữ nguyên main scene, renderer, viewport, Input Map, PlayerController, World và collision.
+- Godot import/F6, dotnet build, automated regression và manual visual review: NOT RUN trong phiên này.
+- Mở `scenes/art/nature_village_preview.tscn` bằng F6 để duyệt. Chỉ triển khai Day 010 sau khi hướng art được chấp nhận.
 
 ## Day 007 · Weekly Review & Windows Build
 

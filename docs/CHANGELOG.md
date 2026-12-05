@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased · Day 009
+
+- Chốt hướng pure 2D pixel art và ghi tiêu chuẩn grid/palette/import.
+- Audit tile atlas placeholder 96×16 (6 cell 16×16), lập asset manifest và license registry.
+- Thêm concept references và preview Nature + Village cô lập; chưa thay gameplay runtime hoặc duyệt production art.
+
+
 ## 0.1.0-dev (2026-11-29) · Week 01 candidate
 
 - Tổng kết Foundation Prototype và thêm 20 test tích hợp, nâng tổng số lên 110.
