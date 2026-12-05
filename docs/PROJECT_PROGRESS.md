@@ -3,11 +3,11 @@
 | Mục | Giá trị |
 | --- | --- |
 | Project | PixelFantasy |
-| Phiên bản | v0.4.0-dev |
-| Giai đoạn | Homestead & Farming |
-| Tuần | Week 04 |
-| Buổi | Day 028 candidate |
-| Cập nhật | 2026-12-05 |
+| Phiên bản | v0.9.0-dev |
+| Giai đoạn | Visual Polish & Player Onboarding |
+| Tuần | Week 09 |
+| Buổi | Day 063 candidate |
+| Cập nhật | 2026-12-06 |
 
 ## Day 007 · Weekly Review & Windows Build
 
@@ -193,3 +193,11 @@ Rune puzzle, six original sprites, restored water at both ends, Elara reward and
 
 ## Day 050–056 · Vertical Slice & Save/Load
 Title menu, original title art, schema 1 save, validated reload, overwrite and leave confirmation, three checkpoint tests. [Week 08 review](reviews/WEEK_08_REVIEW.md). Full playtest still pending.
+
+## Week 09 — Onboarding
+
+- New adventure: name, 3 outfits, Travelling Season/Hearthright, then village. Continue skips creation.
+- Guide tracks chest, plant, water, rest, Elara without locking progression. Profile and guide persist across regions and disk.
+- Schema 1 remains readable with Wanderer/classic/hidden guide defaults.
+- Original prologue illustration, palette variants, original chime and ambient motes.
+- Candidate technical acceptance; Windows manual and external playtest remain open. See [review](reviews/WEEK_09_REVIEW.md).

@@ -45,3 +45,6 @@ Day 043–049: align three runes, restore the ancient channel, return to changed
 
 ## Week 08 — Vertical Slice & Save/Load
 Day 050–056: [plan](WEEK_08_PLAN.md), save validation, title menu, three checkpoints, review and export. The First Flow is a technical candidate; actual playtest and Windows standalone acceptance remain open. Next phase should prioritize player feedback, art consistency, onboarding and fixing defects before expanding the public demo.
+
+## Week 09 — Visual Polish & Player Onboarding
+Day 057–063: profile, outfits, Travelling Season opening, five-action guide, HUD and ambient FX, compatible save revision, regression and Windows package. [Plan](WEEK_09_PLAN.md). Next Week 10: focused player feedback and UX/accessibility polish; avoid expanding beyond The First Flow until playtest.

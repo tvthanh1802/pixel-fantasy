@@ -33,3 +33,6 @@ Six original Aethercraft assets: [provenance](AETHERCRAFT_ASSET_PROVENANCE.md).
 
 ## Week 08
 Title screen background [provenance](TITLE_ASSET_PROVENANCE.md).
+
+## Week 09
+See [onboarding provenance](ONBOARDING_ASSET_PROVENANCE.md): Travelling Season illustration, azure and ember outfit atlases, and original guide chime.

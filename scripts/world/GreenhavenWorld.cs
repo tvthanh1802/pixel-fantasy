@@ -29,10 +29,12 @@ public partial class GreenhavenWorld : World
     private Texture2D _flowTrough;
     private Texture2D _lushPlanter;
     private WaterGlints _glints;
+    private ProfileSession _profile;
 
     public override void _Ready()
     {
         base._Ready();
+        _profile=GetNode<ProfileSession>("/root/ProfileSession");
         _game = GetNode<GameManager>("/root/GameManager");
         _session = GetNode<SessionInventory>("/root/SessionInventory");
         _player = Entities.GetNodeOrNull<PlayerController>("Player");
@@ -75,6 +77,7 @@ public partial class GreenhavenWorld : World
         SaveHud saveHud = new() { Name = "SaveHud" };
         AddChild(saveHud);
         saveHud.Configure(_player, "greenhaven");
+        GuideHud guide=new() {Name="GuideHud"};AddChild(guide);guide.Configure(_player);
     }
 
     public override void _ExitTree()
@@ -182,6 +185,7 @@ public partial class GreenhavenWorld : World
         {
             _elara.Face(_player.GlobalPosition - _elara.GlobalPosition);
             _elaraHud.Open();
+            _profile.Observe(GuideFlags.Elara);
             _player.InputLocked = true;
             return true;
         }
@@ -217,18 +221,22 @@ public partial class GreenhavenWorld : World
                 success = _farming.Farm.TryWater(plot.PlotIndex);
                 feedback = success ? "Moonroot watered" : "Already watered today";
             }
+            if(success && state.Stage==CropStage.Empty)_profile.Observe(GuideFlags.Plant);
+            else if(success && state.Stage!=CropStage.Mature)_profile.Observe(GuideFlags.Water);
             _hud.Notify(feedback);
             return success;
         }
         if (nearest == _cottage)
         {
             _farming.Farm.AdvanceDay();
+            _profile.Observe(GuideFlags.Rest);
             _hud.Notify("Good morning! " + _farming.Farm.SeasonName + " " + _farming.Farm.DayOfSeason);
             return true;
         }
         if (nearest == _chest)
         {
             OpenInventory(true);
+            _profile.Observe(GuideFlags.Chest);
             return true;
         }
         return false;

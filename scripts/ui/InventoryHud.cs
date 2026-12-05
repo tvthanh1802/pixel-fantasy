@@ -41,7 +41,8 @@ public partial class InventoryHud : CanvasLayer
         AddChild(_root);
         _root.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
 
-        MakeLabel(_root, "GREENHAVEN  /  THE FIRST FLOW", new Vector2(14, 8), new Vector2(420, 24), 15);
+        _root.AddChild(new ColorRect { Name="HeaderBackground",Position=new Vector2(8,5),Size=new Vector2(624,70),Color=new Color(0.035f,0.10f,0.08f,0.82f),MouseFilter=Control.MouseFilterEnum.Ignore });
+        MakeLabel(_root, "GREENHAVEN  /  "+GetNode<ProfileSession>("/root/ProfileSession").PlayerName, new Vector2(14, 8), new Vector2(420, 24), 15);
         MakeLabel(_root, "WASD  Move   E  Interact   I  Bag   1-8  Select", new Vector2(14, 29), new Vector2(610, 24), 13);
         _calendar = MakeLabel(_root, "", new Vector2(14, 51), new Vector2(440, 24), 13);
         _calendar.AddThemeColorOverride("font_color", new Color(0.95f, 0.83f, 0.45f));

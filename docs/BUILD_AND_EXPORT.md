@@ -84,3 +84,6 @@ XDG_DATA_HOME="$probe" "$godot" --headless --path . res://tests/week08_cold_save
 XDG_DATA_HOME="$probe" "$godot" --headless --path . res://tests/week08_cold_save_probe.tscn -- --read
 ```
 Six additional checks, target 336 total. Export to `builds/windows/v0.8.0-dev/PixelFantasy.exe`. Save slot `user://first_flow_v1.json`, manual Save, confirm overwrite, Continue at region spawn. Test three checkpoints and close executable between each load. Never overwrite a player's real save in a test. F5 opens title menu; legacy bootstrap fixture remains for prior regression suites.
+
+## Week 09 · 0.9.0-dev
+Run all previous suites plus `res://tests/week09_onboarding_test.tscn` (31 checks), plus one extra check on cold reader, target 368 total. Export to `builds/windows/v0.9.0-dev/PixelFantasy.exe`. On Windows, test cancel/back, name entry, three outfits, prologue, guide action feedback, outfit across map transitions, schema 1 loading and save/reload. Verify actual audio and visual legibility.

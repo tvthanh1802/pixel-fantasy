@@ -11,7 +11,7 @@ namespace PixelFantasy.Systems;
 
 public partial class SaveSession : Node
 {
-    public const int Schema = 1;
+    public const int Schema = 2;
     public const string MenuPath = "res://scenes/main/title_menu.tscn";
     public const string SavePath = "user://first_flow_v1.json";
     internal string ActivePath { get; set; } = SavePath;
@@ -28,9 +28,11 @@ public partial class SaveSession : Node
     private FarmingSession _farming;
     private NpcModel _npc;
     private CombatModel _combat;
+    private ProfileSession _profile;
 
     public override void _Ready()
     {
+        _profile = GetNode<ProfileSession>("/root/ProfileSession");
         _inventory = GetNode<SessionInventory>("/root/SessionInventory");
         _farming = GetNode<FarmingSession>("/root/FarmingSession");
         _npc = GetNode<NpcSession>("/root/NpcSession").State;
@@ -46,7 +48,7 @@ public partial class SaveSession : Node
 
     public SaveData Capture(string region) => new()
     {
-        Schema=Schema, Region=region, Day=_farming.Farm.Day, Plots=_farming.Farm.CapturePlots(),
+        Schema=Schema, PlayerName=_profile.PlayerName, Outfit=_profile.Outfit, GuideCompleted=_profile.Completed, GuideHidden=_profile.GuideHidden, Region=region, Day=_farming.Farm.Day, Plots=_farming.Farm.CapturePlots(),
         Bag=CaptureSlots(_inventory.Bag), Chest=CaptureSlots(_inventory.Chest),
         Collected=_inventory.CaptureCollected().OrderBy(id=>id,StringComparer.Ordinal).ToArray(),
         StarterSuppliesClaimed=_farming.StarterSuppliesClaimed,
@@ -79,12 +81,13 @@ public partial class SaveSession : Node
     private bool Validate(SaveData data,out ItemStack?[] bag,out ItemStack?[] chest)
     {
         bag=null; chest=null;
-        if(data is null || data.Schema!=Schema || RegionPath(data.Region) is null || data.Day<1 ||
+        if(data is null || data.Schema is not (1 or Schema) || RegionPath(data.Region) is null || data.Day<1 ||
             data.Coins<0 || !Enum.IsDefined(data.Quest) || data.Health<1 || data.Health>CombatModel.MaxHealth ||
             data.SlimeHealth<0 || data.SlimeHealth>CombatModel.SlimeMaxHealth ||
             data.Plots is null || data.Plots.Length!=FarmingModel.PlotCount ||
             data.Runes is null || data.Runes.Length!=AetherPuzzle.DialCount ||
             data.Collected is null || data.Collected.Length>_pickupIds.Count)return false;
+        if(data.Schema==Schema && (!ProfileSession.ValidName(data.PlayerName) || !ProfileSession.ValidOutfit(data.Outfit) || !ProfileSession.ValidFlags(data.GuideCompleted)))return false;
         if(data.Plots.Any(p=>!Enum.IsDefined(p.Stage) || (p.Watered && p.Stage is CropStage.Empty or CropStage.Mature)) ||
             data.Runes.Any(r=>!Enum.IsDefined(r)) ||
             data.Collected.Any(id=>id is null || !_pickupIds.Contains(id)) ||
@@ -107,6 +110,8 @@ public partial class SaveSession : Node
         _farming.Farm.Restore(data.Day,data.Plots);
         _npc.Restore(data.Coins,data.Quest,data.RestoredDay,data.Runes);
         _combat.Restore(data.Health,data.SlimeHealth);
+        if(data.Schema==1)_profile.Restore(ProfileSession.DefaultName,ProfileSession.DefaultOutfit,GuideFlags.None,true);
+        else _profile.Restore(data.PlayerName,data.Outfit,data.GuideCompleted,data.GuideHidden);
         return true;
     }
 

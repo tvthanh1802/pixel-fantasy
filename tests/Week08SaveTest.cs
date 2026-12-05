@@ -39,7 +39,7 @@ public partial class Week08SaveTest : Node
         tree.ChangeSceneToFile(SaveSession.MenuPath);await Wait(tree,scenes,SaveSession.MenuPath);
         var menu=(TitleMenu)tree.CurrentScene;
         Check("TC-295", menu.GetNode<Button>("Continue").Disabled && menu.GetNode<TextureRect>("Background").Texture.GetSize()==new Vector2(320,180));
-        Check("TC-296", menu.StartNew());await Wait(tree,scenes,GreenwoodWorld.VillagePath);
+        Check("TC-296", menu.StartNew());await FinishCreation(tree,scenes);
         var village=(GreenhavenWorld)tree.CurrentScene;
         Check("TC-297", farming.Farm.Day==1 && npc.Quest==FirstFlowStage.NotStarted && inv.Chest.Count(seed.Id)==6 && farming.StarterSuppliesClaimed);
         inv.Chest.TryTransferTo(0,inv.Bag,2);farming.Farm.TryPlant(0,inv.Bag,seed);farming.Farm.TryWater(0);
@@ -53,7 +53,7 @@ public partial class Week08SaveTest : Node
         // invalid file reads must not mutate state or overwrite the previous disk contents
         File.WriteAllText(local,"{bad");
         Check("TC-302", !save.TryRead(out _,out _,_path) && npc.Quest==FirstFlowStage.ChannelDiscovered);
-        File.WriteAllText(local,original.Replace("\"Schema\": 1","\"Schema\": 999"));
+        File.WriteAllText(local,original.Replace("\"Schema\": 2","\"Schema\": 999"));
         Check("TC-303", !save.TryRead(out _,out _,_path) && File.ReadAllText(local).Contains("999"));
         File.WriteAllText(local,original.Replace("\"Id\": \"wood\"","\"Id\": \"unknown\""));
         Check("TC-304", !save.TryRead(out _,out _,_path));
@@ -107,7 +107,7 @@ public partial class Week08SaveTest : Node
         Check("TC-323", menuButton.Text=="Leave?" && !scenes.IsTransitioning);menuButton.EmitSignal(BaseButton.SignalName.Pressed);
         await Wait(tree,scenes,SaveSession.MenuPath);
         menu=(TitleMenu)tree.CurrentScene;
-        Check("TC-324", menu.StartNew());await Wait(tree,scenes,GreenwoodWorld.VillagePath);
+        Check("TC-324", menu.StartNew());await FinishCreation(tree,scenes);
         Check("TC-325", npc.Quest==FirstFlowStage.NotStarted && farming.Farm.Day==1 && inv.Bag.Count(seed.Id)==0 && !inv.IsCollected("greenhaven/wood1") && combat.SlimeHealth==3 && inv.Chest.Count(seed.Id)==6);
         Check("TC-326", save.TryRead(out SaveData kept,out _,_path) && kept.Quest==FirstFlowStage.RewardClaimed && kept.Day==2);
         scenes.ChangeScene(SaveSession.MenuPath);await Wait(tree,scenes,SaveSession.MenuPath);
@@ -117,6 +117,13 @@ public partial class Week08SaveTest : Node
         Check("TC-328", village.GetNode<Sprite2D>("Entities/NewMoonrootBed/Sprite2D").Visible && village.GetNode<Sprite2D>("Entities/ResearchPlanter/Sprite2D").Texture.ResourcePath.EndsWith("lush_planter.png"));
         Check("TC-329", farming.Farm.GetPlot(0).Stage==CropStage.Young && !farming.Farm.GetPlot(0).Watered);
         Check("TC-330", combat.SlimeHealth==2 && npc.Puzzle.IsAligned && npc.RestoredDay==1);
+    }
+    private static async Task FinishCreation(SceneTree tree,SceneManager scenes)
+    {
+        await Wait(tree,scenes,CharacterCreation.Path);
+        var creation=(CharacterCreation)tree.CurrentScene;
+        creation.ConfirmProfile();creation.AdvanceStory();creation.AdvanceStory();creation.AdvanceStory();
+        await Wait(tree,scenes,GreenwoodWorld.VillagePath);
     }
     private static async Task Wait(SceneTree tree,SceneManager scenes,string path)
     {

@@ -1,0 +1,103 @@
+using System;
+using System.IO;
+using System.Text.Json.Nodes;
+using System.Threading.Tasks;
+using Godot;
+using PixelFantasy.Core;
+using PixelFantasy.Player;
+using PixelFantasy.Systems;
+using PixelFantasy.UI;
+using PixelFantasy.World;
+
+namespace PixelFantasy.Tests;
+
+public partial class Week09OnboardingTest : Node
+{
+    private int _failures;
+    private string _path="user://week09_test_"+Guid.NewGuid().ToString("N")+".json";
+    public override void _Ready(){ProcessMode=ProcessModeEnum.Always;CallDeferred(MethodName.Run);}
+    private async void Run()
+    {
+        SceneTree tree=GetTree();
+        try{if(tree.CurrentScene==this)tree.CurrentScene=null;await Cases(tree);}
+        catch(Exception ex){_failures++;GD.PushError(ex.ToString());}
+        finally{File.Delete(ProjectSettings.GlobalizePath(_path));tree.Quit(_failures==0?0:1);}
+    }
+    private async Task Cases(SceneTree tree)
+    {
+        var save=tree.Root.GetNode<SaveSession>("SaveSession");save.ActivePath=_path;
+        var profile=tree.Root.GetNode<ProfileSession>("ProfileSession");
+        var farm=tree.Root.GetNode<FarmingSession>("FarmingSession");
+        var inv=tree.Root.GetNode<SessionInventory>("SessionInventory");
+        var scenes=tree.Root.GetNode<SceneManager>("SceneManager");
+        Check("TC-337", ProfileSession.ValidName("Ánh Dương") && ProfileSession.ValidName("A-B") && !ProfileSession.ValidName(" ") && !ProfileSession.ValidName("a\nb") && !ProfileSession.ValidName(new string('a',21)));
+        Check("TC-338", ProfileSession.ValidOutfit("azure") && !ProfileSession.ValidOutfit("unknown") && !ProfileSession.ValidFlags((GuideFlags)32));
+        foreach(string outfit in new[]{"classic","azure","ember"})
+        {
+            var frames=ProfileSession.Frames(outfit);
+            bool valid=frames.GetAnimationNames().Length==8;
+            foreach(var name in frames.GetAnimationNames())valid &= frames.GetFrameCount(name)==4 && frames.GetFrameTexture(name,0).GetSize()==new Vector2(32,32);
+            Check("TC-339-"+outfit,valid);
+        }
+        save.NewGame();profile.Restore("Old", "ember",GuideFlags.Water,true);farm.Farm.AdvanceDay();
+        Check("TC-340",save.TrySave("greenhaven",out _,_path));
+        string local=ProjectSettings.GlobalizePath(_path);string original=File.ReadAllText(local);
+        tree.ChangeSceneToFile(SaveSession.MenuPath);await Wait(tree,scenes,SaveSession.MenuPath);
+        var menu=(TitleMenu)tree.CurrentScene;menu.StartNew();await Wait(tree,scenes,CharacterCreation.Path);
+        var create=(CharacterCreation)tree.CurrentScene;
+        Check("TC-341",create.GetNode<TextureRect>("TravellingSeason").Texture.GetSize()==new Vector2(320,180));
+        Check("TC-342",profile.PlayerName=="Old" && farm.Farm.Day==2);
+        create.GetNode<LineEdit>("Form/NameInput").Text=" ";Check("TC-343",!create.ConfirmProfile());
+        create.GetNode<LineEdit>("Form/NameInput").Text="Neri";create.SelectOutfit(1);
+        Check("TC-344",((AtlasTexture)create.GetNode<TextureRect>("Form/Preview").Texture).Atlas.ResourcePath.EndsWith("wanderer_azure.png"));
+        Check("TC-345",create.ConfirmProfile()&&create.GetNode<Control>("Prologue").Visible&&create.AdvanceStory());
+        create.Back();create.Back();Check("TC-346",create.GetNode<Control>("Form").Visible);
+        create.Cancel();await Wait(tree,scenes,SaveSession.MenuPath);
+        Check("TC-347",profile.PlayerName=="Old"&&farm.Farm.Day==2&&File.ReadAllText(local)==original);
+        ((TitleMenu)tree.CurrentScene).StartNew();await Wait(tree,scenes,CharacterCreation.Path);
+        create=(CharacterCreation)tree.CurrentScene;create.GetNode<LineEdit>("Form/NameInput").Text="  Neri  ";create.SelectOutfit(1);
+        Check("TC-348",create.ConfirmProfile()&&create.AdvanceStory()&&create.AdvanceStory()&&create.AdvanceStory());
+        await Wait(tree,scenes,GreenwoodWorld.VillagePath);
+        var village=(GreenhavenWorld)tree.CurrentScene;
+        var player=village.GetNode<PlayerController>("Entities/Player");
+        Check("TC-349",profile.PlayerName=="Neri"&&profile.Outfit=="azure"&&profile.Completed==GuideFlags.None&&farm.Farm.Day==1&&File.ReadAllText(local)==original);
+        Check("TC-350",player.GetNode<PlayerAnimation>("AnimatedSprite2D").SpriteFrames.ResourcePath.EndsWith("wanderer_azure_frames.tres"));
+        var guide=village.GetNode<GuideHud>("GuideHud");
+        Check("TC-351",guide.GetNode<Label>("Root/Hint").Text.Contains("storage chest")&&guide.GetNode<AudioStreamPlayer>("MilestoneChime").Stream!=null&&village.HasNode("AmbientMotes"));
+        player.GlobalPosition=village.GetNode<Node2D>("Entities/StorageChest").GlobalPosition;
+        Check("TC-352",village.TryInteract()&&profile.Completed.HasFlag(GuideFlags.Chest));
+        inv.Chest.TryTransferTo(0,inv.Bag,1);village.CloseInventory();
+        FarmPlot plot=null;foreach(Node n in village.Entities.GetChildren())if(n is FarmPlot f){plot=f;break;}
+        player.GlobalPosition=plot.GlobalPosition;
+        Check("TC-353",village.TryInteract()&&profile.Completed.HasFlag(GuideFlags.Plant));
+        Check("TC-354",village.TryInteract()&&profile.Completed.HasFlag(GuideFlags.Water));
+        Check("TC-355",!village.TryInteract());
+        player.GlobalPosition=new Vector2(171,240);
+        Check("TC-356",village.TryInteract()&&profile.Completed.HasFlag(GuideFlags.Rest));
+        player.GlobalPosition=village.GetNode<Elara>("Entities/Elara").GlobalPosition+new Vector2(0,20);
+        Check("TC-357",village.TryInteract()&&profile.Completed==GuideFlags.Complete);
+        village.GetNode<ElaraHud>("ElaraHud").Close();
+        guide.GetNode<Button>("Root/Toggle").EmitSignal(BaseButton.SignalName.Pressed);
+        Check("TC-358",profile.GuideHidden&&!guide.GetNode<Label>("Root/Hint").Visible);
+        Check("TC-359",save.TrySave("greenhaven",out _,_path)&&save.TryRead(out SaveData snapshot,out _,_path)&&snapshot.Schema==2&&snapshot.PlayerName=="Neri"&&snapshot.Outfit=="azure"&&snapshot.GuideCompleted==GuideFlags.Complete&&snapshot.GuideHidden);
+        var json=JsonNode.Parse(File.ReadAllText(local)).AsObject();
+        json["Outfit"]="bad";File.WriteAllText(local,json.ToJsonString());Check("TC-360",!save.TryRead(out _,out _,_path)&&profile.Outfit=="azure");
+        json["Schema"]=1; foreach(string key in new[]{"PlayerName","Outfit","GuideCompleted","GuideHidden"})json.Remove(key);
+        File.WriteAllText(local,json.ToJsonString());
+        Check("TC-361",save.TryRead(out SaveData legacy,out _,_path)&&save.TryRestore(legacy)&&profile.PlayerName=="Wanderer"&&profile.Outfit=="classic"&&profile.GuideHidden&&farm.Farm.Day==2);
+        profile.Observe(GuideFlags.Elara);profile.Observe(GuideFlags.Chest);
+        Check("TC-362",profile.Completed==(GuideFlags.Elara|GuideFlags.Chest)&&profile.Hint.Contains("Plant"));
+        File.WriteAllText(local,original);scenes.ChangeScene(SaveSession.MenuPath);await Wait(tree,scenes,SaveSession.MenuPath);
+        Check("TC-363",((TitleMenu)tree.CurrentScene).ContinueGame());await Wait(tree,scenes,GreenwoodWorld.VillagePath);
+        village=(GreenhavenWorld)tree.CurrentScene;player=village.GetNode<PlayerController>("Entities/Player");
+        Check("TC-364",profile.PlayerName=="Old"&&profile.GuideHidden&&player.GetNode<PlayerAnimation>("AnimatedSprite2D").SpriteFrames.ResourcePath.EndsWith("wanderer_ember_frames.tres"));
+        player.GlobalPosition=village.GetNode<Node2D>("Entities/ForestGate").GlobalPosition;village.TryInteract();await Wait(tree,scenes,GreenwoodWorld.Path);
+        Check("TC-365",tree.CurrentScene.GetNode<PlayerAnimation>("Entities/Player/AnimatedSprite2D").SpriteFrames.ResourcePath.EndsWith("wanderer_ember_frames.tres")&&tree.CurrentScene.HasNode("AmbientMotes"));
+    }
+    private static async Task Wait(SceneTree tree,SceneManager scenes,string path)
+    {
+        for(int i=0;i<240;i++){if(!scenes.IsTransitioning&&tree.CurrentScene?.SceneFilePath==path)return;await tree.ToSignal(tree,SceneTree.SignalName.ProcessFrame);}
+        throw new TimeoutException(path);
+    }
+    private void Check(string id,bool ok){GD.Print(id+(ok?": PASS":": FAIL"));if(!ok)_failures++;}
+}

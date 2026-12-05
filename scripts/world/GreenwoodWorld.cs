@@ -94,7 +94,7 @@ public partial class GreenwoodWorld : World
         Control root = _hud.GetNode<Control>("HUD");
         foreach (Node child in root.GetChildren())
             if (child is Label label && label.Text.StartsWith("GREENHAVEN"))
-                label.Text = "GREENWOOD  /  THE FIRST FLOW";
+                label.Text = "GREENWOOD  /  "+GetNode<ProfileSession>("/root/ProfileSession").PlayerName;
             else if (child is Label instructions && instructions.Text.StartsWith("WASD"))
                 instructions.Text = "WASD Move   E Interact   Space Swing   I Bag";
         _status = new Label { Name = "CombatStatus", Position = new Vector2(14, 51), Size = new Vector2(270, 24), MouseFilter = Control.MouseFilterEnum.Ignore };

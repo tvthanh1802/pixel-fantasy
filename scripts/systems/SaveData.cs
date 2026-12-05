@@ -4,6 +4,10 @@ namespace PixelFantasy.Systems;
 public sealed record SaveSlot(string Id, int Quantity);
 public sealed class SaveData
 {
+    public string PlayerName { get; init; } = ProfileSession.DefaultName;
+    public string Outfit { get; init; } = ProfileSession.DefaultOutfit;
+    public GuideFlags GuideCompleted { get; init; }
+    public bool GuideHidden { get; init; }
     public required int Schema { get; init; }
     public required string Region { get; init; }
     public required int Day { get; init; }

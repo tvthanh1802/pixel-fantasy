@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.9.0-dev (2026-12-06) · Week 09 Onboarding candidate
+
+- New adventure opens name/outfit creation and three-page canonical prologue; Cancel preserves session and save.
+- Original caravan illustration, two outfit palettes (eight animations each), milestone chime and ambient pixel motes.
+- Five non-blocking guide milestones, persistent hide/show, readable HUD headers.
+- Schema 2 persists name/outfit/guide, accepts schema 1 with safe defaults.
+- 32 additional checks including cold process profile persistence.
+
 ## 0.8.0-dev (2026-12-05) · Week 08 Vertical Slice candidate
 
 - Title menu and original pixel art background, direct Greenhaven start and Continue.

@@ -53,8 +53,7 @@ public partial class TitleMenu : Control
     public bool StartNew()
     {
         if(_starting || _scenes.IsTransitioning)return false;
-        _save.NewGame();
-        _starting=_scenes.ChangeScene(GreenwoodWorld.VillagePath)==Error.Ok;
+        _starting=_scenes.ChangeScene(CharacterCreation.Path)==Error.Ok;
         return _starting;
     }
     public bool ContinueGame()

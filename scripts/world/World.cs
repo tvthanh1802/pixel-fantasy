@@ -1,5 +1,6 @@
 using Godot;
 using PixelFantasy.Player;
+using PixelFantasy.Systems;
 
 namespace PixelFantasy.World;
 
@@ -34,6 +35,10 @@ public partial class World : Node2D
 
         player.Position = Entities.ToLocal(PlayerSpawn.GlobalPosition);
         Entities.AddChild(player);
+        var profile=GetNode<ProfileSession>("/root/ProfileSession");
+        var animation=player.GetNode<PlayerAnimation>("AnimatedSprite2D");
+        animation.SpriteFrames=ProfileSession.Frames(profile.Outfit);
+        animation.UpdatePose(Vector2.Down,false);
 
         // Each World owns its own camera limits; the camera dies with the Player.
         Camera2D camera = player.GetNode<Camera2D>("Camera2D");
@@ -45,5 +50,6 @@ public partial class World : Node2D
         camera.MakeCurrent();
         camera.ResetSmoothing();
         camera.ForceUpdateScroll();
+        if(this is GreenhavenWorld or GreenwoodWorld)AddChild(new AmbientMotes{Name="AmbientMotes",Bounds=CameraBounds,ZIndex=2});
     }
 }
