@@ -224,6 +224,7 @@ public partial class GreenwoodWorld : World
         _audio.Emit(prior!=_combat.SlimeHealth?WorldCue.Hit:WorldCue.Swing,_player.GlobalPosition);
         if (prior != _combat.SlimeHealth)
         {
+            AddChild(new ImpactSpark{Position=_slime.GlobalPosition+new Vector2(0,-8)});
             _slime.Visible = !_combat.IsDefeated;
             _hud.Notify(_combat.IsDefeated ? "Slime retreats into the forest!" : "Hit!");
         }

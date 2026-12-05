@@ -329,3 +329,6 @@ v0.52.0-dev: three animal types, greenhouse 3 plots, sixth crop, artisan food, w
 
 ## Week 60 — Quality and Tide Cove
 v0.60.0-dev — weeks 53–60 implement storage, dedicated greenhouse, optional timing fishing, alternating deliveries and east cove. 44 new test IDs TC-1438–1481; dedicated Windows playtest still pending.
+
+## Week 70 · Visual and Input Polish
+v0.70.0-dev, days 421–490. Native-resolution canvas, integer display scaling, shared button theme, mouse shortcuts, touch-emulated HUD, landmark selection, impact effects and Tide elixir. 1,500 automated PASS; Windows visual acceptance pending.

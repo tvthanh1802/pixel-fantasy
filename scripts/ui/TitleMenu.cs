@@ -70,7 +70,7 @@ public partial class TitleMenu : Control
     }
     private Button AddButton(string name,string value,int x,int y,int w,int h,System.Action action)
     {
-        Button button=new(){Name=name,Text=L.T(value),Position=new Vector2(x,y),Size=new Vector2(w,h),FocusMode=FocusModeEnum.None};
+        Button button=new(){Name=name,Text=L.T(value),Position=new Vector2(x,y),Size=new Vector2(w,h),FocusMode=FocusModeEnum.All};
         button.SetMeta("locale_key",value);button.AddThemeFontSizeOverride("font_size",16);button.Pressed+=action;AddChild(button);return button;
     }
     private void Refresh()

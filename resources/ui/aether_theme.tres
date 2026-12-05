@@ -1,0 +1,132 @@
+[gd_resource type="Theme" load_steps=7 format=3]
+
+[sub_resource type="StyleBoxFlat" id="normal"]
+bg_color = Color(0.16078, 0.28235, 0.24314, 1.00000)
+border_color = Color(0.72549, 0.60392, 0.39216, 1.00000)
+border_width_left = 2
+content_margin_left = 3.0
+border_width_top = 2
+content_margin_top = 3.0
+border_width_right = 2
+content_margin_right = 3.0
+border_width_bottom = 2
+content_margin_bottom = 3.0
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
+anti_aliasing = false
+shadow_color = Color(0.03, 0.08, 0.06, 0.65)
+shadow_size = 2
+shadow_offset = Vector2(0, 2)
+
+[sub_resource type="StyleBoxFlat" id="hover"]
+bg_color = Color(0.25882, 0.41961, 0.32941, 1.00000)
+border_color = Color(0.94118, 0.82745, 0.59608, 1.00000)
+border_width_left = 2
+content_margin_left = 3.0
+border_width_top = 2
+content_margin_top = 3.0
+border_width_right = 2
+content_margin_right = 3.0
+border_width_bottom = 2
+content_margin_bottom = 3.0
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="pressed"]
+bg_color = Color(0.10196, 0.18824, 0.16471, 1.00000)
+border_color = Color(0.88235, 0.72549, 0.42353, 1.00000)
+border_width_left = 2
+content_margin_left = 3.0
+border_width_top = 2
+content_margin_top = 3.0
+border_width_right = 2
+content_margin_right = 3.0
+border_width_bottom = 2
+content_margin_bottom = 3.0
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="disabled"]
+bg_color = Color(0.14902, 0.20392, 0.18431, 1.00000)
+border_color = Color(0.32549, 0.40000, 0.35686, 1.00000)
+border_width_left = 1
+content_margin_left = 3.0
+border_width_top = 1
+content_margin_top = 3.0
+border_width_right = 1
+content_margin_right = 3.0
+border_width_bottom = 1
+content_margin_bottom = 3.0
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="focus"]
+bg_color = Color(0.00000, 0.00000, 0.00000, 0.00000)
+border_color = Color(1.00000, 0.94118, 0.70196, 1.00000)
+border_width_left = 2
+content_margin_left = 3.0
+border_width_top = 2
+content_margin_top = 3.0
+border_width_right = 2
+content_margin_right = 3.0
+border_width_bottom = 2
+content_margin_bottom = 3.0
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
+anti_aliasing = false
+draw_center = false
+
+[sub_resource type="StyleBoxFlat" id="panel"]
+bg_color = Color(0.11373, 0.19608, 0.17647, 1.00000)
+border_color = Color(0.72549, 0.60392, 0.39216, 1.00000)
+border_width_left = 2
+content_margin_left = 3.0
+border_width_top = 2
+content_margin_top = 3.0
+border_width_right = 2
+content_margin_right = 3.0
+border_width_bottom = 2
+content_margin_bottom = 3.0
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
+anti_aliasing = false
+
+[resource]
+default_font_size = 14
+Button/styles/normal = SubResource("normal")
+Button/styles/hover = SubResource("hover")
+Button/styles/pressed = SubResource("pressed")
+Button/styles/disabled = SubResource("disabled")
+Button/styles/focus = SubResource("focus")
+Button/colors/font_color = Color(0.97255, 0.90980, 0.78039, 1.00000)
+Button/colors/font_hover_color = Color(1.00000, 1.00000, 1.00000, 1.00000)
+Button/colors/font_pressed_color = Color(1.00000, 0.85490, 0.54902, 1.00000)
+Button/colors/font_disabled_color = Color(0.63137, 0.66667, 0.63137, 1.00000)
+Button/colors/font_focus_color = Color(1.00000, 0.94118, 0.70196, 1.00000)
+OptionButton/styles/normal = SubResource("normal")
+OptionButton/styles/hover = SubResource("hover")
+OptionButton/styles/pressed = SubResource("pressed")
+OptionButton/styles/disabled = SubResource("disabled")
+OptionButton/styles/focus = SubResource("focus")
+OptionButton/colors/font_color = Color(0.97255, 0.90980, 0.78039, 1.00000)
+OptionButton/colors/font_hover_color = Color(1.00000, 1.00000, 1.00000, 1.00000)
+OptionButton/colors/font_pressed_color = Color(1.00000, 0.85490, 0.54902, 1.00000)
+OptionButton/colors/font_disabled_color = Color(0.63137, 0.66667, 0.63137, 1.00000)
+OptionButton/colors/font_focus_color = Color(1.00000, 0.94118, 0.70196, 1.00000)
+Panel/styles/panel = SubResource("panel")
+PopupMenu/styles/panel = SubResource("panel")

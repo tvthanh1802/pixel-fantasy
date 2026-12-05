@@ -59,6 +59,10 @@ public partial class InventoryHud : CanvasLayer
             StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered
         };
         _root.AddChild(wateringCan);
+        var interact=new Button{Name="QuickInteract",Text="E / RMB",Position=new Vector2(493,108),Size=new Vector2(78,24),FocusMode=Control.FocusModeEnum.None,TooltipText=L.T("Interact with nearby object")};
+        _root.AddChild(interact);interact.Pressed+=()=>QuickAction(PixelFantasy.Core.InputActions.Interact);
+        var pack=new Button{Name="QuickBag",Text="I",Position=new Vector2(576,108),Size=new Vector2(32,24),FocusMode=Control.FocusModeEnum.None,TooltipText=L.T("Backpack")};
+        _root.AddChild(pack);pack.Pressed+=()=>QuickAction(PixelFantasy.Core.InputActions.Inventory);
         _prompt = MakeLabel(_root, "", new Vector2(40, 285), new Vector2(560, 24), 14, true);
         _feedback = MakeLabel(_root, "", new Vector2(40, 260), new Vector2(560, 24), 14, true);
         _feedback.AddThemeColorOverride("font_color", new Color(0.95f, 0.83f, 0.45f));
@@ -99,6 +103,14 @@ public partial class InventoryHud : CanvasLayer
         _session.Bag.Changed += Refresh;
         _session.Chest.Changed += Refresh;
         Refresh();
+    }
+
+    // Queue through the same scene input route as the keyboard; no bypass of interaction guards.
+    private void QuickAction(string action)
+    {
+        var input=new InputEventAction{Action=action,Pressed=true};
+        Input.ParseInputEvent(input);
+        Input.ParseInputEvent(new InputEventAction{Action=action,Pressed=false});
     }
 
     public override void _ExitTree()

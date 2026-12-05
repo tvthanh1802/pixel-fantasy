@@ -8,6 +8,7 @@ namespace PixelFantasy.UI;
 
 public partial class CookingHud : CanvasLayer
 {
+    private static Texture2D _hearthArt;
     private InventoryModel _bag;
     private CookingModel _model;
     private PreferenceSession _prefs;
@@ -30,7 +31,7 @@ public partial class CookingHud : CanvasLayer
         _root.AddChild(new ColorRect{Size=new Vector2(640,360),Color=new Color(0,0,0,.45f),MouseFilter=Control.MouseFilterEnum.Stop});
         _panel=new Panel{Name="Panel",Position=new Vector2(28,25),Size=new Vector2(584,310)};
         _panel.AddThemeStyleboxOverride("panel",new StyleBoxFlat{BgColor=new Color("29372a"),BorderColor=new Color("d5b077"),BorderWidthLeft=2,BorderWidthRight=2,BorderWidthTop=2,BorderWidthBottom=2});_root.AddChild(_panel);
-        _panel.AddChild(new TextureRect{Name="Hearth",Position=new Vector2(13,10),Size=new Vector2(77,77),Texture=GD.Load<Texture2D>("res://assets/sprites/environment/homestead/cooking_hearth.png"),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCentered,TextureFilter=CanvasItem.TextureFilterEnum.Nearest,MouseFilter=Control.MouseFilterEnum.Ignore});
+        _panel.AddChild(new TextureRect{Name="Hearth",Position=new Vector2(13,10),Size=new Vector2(77,77),Texture=_hearthArt??=GD.Load<Texture2D>("res://assets/sprites/environment/homestead/cooking_hearth.png"),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCentered,TextureFilter=CanvasItem.TextureFilterEnum.Nearest,MouseFilter=Control.MouseFilterEnum.Ignore});
         _title=LabelAt("Title",102,10,460,26,19);
         _hint=LabelAt("Hint",102,40,460,52,14);_hint.AutowrapMode=TextServer.AutowrapMode.WordSmart;
         _icons=new TextureRect[CookingModel.RecipeCount];_names=new Label[CookingModel.RecipeCount];_costs=new Label[CookingModel.RecipeCount];_cook=new Button[CookingModel.RecipeCount];

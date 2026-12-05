@@ -194,3 +194,33 @@ Day 407–413: Extend island 40×22 to 56×22; shrine restored with lighthouse p
 
 ## Week 60 — Tideflower and release QA
 Day 414–420: Renewable Tideflower (3-day recovery, 32c sale), map 19 markers, full regression, compatible saves and candidate export. [Plan](WEEK_60_PLAN.md).
+
+## Week 61 — High resolution display
+Day 421–427: 640×360 logical coordinates, canvas_items rendering, integer scaling, 1920×1080 default; settings support 1×–4×, screen-fit clamp and schema 4 preferences. [Plan](WEEK_61_PLAN.md).
+
+## Week 62 — Shared Aether UI theme
+Day 428–434: Forest green and gold buttons with hover, pressed, disabled and focus states; preserve existing UI geometry. [Plan](WEEK_62_PLAN.md).
+
+## Week 63 — Pointer and touch shortcuts
+Day 435–441: Right-click interacts with nearest target; left-click attacks in adventure regions; middle-click toggles bag. HUD quick action buttons, touch-to-mouse emulation. [Plan](WEEK_63_PLAN.md).
+
+## Week 64 — Button feedback
+Day 442–448: Short brightness tween on pointer and press; static states under reduced motion; keyboard focus on title menu. [Plan](WEEK_64_PLAN.md).
+
+## Week 65 — Animal animation comfort
+Day 449–455: Respect Reduced Motion for animal idle; preserve positions and game state. [Plan](WEEK_65_PLAN.md).
+
+## Week 66 — Interactive journal
+Day 456–462: Click landmark marker to show bilingual name and outline, without teleport or changing mission objective. [Plan](WEEK_66_PLAN.md).
+
+## Week 67 — Adventure feedback
+Day 463–469: Temporary golden impact sparks on successful hits in Greenwood and Ancient Mine; no gameplay damage change. [Plan](WEEK_67_PLAN.md).
+
+## Week 68 — Tide elixir
+Day 470–476: New optional recipe with Tideflower and Sunhoney; heal up to 5 HP through existing food model, original 24×24 icon. [Plan](WEEK_68_PLAN.md).
+
+## Week 69 — Rendering efficiency
+Day 477–483: Avoid repeated clock label string formatting within same minute; shared theme and bounded effects. [Plan](WEEK_69_PLAN.md).
+
+## Week 70 — Regression and acceptance
+Day 484–490: Validate preference migration, bindings, recipe, journal, UI and full regression; Windows export if toolchain available. [Plan](WEEK_70_PLAN.md).

@@ -10,7 +10,7 @@ public partial class SettingsPanel : Control
     private PreferenceSession _preferences;
     private HSlider _volume, _sfx, _ambience;
     private Label _status;
-    private OptionButton _language;
+    private OptionButton _language,_resolution;
     private Panel _panel;
     public bool AllowLanguageChange { get; set; }
     private CheckButton _motion, _dialogue, _contrast;
@@ -30,13 +30,17 @@ public partial class SettingsPanel : Control
         _language=new OptionButton{Name="Language",Position=new Vector2(140,41),Size=new Vector2(302,27),Disabled=!AllowLanguageChange};
         _language.AddItem("English",0);_language.AddItem("Tiếng Việt",1);panel.AddChild(_language);
         if(!AllowLanguageChange)_language.TooltipText=L.T("Language can be changed at the title menu.");
-        _volume=SliderAt(panel,"Volume","Master",75);
-        _sfx=SliderAt(panel,"SfxVolume","Effects",101);
-        _ambience=SliderAt(panel,"AmbienceVolume","Ambience",127);
-        _motion=CheckAt(panel,"ReducedMotion","Reduce ambient animation",22,155);
-        _dialogue=CheckAt(panel,"LargeDialogue","Larger NPC dialogue text",22,185);
-        _contrast=CheckAt(panel,"HighContrastMap","High-contrast map markers",22,215);
-        _status=LabelAt(panel,"",22,247,420,22,12);
+        LabelAt(panel,"Resolution",22,70,116,24,14);
+        _resolution=new OptionButton{Name="Resolution",Position=new Vector2(140,70),Size=new Vector2(302,25)};
+        foreach(string size in new[]{"640 × 360","1280 × 720","1920 × 1080","2560 × 1440"})_resolution.AddItem(size);
+        panel.AddChild(_resolution);
+        _volume=SliderAt(panel,"Volume","Master",99);
+        _sfx=SliderAt(panel,"SfxVolume","Effects",123);
+        _ambience=SliderAt(panel,"AmbienceVolume","Ambience",147);
+        _motion=CheckAt(panel,"ReducedMotion","Reduce ambient animation",22,170);
+        _dialogue=CheckAt(panel,"LargeDialogue","Larger NPC dialogue text",22,195);
+        _contrast=CheckAt(panel,"HighContrastMap","High-contrast map markers",22,220);
+        _status=LabelAt(panel,"",22,248,420,22,12);
         ButtonAt(panel,"Defaults","Defaults",22,278,120,ResetDraft);
         ButtonAt(panel,"Cancel","Cancel",154,278,120,Cancel);
         ButtonAt(panel,"Apply","Apply",288,278,154,()=>Apply());
@@ -52,6 +56,7 @@ public partial class SettingsPanel : Control
     {
         _volume.Value=values.MasterVolume;_sfx.Value=values.SfxVolume;_ambience.Value=values.AmbienceVolume;
         _language.Select((AllowLanguageChange?values.Language:_preferences.Current.Language)=="vi"?1:0);
+        _resolution.Select(values.DisplayScale-1);
         _motion.ButtonPressed=values.ReducedMotion;_dialogue.ButtonPressed=values.LargeDialogue;_contrast.ButtonPressed=values.HighContrastMap;
     }
 
@@ -59,7 +64,7 @@ public partial class SettingsPanel : Control
     public bool Apply()
     {
         if (!Visible) return false;
-        if (!_preferences.TryCommit(new PlayerPreferences((int)_volume.Value,_motion.ButtonPressed,_dialogue.ButtonPressed,_contrast.ButtonPressed,(int)_sfx.Value,(int)_ambience.Value,AllowLanguageChange?(_language.Selected==1?"vi":"en"):_preferences.Current.Language)))
+        if (!_preferences.TryCommit(new PlayerPreferences((int)_volume.Value,_motion.ButtonPressed,_dialogue.ButtonPressed,_contrast.ButtonPressed,(int)_sfx.Value,(int)_ambience.Value,AllowLanguageChange?(_language.Selected==1?"vi":"en"):_preferences.Current.Language,_resolution.Selected+1)))
         { _status.Text=L.T("Could not save preferences. Please try again.");return false; }
         Cancel();return true;
     }

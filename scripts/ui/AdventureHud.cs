@@ -51,6 +51,7 @@ public partial class AdventureHud : CanvasLayer
             _schedule.AutowrapMode=TextServer.AutowrapMode.WordSmart;
         }
         LabelAt(_journal,_indoor||_island?"Blue: you | Gold: exit":_mine?"Blue: you | Gold: exit | 7 Sentinel":forest?"Blue: you | Gold: goal | 3 Wood, 4 Stone, 5 Inscription, 6 Beacon, 7 Hare, 8 Finch":"7 Wood · 8 Stone · 9 Land · 10 Cook · 11 Board · 12 Mine · 13 Lyra · 14 Forge · 15 Mill · 16 Refuge · 17 Tea · 18 Trips · 19 Helper · 20 Pump · 21 Isle",20,260,600,22,9);
+        _map.LandmarkSelected+=label=>{if(label!=null)_objective.Text=L.F("Selected landmark: {0}",L.T(label));};
         _objective=LabelAt(_journal,"",20,285,475,60,15);_objective.AutowrapMode=TextServer.AutowrapMode.WordSmart;
         ButtonAt(_journal,"Close","Close (Esc)",516,306,104,Close);
         _journal.Hide();

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.70.0-dev · Weeks 61–70
+- High-resolution canvas rendering and four persisted display scales.
+- Shared Aether theme, pointer/touch shortcuts, title keyboard focus, reduced-motion feedback.
+- Interactive landmark selection, impact sparks, Tide elixir and cached clock label.
+
 ## 0.60.0-dev (2026-12-06) · Weeks 53–60
 - 32-slot bag and 48-slot chest, legacy migration, paging, sort and hotbar swap.
 - Greenhouse interior, building collision, animal idle, water effect and shared art cache.

@@ -16,6 +16,8 @@ public partial class RegionMap : Control
     public int TerrainBuildCount {get;private set;}
     private PreferenceSession _preferences;
     private readonly List<(string Name, string Label, Node2D Node)> _markers = new();
+    public string SelectedLandmark {get;private set;}
+    public event System.Action<string> LandmarkSelected;
     public string Target { get; private set; }
     public int LandmarkCount => _markers.Count;
     public void Configure(PixelFantasy.World.World world,PlayerController player,bool forest)
@@ -27,7 +29,7 @@ public partial class RegionMap : Control
         foreach(var entry in world is GreenhouseWorld?new[]{("IslandExit","Island exit"),("FarmPlot18","Planters"),("Emitter","Emitter"),("StorageChest","Chest")}:island?new[]{("VillageExit","Village exit"),("IslandHut","Island hut"),("StorageChest","Chest"),("FarmPlot12","Farm"),("IslandHelper","Farm helper"),("OrchardTree0","Orchard"),("Beehive","Beehive"),("ChickenCoop","Chicken coop"),("CowBarn","Cow barn"),("FishingDock","Fishing dock"),("FishPond","Fishpond"),("DuckShelter","Duck shelter"),("Greenhouse","Greenhouse"),("IslandOrders","Weekly deliveries"),("MooncapPatch","Mooncap patch"),("IslandCrystal","Island crystal"),("Lighthouse","Lighthouse"),("TideShrine","Tide shrine"),("Tideflower","Tideflower")}:mine?new[]{("VillageExit","Village exit"),("Copper1","Copper vein"),("Copper2","Copper vein"),("Aether","Aether crystal vein"),("MineTablet","Ancient inscription"),("SurveyBeacon","Survey beacon"),("AncientSentinel","Ancient sentinel")}:forest?new[]{("VillageExit","Village exit"),("AncientChannel","Ancient channel"),("DeadwoodSite","Deadwood"),("SlateSite","Slate deposit"),("ForestTablet","Ancient inscription"),("SurveyBeacon","Survey beacon"),("WildMoonhare","Moonhare"),("WildFernfinch","Fernfinch")}:
             new[]{("Cottage","Cottage"),("StorageChest","Chest"),("FarmPlot0","Farm"),("Elara","Elara"),("ForestGate","Forest gate"),("CraftingWorkbench","Workshop"),("DeadwoodSite","Deadwood"),("SlateSite","Slate deposit"),("LandBoard","Land management"),("CookingHearth","Cooking"),("CommunityBoard","Requests"),("MineGate","Ancient Mine"),("Lyra","Lyra"),("Forge","Forge"),("Windmill","Windmill"),("SanctuarySite","Living sanctuary"),("TeaGardenSite","Tea garden"),("ExpeditionBoard","Expeditions"),("HelperSite","Farm helper"),("IrrigationSite","Irrigation"),("IslandDock","Willow Isle")})
             _markers.Add((entry.Item1,entry.Item2,world.Entities.GetNode<Node2D>(entry.Item1)));
-        MouseFilter=MouseFilterEnum.Ignore;
+        MouseFilter=MouseFilterEnum.Stop;
         TextureFilter=TextureFilterEnum.Nearest;
         var size=world.CameraBounds.Size/16;
         var image=Image.CreateEmpty(Mathf.CeilToInt(size.X),Mathf.CeilToInt(size.Y),false,Image.Format.Rgba8);
@@ -42,6 +44,23 @@ public partial class RegionMap : Control
         return new Vector2((worldPosition.X-bounds.Position.X)/bounds.Size.X*Size.X,
             (worldPosition.Y-bounds.Position.Y)/bounds.Size.Y*Size.Y);
     }
+    public override void _GuiInput(InputEvent input)
+    {
+        if(input is not InputEventMouseButton mouse||!mouse.Pressed||mouse.ButtonIndex!=MouseButton.Left)return;
+        SelectAt(mouse.Position);AcceptEvent();
+    }
+    public bool SelectAt(Vector2 point)
+    {
+        float best=12*12;string selected=null,label=null;
+        foreach(var marker in _markers)
+        {
+            if(marker.Node is WildCreature creature&&!creature.Available)continue;
+            if(marker.Node is SurveyBeacon beacon&&!GetNode<NpcSession>("/root/NpcSession").Cartography.Surveyed(beacon.Site))continue;
+            float distance=MapPosition(marker.Node.GlobalPosition).DistanceSquaredTo(point);
+            if(distance<best){best=distance;selected=marker.Name;label=marker.Label;}
+        }
+        SelectedLandmark=selected;LandmarkSelected?.Invoke(label);QueueRedraw();return selected!=null;
+    }
     public override void _Draw()
     {
         if(_world is null)return;
@@ -53,6 +72,7 @@ public partial class RegionMap : Control
             if(marker.Node is SurveyBeacon beacon&&!GetNode<NpcSession>("/root/NpcSession").Cartography.Surveyed(beacon.Site))continue;
             Vector2 p=MapPosition(marker.Node.GlobalPosition);
             bool target=marker.Name==Target;
+            if(marker.Name==SelectedLandmark)DrawCircle(p,12,new Color("81eaff"),false,2);
             Color fill=target?new Color("ffd260"):new Color("c8e5c4");
             if(_preferences.Current.HighContrastMap)fill=target?Colors.Yellow:Colors.White;
             if(_world is FarmIslandWorld)

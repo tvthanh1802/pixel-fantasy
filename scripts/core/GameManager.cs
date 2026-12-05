@@ -14,6 +14,7 @@ public partial class GameManager : Node
     public override void _Ready()
     {
         ProcessMode = ProcessModeEnum.Always;
+        AddChild(new PixelFantasy.UI.ButtonFeedback{Name="ButtonFeedback"});
         GD.Print("[GameManager] Initialized.");
         GD.Print($"[{GameInfo.Name}] Game initialized.");
         GD.Print($"[{GameInfo.Name}] Version: {GameInfo.Version}");

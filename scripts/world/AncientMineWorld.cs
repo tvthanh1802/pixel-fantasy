@@ -133,6 +133,7 @@ public partial class AncientMineWorld : World
         if(!_construct.Strike(_combat,hit))return false;
         _sword.Position=_player.FacingDirection*15+new Vector2(0,-9);_sword.Rotation=_player.FacingDirection.Angle()+Mathf.Pi/2;_sword.Visible=true;_swingTime=.16;
         _audio.Emit(before!=_construct.Health?WorldCue.Hit:WorldCue.Swing,_player.GlobalPosition);
+        if(before!=_construct.Health)AddChild(new ImpactSpark{Position=_sentinel.GlobalPosition+new Vector2(0,-8)});
         if(before!=_construct.Health)_hud.Notify(_construct.Defeated?"Sentinel rests. Claim its core.":"Hit!");
         return true;
     }

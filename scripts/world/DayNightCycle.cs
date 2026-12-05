@@ -19,6 +19,8 @@ public partial class DayNightCycle : Node2D
     private Label _clock;
     private readonly System.Collections.Generic.List<PointLight2D> _lights = new();
     private int _lastDay;
+    private int _displayMinute=-1,_displayDay=-1;
+    private string _displayLanguage;
     private bool _forest,_mine,_indoor;
     private Label _forestDate;
     public Color WorldTint => _tint.Color;
@@ -89,6 +91,9 @@ public partial class DayNightCycle : Node2D
             light.Energy=energy;
             light.Enabled=energy>.001f;
         }
+        int minute=(int)_farm.MinuteOfDay;
+        if(minute==_displayMinute&&_farm.Day==_displayDay&&_displayLanguage==L.Language)return;
+        _displayMinute=minute;_displayDay=_farm.Day;_displayLanguage=L.Language;
         string text=$"{_farm.ClockText} · {L.T(FarmingModel.PartName(_farm.Part))} · {L.T(_indoor?"Indoors":_mine?"Underground":WeatherCalendar.Name(_farm.Weather))}";
         if(_clock.Text!=text)_clock.Text=text;
         if(_forest) { string date=L.F("Year {0} | {1} {2}",_farm.Year,L.T(_farm.SeasonName),_farm.DayOfSeason); if(_forestDate.Text!=date)_forestDate.Text=date; }
