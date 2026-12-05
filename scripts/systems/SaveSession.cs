@@ -14,7 +14,44 @@ public partial class SaveSession : Node
     public const int Schema = 2;
     public const string MenuPath = "res://scenes/main/title_menu.tscn";
     public const string SavePath = "user://first_flow_v1.json";
-    internal string ActivePath { get; set; } = SavePath;
+    public const int SlotCount = 3;
+    private string _slotBase = SavePath;
+    public int ActiveSlot { get; private set; } = 1;
+
+    // Tests may override the base path; production retains the original slot-1 filename.
+    internal string ActivePath
+    {
+        get => PathForSlot(ActiveSlot);
+        set { _slotBase = value; ActiveSlot = 1; }
+    }
+
+    internal string PathForSlot(int slot)
+    {
+        if (slot < 1 || slot > SlotCount) throw new ArgumentOutOfRangeException(nameof(slot));
+        if (slot == 1) return _slotBase;
+        return _slotBase.EndsWith(".json", StringComparison.Ordinal)
+            ? _slotBase[..^5] + "_slot" + slot + ".json"
+            : _slotBase + "_slot" + slot + ".json";
+    }
+
+    internal bool SelectSlot(int slot)
+    {
+        if (slot < 1 || slot > SlotCount) return false;
+        ActiveSlot = slot;
+        return true;
+    }
+
+    public AdventureSlotPreview PreviewSlot(int slot)
+    {
+        string path = PathForSlot(slot);
+        if (TryRead(out SaveData primary, out _, path))
+            return new AdventureSlotPreview(slot, AdventureSlotState.Ready, primary);
+        if (TryReadBackup(out SaveData backup, out _, path))
+            return new AdventureSlotPreview(slot, AdventureSlotState.Recoverable, backup);
+        return new AdventureSlotPreview(slot,
+            File.Exists(ProjectSettings.GlobalizePath(path)) || File.Exists(ProjectSettings.GlobalizePath(path + ".bak"))
+                ? AdventureSlotState.Damaged : AdventureSlotState.Empty, null);
+    }
     private const int MaxBytes = 65536;
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true, UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow };
     private readonly Dictionary<string, ItemDefinition> _items = new();
@@ -123,8 +160,9 @@ public partial class SaveSession : Node
             Runes=new[]{Rune.Water,Rune.Moon,Rune.Leaf}, Health=CombatModel.MaxHealth, SlimeHealth=CombatModel.SlimeMaxHealth });
     }
 
-    public bool TrySave(string region,out string message,string path=SavePath)
+    public bool TrySave(string region,out string message,string path=null)
     {
+        path ??= ActivePath;
         SaveData data=Capture(region);
         if(!Validate(data,out _,out _)){message=LocaleText.T("Cannot save this state.");return false;}
         string file=ProjectSettings.GlobalizePath(path), temp=file+".tmp", backupTemp=file+".bak.tmp";
@@ -161,10 +199,11 @@ public partial class SaveSession : Node
         }
     }
 
-    public bool TryReadBackup(out SaveData data,out string message,string path=SavePath) => TryRead(out data,out message,path+".bak");
+    public bool TryReadBackup(out SaveData data,out string message,string path=null) => TryRead(out data,out message,(path ?? ActivePath)+".bak");
 
-    public bool TryRead(out SaveData data,out string message,string path=SavePath)
+    public bool TryRead(out SaveData data,out string message,string path=null)
     {
+        path ??= ActivePath;
         data=null;
         try
         {

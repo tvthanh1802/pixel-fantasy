@@ -16,6 +16,7 @@ public partial class TitleMenu : Control
     private SettingsPanel _settings;
     private PreferenceSession _preferences;
     private Button _recover;
+    private readonly Button[] _slots = new Button[SaveSession.SlotCount];
 
     public override void _Ready()
     {
@@ -39,7 +40,24 @@ public partial class TitleMenu : Control
         _status=AddLabel("Status","",29,276,260,45,13,new Color("fbe3a6"));
         _status.AutowrapMode=TextServer.AutowrapMode.WordSmart;
         AddLabel("Version",GameInfo.Version,29,321,260,18,11,new Color("b9cebd"));
-        _recover=AddButton("Recover","Recover backup",345,298,260,38,()=>RecoverGame());
+        var slotShade = new ColorRect { Name="SlotShade", Color=new Color(0.025f,0.07f,0.06f,0.9f),
+            Position=new Vector2(320,14), Size=new Vector2(306,332), MouseFilter=MouseFilterEnum.Ignore };
+        AddChild(slotShade);
+        var slotArt = new TextureRect { Name="SlotArt", Position=new Vector2(332,24), Size=new Vector2(282,72),
+            Texture=GD.Load<Texture2D>("res://assets/sprites/ui/adventure_profiles.png"), ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,
+            StretchMode=TextureRect.StretchModeEnum.KeepAspectCovered, MouseFilter=MouseFilterEnum.Ignore };
+        AddChild(slotArt);
+        AddLabel("SlotHeading","Adventure profiles",332,99,282,24,16,new Color("fbe3a6"));
+        for (int i=0; i<_slots.Length; i++)
+        {
+            int slot=i+1;
+            var button=AddButton("Slot"+slot,"",332,129+i*52,282,48,()=>SelectSlot(slot));
+            button.AddThemeFontSizeOverride("font_size",12);
+            button.Alignment=HorizontalAlignment.Left;
+            button.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;
+            _slots[i]=button;
+        }
+        _recover=AddButton("Recover","Recover backup",332,291,282,40,()=>RecoverGame());
         _settings=new SettingsPanel{Name="SettingsPanel",AllowLanguageChange=true};AddChild(_settings);
         _preferences.Changed+=Refresh;
         Refresh();
@@ -64,6 +82,14 @@ public partial class TitleMenu : Control
             if(node is Label label)label.Text=value;
             else if(node is Button button)button.Text=value;
         }
+        for (int i=0; i<_slots.Length; i++)
+        {
+            AdventureSlotPreview preview=_save.PreviewSlot(i+1);
+            bool selected=i+1==_save.ActiveSlot;
+            _slots[i].Text=(selected?"◆ ":"")+L.F("Slot {0}",i+1)+" · "+preview.Summary+"\n"+preview.Milestone;
+            _slots[i].TooltipText=preview.Summary+"\n"+preview.Milestone;
+            _slots[i].Modulate=selected?new Color("fbe3a6"):Colors.White;
+        }
         _continue.Disabled=!_save.TryRead(out _,out string message,_save.ActivePath);
         _recover.Visible=_continue.Disabled&&_save.TryReadBackup(out _,out _,_save.ActivePath);
         _status.Text=message+(_recover.Visible?"\n"+L.T("Backup available."):_continue.Disabled?"":"\n"+L.T("New adventure preserves the save until you save again."));
@@ -77,6 +103,13 @@ public partial class TitleMenu : Control
     {
         if(!_scenes.IsTransitioning)_starting=false;
     }
+    public bool SelectSlot(int slot)
+    {
+        if (_starting || _scenes.IsTransitioning || _settings.Visible || !_save.SelectSlot(slot)) return false;
+        Refresh();
+        return true;
+    }
+
     public bool RecoverGame()
     {
         if(_starting||_scenes.IsTransitioning||_settings.Visible||!_recover.Visible)return false;

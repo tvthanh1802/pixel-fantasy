@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.13.0-dev (2026-12-06) · Week 13 Adventure Profiles candidate
+
+- Three independent save slots and backups, slot 1 retains the existing file.
+- Bilingual title selector previews player name, checkpoint day/region and main quest stage; distinguishes empty, damaged and recoverable slots.
+- In-game slot indicator and active-slot default save APIs; existing explicit overwrite and recovery safeguards remain.
+- Original chest, lantern and journal illustration. 36 additional checks.
+
 ## 0.12.0-dev (2026-12-06) · Week 12 Bilingual Playtest candidate
 
 - English/Tiếng Việt in title Settings, immediate title refresh; language persists independently from game save.

@@ -57,3 +57,6 @@ Day 071–077: original synthesized audio, region loops, mixer preferences, posi
 
 ## Week 12 — Bilingual Playtest & QA
 Day 078–084: persistent English/Vietnamese title settings, translated playable slice, validated backup recovery, cached terrain, modal guards, new journal art and testing. [Plan](WEEK_12_PLAN.md). Next: actual playtest, review translations and layout on desktop, then fix issues before public demo.
+
+## Week 13 — Adventure Profiles & Playtest QoL
+Day 085–091: three independent checkpoint slots, existing-save compatibility, read-only bilingual previews, isolated recovery and in-game active profile, original header illustration, separate-process test and Windows package. [Plan](WEEK_13_PLAN.md). Next: hands-on playtest and interaction/layout fixes; expansion to the demo remains separate from slice acceptance.

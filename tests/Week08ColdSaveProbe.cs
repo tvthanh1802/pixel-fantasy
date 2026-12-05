@@ -34,6 +34,10 @@ public partial class Week08ColdSaveProbe : Node
                 Check("TC-332",save.TrySave("greenwood",out _,b));
                 npc.ClaimFlowReward(inventory.Bag,farm.Seed);farm.Farm.AdvanceDay();
                 Check("TC-333",save.TrySave("greenhaven",out _,c));
+                save.ActivePath="user://probe_slots.json";save.SelectSlot(1);
+                Check("TC-507",save.TrySave("greenhaven",out _));
+                save.NewGame();profile.Restore("Linh","ember",GuideFlags.None,false);save.SelectSlot(2);
+                Check("TC-508",save.TrySave("greenwood",out _));
             }
             else if(args.Contains("--read"))
             {
@@ -43,6 +47,9 @@ public partial class Week08ColdSaveProbe : Node
                 Check("TC-399",prefs.Current==new PlayerPreferences(45,true,true,true,25,35,"vi"));
                 Check("TC-432",prefs.Current.SfxVolume==25&&prefs.Current.AmbienceVolume==35);
                 Check("TC-474",LocaleText.Language=="vi"&&LocaleText.T("Settings")=="Cài đặt");
+                save.ActivePath="user://probe_slots.json";
+                Check("TC-509",save.ActiveSlot==1&&save.PreviewSlot(1).Data.PlayerName=="Alden Jr");
+                Check("TC-510",save.PreviewSlot(2).Data.PlayerName=="Linh"&&save.PreviewSlot(3).State==AdventureSlotState.Empty);
                 Check("TC-366",profile.PlayerName=="Alden Jr"&&profile.Outfit=="azure"&&profile.Completed==(GuideFlags.Chest|GuideFlags.Elara)&&profile.GuideHidden);
             }
             else { GD.PushError("Pass --write or --read."); fail++; }

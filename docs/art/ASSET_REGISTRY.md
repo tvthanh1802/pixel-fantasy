@@ -45,3 +45,6 @@ See [onboarding provenance](ONBOARDING_ASSET_PROVENANCE.md): Travelling Season i
 
 ## Week 12
 [Restored garden journal art provenance](WEEK_12_JOURNAL_PROVENANCE.md) — original illustrated completion card, 208×92.
+
+## Week 13
+[Adventure profiles illustration](WEEK_13_PROFILES_PROVENANCE.md) — original title panel header, 282×72.

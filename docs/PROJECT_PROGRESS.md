@@ -222,3 +222,9 @@ Title menu, original title art, schema 1 save, validated reload, overwrite and l
 - Valid previous checkpoint backup with explicit title recovery, cached region terrain and strengthened modal/transition guards.
 - Original restored garden journal art. All 479 headless checks passed; manual Windows playtest / visual checks remain open.
 - See [Week 12 plan](WEEK_12_PLAN.md) and [review](reviews/WEEK_12_REVIEW.md).
+
+## Week 13 — Adventure profiles
+- Three independent checkpoints and backups. Old save remains in slot 1, no game-save or preference schema change.
+- Select and inspect profiles at the bilingual title menu; preview doesn't restore/mutate live state or disk. Returning from game retains selected slot, cold launch defaults to 1.
+- Original menu illustration, in-game indicator and safe overwrite/recovery per slot.
+- [Plan](WEEK_13_PLAN.md) · [Review](reviews/WEEK_13_REVIEW.md).

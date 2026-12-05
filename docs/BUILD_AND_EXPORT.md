@@ -96,3 +96,6 @@ Run all prior suites plus `res://tests/week11_audio_test.tscn` (32 checks); cold
 
 ## Week 12 · 0.12.0-dev
 Run all prior main suites plus `res://tests/week12_bilingual_test.tscn` (44 checks). Cold reader verifies the Vietnamese setting survives a process restart (+1 check). Total 479. Export to `builds/windows/v0.12.0-dev/PixelFantasy.exe`. Manual acceptance: title Settings → Language → Tiếng Việt → Apply; check Vietnamese diacritics, character creation, dialogue (including large font), inventory, journal, puzzle, notifications and English switch-back. Restart and check language persistence. Use a disposable test save to verify Recover backup; never corrupt a real player's save.
+
+## Week 13 · 0.13.0-dev
+Run all prior main suites plus `res://tests/week13_profiles_test.tscn` (32 checks); cold writer/reader add four checks for independent profile files, target 515. Export `builds/windows/v0.13.0-dev/PixelFantasy.exe`. Manual acceptance: use disposable saves to check slot 1 legacy discovery, start slot 2, save, return to menu, open slot 1, switch language, verify each preview and per-slot backup, restart and select slot 2. Verify text clipping under long Vietnamese names. No deletion UI. 

@@ -30,6 +30,11 @@ public partial class SaveHud : CanvasLayer
         Layer=5;
         _root=new Control{Name="Root",MouseFilter=Control.MouseFilterEnum.Ignore};AddChild(_root);
         _root.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        var slot = new Label { Name="ActiveSlot", Text=L.F("Slot {0}",_save.ActiveSlot), Position=new Vector2(8,295),
+            Size=new Vector2(100,17), MouseFilter=Control.MouseFilterEnum.Ignore };
+        slot.AddThemeFontSizeOverride("font_size",11);
+        slot.AddThemeColorOverride("font_color",new Color("fbe3a6"));
+        _root.AddChild(slot);
         _saveButton=MakeButton("Save","Save",8,314,Save);
         _menu=MakeButton("Menu","Menu",8,338,Menu);
         _status=new Label{Name="Status",Position=new Vector2(8,235),Size=new Vector2(310,42),AutowrapMode=TextServer.AutowrapMode.WordSmart,MouseFilter=Control.MouseFilterEnum.Ignore};
