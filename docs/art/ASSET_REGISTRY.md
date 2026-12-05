@@ -90,3 +90,6 @@ Eleven original generated sentinel and wheat production sprites; see [provenance
 
 ## Week 29–30
 Nine original generated sanctuary sprites; see [provenance](WEEK_29_30_PROVENANCE.md).
+
+## Week 31–32
+Nine original tea garden sprites; see [provenance](WEEK_31_32_PROVENANCE.md).

@@ -111,3 +111,8 @@ Day 197–203: observe two original magical creatures, build refuge, invite resi
 
 ## Week 30 — Gentle Care & Gifts
 Day 204–210: daily pet/feed, durable next-day gifts, Aether thread crafting, trade, compatibility and export. [Plan](WEEK_30_PLAN.md). Next Week 31: optional tea garden and herbal cultivation prototype; Week 32: community gathering and garden friendship expansion. Manual acceptance remains open.
+
+## Week 31 — Jadeleaf Tea Garden
+Day 211–217: seasonal tea crop, pavilion construction, brewing/trade and original art. [Plan](WEEK_31_PLAN.md).
+## Week 32 — Tea & Friendship
+Day 218–224: daily shared tea, friendship milestone charm, save and combined export. [Plan](WEEK_32_PLAN.md). Next: optional expeditions and farm helper prototype.

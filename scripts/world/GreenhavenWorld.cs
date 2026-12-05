@@ -49,6 +49,7 @@ public partial class GreenhavenWorld : World
     private MillModel _milling;
     private SanctuaryModel _sanctuary;
     private SanctuaryHud _sanctuaryHud;
+    private TeaGardenModel _teaGarden;private TeaGardenHud _teaHud;private Node2D _teaSite;
     private Node2D _sanctuarySite;
     private Sprite2D _shelter,_troughArt,_hare,_finch;
     private Texture2D[] _creatureArt;
@@ -146,6 +147,8 @@ public partial class GreenhavenWorld : World
         _creatureArt=new[]{GD.Load<Texture2D>("res://assets/sprites/creatures/moonhare_awake.png"),GD.Load<Texture2D>("res://assets/sprites/creatures/moonhare_sleep.png"),GD.Load<Texture2D>("res://assets/sprites/creatures/fernfinch_awake.png"),GD.Load<Texture2D>("res://assets/sprites/creatures/fernfinch_sleep.png")};
         _sanctuary.Changed+=RefreshSanctuary;_farming.Farm.Changed+=RefreshSanctuary;_farming.Farm.ClockChanged+=RefreshCreaturePose;RefreshSanctuary();
         _sanctuaryHud=new SanctuaryHud{Name="SanctuaryHud"};AddChild(_sanctuaryHud);_sanctuaryHud.Configure(_sanctuary,_session.Bag,_farming.Farm);_sanctuaryHud.Closed+=()=>_player.InputLocked=false;
+        _teaGarden=GetNode<NpcSession>("/root/NpcSession").TeaGarden;_teaSite=Entities.GetNode<Node2D>("TeaGardenSite");_teaGarden.Changed+=RefreshTea;RefreshTea();
+        _teaHud=new TeaGardenHud{Name="TeaGardenHud"};AddChild(_teaHud);_teaHud.Configure(_teaGarden,GetNode<NpcSession>("/root/NpcSession").Friendship,_session.Bag,_farming.Farm);_teaHud.Closed+=()=>_player.InputLocked=false;
         _coreDisplay=Entities.GetNode<Sprite2D>("SentinelCoreDisplay");_construct.Changed+=RefreshCore;RefreshCore();
         _mineGate=Entities.GetNode<Node2D>("MineGate");
         var lantern=new Node2D{Name="WorkshopLantern",Position=new Vector2(405,263)};Entities.AddChild(lantern);
@@ -173,6 +176,13 @@ public partial class GreenhavenWorld : World
     {
         bool night=_farming.Farm.Part==Daypart.Night;_hare.Texture=_creatureArt[night?1:0];_finch.Texture=_creatureArt[night?3:2];
     }
+    private void RefreshTea()
+    {
+        _teaSite.GetNode<Sprite2D>("Sign").Visible=!_teaGarden.Built;
+        _teaSite.GetNode<Sprite2D>("Pavilion").Visible=_teaSite.GetNode<Sprite2D>("TeaTable").Visible=_teaGarden.Built;
+        _teaSite.GetNode<Sprite2D>("Charm").Visible=_teaGarden.CharmClaimed;
+        _teaSite.GetNode<CollisionShape2D>("Collider").SetDeferred("disabled",!_teaGarden.Built);
+    }
     private void RefreshCore()=>_coreDisplay.Visible=_construct.Claimed;
     private void RefreshResearch(){_researchJournal.Visible=_memory.ReviewedCount>0;_routeChart.Visible=_cartography.Charted;}
     public bool NearLyra()=>_player!=null&&FindNearest(_player.GlobalPosition)==_lyra;
@@ -193,6 +203,7 @@ public partial class GreenhavenWorld : World
         if(_memory!=null)_memory.Changed-=RefreshResearch;
         if(_cartography!=null)_cartography.Changed-=RefreshResearch;
         if(_construct!=null)_construct.Changed-=RefreshCore;
+        if(_teaGarden!=null)_teaGarden.Changed-=RefreshTea;
         if(_sanctuary!=null){_sanctuary.Changed-=RefreshSanctuary;_farming.Farm.Changed-=RefreshSanctuary;_farming.Farm.ClockChanged-=RefreshCreaturePose;}
         if (_quest is not null) _quest.Changed -= RefreshGarden;
         if(_session!=null){_session.Bag.Changed-=RefreshLantern;_session.Chest.Changed-=RefreshLantern;}
@@ -261,6 +272,7 @@ public partial class GreenhavenWorld : World
         if (nearest == _elara) _elara.Face(_player.GlobalPosition - _elara.GlobalPosition);
         _hud.SetPrompt(nearest is ResourcePickup pickup ? L.F("E  Pick up {0}",L.T(pickup.Item.DisplayName))
             : nearest is GatheringSite gathering ? gathering.Prompt()
+            : nearest == _teaSite ? "E  Tea garden"
             : nearest == _sanctuarySite ? "E  Living sanctuary"
             : nearest == _mill ? "E  Grind 2 Goldenwheat into flour"
             : nearest == _forge ? "E  Use forge"
@@ -281,6 +293,7 @@ public partial class GreenhavenWorld : World
     public override void _UnhandledInput(InputEvent input)
     {
         if (_player is null || _hud is null || !_game.IsPlaying || GetTree().Paused || _scenes.IsTransitioning) return;
+        if(_teaHud.IsOpen){if(input is InputEventKey closeTea&&closeTea.Pressed&&!closeTea.Echo&&closeTea.Keycode==Key.Escape)_teaHud.Close();GetViewport().SetInputAsHandled();return;}
         if(_sanctuaryHud.IsOpen){if(input is InputEventKey closeSanctuary&&closeSanctuary.Pressed&&!closeSanctuary.Echo&&closeSanctuary.Keycode==Key.Escape)_sanctuaryHud.Close();GetViewport().SetInputAsHandled();return;}
         if (_requests.IsOpen)
         {
@@ -344,7 +357,7 @@ public partial class GreenhavenWorld : World
         {
             if (child is not Node2D candidate || candidate.IsQueuedForDeletion()) continue;
             if(candidate is FarmPlot locked && !_farming.Farm.IsValid(locked.PlotIndex))continue;
-            if (candidate != _chest && candidate != _cottage && candidate != _elara && candidate != _forestGate && candidate != _mineGate && candidate != _forge && candidate != _mill && candidate != _sanctuarySite && candidate != _lyra && candidate != _garrick && candidate != _workbench && candidate != _landBoard && candidate != _hearth && candidate != _requestBoard && candidate is not FarmPlot && candidate is not GatheringSite &&
+            if (candidate != _chest && candidate != _cottage && candidate != _elara && candidate != _forestGate && candidate != _mineGate && candidate != _forge && candidate != _mill && candidate != _sanctuarySite && candidate != _teaSite && candidate != _lyra && candidate != _garrick && candidate != _workbench && candidate != _landBoard && candidate != _hearth && candidate != _requestBoard && candidate is not FarmPlot && candidate is not GatheringSite &&
                 (candidate is not ResourcePickup pickup || !pickup.IsAvailable(_session))) continue;
             float distance = position.DistanceSquaredTo(candidate.GlobalPosition);
             if (distance > best || (selected is not null && distance == best)) continue;
@@ -374,6 +387,7 @@ public partial class GreenhavenWorld : World
     {
         if (_player is null || _player.InputLocked || _hud.IsOpen || _elaraHud.IsOpen || !_game.IsPlaying || GetTree().Paused || _scenes.IsTransitioning) return false;
         Node2D nearest = FindNearest(_player.GlobalPosition);
+        if(nearest==_teaSite){_player.InputLocked=true;_teaHud.Open();return true;}
         if(nearest==_sanctuarySite){_player.InputLocked=true;_sanctuaryHud.Open();return true;}
         if(nearest==_mill)
         {

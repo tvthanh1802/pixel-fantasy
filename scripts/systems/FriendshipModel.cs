@@ -4,7 +4,7 @@ namespace PixelFantasy.Systems;
 
 public enum FriendNpc { Elara, Garrick }
 public enum FriendshipResult { Success, AlreadyToday, MissingGift, MaxFriendship, Unavailable }
-public readonly record struct FriendshipState(int Points, int LastTalkDay, int LastGiftDay,int LastRequestDay=0);
+public readonly record struct FriendshipState(int Points, int LastTalkDay, int LastGiftDay,int LastRequestDay=0,int LastTeaDay=0);
 public readonly record struct GiftPreference(string Id, int Points);
 
 public sealed class FriendshipModel
@@ -76,6 +76,21 @@ public sealed class FriendshipModel
         gained=award;Changed?.Invoke();return FriendshipResult.Success;
     }
 
+    public FriendshipResult PreviewTea(FriendNpc npc,int day,InventoryModel bag)
+    {
+        if(!IsKnown(npc)||day<1||bag==null)return FriendshipResult.Unavailable;
+        var state=Get(npc);
+        if(state.LastTeaDay>=day)return FriendshipResult.AlreadyToday;
+        // Sharing tea stays available to close friends, even at the points cap.
+        return bag.Count("jade_tea")>0?FriendshipResult.Success:FriendshipResult.MissingGift;
+    }
+    internal FriendshipResult ShareTea(FriendNpc npc,int day,InventoryModel bag,out int gained)
+    {
+        gained=0;var result=PreviewTea(npc,day,bag);if(result!=FriendshipResult.Success)return result;
+        if(!bag.TryConsume("jade_tea",1))return FriendshipResult.MissingGift;
+        var state=Get(npc);gained=Math.Min(6,MaxPoints-state.Points);
+        _states[(int)npc]=state with{Points=state.Points+gained,LastTeaDay=day};bag.PublishChanged();Changed?.Invoke();return FriendshipResult.Success;
+    }
     internal int CreditRequest(FriendNpc npc,int day,int points)
     {
         var state=Get(npc);int gained=Math.Min(points,MaxPoints-state.Points);
@@ -87,8 +102,8 @@ public sealed class FriendshipModel
     public static bool Valid(FriendshipState state,int day) =>
         state.Points is >=0 and <=MaxPoints && state.LastTalkDay>=0 && state.LastTalkDay<=day &&
         state.LastGiftDay>=0 && state.LastGiftDay<=day &&
-        state.LastRequestDay>=0 && state.LastRequestDay<=day &&
-        (state.Points==0 ? state.LastTalkDay==0&&state.LastGiftDay==0&&state.LastRequestDay==0 : state.LastTalkDay>0||state.LastGiftDay>0||state.LastRequestDay>0);
+        state.LastRequestDay>=0 && state.LastRequestDay<=day && state.LastTeaDay>=0&&state.LastTeaDay<=day &&
+        (state.Points==0 ? state.LastTalkDay==0&&state.LastGiftDay==0&&state.LastRequestDay==0&&state.LastTeaDay==0 : state.LastTalkDay>0||state.LastGiftDay>0||state.LastRequestDay>0||state.LastTeaDay>0);
 
     internal void Restore(FriendshipState elara,FriendshipState garrick)
     {

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.32.0-dev (2026-12-06) · Weeks 31–32
+- Jadeleaf crop, tea garden pavilion and brew/trade loop.
+- Daily tea friendship, garden charm, nine original sprites and 39 additional checks.
+
 ## 0.30.0-dev (2026-12-06) · Weeks 29–30
 - Observe Moonhare and Fernfinch, build and populate the optional sanctuary.
 - Daily care, trust, persistent next-day gifts, Aether thread and sale.

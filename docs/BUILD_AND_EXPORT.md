@@ -141,3 +141,6 @@ Run all prior suites plus `res://tests/week27_construct_test.tscn` (26), `res://
 
 ## Week 29–30 · 0.30.0-dev
 Run all prior suites plus `res://tests/week29_sanctuary_test.tscn` (25), `res://tests/week30_care_test.tscn` (24) and two added cold probes. Target 1145 PASS. Export `builds/windows/v0.30.0-dev/PixelFantasy.exe`. Manual Windows acceptance: wildlife/sanctuary terrain, shelter collision, both languages and large dialogue, day/night, gift and sale.
+
+## Week 31–32 · 0.32.0-dev
+Run prior suites and week31_tea_garden_test (21), week32_tea_friendship_test (16), two new cold probes. Target 1184 PASS. Export Windows x64 v0.32.0-dev. Manual: walking to pavilion, UI fit, tea crop and tea sharing.

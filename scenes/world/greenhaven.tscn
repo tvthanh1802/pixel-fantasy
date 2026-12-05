@@ -57,6 +57,13 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/creatures/moonhare_awake.png" id="w29_hare"]
 [ext_resource type="Texture2D" path="res://assets/sprites/creatures/fernfinch_awake.png" id="w29_finch"]
 
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/greenhaven/tea_pavilion.png" id="w31_pavilion"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/greenhaven/tea_table.png" id="w32_table"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/inventory/garden_charm.png" id="w32_charm"]
+
+[sub_resource type="RectangleShape2D" id="RectTeaGarden"]
+size = Vector2(36,14)
+
 [sub_resource type="RectangleShape2D" id="RectSanctuary"]
 size = Vector2(38,14)
 
@@ -862,6 +869,34 @@ visible = false
 [node name="Collider" type="CollisionShape2D" parent="Entities/SanctuarySite"]
 position = Vector2(0,-7)
 shape = SubResource("RectSanctuary")
+disabled = true
+
+[node name="TeaGardenSite" type="StaticBody2D" parent="Entities"]
+position = Vector2(508,145)
+
+[node name="Sign" type="Sprite2D" parent="Entities/TeaGardenSite"]
+position = Vector2(0,-12)
+texture = ExtResource("w18_board")
+
+[node name="Pavilion" type="Sprite2D" parent="Entities/TeaGardenSite"]
+position = Vector2(0,-27)
+texture = ExtResource("w31_pavilion")
+visible = false
+
+[node name="TeaTable" type="Sprite2D" parent="Entities/TeaGardenSite"]
+position = Vector2(22,12)
+texture = ExtResource("w32_table")
+visible = false
+
+[node name="Charm" type="Sprite2D" parent="Entities/TeaGardenSite"]
+position = Vector2(0,-30)
+texture = ExtResource("w32_charm")
+scale = Vector2(0.5,0.5)
+visible = false
+
+[node name="Collider" type="CollisionShape2D" parent="Entities/TeaGardenSite"]
+position = Vector2(0,-6)
+shape = SubResource("RectTeaGarden")
 disabled = true
 
 [node name="SpawnPoints" type="Node2D" parent="."]

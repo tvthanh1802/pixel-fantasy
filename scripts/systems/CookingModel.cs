@@ -18,6 +18,7 @@ public sealed class CookingModel
         "sunberry_jam" => new FoodSpec(id,3),
         "frostbloom_tea" => new FoodSpec(id,4),
         "hearth_bread" => new FoodSpec(id,3),
+        "jade_tea" => new FoodSpec(id,2),
         _ => null
     };
 

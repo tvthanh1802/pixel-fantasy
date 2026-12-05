@@ -308,3 +308,6 @@ v0.28.0-dev candidate: optional Elyndor sentinel encounter, village relic displa
 
 ## Day 210 · Week 29–30
 v0.30.0-dev candidate: Living Sanctuary and Gentle Care, optional observation/build/invite, trust, food, gift/processing loop. See Week 29 and 30 plans and reviews; preserve First Flow. Manual Windows acceptance pending.
+
+## Day 224 · Weeks 31–32
+Jadeleaf crop, tea pavilion, brewing and shared tea friendship charm; candidate v0.32.0-dev. See plans and reviews. Manual Windows acceptance pending.

@@ -13,7 +13,7 @@ public partial class FarmPlot : Node2D
     private Texture2D _sprout;
     private Texture2D _young;
     private Texture2D _mature;
-    private readonly Texture2D[,] _varieties = new Texture2D[3,3];
+    private readonly Texture2D[,] _varieties = new Texture2D[4,3];
 
     public override void _Ready()
     {
@@ -25,7 +25,7 @@ public partial class FarmPlot : Node2D
         _sprout = GD.Load<Texture2D>("res://assets/sprites/crops/moonroot/sprout.png");
         _young = GD.Load<Texture2D>("res://assets/sprites/crops/moonroot/young.png");
         _mature = GD.Load<Texture2D>("res://assets/sprites/crops/moonroot/mature.png");
-        for (int i = 0; i < 3; i++)
+        for (int i = 0; i < 4; i++)
             for (int j = 0; j < 3; j++)
                 _varieties[i,j] = GD.Load<Texture2D>($"res://assets/sprites/crops/{CropCatalog.Get((CropKind)(i+1)).Id}/{new[]{"sprout","young","mature"}[j]}.png");
     }

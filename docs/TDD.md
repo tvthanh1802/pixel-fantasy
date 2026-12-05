@@ -245,3 +245,6 @@ CombatSession owns ConstructModel with hit count and one-time claimed core; tran
 
 ## Week 29–30: Sanctuary
 NpcSession owns SanctuaryModel; optional SanctuaryProgress schema 3 tracks built flag and two CreatureCare values. Observe in Greenwood via WildCreature; invite only after observed and built. Construction uses InventoryModel.TryConsumePair and commits before events. Per-day pet/feed stamps, trust cap 10, one pending gift stamp, no simulation needed while other regions loaded. Pending gift ripens after the source day; claim preflights bag and clears pending before publishing. Weave uses atomic Exchange; Elara sale uses existing trade. Save validation rejects future dates, invalid trust, care before adoption or without a habitat. Greenhaven renders residents and night pose from model and clock. HUD uses existing input-lock modal pattern.
+
+## Week 31–32
+TeaGardenModel owns optional build/charm state, atomic material costs, brew exchange and claim. FriendshipState adds optional LastTeaDay; daily shares credit capped points independently. Save validation links charm and friendship day stamps and exact inventory count. CropKind.Jadeleaf appended; existing growth/harvest unchanged.
