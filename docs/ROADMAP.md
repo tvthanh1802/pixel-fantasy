@@ -90,3 +90,6 @@ Day 148–154: notice board, three optional tasks, transactional rewards, live p
 
 ## Week 23 — Ancient Mine
 Day 155–161: mine region, ore/crystal gathering, connected chambers and lights, original sprites, workshop lantern, bilingual journal and compatible save/load. [Plan](WEEK_23_PLAN.md). Next Week 24: Lyra and Memory Journal foundation prototype (archaeology and mine lore, return knowledge to Greenhaven; no required progression gate). Manual slice acceptance remains open.
+
+## Week 24 — Lyra & Memory Journal
+Day 162–168: Lyra, two discoveries, portable journal and contextual interpretation, research table, original assets, compatibility and QA. [Plan](WEEK_24_PLAN.md). Next Week 25: Echo Compass/cartography prototype, connecting knowledge to exploration. See [expansion concepts](design/EXPANSION_CONCEPTS.md) for later mining, agriculture, sanctuary, cooperative orders and automation proposals, not promised releases.

@@ -10,6 +10,8 @@ namespace PixelFantasy.UI;
 public partial class AdventureHud : CanvasLayer
 {
     private PlayerController _player;
+    private PixelFantasy.World.World _world;
+    private MemoryPanel _memory;
     private GameManager _game;
     private SceneManager _scenes;
     private NpcModel _quest;
@@ -25,10 +27,11 @@ public partial class AdventureHud : CanvasLayer
 
     public void Configure(PixelFantasy.World.World world,PlayerController player,bool forest)
     {
-        _player=player;_forest=forest;_mine=world is AncientMineWorld;Layer=12;ProcessMode=ProcessModeEnum.Always;
+        _world=world;_player=player;_forest=forest;_mine=world is AncientMineWorld;Layer=12;ProcessMode=ProcessModeEnum.Always;
         _game=GetNode<GameManager>("/root/GameManager");_scenes=GetNode<SceneManager>("/root/SceneManager");
         _quest=GetNode<NpcSession>("/root/NpcSession").State;_farm=GetNode<FarmingSession>("/root/FarmingSession").Farm;
         _buttons=new Control{Name="Buttons",MouseFilter=Control.MouseFilterEnum.Ignore};AddChild(_buttons);_buttons.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        ButtonAt(_buttons,"Memory","Memory (J)",493,277,139,()=>OpenMemory());
         ButtonAt(_buttons,"Map","Map (M)",493,303,68,()=>OpenJournal());
         ButtonAt(_buttons,"Settings","Settings",565,303,67,()=>OpenSettings());
         _journal=new Control{Name="Journal",MouseFilter=Control.MouseFilterEnum.Stop};AddChild(_journal);_journal.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
@@ -38,17 +41,18 @@ public partial class AdventureHud : CanvasLayer
         _forecast.HorizontalAlignment=HorizontalAlignment.Right;
         _map=new RegionMap{Name="RegionMap",Position=new Vector2(20,50),Size=new Vector2(372,207)};_journal.AddChild(_map);_map.Configure(world,player,forest);
         _art=new TextureRect{Name="JournalArt",Position=new Vector2(412,50),Size=new Vector2(208,80),Texture=GD.Load<Texture2D>("res://assets/sprites/ui/journal_art.png"),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCovered,MouseFilter=Control.MouseFilterEnum.Ignore};_journal.AddChild(_art);
-        LabelAt(_journal,_mine?"1 Village exit\n2 Copper vein\n3 Copper vein\n4 Aether crystal vein":forest?"1 Village exit\n2 Ancient channel":"1 Cottage\n2 Chest\n3 Farm\n4 Elara\n5 Forest gate\n6 Workshop",412,133,208,100,12);
+        LabelAt(_journal,_mine?"1 Village exit\n2 Copper vein\n3 Copper vein\n4 Aether crystal vein\n5 Inscription":forest?"1 Village exit\n2 Ancient channel":"1 Cottage\n2 Chest\n3 Farm\n4 Elara\n5 Forest gate\n6 Workshop",412,133,208,100,12);
         if(!forest&&!_mine)
         {
             _elara=world.Entities.GetNode<Elara>("Elara");
             _schedule=LabelAt(_journal,"",412,231,208,27,10);
             _schedule.AutowrapMode=TextServer.AutowrapMode.WordSmart;
         }
-        LabelAt(_journal,_mine?"Blue: you | Gold: exit":forest?"Blue: you | Gold: objective | 3 Wood, 4 Stone":"Blue: you | Gold: goal | 7 Wood, 8 Stone, 9 Land, 10 Cook, 11 Board, 12 Mine",20,260,600,22,12);
+        LabelAt(_journal,_mine?"Blue: you | Gold: exit":forest?"Blue: you | Gold: goal | 3 Wood, 4 Stone, 5 Inscription":"Blue: you | Gold: goal | 7 Wood, 8 Stone, 9 Land, 10 Cook, 11 Board, 12 Mine, 13 Lyra",20,260,600,22,12);
         _objective=LabelAt(_journal,"",20,285,475,60,15);_objective.AutowrapMode=TextServer.AutowrapMode.WordSmart;
         ButtonAt(_journal,"Close","Close (Esc)",516,306,104,Close);
         _journal.Hide();
+        _memory=new MemoryPanel{Name="MemoryPanel"};AddChild(_memory);_memory.Configure(GetNode<NpcSession>("/root/NpcSession").Memory);_memory.Closed+=Close;
         _settings=new SettingsPanel{Name="SettingsPanel"};AddChild(_settings);_settings.Closed+=Close;
     }
 
@@ -67,12 +71,18 @@ public partial class AdventureHud : CanvasLayer
         if(_schedule!=null)_schedule.Text=L.T(ElaraSchedule.Activity(ElaraSchedule.PartAtAnchor(_elara.Position)));
         _objective.Text=L.T(_mine?"Gather ore and Aether crystals; return to Garrick to craft a lantern.":objective.Description);_map.SetTarget(_mine?"VillageExit":objective.Target);_journal.Show();return true;
     }
+    public bool OpenMemory(){if(!Acquire())return false;_memory.Open(false);return true;}
+    public bool OpenLyra()
+    {
+        if(_world is not GreenhavenWorld village||!village.NearLyra()||!Acquire())return false;
+        _memory.Open(true);return true;
+    }
     public bool OpenSettings(){if(!Acquire())return false;_settings.Open();return true;}
     public void Close()
     {
         if(!_ownsPause)return;
         _ownsPause=false;
-        _journal.Hide();_settings.Hide();_player.InputLocked=false;
+        _journal.Hide();_memory.Dismiss();_settings.Hide();_player.InputLocked=false;
         _game.ResumeGame();_buttons.Show();
     }
     public override void _Process(double delta)
@@ -82,8 +92,8 @@ public partial class AdventureHud : CanvasLayer
     public override void _Input(InputEvent input)
     {
         if(input is not InputEventKey key || !key.Pressed || key.Echo)return;
-        if(_ownsPause && (key.Keycode is Key.Escape or Key.M or Key.F1)){Close();GetViewport().SetInputAsHandled();}
-        else if(!_ownsPause && (key.Keycode==Key.M?OpenJournal():key.Keycode==Key.F1&&OpenSettings()))GetViewport().SetInputAsHandled();
+        if(_ownsPause && (key.Keycode is Key.Escape or Key.M or Key.F1 or Key.J)){Close();GetViewport().SetInputAsHandled();}
+        else if(!_ownsPause && (key.Keycode==Key.M?OpenJournal():key.Keycode==Key.J?OpenMemory():key.Keycode==Key.F1&&OpenSettings()))GetViewport().SetInputAsHandled();
     }
     public override void _ExitTree(){if(_ownsPause && GodotObject.IsInstanceValid(_game))_game.ResumeGame();}
     private static void ButtonAt(Control parent,string name,string text,int x,int y,int w,System.Action action)

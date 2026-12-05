@@ -6,6 +6,9 @@
 [ext_resource type="Script" path="res://scripts/world/GatheringSite.cs" id="4_site"]
 [ext_resource type="Texture2D" path="res://assets/sprites/environment/mine/entrance.png" id="5_exit"]
 
+[ext_resource type="Script" path="res://scripts/world/MemoryTablet.cs" id="w24_tablet"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/lore/tablet.png" id="w24_art"]
+
 [node name="AncientMine" type="Node2D" node_paths=PackedStringArray("Entities","PlayerSpawn")]
 texture_filter = 1
 script = ExtResource("1_world")
@@ -47,6 +50,15 @@ SiteId = "ancientmine/copper2"
 position = Vector2(535,120)
 script = ExtResource("4_site")
 SiteId = "ancientmine/aether"
+
+[node name="MineTablet" type="Node2D" parent="Entities"]
+position = Vector2(465, 85)
+script = ExtResource("w24_tablet")
+Clue = 2
+
+[node name="Sprite2D" type="Sprite2D" parent="Entities/MineTablet"]
+position = Vector2(0, -16)
+texture = ExtResource("w24_art")
 
 [node name="SpawnPoints" type="Node2D" parent="."]
 

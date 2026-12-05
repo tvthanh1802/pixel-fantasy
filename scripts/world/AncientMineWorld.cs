@@ -66,7 +66,7 @@ public partial class AncientMineWorld : World
         Node2D selected=null;float best=24*24;
         foreach(Node node in Entities.GetChildren())
         {
-            if(node is not Node2D candidate||(candidate!=_exit&&candidate is not GatheringSite))continue;
+            if(node is not Node2D candidate||(candidate!=_exit&&candidate is not GatheringSite&&candidate is not MemoryTablet))continue;
             float distance=_player.GlobalPosition.DistanceSquaredTo(candidate.GlobalPosition);
             if(distance<=best){selected=candidate;best=distance;}
         }
@@ -76,13 +76,14 @@ public partial class AncientMineWorld : World
     {
         if(_hud==null)return;
         _cycle.Tick(delta);
-        var near=Nearest();_hud.SetPrompt(near==_exit?"E  Return to Greenhaven":near is GatheringSite site?site.Prompt():"");
+        var near=Nearest();_hud.SetPrompt(near==_exit?"E  Return to Greenhaven":near is MemoryTablet tablet?tablet.Prompt():near is GatheringSite site?site.Prompt():"");
     }
     public bool TryInteract()
     {
         if(!Active)return false;
         var near=Nearest();
         if(near==_exit)return _scenes.ChangeScene(GreenwoodWorld.VillagePath)==Error.Ok;
+        if(near is MemoryTablet tablet)return tablet.Inspect(_hud,_audio);
         return near is GatheringSite site&&site.Interact(_hud,_audio);
     }
     public bool TryEat()=>Active&&_hud.TryEatSelected(_combat);

@@ -13,6 +13,9 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/environment/greenhaven/loose_stone.png" id="12"]
 [ext_resource type="Script" path="res://scripts/world/GatheringSite.cs" id="w17_gather"]
 
+[ext_resource type="Script" path="res://scripts/world/MemoryTablet.cs" id="w24_tablet"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/lore/tablet.png" id="w24_art"]
+
 [sub_resource type="RectangleShape2D" id="horizontal"]
 size = Vector2(784, 16)
 [sub_resource type="RectangleShape2D" id="vertical"]
@@ -482,6 +485,15 @@ SiteId = "greenwood/deadwood"
 position = Vector2(570, 322)
 script = ExtResource("w17_gather")
 SiteId = "greenwood/slate"
+
+[node name="ForestTablet" type="Node2D" parent="Entities"]
+position = Vector2(525, 245)
+script = ExtResource("w24_tablet")
+Clue = 1
+
+[node name="Sprite2D" type="Sprite2D" parent="Entities/ForestTablet"]
+position = Vector2(0, -16)
+texture = ExtResource("w24_art")
 
 [node name="SpawnPoints" type="Node2D" parent="."]
 [node name="PlayerSpawn" type="Marker2D" parent="SpawnPoints"]

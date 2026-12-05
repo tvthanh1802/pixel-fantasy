@@ -66,6 +66,7 @@ public partial class SaveSession : Node
     private NpcModel _npc;
     private FriendshipModel _friendship;
     private CommunityRequests _requests;
+    private MemoryJournal _memory;
     private CombatModel _combat;
     private ProfileSession _profile;
 
@@ -75,6 +76,7 @@ public partial class SaveSession : Node
         _inventory = GetNode<SessionInventory>("/root/SessionInventory");
         _farming = GetNode<FarmingSession>("/root/FarmingSession");
         _npc = GetNode<NpcSession>("/root/NpcSession").State;
+        _memory=GetNode<NpcSession>("/root/NpcSession").Memory;
         _requests=GetNode<NpcSession>("/root/NpcSession").Requests;
         _friendship=GetNode<NpcSession>("/root/NpcSession").Friendship;
         _combat = GetNode<CombatSession>("/root/CombatSession").State;
@@ -96,6 +98,7 @@ public partial class SaveSession : Node
         Gathered=_inventory.Gathering.Capture(),
         Collected=_inventory.CaptureCollected().OrderBy(id=>id,StringComparer.Ordinal).ToArray(),
         StarterSuppliesClaimed=_farming.StarterSuppliesClaimed,
+        Memories=_memory.Capture(),
         Requests=_requests.Capture(),
         ElaraFriendship=_friendship.Get(FriendNpc.Elara),GarrickFriendship=_friendship.Get(FriendNpc.Garrick),
         Coins=_npc.Coins, Quest=_npc.Quest, RestoredDay=_npc.RestoredDay, Runes=_npc.Puzzle.Capture(),
@@ -136,6 +139,7 @@ public partial class SaveSession : Node
             !GatheringModel.Validate(data.Gathered,data.Day) || data.Collected is null || data.Collected.Length>_pickupIds.Count)return false;
         if(!FriendshipModel.Valid(data.ElaraFriendship,data.Day)||!FriendshipModel.Valid(data.GarrickFriendship,data.Day)||
             (data.Schema<3&&(data.ElaraFriendship!=default||data.GarrickFriendship!=default)))return false;
+        if(!MemoryJournal.Valid(data.Memories)||(data.Schema<3&&data.Memories!=default))return false;
         if(!CommunityRequests.Valid(data.Requests,data.ElaraFriendship,data.GarrickFriendship)||(data.Schema<3&&data.Requests!=default))return false;
         if(data.Schema==Schema && (data.MinuteOfDay is not double minute || !FarmingModel.ValidMinute(minute)))return false;
         if(data.Schema>=2 && (!ProfileSession.ValidName(data.PlayerName) || !ProfileSession.ValidOutfit(data.Outfit) || !ProfileSession.ValidFlags(data.GuideCompleted)))return false;
@@ -160,6 +164,7 @@ public partial class SaveSession : Node
         _inventory.Chest.RestoreSlots(chest);
         _farming.RestoreStarterSupplies(data.StarterSuppliesClaimed);
         _farming.Farm.Restore(data.Day,data.Plots,data.Schema>=3?data.MinuteOfDay.Value:FarmingModel.MorningMinute,data.Tier);
+        _memory.Restore(data.Memories);
         _requests.Restore(data.Requests);
         _friendship.Restore(data.ElaraFriendship,data.GarrickFriendship);
         _npc.Restore(data.Coins,data.Quest,data.RestoredDay,data.Runes);

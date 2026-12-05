@@ -153,7 +153,7 @@ public partial class GreenwoodWorld : World
         _objective.Text = L.T(_quest.IsFlowRestored ? "Water flows - return to Elara" : _quest.Quest == FirstFlowStage.ChannelDiscovered ? "Align the ancient runes" : "Explore: find the ancient channel");
         Node2D near = Nearest();
         _hud.SetPrompt(near == _exit ? "E  Return to Greenhaven" : near == _ruin ? (_quest.IsFlowRestored ? "E  Inspect flowing channel" : _quest.Quest == FirstFlowStage.ChannelDiscovered ? "E  Align ancient runes" : "E  Inspect ancient channel") :
-            near is GatheringSite gathering ? gathering.Prompt() : near is ResourcePickup p ? L.F("E  Pick up {0}",L.T(p.Item.DisplayName)) : "");
+            near is MemoryTablet tablet ? tablet.Prompt() : near is GatheringSite gathering ? gathering.Prompt() : near is ResourcePickup p ? L.F("E  Pick up {0}",L.T(p.Item.DisplayName)) : "");
     }
 
     private Node2D Nearest()
@@ -163,7 +163,7 @@ public partial class GreenwoodWorld : World
         foreach (Node child in Entities.GetChildren())
         {
             if (child is not Node2D node || node.IsQueuedForDeletion()) continue;
-            if (node != _exit && node != _ruin && node is not GatheringSite && (node is not ResourcePickup p || !p.IsAvailable(_bag))) continue;
+            if (node != _exit && node != _ruin && node is not GatheringSite && node is not MemoryTablet && (node is not ResourcePickup p || !p.IsAvailable(_bag))) continue;
             float distance = _player.GlobalPosition.DistanceSquaredTo(node.GlobalPosition);
             if (distance <= best) { best = distance; result = node; }
         }
@@ -188,6 +188,7 @@ public partial class GreenwoodWorld : World
             _hud.Notify("Ask Elara about this channel.");
             return false;
         }
+        if(near is MemoryTablet tablet)return tablet.Inspect(_hud,_audio);
         if(near is GatheringSite gathering)return gathering.Interact(_hud,_audio);
         if (near is ResourcePickup pickup)
         {

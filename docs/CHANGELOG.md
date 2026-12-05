@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.24.0-dev (2026-12-06) · Week 24 Lyra & Memory Journal
+- Lyra research NPC and two discoverable lore records, J journal across all three regions.
+- Interpret evidence at Lyra and see the research journal displayed in Greenhaven.
+- Four original generated sprites, bilingual UI and backward-compatible memory states.
+- 41 additional automated checks.
+
 ## 0.23.0-dev (2026-12-06) · Week 23 Ancient Mine
 - New Ancient Mine region, connected chambers and wall physics, three renewable ore/crystal sites.
 - Six original generated props/icons and custom terrain atlas, local lighting and bilingual journal, region save/load.

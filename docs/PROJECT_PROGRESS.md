@@ -293,3 +293,9 @@ Title menu, original title art, schema 1 save, validated reload, overwrite and l
 - Six original generated sprites and original mine tileset, cyan lights and region journal.
 - Garrick's Aether lantern recipe with visible workshop upgrade; saved item ownership and mine region.
 - [Plan](WEEK_23_PLAN.md) · [Review](reviews/WEEK_23_REVIEW.md).
+
+## Week 24 — Lyra & Memory Journal
+- Third NPC, two discoverable records and interpretation at research table.
+- Four original generated sprites, J journal across all three regions; bilingual discovery/interpretation.
+- Optional compatible memory flags, duplicate rejection, no quest gates, visible village research response.
+- [Plan](WEEK_24_PLAN.md) · [Review](reviews/WEEK_24_REVIEW.md).

@@ -171,7 +171,7 @@ public partial class PrototypeWorldTest : Node
         Check("TC-089", ReferenceEquals(game, GetNode<GameManager>("/root/GameManager"))
             && ReferenceEquals(scenes, GetNode<SceneManager>("/root/SceneManager")) && game.IsPlaying);
         string version = GameInfo.Version;
-        Check("TC-090", version == "0.23.0-dev");
+        Check("TC-090", version == "0.24.0-dev");
     }
 
     private static bool LoadObject(string name, Vector2 size, bool solid)

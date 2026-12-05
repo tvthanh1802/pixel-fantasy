@@ -78,3 +78,6 @@ Two original generated sprites: 40×40 community notice board and 32×32 scroll 
 
 ## Week 23 Ancient Mine
 Six original generated props/icons and one code-authored mine terrain atlas. [Provenance](WEEK_23_MINE_PROVENANCE.md).
+
+## Week 24 Lyra and Memory Journal
+Four original generated sprites: Lyra, portrait, tablet and book. [Provenance](WEEK_24_MEMORY_PROVENANCE.md).

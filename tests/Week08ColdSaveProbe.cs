@@ -58,6 +58,8 @@ public partial class Week08ColdSaveProbe : Node
                 inventory.Bag.TryAdd(GD.Load<ItemDefinition>("res://resources/items/wood.tres"),3);
                 Check("TC-899",requests.Accept(1)&&requests.Complete(1,6,inventory.Bag,npc,friendship,out int awarded)==RequestResult.Success&&awarded==5&&requests.Accept(0));
                 Check("TC-508",save.TrySave("greenwood",out _));
+                var memory=GetNode<NpcSession>("/root/NpcSession").Memory;
+                Check("TC-984",memory.Discover(MemoryClue.MineRecord)&&memory.Interpret(MemoryClue.MineRecord)&&memory.Discover(MemoryClue.ForestInscription));
                 Check("TC-943",inventory.Gathering.Gather("ancientmine/copper1",6,out _)==GatherResult.Success&&inventory.Gathering.Gather("ancientmine/aether",6,out _)==GatherResult.Success&&save.TrySave("ancientmine",out _,"user://probe_mine.json"));
             }
             else if(args.Contains("--read"))
@@ -82,6 +84,7 @@ public partial class Week08ColdSaveProbe : Node
                 Check("TC-900",GetNode<NpcSession>("/root/NpcSession").Requests.Capture()==new RequestProgress(RequestStatus.Accepted,RequestStatus.Completed,RequestStatus.Available)&&GetNode<NpcSession>("/root/NpcSession").Friendship.Get(FriendNpc.Garrick)==new FriendshipState(5,0,0,6)&&save.PreviewSlot(1).Data.Requests==default);
                 Check("TC-730",save.PreviewSlot(1).Data.Tier==LandTier.Homestead&&save.PreviewSlot(1).Data.Plots.Length==6&&save.PreviewSlot(2).Data.Tier==LandTier.Cottage&&farm.Farm.ActivePlotCount==12&&farm.Farm.GetPlot(11)==new FarmPlotState(CropStage.Sprout,true));
                 Check("TC-944",save.TryRead(out var mine,out _,"user://probe_mine.json")&&mine.Region=="ancientmine"&&save.TryRestore(mine)&&inventory.Gathering.Remaining("ancientmine/aether",6)==4&&inventory.Bag.Count("copper_ore")==1&&inventory.Bag.Count("aether_crystal")==1);
+                Check("TC-985",GetNode<NpcSession>("/root/NpcSession").Memory.Capture()==new MemoryProgress(MemoryClue.ForestInscription|MemoryClue.MineRecord,MemoryClue.MineRecord)&&save.PreviewSlot(1).Data.Memories==default);
             }
             else { GD.PushError("Pass --write or --read."); fail++; }
         }

@@ -42,6 +42,9 @@
 
 [ext_resource type="Texture2D" path="res://assets/sprites/environment/mine/entrance.png" id="w23_gate"]
 
+[ext_resource type="Texture2D" path="res://assets/sprites/npc/lyra/front.png" id="w24_lyra"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/memory/journal.png" id="w24_book"]
+
 [sub_resource type="RectangleShape2D" id="w22_board_shape"]
 size = Vector2(30, 10)
 
@@ -745,6 +748,34 @@ position = Vector2(590, 310)
 [node name="Sprite2D" type="Sprite2D" parent="Entities/MineGate"]
 position = Vector2(0, -24)
 texture = ExtResource("w23_gate")
+
+[node name="Lyra" type="StaticBody2D" parent="Entities"]
+position = Vector2(480, 205)
+
+[node name="Sprite2D" type="Sprite2D" parent="Entities/Lyra"]
+position = Vector2(0, -16)
+texture = ExtResource("w24_lyra")
+
+[node name="Collider" type="CollisionShape2D" parent="Entities/Lyra"]
+position = Vector2(0, -4)
+shape = SubResource("w16_person_shape")
+
+[node name="ResearchTable" type="StaticBody2D" parent="Entities"]
+position = Vector2(508, 205)
+
+[node name="Sprite2D" type="Sprite2D" parent="Entities/ResearchTable"]
+position = Vector2(0, -12)
+texture = ExtResource("25_bench")
+
+[node name="Collider" type="CollisionShape2D" parent="Entities/ResearchTable"]
+position = Vector2(0, -5)
+shape = SubResource("RectangleShape2D_large")
+
+[node name="ResearchJournal" type="Sprite2D" parent="Entities"]
+position = Vector2(508, 190)
+scale = Vector2(0.65, 0.65)
+texture = ExtResource("w24_book")
+visible = false
 
 [node name="SpawnPoints" type="Node2D" parent="."]
 
