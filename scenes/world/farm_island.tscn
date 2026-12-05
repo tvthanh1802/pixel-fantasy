@@ -27,6 +27,18 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/environment/island/fish_pond.png" id="w42_pond"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/inventory/silverfin.png" id="w41_fish"]
 
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/island/duck_shelter.png" id="w43_duckhouse"]
+[ext_resource type="Texture2D" path="res://assets/sprites/creatures/reed_duck.png" id="w43_duck"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/inventory/duck_egg.png" id="w43_egg"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/island/greenhouse.png" id="w44_glasshouse"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/island/greenhouse_sign.png" id="w44_sign"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/island/island_orders.png" id="w47_board"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/island/mooncap_patch.png" id="w49_moon"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/island/island_crystal.png" id="w50_crystal"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/island/lighthouse_old.png" id="w51_old"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/island/lighthouse_restored.png" id="w51_new"]
+[ext_resource type="Texture2D" path="res://assets/sprites/environment/island/greenhouse_emitter.png" id="w52_emitter"]
+
 [sub_resource type="RectangleShape2D" id="HutShape"]
 size = Vector2(40,16)
 
@@ -309,6 +321,110 @@ visible = false
 position = Vector2(0,-50)
 texture = ExtResource("w41_fish")
 visible = false
+
+[node name="DuckShelter" type="Node2D" parent="Entities"]
+position = Vector2(465,270)
+
+[node name="Sign" type="Sprite2D" parent="Entities/DuckShelter"]
+position = Vector2(0,-12)
+texture = ExtResource("7_sign")
+
+[node name="Shelter" type="Sprite2D" parent="Entities/DuckShelter"]
+position = Vector2(0,-24)
+texture = ExtResource("w43_duckhouse")
+visible = false
+
+[node name="Animal" type="Sprite2D" parent="Entities/DuckShelter"]
+position = Vector2(20,6)
+texture = ExtResource("w43_duck")
+visible = false
+
+[node name="Trough" type="Sprite2D" parent="Entities/DuckShelter"]
+position = Vector2(-20,8)
+texture = ExtResource("w39_trough")
+visible = false
+
+[node name="Product" type="Sprite2D" parent="Entities/DuckShelter"]
+position = Vector2(0,-51)
+texture = ExtResource("w43_egg")
+visible = false
+
+[node name="Greenhouse" type="Node2D" parent="Entities"]
+position = Vector2(340,80)
+
+[node name="Sign" type="Sprite2D" parent="Entities/Greenhouse"]
+position = Vector2(0,-15)
+texture = ExtResource("w44_sign")
+
+[node name="Structure" type="Sprite2D" parent="Entities/Greenhouse"]
+position = Vector2(0,-25)
+texture = ExtResource("w44_glasshouse")
+visible = false
+
+[node name="Emitter" type="Sprite2D" parent="Entities/Greenhouse"]
+position = Vector2(36,3)
+texture = ExtResource("w52_emitter")
+visible = false
+
+[node name="IslandOrders" type="Node2D" parent="Entities"]
+position = Vector2(278,216)
+
+[node name="Sprite2D" type="Sprite2D" parent="Entities/IslandOrders"]
+position = Vector2(0,-18)
+texture = ExtResource("w47_board")
+
+[node name="MooncapPatch" type="Node2D" parent="Entities"]
+position = Vector2(188,133)
+
+[node name="Sprite2D" type="Sprite2D" parent="Entities/MooncapPatch"]
+position = Vector2(0,-7)
+texture = ExtResource("w49_moon")
+
+[node name="IslandCrystal" type="Node2D" parent="Entities"]
+position = Vector2(420,72)
+
+[node name="Sprite2D" type="Sprite2D" parent="Entities/IslandCrystal"]
+position = Vector2(0,-12)
+texture = ExtResource("w50_crystal")
+
+[node name="Lighthouse" type="Node2D" parent="Entities"]
+position = Vector2(144,143)
+
+[node name="Ruined" type="Sprite2D" parent="Entities/Lighthouse"]
+position = Vector2(0,-29)
+texture = ExtResource("w51_old")
+
+[node name="Restored" type="Sprite2D" parent="Entities/Lighthouse"]
+position = Vector2(0,-29)
+texture = ExtResource("w51_new")
+visible = false
+
+[node name="FarmPlot18" type="Node2D" parent="Entities"]
+position = Vector2(324,101)
+script = ExtResource("4_plot")
+PlotIndex = 18
+
+[node name="Soil" type="Sprite2D" parent="Entities/FarmPlot18"]
+
+[node name="Crop" type="Sprite2D" parent="Entities/FarmPlot18"]
+
+[node name="FarmPlot19" type="Node2D" parent="Entities"]
+position = Vector2(340,101)
+script = ExtResource("4_plot")
+PlotIndex = 19
+
+[node name="Soil" type="Sprite2D" parent="Entities/FarmPlot19"]
+
+[node name="Crop" type="Sprite2D" parent="Entities/FarmPlot19"]
+
+[node name="FarmPlot20" type="Node2D" parent="Entities"]
+position = Vector2(356,101)
+script = ExtResource("4_plot")
+PlotIndex = 20
+
+[node name="Soil" type="Sprite2D" parent="Entities/FarmPlot20"]
+
+[node name="Crop" type="Sprite2D" parent="Entities/FarmPlot20"]
 
 [node name="SpawnPoints" type="Node2D" parent="."]
 

@@ -108,6 +108,12 @@ public partial class Week08ColdSaveProbe : Node
                 Check("TC-1358",livestock.Get(LivestockKind.Hen).Pending==1&&livestock.Get(LivestockKind.Cow).Pending==1&&save.TrySave("farmisland",out _,"user://probe_livestock.json"));
                 fishing.Build(farm.Farm,inventory.Bag,false);fishing.Build(farm.Farm,inventory.Bag,true);fishing.Cast(farm.Farm,inventory.Bag);fishing.Stock(farm.Farm,inventory.Bag);fishing.Feed(farm.Farm,inventory.Bag);
                 Check("TC-1360",fishing.Stocked&&fishing.FeedDay==farm.Farm.Day&&save.TrySave("farmisland",out _,"user://probe_fishing.json"));
+                foreach(var pair in new[]{("wooden_plank",10),("stone_fitting",6),("copper_ingot",5),("aether_crystal",5),("goldenwheat",1),("starleaf",2),("starleaf_seed",1)})inventory.Bag.TryAdd(GD.Load<ItemDefinition>($"res://resources/items/{pair.Item1}.tres"),pair.Item2);
+                livestock.Build(LivestockKind.Duck,farm.Farm,inventory.Bag,fishing);livestock.Adopt(LivestockKind.Duck,farm.Farm,teaNpc.State);livestock.Feed(LivestockKind.Duck,farm.Farm,inventory.Bag);
+                farm.Farm.BuildGreenhouse(inventory.Bag);farm.Farm.SurveyLighthouse();farm.Farm.RestoreLighthouse(inventory.Bag);farm.Farm.BuildGreenhouseIrrigation(inventory.Bag);
+                farm.Farm.TryPlant(18,inventory.Bag,GD.Load<ItemDefinition>("res://resources/items/starleaf_seed.tres"));teaNpc.IslandOrders.Deliver(0,farm.Farm,inventory.Bag,teaNpc.State);
+                Check("TC-1436",farm.Farm.GreenhouseIrrigation&&farm.Farm.GetPlot(18).Watered&&teaNpc.IslandOrders.Completed==1&&livestock.Get(LivestockKind.Duck).Pending==1&&save.TrySave("farmisland",out _,"user://probe_island_expansion.json"));
+
 
 
 
@@ -150,6 +156,8 @@ public partial class Week08ColdSaveProbe : Node
                 Check("TC-1301",save.TryRead(out var orchardSave,out _,"user://probe_orchard.json")&&save.TryRestore(orchardSave)&&dispatch.Orchard.HiveBuilt&&dispatch.Orchard.HoneyCharge==1&&dispatch.Orchard.Stage(0,farm.Farm.Day)==OrchardStage.Blossom);
                 Check("TC-1359",save.TryRead(out var animalSave,out _,"user://probe_livestock.json")&&save.TryRestore(animalSave)&&dispatch.Livestock.Get(LivestockKind.Hen).Pending==1&&dispatch.Livestock.Get(LivestockKind.Cow).Pending==1&&!dispatch.Livestock.Ready(LivestockKind.Cow,farm.Farm.Day));
                 Check("TC-1361",save.TryRead(out var fishSave,out _,"user://probe_fishing.json")&&save.TryRestore(fishSave)&&dispatch.Fishing.Stocked&&dispatch.Fishing.FeedDay==farm.Farm.Day&&!dispatch.Fishing.Ready(farm.Farm.Day));
+                Check("TC-1437",save.TryRead(out var expansion,out _,"user://probe_island_expansion.json")&&save.TryRestore(expansion)&&dispatch.Livestock.Get(LivestockKind.Duck).Pending==1&&farm.Farm.GreenhouseIrrigation&&farm.Farm.GetPlot(18).Kind==CropKind.Starleaf&&farm.Farm.GetPlot(18).Watered&&dispatch.IslandOrders.Completed==1);
+
 
 
 

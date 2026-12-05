@@ -140,3 +140,33 @@ Day 281–287: Build fishing dock (2 planks + 1 fitting), exchange one Goldenwhe
 
 ## Week 42 — Fishpond & Kitchen
 Day 288–294: Build pond (4 planks + 3 fittings) after dock, stock with one Silverfin, feed Goldenwheat and harvest two Silverfin in three days. Add herb fish recipe, fish trade, original sprites, saved progress, build and export. [Plan](WEEK_42_PLAN.md).
+
+## Week 43 — Reed duck
+Day 295–301: Build the fishpond first; duck shelter costs 4 planks + 2 fittings, adoption 24 coins. Daily Goldenwheat feed, petting and next-day egg collection, trust bonus and separate saved state. Duck pastry uses egg + flour; 46 coins. [Plan](WEEK_43_PLAN.md).
+
+## Week 44 — Willow greenhouse
+Day 302–308: Build greenhouse (6 planks + 3 copper ingots). Three separate plot indices 18–20 grow all six crop varieties year-round. Initially water by hand or wand; rain, village irrigation and island helper cannot water greenhouse plots. [Plan](WEEK_44_PLAN.md).
+
+## Week 45 — Starleaf herb
+Day 309–315: Sixth crop; seed price 6 coins, sale 16. Four watered days, spring/winter outdoors, all seasons in greenhouse. Original three growth stages and item art. [Plan](WEEK_45_PLAN.md).
+
+## Week 46 — Artisan harvests
+Day 316–322: Two Starleaf make tonic (+5 HP, 38c); two Sunpear make juice (+3 HP, 30c). Cooking third page and Elara artisan page. [Plan](WEEK_46_PLAN.md).
+
+## Week 47 — Weekly island deliveries
+Day 323–329: Three seven-day orders: two Starleaf, two Duck eggs, one Sunpear juice. Once each per in-game week, atomic item consumption and coins. [Plan](WEEK_47_PLAN.md).
+
+## Week 48 — Community reputation
+Day 330–336: Persistent delivered count, ranks at 3/6/12 orders; each rank adds 3c to future rewards. Bilingual board, independent of main quest. [Plan](WEEK_48_PLAN.md).
+
+## Week 49 — Mooncap foraging
+Day 337–343: Two Mooncaps every two days, one Mooncap + Moonroot soup (+4 HP, 23c). Persistent recovery, no tool requirement. [Plan](WEEK_49_PLAN.md).
+
+## Week 50 — Island Aether outcrop
+Day 344–350: Renewable four-day Aether crystal site, hand and existing pickaxe yields; validate island access and saved stamps. [Plan](WEEK_50_PLAN.md).
+
+## Week 51 — Restore the lighthouse
+Day 351–357: Survey then restore using 4 fittings + 3 Aether crystals; permanent visual change, no cutscene or quest gate. [Plan](WEEK_51_PLAN.md).
+
+## Week 52 — Greenhouse Aether irrigation
+Day 358–364: After greenhouse and lighthouse, install emitter for 2 copper ingots + 2 crystals. Water all greenhouse growing plots at dawn and on planting, no outdoor effects. Final regression and export. [Plan](WEEK_52_PLAN.md).

@@ -15,9 +15,39 @@ public sealed class FarmingModel
     public const int PlotCount = 6; // Starter count, stable for old saves and supplies.
     public const int MaxPlotCount = 12;
     public const int IslandPlotCount = 6;
+    public const int GreenhouseStart=MaxPlotCount+IslandPlotCount;
+    public const int GreenhousePlotCount=3;
+    public bool GreenhouseBuilt {get;private set;}
+    public bool LighthouseSurveyed {get;private set;}
+    public bool LighthouseRestored {get;private set;}
+    public bool GreenhouseIrrigation {get;private set;}
+    public CareResult SurveyLighthouse()
+    {
+        if(!IslandUnlocked||LighthouseSurveyed)return CareResult.Unavailable;
+        LighthouseSurveyed=true;Changed?.Invoke();return CareResult.Success;
+    }
+    public CareResult RestoreLighthouse(InventoryModel bag)
+    {
+        if(!IslandUnlocked||!LighthouseSurveyed||LighthouseRestored||bag==null)return CareResult.Unavailable;
+        if(!bag.TryConsumePair("stone_fitting",4,"aether_crystal",3))return CareResult.MissingMaterials;
+        LighthouseRestored=true;bag.PublishChanged();Changed?.Invoke();return CareResult.Success;
+    }
+    public CareResult BuildGreenhouseIrrigation(InventoryModel bag)
+    {
+        if(!GreenhouseBuilt||!LighthouseRestored||GreenhouseIrrigation||bag==null)return CareResult.Unavailable;
+        if(!bag.TryConsumePair("copper_ingot",2,"aether_crystal",2))return CareResult.MissingMaterials;
+        GreenhouseIrrigation=true;WaterDryPlots(GreenhousePlotCount,GreenhouseStart,GreenhouseStart+GreenhousePlotCount);bag.PublishChanged();Changed?.Invoke();return CareResult.Success;
+    }
+    public bool IsGreenhouse(int index)=>GreenhouseBuilt&&index>=GreenhouseStart&&index<GreenhouseStart+GreenhousePlotCount;
+    public CareResult BuildGreenhouse(InventoryModel bag)
+    {
+        if(!IslandUnlocked||GreenhouseBuilt||bag==null)return CareResult.Unavailable;
+        if(!bag.TryConsumePair("wooden_plank",6,"copper_ingot",3))return CareResult.MissingMaterials;
+        GreenhouseBuilt=true;bag.PublishChanged();Changed?.Invoke();return CareResult.Success;
+    }
     public bool IrrigationBuilt {get;private set;}
     public bool IslandUnlocked {get;private set;}
-    public int TotalPlotCount => IslandUnlocked ? MaxPlotCount+IslandPlotCount : ActivePlotCount;
+    public int TotalPlotCount => IslandUnlocked ? GreenhouseStart+(GreenhouseBuilt?GreenhousePlotCount:0) : ActivePlotCount;
     public CareResult BuildIrrigation(InventoryModel bag)
     {
         if(IrrigationBuilt||Tier!=LandTier.Cottage||bag==null)return CareResult.Unavailable;
@@ -30,7 +60,8 @@ public sealed class FarmingModel
         if(!bag.TryConsumePair("wooden_plank",3,"waystone_shard",1))return CareResult.MissingMaterials;
         IslandUnlocked=true;bag.PublishChanged();Changed?.Invoke();return CareResult.Success;
     }
-    internal FarmPlotState[] CaptureIslandPlots()=>IslandUnlocked?_plots[MaxPlotCount..]:Array.Empty<FarmPlotState>();
+    internal FarmPlotState[] CaptureIslandPlots()=>IslandUnlocked?_plots[MaxPlotCount..GreenhouseStart]:Array.Empty<FarmPlotState>();
+    internal FarmPlotState[] CaptureGreenhousePlots()=>GreenhouseBuilt?_plots[GreenhouseStart..]:Array.Empty<FarmPlotState>();
     public LandTier Tier { get; private set; } = LandTier.Homestead;
     public int ActivePlotCount => CapacityFor(Tier);
     public static int CapacityFor(LandTier tier) => tier switch { LandTier.Homestead=>PlotCount, LandTier.Cottage=>MaxPlotCount, _=>0 };
@@ -73,7 +104,7 @@ public sealed class FarmingModel
         _minute = next;
         if ((int)_minute != previous) ClockChanged?.Invoke();
     }
-    private readonly FarmPlotState[] _plots = new FarmPlotState[MaxPlotCount+IslandPlotCount];
+    private readonly FarmPlotState[] _plots = new FarmPlotState[GreenhouseStart+GreenhousePlotCount];
 
     public event Action Changed;
     public int Day { get; private set; } = 1;
@@ -84,14 +115,15 @@ public sealed class FarmingModel
 
     internal FarmPlotState[] CapturePlots() => _plots[..ActivePlotCount];
 
-    internal void Restore(int day, FarmPlotState[] plots, double minute = MorningMinute, LandTier tier = LandTier.Homestead, bool irrigation=false, bool island=false, FarmPlotState[] islandPlots=null)
+    internal void Restore(int day, FarmPlotState[] plots, double minute = MorningMinute, LandTier tier = LandTier.Homestead, bool irrigation=false, bool island=false, FarmPlotState[] islandPlots=null,bool greenhouse=false,FarmPlotState[] greenhousePlots=null,bool lighthouseSurveyed=false,bool lighthouseRestored=false,bool greenhouseIrrigation=false)
     {
         Day = day;
         _minute = minute;
-        Tier=tier;IrrigationBuilt=irrigation;IslandUnlocked=island;
+        Tier=tier;IrrigationBuilt=irrigation;IslandUnlocked=island;GreenhouseBuilt=greenhouse&&island;LighthouseSurveyed=lighthouseSurveyed&&island;LighthouseRestored=lighthouseRestored&&LighthouseSurveyed;GreenhouseIrrigation=greenhouseIrrigation&&GreenhouseBuilt&&LighthouseRestored;
         Array.Clear(_plots);
         Array.Copy(plots, _plots, ActivePlotCount);
         if(IslandUnlocked&&islandPlots!=null)Array.Copy(islandPlots,0,_plots,MaxPlotCount,IslandPlotCount);
+        if(GreenhouseBuilt&&greenhousePlots!=null)Array.Copy(greenhousePlots,0,_plots,GreenhouseStart,GreenhousePlotCount);
         HydrateRain();
         Changed?.Invoke();
         ClockChanged?.Invoke();
@@ -103,9 +135,9 @@ public sealed class FarmingModel
     public bool TryPlant(int index, InventoryModel bag, ItemDefinition seed)
     {
         if (!IsValid(index) || seed is null || bag is null || _plots[index].Stage != CropStage.Empty ||
-            CropCatalog.BySeed(seed.Id) is not CropSpec spec || !spec.Suitable(SeasonIndex) ||
+            CropCatalog.BySeed(seed.Id) is not CropSpec spec || !IsGreenhouse(index)&&!spec.Suitable(SeasonIndex) ||
             bag.Count(seed.Id) == 0) return false;
-        _plots[index] = new FarmPlotState(CropStage.Sprout, Weather == WeatherKind.Rainy, spec.Kind);
+        _plots[index] = new FarmPlotState(CropStage.Sprout, IsGreenhouse(index)?GreenhouseIrrigation:Weather == WeatherKind.Rainy, spec.Kind);
         if (!bag.TryRemove(seed.Id, 1)) { _plots[index] = default; return false; }
         Changed?.Invoke();
         return true;
@@ -128,7 +160,9 @@ public sealed class FarmingModel
         if (!IsValid(index) || bag is null || bag.Count(CraftingModel.WandId) == 0 ||
             _plots[index].Stage is CropStage.Empty or CropStage.Mature) return 0;
         int count=0;
-        for(int i=index>=MaxPlotCount?MaxPlotCount:0;i<(index>=MaxPlotCount?TotalPlotCount:ActivePlotCount);i++)
+        int start=IsGreenhouse(index)?GreenhouseStart:index>=MaxPlotCount?MaxPlotCount:0;
+        int end=IsGreenhouse(index)?TotalPlotCount:index>=MaxPlotCount?GreenhouseStart:ActivePlotCount;
+        for(int i=start;i<end;i++)
         {
             if(Math.Abs(i%3-index%3)+Math.Abs(i/3-index/3)>1 ||
                 _plots[i].Stage is CropStage.Empty or CropStage.Mature || _plots[i].Watered)continue;
@@ -167,7 +201,7 @@ public sealed class FarmingModel
     private void HydrateRain()
     {
         if (Weather != WeatherKind.Rainy) return;
-        for (int i = 0; i < TotalPlotCount; i++)
+        for (int i = 0; i < Math.Min(TotalPlotCount,GreenhouseStart); i++)
             if (_plots[i].Stage is CropStage.Sprout or CropStage.Young)
                 _plots[i] = _plots[i] with { Watered = true };
     }
@@ -184,7 +218,7 @@ public sealed class FarmingModel
         {
             FarmPlotState plot = _plots[i];
             if (plot.Watered && plot.Stage is CropStage.Sprout or CropStage.Young &&
-                CropCatalog.Get(plot.Kind).Suitable(growthSeason))
+                (IsGreenhouse(i)||CropCatalog.Get(plot.Kind).Suitable(growthSeason)))
             {
                 if (plot.Kind == CropKind.Moonroot)
                     plot = plot with { Stage = (CropStage)((int)plot.Stage + 1) };
@@ -199,6 +233,7 @@ public sealed class FarmingModel
         }
         HydrateRain();
         if(IrrigationBuilt)WaterDryPlots(3,0,3);
+        if(GreenhouseIrrigation)WaterDryPlots(GreenhousePlotCount,GreenhouseStart,GreenhouseStart+GreenhousePlotCount);
         DayAdvanced?.Invoke();
         Changed?.Invoke();
         ClockChanged?.Invoke();

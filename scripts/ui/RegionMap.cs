@@ -24,7 +24,7 @@ public partial class RegionMap : Control
         bool mine=world is AncientMineWorld;bool island=world is FarmIslandWorld;
         _ground=world.GetNode<TileMapLayer>(forest||mine?"Ground":"Environment/Ground");
         _water=world.GetNode<TileMapLayer>(mine?"Walls":forest?"Water":"Environment/Water");
-        foreach(var entry in island?new[]{("VillageExit","Village exit"),("IslandHut","Island hut"),("StorageChest","Chest"),("FarmPlot12","Farm"),("IslandHelper","Farm helper"),("OrchardTree0","Orchard"),("Beehive","Beehive"),("ChickenCoop","Chicken coop"),("CowBarn","Cow barn"),("FishingDock","Fishing dock"),("FishPond","Fishpond")}:mine?new[]{("VillageExit","Village exit"),("Copper1","Copper vein"),("Copper2","Copper vein"),("Aether","Aether crystal vein"),("MineTablet","Ancient inscription"),("SurveyBeacon","Survey beacon"),("AncientSentinel","Ancient sentinel")}:forest?new[]{("VillageExit","Village exit"),("AncientChannel","Ancient channel"),("DeadwoodSite","Deadwood"),("SlateSite","Slate deposit"),("ForestTablet","Ancient inscription"),("SurveyBeacon","Survey beacon"),("WildMoonhare","Moonhare"),("WildFernfinch","Fernfinch")}:
+        foreach(var entry in island?new[]{("VillageExit","Village exit"),("IslandHut","Island hut"),("StorageChest","Chest"),("FarmPlot12","Farm"),("IslandHelper","Farm helper"),("OrchardTree0","Orchard"),("Beehive","Beehive"),("ChickenCoop","Chicken coop"),("CowBarn","Cow barn"),("FishingDock","Fishing dock"),("FishPond","Fishpond"),("DuckShelter","Duck shelter"),("Greenhouse","Greenhouse"),("IslandOrders","Weekly deliveries"),("MooncapPatch","Mooncap patch"),("IslandCrystal","Island crystal"),("Lighthouse","Lighthouse")}:mine?new[]{("VillageExit","Village exit"),("Copper1","Copper vein"),("Copper2","Copper vein"),("Aether","Aether crystal vein"),("MineTablet","Ancient inscription"),("SurveyBeacon","Survey beacon"),("AncientSentinel","Ancient sentinel")}:forest?new[]{("VillageExit","Village exit"),("AncientChannel","Ancient channel"),("DeadwoodSite","Deadwood"),("SlateSite","Slate deposit"),("ForestTablet","Ancient inscription"),("SurveyBeacon","Survey beacon"),("WildMoonhare","Moonhare"),("WildFernfinch","Fernfinch")}:
             new[]{("Cottage","Cottage"),("StorageChest","Chest"),("FarmPlot0","Farm"),("Elara","Elara"),("ForestGate","Forest gate"),("CraftingWorkbench","Workshop"),("DeadwoodSite","Deadwood"),("SlateSite","Slate deposit"),("LandBoard","Land management"),("CookingHearth","Cooking"),("CommunityBoard","Requests"),("MineGate","Ancient Mine"),("Lyra","Lyra"),("Forge","Forge"),("Windmill","Windmill"),("SanctuarySite","Living sanctuary"),("TeaGardenSite","Tea garden"),("ExpeditionBoard","Expeditions"),("HelperSite","Farm helper"),("IrrigationSite","Irrigation"),("IslandDock","Willow Isle")})
             _markers.Add((entry.Item1,entry.Item2,world.Entities.GetNode<Node2D>(entry.Item1)));
         MouseFilter=MouseFilterEnum.Ignore;
@@ -55,6 +55,15 @@ public partial class RegionMap : Control
             bool target=marker.Name==Target;
             Color fill=target?new Color("ffd260"):new Color("c8e5c4");
             if(_preferences.Current.HighContrastMap)fill=target?Colors.Yellow:Colors.White;
+            if(_world is FarmIslandWorld)
+            {
+                string number=(_markers.IndexOf(marker)+1).ToString();
+                var font=ThemeDB.FallbackFont;float width=font.GetStringSize(number,HorizontalAlignment.Left,-1,10).X;
+                DrawCircle(p,8,Colors.Black);DrawCircle(p,7,fill);
+                if(target)DrawCircle(p,10,fill,false,1);
+                DrawString(font,p+new Vector2(-width/2,3),number,HorizontalAlignment.Left,-1,10,Colors.Black);
+                continue;
+            }
             DrawRect(new Rect2(p-new Vector2(5,5),new Vector2(10,10)),Colors.Black);
             DrawRect(new Rect2(p-new Vector2(3,3),new Vector2(6,6)),fill);
             if(target)DrawRect(new Rect2(p-new Vector2(8,8),new Vector2(16,16)),fill,false,2);

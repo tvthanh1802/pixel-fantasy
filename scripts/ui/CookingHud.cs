@@ -16,7 +16,7 @@ public partial class CookingHud : CanvasLayer
     private Label _title,_hint,_feedback;
     private Label[] _names,_costs;
     private Button[] _cook;
-    private Button _close,_pageButton;private int _page;private TextureRect[] _icons;
+    private Button _close,_pageButton,_prevButton;private int _page;private TextureRect[] _icons;
     public bool IsOpen => _root is not null && _root.Visible;
     public event Action Closed;
     public event Action Cooked;
@@ -42,8 +42,9 @@ public partial class CookingHud : CanvasLayer
             _costs[i]=LabelAt("Costs"+i,65,y+19,395,21,12);
             _cook[i]=ButtonAt("Cook"+i,465,y+3,104,()=>TryCook(idx));
         }
-        _pageButton=ButtonAt("Page",14,269,155,()=>{if(IsOpen){_page=1-_page;Refresh();}});
-        _feedback=LabelAt("Feedback",175,273,280,30,12);_feedback.AddThemeColorOverride("font_color",new Color("f7dc93"));
+        _pageButton=ButtonAt("Page",14,269,136,()=>{if(IsOpen){_page=(_page+1)%3;Refresh();}});
+        _prevButton=ButtonAt("Previous",158,269,90,()=>{if(IsOpen){_page=(_page+2)%3;Refresh();}});
+        _feedback=LabelAt("Feedback",254,273,204,30,12);_feedback.AddThemeColorOverride("font_color",new Color("f7dc93"));
         _close=ButtonAt("Close",465,269,104,Close);
         _bag.Changed+=Refresh;_prefs.Changed+=Refresh;
         _root.Hide();Refresh();
@@ -81,7 +82,7 @@ public partial class CookingHud : CanvasLayer
         _title.Text=L.T("GREEN MEADOW  /  Cooking");
         _hint.Text=L.T("Cook crops into meals. Select food in your bag or hotbar and press F to recover HP.");
         _hint.AddThemeFontSizeOverride("font_size",_prefs.Current.LargeDialogue?16:14);
-        _close.Text=L.T("Close (Esc)");_pageButton.Text=L.T(_page==0?"Eggs, milk & fish (2/2)":"Meals (1/2)");
+        _close.Text=L.T("Close (Esc)");_prevButton.Text=L.T("Previous");_pageButton.Text=L.T(_page==0?"Animal foods (2/3)":_page==1?"Artisan foods (3/3)":"Meals (1/3)");
         for(int i=0;i<CookingModel.RecipeCount;i++)
         {
             bool visible=i/4==_page;_icons[i].Visible=_names[i].Visible=_costs[i].Visible=_cook[i].Visible=visible;

@@ -25,9 +25,9 @@ public sealed class FishingModel
     {
         if(!Available(farm,bag)||!DockBuilt||farm.Day<LastCastDay)return CareResult.Unavailable;
         if(farm.Day==LastCastDay)return CareResult.AlreadyDone;
-        var result=bag.Exchange(new[]{new ItemStack(Item("goldenwheat"),1)},new ItemStack(Item(CatchId(farm.Day)),1),true);
+        var result=bag.Exchange(new[]{new ItemStack(Item("goldenwheat"),1)},new ItemStack(Item(CatchId(farm.Day)),1),true,false);
         if(result!=CraftResult.Success)return result==CraftResult.BackpackFull?CareResult.BackpackFull:CareResult.MissingMaterials;
-        _state=_state with{LastCastDay=farm.Day};Changed?.Invoke();return CareResult.Success;
+        _state=_state with{LastCastDay=farm.Day};bag.PublishChanged();Changed?.Invoke();return CareResult.Success;
     }
     public CareResult Stock(FarmingModel farm,InventoryModel bag)
     {

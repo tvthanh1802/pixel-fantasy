@@ -323,3 +323,6 @@ v0.38.0-dev: three Sunpear trees, persistent repeat harvest, apiary, nectar accu
 
 ## Day 294 · Weeks 39–42
 v0.42.0-dev: two livestock shelters and residents with daily care, persistent pending products and trust; two dairy/egg recipes, fishing dock, repeatable stocked fishpond, herb fish recipe, seven-page Elara trade, eleven island map markers and 14 original sprites. Optional island gameplay only. Manual Windows acceptance pending.
+
+## Day 364 · Weeks 43–52
+v0.52.0-dev: three animal types, greenhouse 3 plots, sixth crop, artisan food, weekly deliveries and reputation, Mooncap and crystal sites, lighthouse and greenhouse emitter. 21 original sprites, 11 hearth recipes, nine shop pages, 17 island markers. 1442 PASS, no compiler errors/warnings. Manual Windows acceptance pending. [Audit](reviews/WEEK_40_52_AUDIT.md).

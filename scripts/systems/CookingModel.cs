@@ -8,7 +8,7 @@ public readonly record struct FoodSpec(string Id, int Healing);
 
 public sealed class CookingModel
 {
-    public const int RecipeCount = 7;
+    public const int RecipeCount = 11;
     private readonly InventoryModel _bag;
     private readonly ItemStack[][] _costs;
     private readonly ItemStack[] _outputs;
@@ -20,6 +20,10 @@ public sealed class CookingModel
         "hearth_bread" => new FoodSpec(id,3),
         "jade_tea" => new FoodSpec(id,2),
         "golden_omelet" => new FoodSpec(id,4),
+        "starleaf_tonic" => new FoodSpec(id,5),
+        "sunpear_juice" => new FoodSpec(id,3),
+        "mooncap_soup" => new FoodSpec(id,4),
+        "duck_pastry" => new FoodSpec(id,5),
         "herb_fish" => new FoodSpec(id,4),
         "meadow_cheese" => new FoodSpec(id,3),
         _ => null
@@ -37,7 +41,11 @@ public sealed class CookingModel
             new[] { new ItemStack(Load("wheat_flour"),1), new ItemStack(Load("wood"),1) },
             new[] { new ItemStack(Load("farm_egg"),1), new ItemStack(moon,1) },
             new[] { new ItemStack(Load("meadow_milk"),2) },
-            new[] { new ItemStack(Load("silverfin"),1),new ItemStack(moon,1) }
+            new[] { new ItemStack(Load("silverfin"),1),new ItemStack(moon,1) },
+            new[] { new ItemStack(Load("duck_egg"),1),new ItemStack(Load("wheat_flour"),1) },
+            new[] {new ItemStack(Load("starleaf"),2)},
+            new[] {new ItemStack(Load("sunpear"),2)},
+            new[] {new ItemStack(Load("mooncap"),1),new ItemStack(moon,1)}
         };
         _outputs = new[] {
             new ItemStack(Load("moonroot_stew"),1),
@@ -46,7 +54,11 @@ public sealed class CookingModel
             new ItemStack(Load("hearth_bread"),1),
             new ItemStack(Load("golden_omelet"),1),
             new ItemStack(Load("meadow_cheese"),1),
-            new ItemStack(Load("herb_fish"),1)
+            new ItemStack(Load("herb_fish"),1),
+            new ItemStack(Load("duck_pastry"),1),
+            new ItemStack(Load("starleaf_tonic"),1),
+            new ItemStack(Load("sunpear_juice"),1),
+            new ItemStack(Load("mooncap_soup"),1)
         };
     }
     public ItemStack Output(int index) => _outputs[index];

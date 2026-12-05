@@ -105,3 +105,6 @@ Six original orchard and apiary sprites integrated. [Provenance](WEEK_37_38_PROV
 
 ## Weeks 39–42
 Fourteen integrated original livestock, dairy, dock, pond and food sprites. [Provenance](WEEK_39_42_PROVENANCE.md).
+
+## Weeks 43–52
+21 original integrated sprites (duck, greenhouse, crop, artisan, delivery, gathering, lighthouse and emitter). [Provenance](WEEK_43_52_PROVENANCE.md).

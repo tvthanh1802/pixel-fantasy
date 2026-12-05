@@ -76,7 +76,7 @@ public sealed class InventoryModel
     }
 
     // Simulate removal and output insertion on a private copy. Publish exactly once on commit.
-    internal CraftResult Exchange(ItemStack[] costs, ItemStack output, bool commit)
+    internal CraftResult Exchange(ItemStack[] costs, ItemStack output, bool commit,bool notify=true)
     {
         if (costs is null || costs.Length == 0 || output.Item is null || output.Quantity <= 0)
             return CraftResult.Unavailable;
@@ -89,7 +89,7 @@ public sealed class InventoryModel
         if (commit)
         {
             Array.Copy(trial._slots, _slots, Capacity);
-            Changed?.Invoke();
+            if(notify)Changed?.Invoke();
         }
         return CraftResult.Success;
     }

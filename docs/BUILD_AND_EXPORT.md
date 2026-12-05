@@ -156,3 +156,6 @@ Run 42 main suites and two cold probes, target 1306 PASS. Export v0.38.0-dev Win
 
 ## Week 39–42 candidate
 Run 44 main suites and two cold probes, target 1366 PASS. Export v0.42.0-dev Windows x64. Manual check: island shelter sprites, care modal and input lock, product readiness, fishing dock, pond progression and localized cooking/trade pages.
+
+## Week 43–52 candidate
+Run 47 main suites and two cold probes, target 1442 PASS. Export v0.52.0-dev Windows x64. Manual check: duck habitat, greenhouse structure/three plots, new crop frames, shop and cooking both-direction paging, weekly board, island gathering sites, lighthouse before/after, emitter, save compatibility.

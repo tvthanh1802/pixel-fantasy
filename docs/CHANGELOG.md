@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.52.0-dev (2026-12-06) · Weeks 43–52
+- Reed ducks, duck pastry, three greenhouse plots and Starleaf.
+- Artisan tonic and juice, weekly three-order market and three reputation ranks.
+- Renewable island Mooncaps and crystal, restored lighthouse, greenhouse irrigation.
+- 21 original pixel sprites, nine shop pages, three cooking pages, 17 island markers; 76 new checks.
+- Audit: atomic daily catch, viable duck pastry pricing, back-page navigation, numbered map badges, protected planting/rain boundaries.
+
 ## 0.42.0-dev (2026-12-06) · Weeks 39–42
 - Amber hen and Meadow cow: optional housing, adoption, care and products; two recipes.
 - Fishing dock, two fish, repeatable fed fishpond and herb fish meal.

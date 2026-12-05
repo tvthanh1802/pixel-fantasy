@@ -19,9 +19,9 @@ public partial class ElaraHud : CanvasLayer
     private Button _back;
     private Button[] _offers;
     private Button[] _cropOffers;
-    private Button _shopPageButton;
+    private Button _shopPrevButton;private Button _shopPageButton;
     private int _shopPage;
-    private Button[] _grainOffers,_teaOffers,_orchardOffers,_livestockOffers,_fishOffers;
+    private Button[] _grainOffers,_teaOffers,_orchardOffers,_livestockOffers,_fishOffers,_duckOffers,_artisanOffers;
     private NpcModel _model;
     private InventoryModel _bag;
     private ItemDefinition _seed;
@@ -108,9 +108,22 @@ public partial class ElaraHud : CanvasLayer
         _fishOffers=new[]{
             MakeButton("SellSilverfin","Sell Silverfin: 15c",14,186,260,()=>Trade(()=>_model.Sell(_bag,"silverfin"),6)),
             MakeButton("SellAmberfin","Sell Amberfin: 28c",282,186,266,()=>Trade(()=>_model.Sell(_bag,"amberfin"),6)),
-            MakeButton("SellHerbFish","Sell herb fish: 32c",14,220,260,()=>Trade(()=>_model.Sell(_bag,"herb_fish"),6))
+            MakeButton("SellHerbFish","Sell herb fish: 32c",14,220,260,()=>Trade(()=>_model.Sell(_bag,"herb_fish"),6)),
+            MakeButton("SellMooncap","Sell Mooncap: 10c",282,220,266,()=>Trade(()=>_model.Sell(_bag,"mooncap"),6))
         };
-        _shopPageButton = MakeButton("ShopPage", "New crops (2/7)", 14, 128, 230, () => { if (IsShopping) { _shopPage=(_shopPage+1)%7; Refresh(); } });
+        _duckOffers=new[]{
+            MakeButton("SellDuckEgg","Sell duck egg: 18c",14,186,260,()=>Trade(()=>_model.Sell(_bag,"duck_egg"),7)),
+            MakeButton("SellDuckPastry","Sell duck pastry: 46c",282,186,266,()=>Trade(()=>_model.Sell(_bag,"duck_pastry"),7)),
+            MakeButton("SellSoup","Sell Mooncap soup: 23c",14,220,260,()=>Trade(()=>_model.Sell(_bag,"mooncap_soup"),7))
+        };
+        _artisanOffers=new[]{
+            MakeButton("BuyStarleaf","Buy Starleaf: 6c",14,186,260,()=>Trade(()=>BuyVariety(CropKind.Starleaf),8)),
+            MakeButton("SellStarleaf","Sell Starleaf: 16c",282,186,266,()=>Trade(()=>_model.Sell(_bag,"starleaf"),8)),
+            MakeButton("SellTonic","Sell tonic: 38c",14,220,260,()=>Trade(()=>_model.Sell(_bag,"starleaf_tonic"),8)),
+            MakeButton("SellJuice","Sell pear juice: 30c",282,220,266,()=>Trade(()=>_model.Sell(_bag,"sunpear_juice"),8))
+        };
+        _shopPageButton = MakeButton("ShopPage", "New crops (2/9)", 14, 128, 230, () => { if (IsShopping) { _shopPage=(_shopPage+1)%9; Refresh(); } });
+        _shopPrevButton=MakeButton("ShopPrev","Previous page",252,128,140,()=>{if(IsShopping){_shopPage=(_shopPage+8)%9;Refresh();}});
         // In shop, Escape or Back returns to dialogue; separate bottom button avoids overlap.
         MakeButton("ShopBack", "Back", 448, 12, 99, ShowDialogue).Hide();
         _model.Changed += Refresh;
@@ -231,7 +244,7 @@ public partial class ElaraHud : CanvasLayer
         });
         _balance.Text = L.F("Coins: {0}    |    Seeds: {1}    Moonroot: {2}",_model.Coins,_bag.Count("moonroot_seed"),_bag.Count("moonroot"));
         _dialogue.Text = L.T(_shopping
-            ? (_shopPage==6 ? "I buy fish and cooked fish from Willow Isle." : _shopPage==5 ? "I buy eggs, milk, cheese and omelets from your island farm." : _shopPage==4 ? "Sunpear trees and honey come from Willow Isle. I buy both." : _shopPage==3 ? "Jadeleaf grows in spring and autumn, in 3 watered days. Brew tea at the garden." : _shopPage==2 ? "Goldenwheat grows in spring, summer and autumn, in 3 watered days. Grind at the village mill." : _shopPage==1 ? "Sunberry: spring/summer, 3 watered days. Frostbloom: autumn/winter, 4 watered days." : "I buy your harvest, raw resources and crafted components. What would you like?")
+            ? (_shopPage==8 ? "Starleaf grows in spring and winter; the greenhouse grows crops out of season." : _shopPage==7 ? "Reed ducks live near the island fishpond." : _shopPage==6 ? "I buy fish and cooked fish from Willow Isle." : _shopPage==5 ? "I buy eggs, milk, cheese and omelets from your island farm." : _shopPage==4 ? "Sunpear trees and honey come from Willow Isle. I buy both." : _shopPage==3 ? "Jadeleaf grows in spring and autumn, in 3 watered days. Brew tea at the garden." : _shopPage==2 ? "Goldenwheat grows in spring, summer and autumn, in 3 watered days. Grind at the village mill." : _shopPage==1 ? "Sunberry: spring/summer, 3 watered days. Frostbloom: autumn/winter, 4 watered days." : "I buy your harvest, raw resources and crafted components. What would you like?")
             : _model.Quest == FirstFlowStage.NotStarted
             ? "Welcome, traveller! My research garden is drying out. The old channel runs from Greenwood. Could you find out why the water stopped?"
             : _model.Quest == FirstFlowStage.ChannelDiscovered
@@ -256,9 +269,13 @@ public partial class ElaraHud : CanvasLayer
         foreach(Button offer in _livestockOffers)offer.Visible=_shopping&&_shopPage==5;
         string[] livestockLabels={"Sell egg: 12c","Sell milk: 16c","Sell cheese: 38c","Sell omelet: 24c"};for(int i=0;i<_livestockOffers.Length;i++)_livestockOffers[i].Text=L.T(livestockLabels[i]);
         foreach(Button offer in _fishOffers)offer.Visible=_shopping&&_shopPage==6;
-        string[] fishLabels={"Sell Silverfin: 15c","Sell Amberfin: 28c","Sell herb fish: 32c"};for(int i=0;i<_fishOffers.Length;i++)_fishOffers[i].Text=L.T(fishLabels[i]);
-        _shopPageButton.Visible = _shopping;
-        _shopPageButton.Text = L.T(_shopPage==0?"New crops (2/7)":_shopPage==1?"Grain & flour (3/7)":_shopPage==2?"Tea crops (4/7)":_shopPage==3?"Orchard goods (5/7)":_shopPage==4?"Livestock goods (6/7)":_shopPage==5?"Fishing goods (7/7)":"General goods (1/7)");
+        string[] fishLabels={"Sell Silverfin: 15c","Sell Amberfin: 28c","Sell herb fish: 32c","Sell Mooncap: 10c"};for(int i=0;i<_fishOffers.Length;i++)_fishOffers[i].Text=L.T(fishLabels[i]);
+        foreach(Button offer in _duckOffers)offer.Visible=_shopping&&_shopPage==7;
+        string[] duckLabels={"Sell duck egg: 18c","Sell duck pastry: 46c","Sell Mooncap soup: 23c"};for(int i=0;i<_duckOffers.Length;i++)_duckOffers[i].Text=L.T(duckLabels[i]);
+        foreach(Button offer in _artisanOffers)offer.Visible=_shopping&&_shopPage==8;
+        string[] artisanLabels={"Buy Starleaf: 6c","Sell Starleaf: 16c","Sell tonic: 38c","Sell pear juice: 30c"};for(int i=0;i<_artisanOffers.Length;i++)_artisanOffers[i].Text=L.T(artisanLabels[i]);
+        _shopPageButton.Visible = _shopPrevButton.Visible = _shopping;_shopPrevButton.Text=L.T("Previous page");
+        _shopPageButton.Text = L.T(_shopPage==0?"New crops (2/9)":_shopPage==1?"Grain & flour (3/9)":_shopPage==2?"Tea crops (4/9)":_shopPage==3?"Orchard goods (5/9)":_shopPage==4?"Livestock goods (6/9)":_shopPage==5?"Fishing goods (7/9)":_shopPage==6?"Duck goods (8/9)":_shopPage==7?"Artisan goods (9/9)":"General goods (1/9)");
         string[] newLabels = {"Buy Sunberry: 4c","Sell Sunberry: 10c","Buy Frostbloom: 5c","Sell Frostbloom: 14c"};
         for (int i=0;i<_cropOffers.Length;i++) _cropOffers[i].Text=L.T(newLabels[i]);
         _panel.GetNode<Button>("ShopBack").Visible = _shopping;

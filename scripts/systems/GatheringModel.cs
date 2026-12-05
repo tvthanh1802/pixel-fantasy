@@ -5,7 +5,7 @@ using Godot;
 
 namespace PixelFantasy.Systems;
 
-public enum GatherKind { Wood, Stone, Copper, Aether }
+public enum GatherKind { Wood, Stone, Copper, Aether, Mooncap }
 public enum GatherResult { Success, Recovering, BackpackFull, Unavailable }
 public sealed record GatherStamp(string Id, int Day);
 
@@ -18,26 +18,26 @@ public sealed class GatheringModel
         ["greenhaven/deadwood"]=GatherKind.Wood, ["greenhaven/slate"]=GatherKind.Stone,
         ["greenwood/deadwood"]=GatherKind.Wood, ["greenwood/slate"]=GatherKind.Stone,
         ["ancientmine/copper1"]=GatherKind.Copper, ["ancientmine/copper2"]=GatherKind.Copper,
-        ["ancientmine/aether"]=GatherKind.Aether
+        ["ancientmine/aether"]=GatherKind.Aether, ["farmisland/mooncap"]=GatherKind.Mooncap, ["farmisland/crystal"]=GatherKind.Aether
     };
     private readonly Dictionary<string,int> _last=new();
     private readonly InventoryModel _bag;
     public GatheringModel(InventoryModel bag)=>_bag=bag;
     public static bool TryKind(string id,out GatherKind kind) => Sites.TryGetValue(id??"",out kind);
-    public static int RecoveryDays(GatherKind kind)=>kind switch {GatherKind.Wood=>2,GatherKind.Aether=>4,_=>3};
-    public static string ItemId(GatherKind kind)=>kind switch {GatherKind.Wood=>"wood",GatherKind.Copper=>"copper_ore",GatherKind.Aether=>"aether_crystal",_=>"stone"};
-    public static string SiteName(GatherKind kind)=>kind switch {GatherKind.Wood=>"Deadwood",GatherKind.Stone=>"Slate deposit",GatherKind.Copper=>"Copper vein",_=>"Aether crystal vein"};
+    public static int RecoveryDays(GatherKind kind)=>kind switch {GatherKind.Wood=>2,GatherKind.Mooncap=>2,GatherKind.Aether=>4,_=>3};
+    public static string ItemId(GatherKind kind)=>kind switch {GatherKind.Wood=>"wood",GatherKind.Copper=>"copper_ore",GatherKind.Aether=>"aether_crystal",GatherKind.Mooncap=>"mooncap",_=>"stone"};
+    public static string SiteName(GatherKind kind)=>kind switch {GatherKind.Wood=>"Deadwood",GatherKind.Stone=>"Slate deposit",GatherKind.Copper=>"Copper vein",GatherKind.Mooncap=>"Mooncap patch",_=>"Aether crystal vein"};
     public static string ToolId(GatherKind kind)=>kind==GatherKind.Wood?AxeId:PickaxeId;
-    public int Yield(GatherKind kind)=>kind!=GatherKind.Wood&&_bag.Count(CopperPickaxeId)>0?4:_bag.Count(ToolId(kind))>0?3:1;
+    public int Yield(GatherKind kind)=>kind==GatherKind.Mooncap?2:kind!=GatherKind.Wood&&_bag.Count(CopperPickaxeId)>0?4:_bag.Count(ToolId(kind))>0?3:1;
     public int Remaining(string id,int day)
     {
         if(day<1||!TryKind(id,out var kind))return -1;
         return _last.TryGetValue(id,out int last)?(int)Math.Clamp((long)last+RecoveryDays(kind)-day,0,RecoveryDays(kind)):0;
     }
-    public GatherResult Gather(string id,int day,out int quantity)
+    public GatherResult Gather(string id,int day,out int quantity,FarmingModel farm=null)
     {
         quantity=0;
-        if(day<1||!TryKind(id,out var kind))return GatherResult.Unavailable;
+        if(day<1||!TryKind(id,out var kind)||(id.StartsWith("farmisland/")&&(farm?.IslandUnlocked!=true||farm.Day!=day)))return GatherResult.Unavailable;
         if(Remaining(id,day)>0)return GatherResult.Recovering;
         var item=GD.Load<ItemDefinition>($"res://resources/items/{ItemId(kind)}.tres");
         int count=Yield(kind);
