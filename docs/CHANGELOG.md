@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.22.0-dev (2026-12-06) · Week 22 Community Requests
+- Three optional board requests, live inventory progress and one-time coin/friendship rewards.
+- Bilingual request panel, original notice board and scroll art, journal marker 11.
+- Backward-compatible request progress and relationship award stamps.
+- 41 additional automated checks.
+
 ## 0.21.0-dev (2026-12-06) · Week 21 Friendship
 - Elara and Garrick friendship points, four ranks, daily chat and gift preferences.
 - G opens optional bilingual friendship panel with two original UI sprites and rank dialogue; E remains unchanged.

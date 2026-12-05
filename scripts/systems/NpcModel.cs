@@ -42,6 +42,9 @@ public sealed class NpcModel
     }
 
     public int Coins { get; private set; } = StarterCoins;
+    internal bool CanCredit(int amount)=>amount>0&&Coins<=int.MaxValue-amount;
+    internal void Credit(int amount)=>Coins+=amount;
+    internal void PublishChanged()=>Changed?.Invoke();
     public FirstFlowStage Quest { get; private set; }
     public event Action Changed;
     public AetherPuzzle Puzzle { get; } = new();

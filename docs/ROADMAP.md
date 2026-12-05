@@ -84,3 +84,6 @@ Day 134–140: produce recipes, original hearth and icons, modal, recover HP wit
 
 ## Week 21 — NPC Friendship
 Day 141–147: two NPC friendship records, independent daily conversations/gifts, rank dialogue, original icons, bilingual UI, save migration, regression/export. [Plan](WEEK_21_PLAN.md). Next Week 22: community requests/notice-board prototype, optional small tasks tied to crops, resources and NPC interests; no changes to The First Flow.
+
+## Week 22 — Community Requests
+Day 148–154: notice board, three optional tasks, transactional rewards, live progress, bilingual UI, original art and compatible save fields. [Plan](WEEK_22_PLAN.md). Next Week 23: Ancient Mine foundation prototype (small ore-gathering exploration area, return materials to Greenhaven, preserve existing slice). Manual slice acceptance remains open.

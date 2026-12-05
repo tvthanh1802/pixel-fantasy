@@ -54,6 +54,9 @@ public partial class Week08ColdSaveProbe : Node
                 Check("TC-812",new CookingModel(inventory.Bag).Cook(0)==CraftResult.Success);
                 var friendship=GetNode<NpcSession>("/root/NpcSession").Friendship;
                 Check("TC-858",friendship.Talk(FriendNpc.Elara,6,out int points)==FriendshipResult.Success&&points==2);
+                var requests=GetNode<NpcSession>("/root/NpcSession").Requests;
+                inventory.Bag.TryAdd(GD.Load<ItemDefinition>("res://resources/items/wood.tres"),3);
+                Check("TC-899",requests.Accept(1)&&requests.Complete(1,6,inventory.Bag,npc,friendship,out int awarded)==RequestResult.Success&&awarded==5&&requests.Accept(0));
                 Check("TC-508",save.TrySave("greenwood",out _));
             }
             else if(args.Contains("--read"))
@@ -75,6 +78,7 @@ public partial class Week08ColdSaveProbe : Node
                 Check("TC-771",farm.Farm.GetPlot(10).Kind==CropKind.Sunberry&&farm.Farm.GetPlot(10).Watered&&inventory.Bag.Count("sunberry_seed")==1);
                 Check("TC-813",inventory.Bag.Count("moonroot_stew")==1&&save.PreviewSlot(1).Data.Bag.All(x=>x?.Id!="moonroot_stew"));
                 Check("TC-859",GetNode<NpcSession>("/root/NpcSession").Friendship.Get(FriendNpc.Elara)==new FriendshipState(2,6,0)&&save.PreviewSlot(1).Data.ElaraFriendship==default);
+                Check("TC-900",GetNode<NpcSession>("/root/NpcSession").Requests.Capture()==new RequestProgress(RequestStatus.Accepted,RequestStatus.Completed,RequestStatus.Available)&&GetNode<NpcSession>("/root/NpcSession").Friendship.Get(FriendNpc.Garrick)==new FriendshipState(5,0,0,6)&&save.PreviewSlot(1).Data.Requests==default);
                 Check("TC-730",save.PreviewSlot(1).Data.Tier==LandTier.Homestead&&save.PreviewSlot(1).Data.Plots.Length==6&&save.PreviewSlot(2).Data.Tier==LandTier.Cottage&&farm.Farm.ActivePlotCount==12&&farm.Farm.GetPlot(11)==new FarmPlotState(CropStage.Sprout,true));
             }
             else { GD.PushError("Pass --write or --read."); fail++; }

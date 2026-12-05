@@ -72,3 +72,6 @@ Four original generated sprites: outdoor cooking hearth, Moonroot stew, Sunberry
 
 ## Week 21 friendship
 Two original generated 32×32 UI sprites: handshake friendship emblem and wrapped gift. [Provenance](WEEK_21_FRIENDSHIP_PROVENANCE.md).
+
+## Week 22 community requests
+Two original generated sprites: 40×40 community notice board and 32×32 scroll icon. [Provenance](WEEK_22_REQUESTS_PROVENANCE.md).

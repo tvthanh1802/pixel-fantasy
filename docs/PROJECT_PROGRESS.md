@@ -279,3 +279,10 @@ Title menu, original title art, schema 1 save, validated reload, overwrite and l
 - Bilingual relationship panel and rank dialogue, two original UI icons; G opens, E unchanged.
 - Optional compatible relationship fields, profile isolation, future-date and cap validation.
 - [Plan](WEEK_21_PLAN.md) · [Review](reviews/WEEK_21_REVIEW.md).
+
+## Week 22 — Community Requests
+- Three optional, one-time requests for Elara and Garrick, linking Moonroot, wood and crafted fittings with community rewards.
+- Notice board, original sprites, bilingual live progress panel and map marker 11.
+- Atomic bag/coin/friendship rewards, no deadlines or duplicate claims, independent from The First Flow.
+- Optional backward-compatible save fields and restart/profile checks.
+- [Plan](WEEK_22_PLAN.md) · [Review](reviews/WEEK_22_REVIEW.md).

@@ -123,3 +123,6 @@ Run all prior suites plus `res://tests/week20_cooking_test.tscn` (40 checks) and
 
 ## Week 21 · 0.21.0-dev
 Run all prior suites plus `res://tests/week21_friendship_test.tscn` (44 checks) and two added cold-save probes. Target 864 PASS. Export `builds/windows/v0.21.0-dev/PixelFantasy.exe`. Manual: NPC proximity, both languages, gift caps and time, migration and restart.
+
+## Week 22 · 0.22.0-dev
+Run all previous suites plus `res://tests/week22_requests_test.tscn` (39 checks) and two added cold-save probes. Target 905 PASS. Export `builds/windows/v0.22.0-dev/PixelFantasy.exe`. Manual: board collision, both languages and large dialogue, acceptance/delivery after restart, reward balance.

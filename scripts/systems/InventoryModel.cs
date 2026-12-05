@@ -112,6 +112,12 @@ public sealed class InventoryModel
 
     public bool TryRemove(string itemId, int quantity)
     {
+        if(!TryConsume(itemId,quantity))return false;
+        Changed?.Invoke();return true;
+    }
+
+    internal bool TryConsume(string itemId, int quantity)
+    {
         if (string.IsNullOrWhiteSpace(itemId) || quantity <= 0 || Count(itemId) < quantity) return false;
         for (int i = 0; i < Capacity && quantity > 0; i++)
         {
@@ -120,7 +126,6 @@ public sealed class InventoryModel
             RemoveUnchecked(i, stack, removed);
             quantity -= removed;
         }
-        Changed?.Invoke();
         return true;
     }
 

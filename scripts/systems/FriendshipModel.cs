@@ -4,7 +4,7 @@ namespace PixelFantasy.Systems;
 
 public enum FriendNpc { Elara, Garrick }
 public enum FriendshipResult { Success, AlreadyToday, MissingGift, MaxFriendship, Unavailable }
-public readonly record struct FriendshipState(int Points, int LastTalkDay, int LastGiftDay);
+public readonly record struct FriendshipState(int Points, int LastTalkDay, int LastGiftDay,int LastRequestDay=0);
 public readonly record struct GiftPreference(string Id, int Points);
 
 public sealed class FriendshipModel
@@ -76,10 +76,19 @@ public sealed class FriendshipModel
         gained=award;Changed?.Invoke();return FriendshipResult.Success;
     }
 
+    internal int CreditRequest(FriendNpc npc,int day,int points)
+    {
+        var state=Get(npc);int gained=Math.Min(points,MaxPoints-state.Points);
+        _states[(int)npc]=state with{Points=state.Points+gained,LastRequestDay=day};
+        return gained;
+    }
+    internal void PublishChanged()=>Changed?.Invoke();
+
     public static bool Valid(FriendshipState state,int day) =>
         state.Points is >=0 and <=MaxPoints && state.LastTalkDay>=0 && state.LastTalkDay<=day &&
         state.LastGiftDay>=0 && state.LastGiftDay<=day &&
-        (state.Points==0 ? state.LastTalkDay==0&&state.LastGiftDay==0 : state.LastTalkDay>0||state.LastGiftDay>0);
+        state.LastRequestDay>=0 && state.LastRequestDay<=day &&
+        (state.Points==0 ? state.LastTalkDay==0&&state.LastGiftDay==0&&state.LastRequestDay==0 : state.LastTalkDay>0||state.LastGiftDay>0||state.LastRequestDay>0);
 
     internal void Restore(FriendshipState elara,FriendshipState garrick)
     {
