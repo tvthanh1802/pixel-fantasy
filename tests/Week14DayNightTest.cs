@@ -81,13 +81,13 @@ public partial class Week14DayNightTest : Node
         player.GlobalPosition=elara.GlobalPosition;Check("TC-535",village.TryInteract());time=farm.MinuteOfDay;cycle.Tick(40);
         Check("TC-536",farm.MinuteOfDay==time);village.GetNode<ElaraHud>("ElaraHud").Back();
         player.GlobalPosition=new Vector2(320,180);
-        farm.AdvanceDay();cycle.Tick(0);await Frames(tree,2);
+        farm.AdvanceDay();cycle.Tick(0);for(int i=0;i<30;i++)village._PhysicsProcess(.25);await Frames(tree,2);
         Check("TC-537",farm.Part==Daypart.Morning&&elara.Position==ElaraSchedule.Anchor(Daypart.Morning)&&cycle.LanternEnergy==0);
-        cycle.Tick(320);await Frames(tree,2);
+        cycle.Tick(320);for(int i=0;i<30;i++)village._PhysicsProcess(.25);await Frames(tree,2);
         Check("TC-538",elara.Position==ElaraSchedule.Anchor(Daypart.Afternoon)&&cycle.WorldTint==Colors.White);
         player.GlobalPosition=elara.GlobalPosition;cycle.Tick(300);await Frames(tree,2);
         Check("TC-539",elara.Position==ElaraSchedule.Anchor(Daypart.Afternoon)); // no relocation beside player
-        player.GlobalPosition=new Vector2(320,180);await Frames(tree,3);
+        player.GlobalPosition=new Vector2(320,180);await ToSignal(tree,SceneTree.SignalName.PhysicsFrame);await Frames(tree,2);for(int i=0;i<30;i++)village._PhysicsProcess(.25);await Frames(tree,3);
         Check("TC-540",elara.Position==ElaraSchedule.Anchor(Daypart.Evening));
         player.GlobalPosition=village.GetNode<Node2D>("Entities/ForestGate").GlobalPosition;
         time=farm.MinuteOfDay;Check("TC-541",village.TryInteract());await Wait(tree,scenes,GreenwoodWorld.Path);

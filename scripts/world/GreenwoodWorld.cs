@@ -46,6 +46,8 @@ public partial class GreenwoodWorld : World
     public override void _Ready()
     {
         base._Ready();
+        var v67Anchor=Entities.GetNode<Node2D>("AncientChannel");
+        v67Anchor.AddChild(new Sprite2D{Name="V67TrailDetail",Texture=GD.Load<Texture2D>("res://assets/sprites/environment/meadow/waystone.png"),Position=new Vector2(-22,8)});
         _game = GetNode<GameManager>("/root/GameManager");
         _prefs=GetNode<PreferenceSession>("/root/PreferenceSession");
         _scenes = GetNode<SceneManager>("/root/SceneManager");
@@ -152,9 +154,9 @@ public partial class GreenwoodWorld : World
 
         if (!_combat.IsDefeated && !_combat.NeedsRetreat)
         {
-            Vector2 target = _behavior.Target(_slimeHome,_slime.GlobalPosition,_player.GlobalPosition);
+            Vector2 target = _behavior.PatrolTarget(_slimeHome,_slime.GlobalPosition,_player.GlobalPosition,delta,AetherPulse.CanReach(_player,_slime,SlimeBehavior.ReleaseRadius,false));
             Vector2 move = target - _slime.GlobalPosition;
-            _slime.Velocity = !_behavior.Telegraphing && !_behavior.Recovering && move.Length() > 4 ? move.Normalized() * 30 : Vector2.Zero;
+            _slime.Velocity = !_behavior.Telegraphing && !_behavior.Recovering && move.Length() > 4 ? move.Normalized() * (_behavior.Intent==SlimeIntent.Patrol?15:30) : Vector2.Zero;
             _slime.MoveAndSlide();
             int frame = SlimeFrame(_time, _slime.Velocity.LengthSquared() > 4, _prefs.Current.ReducedMotion);
             _slimeSprite.Texture = frame == 1 ? _slimeSquash : frame == 2 ? _slimeRise : _slimeIdle;
@@ -278,7 +280,7 @@ public partial class GreenwoodWorld : World
         _sword.Visible = true;
         _swingTime = 0.16;
         _player.GetNode<PlayerAnimation>("AnimatedSprite2D").PlayAction(_player.FacingDirection);
-        var arc=new SwingArc{Facing=_player.FacingDirection,ComboStep=charged?3:_combat.ComboStep};AddChild(arc);arc.GlobalPosition=_player.GlobalPosition+new Vector2(0,-9);
+        var arc=new SwingArc{Facing=_player.FacingDirection,ComboStep=charged?3:_combat.ComboStep,Charged=charged};AddChild(arc);arc.GlobalPosition=_player.GlobalPosition+new Vector2(0,-9);
         _audio.Emit(prior!=_combat.SlimeHealth?WorldCue.Hit:WorldCue.Swing,_player.GlobalPosition);
         if (prior != _combat.SlimeHealth)
         {

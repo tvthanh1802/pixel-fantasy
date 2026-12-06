@@ -2,7 +2,7 @@ using Godot;
 
 namespace PixelFantasy.Player;
 
-public enum CharacterAction { Attack, Chop, Mine, Water, Plant, Fish, Harvest, Craft, Sit, Sleep, Interact }
+public enum CharacterAction { Attack, Chop, Mine, Water, Plant, Fish, Harvest, Craft, Sit, Sleep, Interact, Dodge, Hit }
 
 // Presentation only: physics retains ownership of movement and facing.
 public partial class PlayerAnimation : AnimatedSprite2D
@@ -12,7 +12,11 @@ public partial class PlayerAnimation : AnimatedSprite2D
     private float _actionTime,_actionDuration;
     public CharacterAction CurrentAction {get;private set;}
     public bool ActionActive=>_actionTime>0;
-    private Sprite2D _held;
+    private Sprite2D _held, _poseArt;
+    private CharacterAction? _displayedPose;
+    private int _displayedPhase=-1;
+    private Texture2D _displayedSource;
+    private bool _displayedLeft;
     private PixelFantasy.Systems.CombatModel _combat;
     private int _lastHealth;
     private float _hurtTime;
@@ -35,6 +39,7 @@ public partial class PlayerAnimation : AnimatedSprite2D
         _combat=GetNodeOrNull<PixelFantasy.Systems.CombatSession>("/root/CombatSession")?.State;
         _lastHealth=_combat?.Health??0;
         _held=new Sprite2D{Name="HeldGear",Visible=false,TextureFilter=TextureFilterEnum.Nearest,Scale=new Vector2(.65f,.65f)};AddChild(_held);
+        _poseArt=new Sprite2D{Name="ActionPoseArt",Visible=false,TextureFilter=TextureFilterEnum.Nearest,Centered=Centered,Offset=Offset};AddChild(_poseArt);
         UpdatePose(Vector2.Down, false);
     }
 
@@ -51,6 +56,7 @@ public partial class PlayerAnimation : AnimatedSprite2D
         Play(ResolveAnimation(direction,false));
         if(action!=CharacterAction.Attack){Pause();Frame=0;}
         if(_held!=null)_held.Hide();
+        ShowPose(action,direction,0);
         _actionDirection=direction;
         Position=_prefs?.Current.ReducedMotion==true?_anchor:_anchor+direction.Round();
     }
@@ -58,9 +64,16 @@ public partial class PlayerAnimation : AnimatedSprite2D
     {
         if(_combat!=null){if(_combat.Health<_lastHealth)_hurtTime=.22f;_lastHealth=_combat.Health;}
         if(_hurtTime>0){_hurtTime=Mathf.Max(0,_hurtTime-(float)delta);SelfModulate=_hurtTime>0&&_prefs?.Current.ReducedMotion!=true?new Color(1,.65f,.65f):Colors.White;}
-        if(_actionTime<=0)return;
+        if(_actionTime<=0)
+        {
+            if(GetParentOrNull<PlayerController>()?.IsDodging==true)ShowPose(CharacterAction.Dodge,_facing,1);
+            else if(_hurtTime>0)ShowPose(CharacterAction.Hit,_facing,1);
+            else HidePose();
+            return;
+        }
         _actionTime=Mathf.Max(0,_actionTime-(float)delta);
-        if(_actionTime<=0&&_held!=null)_held.Visible=_held.Texture!=null;
+        if(_actionTime<=0){if(_held!=null)_held.Visible=_held.Texture!=null;HidePose();}
+        else ShowPose(CurrentAction,_actionDirection,_prefs?.Current.ReducedMotion==true?0:Mathf.Min(3,(int)((1-_actionTime/_actionDuration)*4)));
         if(_actionTime<=0||_prefs?.Current.ReducedMotion==true)Position=_anchor;
         else
         {
@@ -77,6 +90,24 @@ public partial class PlayerAnimation : AnimatedSprite2D
         }
     }
 
+    private void ShowPose(CharacterAction action,Vector2 direction,int phase)
+    {
+        if(_poseArt==null||SpriteFrames==null)return;
+        var source=SpriteFrames.GetFrameTexture(ResolveAnimation(direction,false),0);
+        bool left=direction.X<0;
+        if(_displayedPose!=action||_displayedPhase!=phase||_displayedSource!=source||_displayedLeft!=left)
+        {
+            _poseArt.Texture=ActionPoseArt.Frame(source,action,phase,left);
+            _displayedPose=action;_displayedPhase=phase;_displayedSource=source;_displayedLeft=left;
+        }
+        _poseArt.Visible=true;SelfModulate=new Color(1,1,1,0);
+        _poseArt.SelfModulate=_hurtTime>0&&_prefs?.Current.ReducedMotion!=true?new Color(1,.65f,.65f):Colors.White;
+    }
+    private void HidePose()
+    {
+        if(_poseArt==null||!_poseArt.Visible)return;
+        _poseArt.Hide();SelfModulate=Colors.White;
+    }
     public static StringName ResolveAnimation(Vector2 facing, bool moving)
     {
         float x=Mathf.Abs(facing.X), y=Mathf.Abs(facing.Y);

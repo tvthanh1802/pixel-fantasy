@@ -11,6 +11,7 @@ public partial class AudioManager : Node
     private float _outStart;
     private float _inStart;
     private double _poll;
+    private readonly System.Collections.Generic.Dictionary<string,AudioStream> _scoreCache=new();
     private FarmingSession _farm;
     private double _combatTime, _restoreTime;
     private NpcSession _npc;
@@ -42,10 +43,10 @@ public partial class AudioManager : Node
             "title_menu" or "character_creation" => "menu",
             "cottage_interior" or "greenhouse_interior" => "cottage",
             "ancient_mine" => "mine",
-            "greenwood" => "forest",
-            "mistwood" => "mistwood",
+            "greenwood" => minute>=1140?"forest_night":"forest",
+            "mistwood" => minute>=1140?"forest_night":"mistwood",
             "frostlands" => "frostlands",
-            "farm_island" => "island",
+            "farm_island" => minute>=1140?"island_night":"island",
             "aethervault" or "lostcity" or "sunscar" or "skylands" => "ancient",
             "greenhaven" or "farmstead" => rain ? "rain" : minute >= 1140 ? "evening" : name == "farmstead" ? "farm" : "village",
             _ => ""
@@ -58,7 +59,7 @@ public partial class AudioManager : Node
         string track = SelectTrack(GetTree().CurrentScene?.SceneFilePath ?? "", farm.MinuteOfDay, farm.Weather == WeatherKind.Rainy);
         if (track != "" && track != "menu")
         {
-            if (_combatTime>0 && track is "forest" or "mine" or "ancient" or "mistwood" or "frostlands") track="combat";
+            if (_combatTime>0 && track is "forest" or "forest_night" or "mine" or "ancient" or "mistwood" or "frostlands") track="combat";
             else if (_restoreTime>0) track="restore";
             else if (track is "village" or "evening" or "rain" && _npc.State.IsFlowRestored && LanternFairModel.IsCelebration(farm)) track="festival";
         }
@@ -80,7 +81,11 @@ public partial class AudioManager : Node
                 clip.Loop = true;
                 incoming.Stream = clip;
             }
-            else incoming.Stream = CozyScore.Create(track);
+            else
+            {
+                if(!_scoreCache.TryGetValue(track,out var score))_scoreCache[track]=score=CozyScore.Create(track);
+                incoming.Stream=score;
+            }
             incoming.VolumeDb = -80;
             incoming.Play();
         }
@@ -105,6 +110,7 @@ public partial class AudioManager : Node
     public override void _ExitTree()
     {
         GetTree().SceneChanged -= Refresh;
+        _scoreCache.Clear();
         _npc.State.FlowRestored-=RestorationCue;
         foreach (var player in _players) if (GodotObject.IsInstanceValid(player)) player.Stop();
     }

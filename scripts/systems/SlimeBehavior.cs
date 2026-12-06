@@ -2,7 +2,7 @@ using Godot;
 using System;
 namespace PixelFantasy.Systems;
 
-public enum SlimeIntent { Rest, Pursue, Return }
+public enum SlimeIntent { Rest, Pursue, Return, Patrol }
 
 // Hysteresis prevents the slime oscillating between chasing and retreating at the detection edge.
 public sealed class SlimeBehavior
@@ -28,6 +28,19 @@ public sealed class SlimeBehavior
         _recovery=Math.Max(0,_recovery-delta);
         if(_recovery<=0&&distance<14)_windup=Windup;
         return false;
+    }
+    private double _patrolClock;
+    public Vector2 PatrolTarget(Vector2 home,Vector2 actor,Vector2 player,double delta,bool visible)
+    {
+        if(actor.DistanceTo(home)>=LeashRadius||Intent==SlimeIntent.Return&&actor.DistanceTo(home)>5)
+        {Intent=SlimeIntent.Return;return home;}
+        if(visible&&player.DistanceTo(home)<LeashRadius&&actor.DistanceTo(player)<(Intent==SlimeIntent.Pursue?ReleaseRadius:DetectRadius))
+        {Intent=SlimeIntent.Pursue;return player;}
+        if(Intent==SlimeIntent.Pursue||Intent==SlimeIntent.Return&&actor.DistanceTo(home)>4)
+        {Intent=SlimeIntent.Return;return home;}
+        Intent=SlimeIntent.Patrol;
+        if(double.IsFinite(delta)&&delta>0)_patrolClock=(_patrolClock+delta)%8;
+        return home+new Vector2((float)Math.Sin(_patrolClock*Math.PI/4)*18,0);
     }
     public SlimeIntent Intent {get;private set;}
     public Vector2 Target(Vector2 home,Vector2 actor,Vector2 player)

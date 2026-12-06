@@ -69,6 +69,8 @@ public partial class GreenhavenWorld : World
     public override void _Ready()
     {
         base._Ready();
+        var v67Anchor=Entities.GetNode<Node2D>("VillageWell");
+        v67Anchor.AddChild(new Sprite2D{Name="V67TrailDetail",Texture=GD.Load<Texture2D>("res://assets/sprites/environment/meadow/basket.png"),Position=new Vector2(21,5)});
         _profile=GetNode<ProfileSession>("/root/ProfileSession");
         _game = GetNode<GameManager>("/root/GameManager");
         _scenes = GetNode<SceneManager>("/root/SceneManager");
@@ -197,6 +199,10 @@ public partial class GreenhavenWorld : World
         _archiveDisplay=new Sprite2D{Name="ArchiveDisplay",Texture=GD.Load<Texture2D>("res://assets/sprites/environment/frostlands/lectern.png"),Position=new Vector2(30,-9)};_fairSite.AddChild(_archiveDisplay);
         _fairHud=new LanternFairHud{Name="LanternFairHud"};AddChild(_fairHud);_fairHud.Configure(npcSession,_farming.Farm,_session.Bag);_fairHud.Closed+=()=>_player.InputLocked=false;_fairHud.Rewarded+=()=>_audio.Emit(WorldCue.Restore,_fairSite.GlobalPosition);
         _fair.Changed+=RefreshFair;_archive.Changed+=RefreshFair;_quest.Changed+=RefreshFair;_farming.Farm.Changed+=RefreshFair;RefreshFair();
+        _alden=new StaticBody2D{Name="Alden",Position=ElaraSchedule.AldenAnchor(_farming.Farm),CollisionMask=0};
+        Entities.AddChild(_alden);
+        _alden.AddChild(new Sprite2D{Name="Sprite2D",Position=new Vector2(0,-16),Texture=GD.Load<Texture2D>("res://assets/sprites/world_overhaul/alden_v65.png")});
+        _alden.AddChild(new CollisionShape2D{Position=new Vector2(0,-4),Shape=new RectangleShape2D{Size=new Vector2(12,8)}});
         RefreshSchedule();
         var life=new VillageLife{Name="VillageLife",ZIndex=1};AddChild(life);
         life.Configure(_garrick,_lyra);
@@ -308,31 +314,30 @@ public partial class GreenhavenWorld : World
 
     private void RefreshSchedule()
     {
-        Vector2 target=ElaraSchedule.Anchor(_farming.Farm);
-        if(_elara.Position.IsEqualApprox(target) || _player.InputLocked) return;
-        // Discreetly relocate between anchor points only when the player is not
-        // close enough to interact or standing on the destination collider.
-        if(_player.GlobalPosition.DistanceTo(_elara.GlobalPosition)<40 ||
-           _player.GlobalPosition.DistanceTo(Entities.ToGlobal(target))<40) return;
-        _elara.Position=target;
-        _elara.Face(Vector2.Down);
+        // Only scene entry sets an initial station; live changes are walked.
+        if(!_scheduleInitialized){_elara.Position=ElaraSchedule.Anchor(_farming.Farm);_scheduleInitialized=true;}
     }
+    private bool _scheduleInitialized;
+    private StaticBody2D _alden;
 
     public override void _PhysicsProcess(double delta)
     {
         if(_player==null||_player.InputLocked||_garrick==null||_lyra==null)return;
+        WalkStation(_elara,ElaraSchedule.Anchor(_farming.Farm),delta);
         WalkStation(_garrick,ElaraSchedule.GarrickAnchor(_farming.Farm),delta);
         WalkStation(_lyra,ElaraSchedule.LyraAnchor(_farming.Farm),delta);
+        if(_alden!=null)WalkStation(_alden,ElaraSchedule.AldenAnchor(_farming.Farm),delta);
     }
     private void WalkStation(Node2D npc,Vector2 target,double delta)
     {
         if(npc is not StaticBody2D body||npc.Position.IsEqualApprox(target))return;
         if(_player.GlobalPosition.DistanceTo(npc.GlobalPosition)<40||_player.GlobalPosition.DistanceTo(Entities.ToGlobal(target))<40)return;
-        Vector2 step=npc.Position.MoveToward(target,(float)delta*18)-npc.Position;
-        uint mask=body.CollisionMask;body.CollisionMask=uint.MaxValue;
-        bool blocked=body.TestMove(body.GlobalTransform,step);
-        body.CollisionMask=mask;
-        if(!blocked)npc.Position+=step;
+        Vector2 step=npc.Position.MoveToward(target,Mathf.Clamp((float)delta,0,.25f)*28)-npc.Position;
+        uint mask=body.CollisionMask;
+        bool blocked;
+        try {body.CollisionMask=uint.MaxValue;blocked=body.TestMove(body.GlobalTransform,step);}
+        finally {body.CollisionMask=mask;}
+        if(!blocked){npc.Position+=step;if(npc is Elara elara)elara.Face(step);}
     }
 
     private ItemDefinition SelectedSeed => CropCatalog.BySeed(_hud.SelectedItem?.Id) is not null ? _hud.SelectedItem : _farming.Seed;
@@ -383,6 +388,7 @@ public partial class GreenhavenWorld : World
             : nearest == _garrick ? "E  " + L.T(ElaraSchedule.GarrickActivity(_farming.Farm)) + "  |  G"
             : nearest == _workbench ? "E  Open workshop"
             : nearest == _chest ? "E  Open storage chest"
+            : nearest == _alden ? "E  "+L.T("Talk to Alden")
             : nearest == _requestBoard ? "E  Community requests"
             : nearest == _hearth ? "E  Cook meals"
             : nearest == _landBoard ? "E  Manage land"
@@ -464,7 +470,7 @@ public partial class GreenhavenWorld : World
         {
             if (child is not Node2D candidate || candidate.IsQueuedForDeletion()) continue;
             if(candidate is FarmPlot locked && !_farming.Farm.IsValid(locked.PlotIndex))continue;
-            if ((candidate!=_farmsteadGate||!_farming.Farm.FarmsteadUnlocked)&&(candidate!=_guildBoard||!_quest.IsFlowRestored)&&(candidate != _fairSite || !_quest.IsFlowRestored) && candidate != _homeDoor && (candidate != _mistResearch || !_mist.Opened) && candidate != _chest && candidate != _cottage && candidate != _elara && candidate != _forestGate && candidate != _mineGate && candidate != _forge && candidate != _mill && candidate != _sanctuarySite && candidate != _teaSite && candidate != _irrigationSite && candidate != _islandDock && candidate != _dispatchBoard && candidate != _helperSite && candidate != _lyra && candidate != _garrick && candidate != _workbench && candidate != _landBoard && candidate != _hearth && candidate != _requestBoard && candidate is not FarmPlot && candidate is not GatheringSite &&
+            if ((candidate!=_farmsteadGate||!_farming.Farm.FarmsteadUnlocked)&&(candidate!=_guildBoard||!_quest.IsFlowRestored)&&(candidate != _fairSite || !_quest.IsFlowRestored) && candidate != _homeDoor && (candidate != _mistResearch || !_mist.Opened) && candidate != _chest && candidate != _cottage && candidate != _elara && candidate != _forestGate && candidate != _mineGate && candidate != _forge && candidate != _mill && candidate != _sanctuarySite && candidate != _teaSite && candidate != _irrigationSite && candidate != _islandDock && candidate != _dispatchBoard && candidate != _helperSite && candidate != _lyra && candidate != _garrick && candidate != _workbench && candidate != _landBoard && candidate != _hearth && candidate != _requestBoard && candidate != _alden && candidate is not FarmPlot && candidate is not GatheringSite &&
                 (candidate is not ResourcePickup pickup || !pickup.IsAvailable(_session))) continue;
             float distance = position.DistanceSquaredTo(candidate.GlobalPosition);
             if (distance > best || (selected is not null && distance == best)) continue;
@@ -517,7 +523,7 @@ public partial class GreenhavenWorld : World
         if(nearest==_forge){_player.InputLocked=true;_crafting.Open(2);_audio.Emit(WorldCue.Chest,_forge.GlobalPosition);return true;}
         if(nearest==_lyra){_audio.Emit(WorldCue.Talk,_lyra.GlobalPosition);return _adventure.OpenLyra();}
         if(nearest==_mineGate)return _scenes.ChangeScene(AncientMineWorld.Path)==Error.Ok;
-        if(nearest==_requestBoard)
+        if(nearest==_requestBoard||nearest==_alden)
         {
             _player.InputLocked=true;_requests.Open();_audio.Emit(WorldCue.Chest,_requestBoard.GlobalPosition);return true;
         }

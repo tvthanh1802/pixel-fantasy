@@ -6,9 +6,10 @@ public partial class ImpactSpark : Node2D
 {
     private Texture2D _spark;
     private float _age; private PreferenceSession _prefs;
+    public AetherStyle Style {get;set;}=AetherStyle.Blade;
     public int Damage {get;set;}
     public Vector2 Direction {get;set;}=Vector2.Zero;
-    public override void _Ready(){ZIndex=5;TextureFilter=TextureFilterEnum.Nearest;_spark=GD.Load<Texture2D>("res://assets/sprites/combat/impact.svg");_prefs=GetNode<PreferenceSession>("/root/PreferenceSession");}
+    public override void _Ready(){ZIndex=5;TextureFilter=TextureFilterEnum.Nearest;_spark=GD.Load<Texture2D>(Style switch{AetherStyle.Bow=>"res://assets/sprites/combat/bow_impact.svg",AetherStyle.Staff=>"res://assets/sprites/combat/aether_impact.svg",_=>"res://assets/sprites/combat/impact.svg"});_prefs=GetNode<PreferenceSession>("/root/PreferenceSession");}
     public override void _Process(double delta){_age+=(float)delta;if(_age>=(Damage>0?.65f:.22f))QueueFree();else QueueRedraw();}
     public override void _Draw()
     {

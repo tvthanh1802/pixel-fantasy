@@ -42,6 +42,13 @@ def main():
             for resource in re.findall(r'path="res://([^"]+)"',path.read_text(encoding="utf-8")):
                 if not (ROOT/resource).is_file():
                     errors.append(f"Missing resource: {resource} referenced by {path.relative_to(ROOT)}")
+    # Also audit literal C# asset references, not just scene and resource declarations.
+    literal_refs=set()
+    for path in sorted((ROOT/"scripts").rglob("*.cs")):
+        for resource in re.findall(r'"res://(assets/[^"\n{}]+\.(?:png|svg|ttf|ogg|wav|mp3))"',path.read_text(encoding="utf-8"),re.I):
+            literal_refs.add(resource)
+            if not (ROOT/resource).is_file():
+                errors.append(f"Missing code asset: {resource} referenced by {path.relative_to(ROOT)}")
     fonts=[]
     for path in sorted((ROOT/"assets/fonts").glob("*.ttf")):
         try:
@@ -51,7 +58,7 @@ def main():
             errors.append(f"Invalid font: {path.name}: {exc}")
     if not fonts:
         errors.append("No readable TTF fonts")
-    report=dict(fonts=fonts,textures=len(textures),rgba_estimate_bytes=sum(t["rgba_bytes"] for t in textures),
+    report=dict(literal_code_asset_refs=len(literal_refs),fonts=fonts,textures=len(textures),rgba_estimate_bytes=sum(t["rgba_bytes"] for t in textures),
                 png_bytes=sum(t["file_bytes"] for t in textures),
                 largest=sorted(textures,key=lambda t:t["rgba_bytes"],reverse=True)[:10],
                 identical_groups=[v for v in hashes.values() if len(v)>1],errors=errors)

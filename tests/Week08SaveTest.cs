@@ -99,6 +99,7 @@ public partial class Week08SaveTest : Node
         Check("V45-request-once",requests.Complete(0,1,storyBag,storyNpc,friends,out _)==RequestResult.NotAccepted);
         storyFarm.TryPlant(0,storyBag,seed);storyFarm.TryPlant(1,storyBag,seed);storyFarm.TryPlant(2,storyBag,seed);
         storyFarm.AdvanceDay();Check("V45-two-plots",storyNpc.WaterFromRestoredChannel(storyFarm,requests)==2&&storyFarm.GetPlot(0).Watered&&storyFarm.GetPlot(1).Watered&&!storyFarm.GetPlot(2).Watered);
+        Check("V65-rotating-water",storyNpc.ChannelStart(2)==0&&storyNpc.ChannelStart(3)==1&&storyNpc.ChannelStart(8)==0);
         var storyCraft=new CraftingModel(storyBag,new InventoryModel(8));
         Check("V45-craft-preview",storyCraft.MaximumCraftable(0)==1&&storyBag.Count("wood")==3&&storyCraft.Craft(0)==CraftResult.Success);
         for(int day=2;day<14;day++)storyFarm.AdvanceDay();

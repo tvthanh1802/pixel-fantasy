@@ -70,6 +70,8 @@ public partial class Week22RequestsTest : Node
         var water=village.GetNode<TileMapLayer>("Environment/Water");
         Check("TC-877",board.GetNode<Sprite2D>("Sprite2D").Texture.GetSize()==new Vector2(40,40)&&board.GetNode<CollisionShape2D>("Collider").Shape!=null&&water.GetCellSourceId(water.LocalToMap(water.ToLocal(board.GlobalPosition)))==-1);
         Check("TC-878",!hud.Act(0)&&!hud.IsOpen);
+        var alden=village.Entities.GetNode<StaticBody2D>("Alden");player.GlobalPosition=alden.GlobalPosition;
+        Check("V65-alden",alden.GetNode<Sprite2D>("Sprite2D").Texture!=null&&village.TryInteract()&&hud.IsOpen);hud.Close();
         player.GlobalPosition=board.GlobalPosition+new Vector2(0,18);
         Check("TC-879",village.FindNearest(player.GlobalPosition)==board&&village.TryInteract()&&hud.IsOpen&&player.InputLocked);
         Check("TC-880",hud.GetNode<Label>("Root/Panel/Title").Text.Contains("Yêu cầu dân làng")&&!village.TryOpenFriendship()&&!village.TryEat()&&!village.TryInteract());

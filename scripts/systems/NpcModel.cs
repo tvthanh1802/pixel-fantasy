@@ -74,7 +74,9 @@ public sealed class NpcModel
     // Local channel supplies one dry homestead plot each morning; no extra growth.
     public int ChannelCapacity(CommunityRequests requests) => requests?.Status(0)==RequestStatus.Completed ? 2 : 1;
     internal int WaterFromRestoredChannel(FarmingModel farm, CommunityRequests requests=null) =>
-        farm != null && HasNewGarden(farm.Day) ? farm.WaterDryPlots(ChannelCapacity(requests),0,FarmingModel.PlotCount) : 0;
+        farm != null && HasNewGarden(farm.Day) ? farm.RouteChannelWater(ChannelCapacity(requests), ChannelStart(farm.Day)) : 0;
+
+    public int ChannelStart(int day)=>Math.Max(0,day-RestoredDay-1)%FarmingModel.PlotCount;
 
     public string GardenDialogue(FarmingModel farm) => Quest switch
     {

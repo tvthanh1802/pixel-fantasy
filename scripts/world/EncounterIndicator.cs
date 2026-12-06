@@ -9,6 +9,8 @@ public partial class EncounterIndicator : Node2D
     private int _health,_max=1;
     private float _charge,_radius;
     private bool _alert;
+    private Texture2D _warning;
+    public override void _Ready(){TextureFilter=TextureFilterEnum.Nearest;_warning=GD.Load<Texture2D>("res://assets/sprites/combat/warning_rune.svg");}
     public int Health=>_health;
     public float Charge=>_charge;
     public void UpdateState(int health,int max,bool alert,float charge=0,float radius=0)
@@ -33,6 +35,7 @@ public partial class EncounterIndicator : Node2D
         }
         if(_charge>0&&_radius>0)
         {
+            if(_warning!=null)DrawTextureRect(_warning,new Rect2(-8,-48,16,16),false);
             DrawCircle(Vector2.Zero,_radius,new Color(1,.72f,.36f,.08f));
             DrawArc(Vector2.Zero,_radius,0,Mathf.Tau,64,new Color("AE794C"),3,false);
             DrawArc(Vector2.Zero,_radius,0,Mathf.Tau,64,new Color("E8B85D"),1,false);

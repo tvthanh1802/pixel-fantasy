@@ -93,7 +93,7 @@ public partial class PlayerControllerTest : Node
         Check("TC-055", CountPlayers(tree.Root) == 1 && player.GetParent().Name == "Entities");
         Check("TC-059", world.IsNodeReady() && player.IsNodeReady() && game.IsPlaying);
         string version = GameInfo.Version;
-        Check("TC-060", version == "6.0.0-alpha");
+        Check("TC-060", version == "7.0.0-alpha");
 
         bool initiallyDown = player.FacingDirection == Vector2.Down && !player.IsMoving;
         Vector2 up = await Move(tree, player, InputActions.MoveUp);

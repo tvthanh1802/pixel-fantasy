@@ -1,8 +1,11 @@
 {
- "alden_welcome":"Alden: Hearthright gives every newcomer a place to belong. Help Elara find the dry channel.",
- "alden_water":"Alden: The water returns! Our village grows through patient work, not conquest.",
- "alden_fair":"Alden: The lanterns drift toward the old gate. Ask Lyra what the symbols mean.",
- "worldseed":"The Worldseed may hold Aether without draining the land. Survey Mistwood.",
- "sundering":"The Great Sundering may have been a deliberate shutdown. Find the archive.",
- "worldheart":"Restore local networks without waking the central Worldheart."
+ "alden_welcome": "Alden: Hearthright gives every newcomer a place to belong. Help Elara find the dry channel.",
+ "alden_water": "Alden: The water returns! Our village grows through patient work, not conquest.",
+ "alden_fair": "Alden: The lanterns drift toward the old gate. Ask Lyra what the symbols mean.",
+ "worldseed": "The Worldseed may hold Aether without draining the land. Survey Mistwood.",
+ "sundering": "The Great Sundering may have been a deliberate shutdown. Find the archive.",
+ "worldheart": "Restore local networks without waking the central Worldheart.",
+ "alden_rain": "Alden: Rain on the lantern roofs reminds us to care for our neighbours.",
+ "alden_winter": "Alden: Even in winter, a warm lantern welcomes every traveller.",
+ "alden_wood": "Alden: The grove is flourishing again. Bring its knowledge back to the village."
 }

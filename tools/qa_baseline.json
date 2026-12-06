@@ -9,7 +9,7 @@
   "prototype_world_test": 30,
   "qa_layout_test": 25,
   "qa_legacy_migration_test": 21,
-  "qa_save_recovery_test": 20,
+  "qa_save_recovery_test": 25,
   "qa_scene_stress_test": 151,
   "qa_v4_save_soak_test": 206,
   "scene_manager_test": 20,

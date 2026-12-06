@@ -193,7 +193,7 @@ public partial class SaveSession : Node
             data.Collected.Any(id=>id is null || !_pickupIds.Contains(id)) ||
             data.Collected.Distinct(StringComparer.Ordinal).Count()!=data.Collected.Length)return false;
         bool restored=data.Quest is FirstFlowStage.FlowRestored or FirstFlowStage.RewardClaimed;
-        if(!AwakeningModel.Valid(data.Awakening,restored,data.FrostArchive.Delivered)||(data.Schema<3&&data.Awakening!=default)||(data.Tier==LandTier.Farmstead&&!restored)||(data.Awakening.GardenLayout!=0&&data.Tier!=LandTier.Farmstead)||(data.Region=="farmstead"&&data.Tier!=LandTier.Farmstead)||(data.Region=="sunscar"&&!data.Awakening.SunscarOpen)||(data.Region=="lostcity"&&!data.Awakening.CityOpen)||(data.Region=="aethervault"&&!data.Awakening.VaultOpen)||(data.Region=="skylands"&&!data.Awakening.SkyOpen))return false;
+        if(data.Awakening.MeadowRewardDay>data.Day||!AwakeningModel.Valid(data.Awakening,restored,data.FrostArchive.Delivered)||(data.Schema<3&&data.Awakening!=default)||(data.Tier==LandTier.Farmstead&&!restored)||((data.Awakening.GardenLayout!=0||data.Awakening.MeadowOwned)&&data.Tier!=LandTier.Farmstead)||(data.Region=="farmstead"&&data.Tier!=LandTier.Farmstead)||(data.Region=="sunscar"&&!data.Awakening.SunscarOpen)||(data.Region=="lostcity"&&!data.Awakening.CityOpen)||(data.Region=="aethervault"&&!data.Awakening.VaultOpen)||(data.Region=="skylands"&&!data.Awakening.SkyOpen))return false;
         if(!LanternFairModel.Valid(data.LanternFair,data.Day,restored)||!FrostArchiveModel.Valid(data.FrostArchive,data.Mistwood.Delivered)||(data.Region=="frostlands"&&!data.FrostArchive.Opened)||(data.Schema<3&&(data.LanternFair!=default||data.FrostArchive!=default||data.Region=="frostlands")))return false;
         if(!MistwoodModel.Valid(data.Mistwood,data.Day,restored,data.Cartography.Charted)||!HomeModel.Valid(data.Home,data.Mistwood.Delivered)||
             (data.Region=="mistwood"&&!data.Mistwood.Opened)||(data.Schema<3&&(data.Home!=default||data.Mistwood!=default||data.Region=="cottage"||data.Region=="mistwood")))return false;
@@ -243,10 +243,11 @@ public partial class SaveSession : Node
         string file=ProjectSettings.GlobalizePath(path), temp=file+".tmp", backupTemp=file+".bak.tmp";
         try
         {
-            // An older build must not overwrite a checkpoint written by a newer schema.
-            if(File.Exists(file))
+            // Protect both durable checkpoints from downgrade writes, even when primary is corrupt.
+            foreach(string checkpoint in new[]{file,file+".bak"})
             {
-                using var existing=new FileStream(file,FileMode.Open,System.IO.FileAccess.Read,FileShare.Read);
+                if(!File.Exists(checkpoint))continue;
+                using var existing=new FileStream(checkpoint,FileMode.Open,System.IO.FileAccess.Read,FileShare.Read);
                 if(existing.Length>MaxBytes){message=LocaleText.T("Save file is too large.");return false;}
                 try
                 {

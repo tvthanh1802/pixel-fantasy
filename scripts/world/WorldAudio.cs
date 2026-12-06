@@ -19,7 +19,12 @@ public partial class WorldAudio : Node2D
     private PreferenceSession _preferences;
     private double _stepTime;
     private TileMapLayer _ground;
-    private bool _mine;
+    private bool _mine,_indoor;
+    private readonly Dictionary<StepMaterial,AudioStreamWav> _steps=new();
+    private AudioStreamPlayer _nature;
+    private FarmingModel _farm;
+    private bool? _natureNight;
+    private AudioStreamWav _birds,_insects;
     private int _voice;
     private bool _restored;
     public int CueCount { get; private set; }
@@ -29,7 +34,7 @@ public partial class WorldAudio : Node2D
 
     public void Configure(PlayerController player,NpcModel quest,bool forest,Vector2 flowPosition,bool mine=false,string ambientVariant=null,bool localFlow=true)
     {
-        _player=player;_quest=quest;_mine=mine;
+        _player=player;_quest=quest;_mine=mine;_indoor=ambientVariant=="cottage";
         _ground=GetParent().GetNodeOrNull<TileMapLayer>("Ground")??GetParent().GetNodeOrNull<TileMapLayer>("Environment/Ground");_preferences=GetNode<PreferenceSession>("/root/PreferenceSession");
         foreach(WorldCue cue in System.Enum.GetValues<WorldCue>())
             _clips[cue]=GD.Load<AudioStream>($"res://assets/audio/world/{cue.ToString().ToLowerInvariant()}.wav");
@@ -39,6 +44,8 @@ public partial class WorldAudio : Node2D
             AddChild(_voices[i]);
         }
         if(mine)return; // Underground uses existing local SFX, no surface ambience or water channel.
+        _farm=GetNode<FarmingSession>("/root/FarmingSession").Farm;
+        if(ambientVariant!="cottage"){_nature=new AudioStreamPlayer{Name="NatureAmbience",Bus="Ambience",VolumeDb=-17};AddChild(_nature);RefreshNature();}
         AmbiencePath=$"res://assets/audio/world/{(ambientVariant??(forest?"forest":"village"))}_ambience.ogg";
         _ambience=new AudioStreamPlayer{Name="RegionAmbience",Bus="Ambience",VolumeDb=-12,Stream=Loop(AmbiencePath)};AddChild(_ambience);
         if(!localFlow){if(!Headless)_ambience.Play();return;}
@@ -68,7 +75,7 @@ public partial class WorldAudio : Node2D
         if(!Headless)
         {
             var voice=_voices[_voice++%_voices.Length];
-            voice.Stream=clip;voice.PitchScale=cue==WorldCue.Step?StepPitch(position):1;voice.VolumeDb=cue==WorldCue.Step?-18:-7;voice.Play();
+            voice.Stream=cue==WorldCue.Step?Footstep(position):clip;voice.PitchScale=1;voice.VolumeDb=cue==WorldCue.Step?-18:-7;voice.Play();
         }
         if(!_preferences.Current.ReducedMotion && cue is WorldCue.Pickup or WorldCue.Plant or WorldCue.Harvest or WorldCue.Water or WorldCue.Restore)
         {
@@ -76,15 +83,25 @@ public partial class WorldAudio : Node2D
             AddChild(burst);burst.GlobalPosition=position+new Vector2(0,-10);
         }
     }
-    private float StepPitch(Vector2 position)
+    private AudioStreamWav Footstep(Vector2 position)
     {
-        if(_mine)return .78f;
-        if(_ground==null)return 1;
-        var tile=_ground.GetCellAtlasCoords(_ground.LocalToMap(_ground.ToLocal(position)));
-        return tile.Y==0?.92f:tile.Y==1?1.12f:1f;
+        int row=_ground==null?1:_ground.GetCellAtlasCoords(_ground.LocalToMap(_ground.ToLocal(position))).Y;
+        var material=FootstepScore.Surface(_mine,_indoor,row);
+        if(!_steps.TryGetValue(material,out var stream))_steps[material]=stream=FootstepScore.Create(material);
+        return stream;
+    }
+    private void RefreshNature()
+    {
+        if(_nature==null)return;
+        if(_farm.Weather==WeatherKind.Rainy){_nature.Stop();_natureNight=null;return;}
+        bool night=_farm.MinuteOfDay>=1140;
+        if(_natureNight==night)return;
+        _natureNight=night;
+        if(!Headless){_nature.Stream=night?(_insects??=NatureScore.Create(true)):(_birds??=NatureScore.Create(false));_nature.Play();}
     }
     public override void _Process(double delta)
     {
+        RefreshNature();
         if(_player is null||_player.InputLocked||_player.GetRealVelocity().LengthSquared()<4)
         { _stepTime=0;return; }
         _stepTime+=delta;
@@ -96,5 +113,6 @@ public partial class WorldAudio : Node2D
         foreach(var voice in _voices)if(GodotObject.IsInstanceValid(voice))voice.Stop();
         if(GodotObject.IsInstanceValid(_ambience))_ambience.Stop();
         if(GodotObject.IsInstanceValid(_flow))_flow.Stop();
+        if(GodotObject.IsInstanceValid(_nature))_nature.Stop();
     }
 }

@@ -75,7 +75,14 @@ public partial class Week120ExpansionTest : Node
         Check(journal.OpenGuide(),"open field guide");
         var guide=journal.GetNode<FieldGuidePanel>("FieldGuidePanel");int coins=npcs.State.Coins;
         Check(guide.ClaimRow(2)&&npcs.State.Coins==coins+3&&!guide.ClaimRow(2),"earned reward once");
-        Check(guide.SetPage(1)&&!guide.ClaimRow(0)&&!guide.SetPage(2)&&guide.SetPage(0),"two-page navigation");journal.Close();
+        Check(guide.SetPage(1)&&!guide.ClaimRow(0)&&!guide.SetPage(2)&&guide.SetPage(0),"two-page navigation");
+        guide.OpenCatalog(false);
+        var catalog=guide.GetNode<Panel>("NatureCatalog");
+        Check(catalog.Visible&&catalog.GetNode<VBoxContainer>("CatalogScroll/CatalogRows").GetChildCount()==7&&!guide.ClaimRow(2),"seven real crop entries, no milestone claim");
+        guide.OpenCatalog(true);
+        Check(catalog.GetNode<VBoxContainer>("CatalogScroll/CatalogRows").GetChildCount()==2,"two creature entries");
+        catalog.GetNode<Button>("Back").EmitSignal(Button.SignalName.Pressed);
+        Check(!catalog.Visible,"catalog back");journal.Close();
         At(cottage,"Bed");int day=farm.Day;Check(cottage.TryInteract()&&farm.Day==day+1,"indoor sleep");
         Check(save.TrySave("cottage",out _)&&save.TryRead(out var loaded,out _)&&loaded.Region=="cottage"&&loaded.Home.Owned!=0&&loaded.FieldGuideClaims==4,"cottage saved");
         At(cottage,"VillageExit");Check(cottage.TryInteract(),"leave cottage");await Wait(tree,GreenwoodWorld.VillagePath);
@@ -109,8 +116,11 @@ public partial class Week120ExpansionTest : Node
         At(forest,"VillageExit");Check(forest.TryInteract(),"return village");await Wait(tree,GreenwoodWorld.VillagePath);
         village=(GreenhavenWorld)tree.CurrentScene;At(village,"MistResearch");coins=quest.Coins;
         Check(village.TryInteract()&&npcs.Mistwood.Delivered&&quest.Coins==coins+15&&!village.TryInteract(),"deliver survey once");
+        Check(npcs.Mistwood.HarvestYield(0)==2&&npcs.Mistwood.HarvestYield(1)==1,"wood leyline boosts first patch only");
         farm.AdvanceDay();Check(npcs.Mistwood.CanHarvest(0,farm.Day)&&npcs.Mistwood.CanHarvest(1,farm.Day),"herb regrowth next day");
-        Check(npcs.Mistwood.Harvest(0,farm.Day,bag)&&npcs.Mistwood.Harvest(1,farm.Day,bag)&&npcs.Home.Craft(DecorKind.MistbloomVase,bag,true),"unlock vase");
+        int leavesBefore=bag.Count("mistleaf");
+        Check(npcs.Mistwood.Harvest(0,farm.Day,bag)&&bag.Count("mistleaf")==leavesBefore+2&&!npcs.Mistwood.Harvest(0,farm.Day,bag),"wood restored yield once per day");
+        Check(npcs.Mistwood.Harvest(1,farm.Day,bag)&&npcs.Home.Craft(DecorKind.MistbloomVase,bag,true),"unlock vase");
         Check(save.TryClaimFieldAchievement(5,"greenhaven")&&!save.TryClaimFieldAchievement(5,"greenhaven"),"research achievement");
         SaveData end=null;Check(save.TrySave("greenhaven",out _)&&save.TryRead(out end,out _)&&end.Mistwood.Delivered&&end.FieldGuideClaims==36,"expansion persistence");
         var json=JsonNode.Parse(JsonSerializer.Serialize(end)).AsObject();json["FieldGuideClaims"]=4096;
@@ -118,6 +128,6 @@ public partial class Week120ExpansionTest : Node
         save.NewGame();Check(npcs.Home.Capture()==default&&npcs.Mistwood.Capture()==default&&save.FieldGuide.Capture()==0,"new game resets expansion");
         json=JsonNode.Parse(JsonSerializer.Serialize(save.Capture("greenhaven"))).AsObject();json.Remove("Home");json.Remove("Mistwood");json.Remove("FieldGuideClaims");
         Check(save.TryRestore(JsonSerializer.Deserialize<SaveData>(json.ToJsonString())),"v1.00 save compatible");
-        Check(GameInfo.Version=="6.0.0-alpha","version 1.20");
+        Check(GameInfo.Version=="7.0.0-alpha","version 1.20");
     }
 }

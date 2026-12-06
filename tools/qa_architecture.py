@@ -26,15 +26,19 @@ def main():
         if order[target]>=order[source]:
             errors.append(f'Autoload dependency may initialize too late: {source} -> {target}')
     findings=[]
+    repeated=[]
     for path in sorted((ROOT/'scripts').rglob('*.cs')):
         source=path.read_text()
-        for sender,event,handler in sorted(set(re.findall(r'([\w.]+)\.(\w+)\s*\+=\s*([A-Za-z_]\w*)\s*;',source))):
+        subscriptions=re.findall(r'([\w.]+)\.(\w+)\s*\+=\s*([A-Za-z_]\w*)\s*;',source)
+        for sender,event,handler in sorted(set(subscriptions)):
+            count=subscriptions.count((sender,event,handler))
+            if count>1: repeated.append({'path':str(path.relative_to(ROOT)), 'event':f'{sender}.{event}', 'handler':handler, 'occurrences':count})
             if event == 'Elapsed' and handler == 'delta': continue # arithmetic, not event
             if not re.search(rf'{re.escape(sender)}\.{event}\s*-=\s*{handler}\s*;',source):
                 findings.append({'path':str(path.relative_to(ROOT)), 'event':f'{sender}.{event}', 'handler':handler})
     assets=[str(p.relative_to(ROOT)) for p in sorted((ROOT/'assets').rglob('*')) if p.suffix.lower() in {'.png','.ttf','.wav','.ogg','.mp3'}]
     docs=[str(p.relative_to(ROOT)) for p in sorted((ROOT/'docs/art').glob('*')) if 'PROVENANCE' in p.name or 'MANIFEST' in p.name or p.name=='ASSET_REGISTRY.md']
-    report=dict(runtime_version=version,qa_milestone="5.9",autoloads=entries,dependencies=edges,event_review=findings,assets=assets,provenance_documents=docs,license_files=[str(p.relative_to(ROOT)) for p in (ROOT/'assets').rglob('*LICENSE*')],errors=errors,license_certified=False)
+    report=dict(runtime_version=version,qa_milestone="6.9",autoloads=entries,dependencies=edges,event_review=findings,repeated_subscription_review=repeated,assets=assets,provenance_documents=docs,license_files=[str(p.relative_to(ROOT)) for p in (ROOT/'assets').rglob('*LICENSE*')],errors=errors,license_certified=False)
     out=ROOT/'builds/qa/architecture.json';out.parent.mkdir(parents=True,exist_ok=True);out.write_text(json.dumps(report,indent=2))
     print(f'{len(entries)} autoloads, {len(edges)} dependencies, {len(findings)} event review candidates, {len(assets)} assets; {len(errors)} errors')
     return bool(errors)

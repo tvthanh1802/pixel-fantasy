@@ -37,7 +37,7 @@ public partial class InventoryHud
 
     private Button SmallButton(Control parent,string name,int x,int y,int width,string text,System.Action action)
     {
-        var button=new Button{Name=name,Position=new Vector2(x,y),Size=new Vector2(width,26),Text=text,FocusMode=Control.FocusModeEnum.All};
+        var button=new Button{Name=name,Position=new Vector2(x,y),Size=new Vector2(width,26),Text=text,TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis,FocusMode=Control.FocusModeEnum.All};
         button.AddThemeFontSizeOverride("font_size",11);parent.AddChild(button);button.Pressed+=action;return button;
     }
     public bool SplitSelected()
@@ -156,14 +156,36 @@ public partial class InventoryHud
         _categoryFilter.Select(previous);
     }
 
+    private bool SearchActive => !string.IsNullOrWhiteSpace(_search?.Text) || _categoryFilter.Selected>0;
+
+    private int CountMatches(InventoryModel inventory)
+    {
+        int count=0;
+        for(int i=0;i<inventory.Capacity;i++)
+            if(inventory.GetSlot(i) is ItemStack stack && MatchesCategory(stack))count++;
+        return count;
+    }
+    private void JumpToMatches()
+    {
+        if(!IsOpen || !SearchActive)return;
+        _dragToken=0;
+        int FirstPage(InventoryModel inventory,int fallback)
+        {
+            for(int i=0;i<inventory.Capacity;i++)
+                if(inventory.GetSlot(i) is ItemStack stack && MatchesCategory(stack))return i/PageSize;
+            return fallback;
+        }
+        _bagPage=FirstPage(_session.Bag,_bagPage);
+        if(ChestOpen)_chestPage=FirstPage(_session.Chest,_chestPage);
+    }
     private bool MatchesCategory(ItemStack? stack)
         {
         string query = _search?.Text.Trim() ?? "";
         if (stack is not ItemStack item) return _categoryFilter.Selected <= 0 && query.Length == 0;
         bool category = _categoryFilter.Selected <= 0 || (_categoryFilter.Selected==_categoryFilter.ItemCount-1 ? _session.Management.IsFavorite(item.Item.Id) : (int)ItemPresentation.Category(item.Item.Id) == _categoryFilter.Selected - 1);
-        var compare = System.Globalization.CultureInfo.CurrentCulture.CompareInfo;
+        var compare = System.Globalization.CultureInfo.GetCultureInfo("vi-VN").CompareInfo;
         var options = System.Globalization.CompareOptions.IgnoreCase | System.Globalization.CompareOptions.IgnoreNonSpace;
-        return category && (query.Length == 0 || compare.IndexOf(L.T(item.Item.DisplayName),query,options)>=0 ||
+        return category && (query.Length == 0 || compare.IndexOf(L.T(item.Item.DisplayName),query,options)>=0 || compare.IndexOf(item.Item.DisplayName,query,options)>=0 ||
             item.Item.Id.Contains(query,System.StringComparison.OrdinalIgnoreCase));
     }
 

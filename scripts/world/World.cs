@@ -72,7 +72,17 @@ public partial class World : Node2D
             {
                 var details=new TerrainDetails{Name="TerrainDetails"};
                 ground.AddChild(details);details.Configure(ground,water,this is AncientMineWorld);
-                if(this is not AncientMineWorld)ground.AddChild(new SkyShadows{Name="SkyShadows",Bounds=CameraBounds});
+                if(this is not AncientMineWorld)
+                {
+                    ground.AddChild(new SkyShadows{Name="SkyShadows",Bounds=CameraBounds});
+                    if(water!=null && this is FrontierWorld)
+                    {
+                        var seasonal=new SeasonalEcosystem{Name="V67SeasonalEcosystem",ZIndex=-1};
+                        AddChild(seasonal);seasonal.Configure(ground,water);
+                        var habitat=new HabitatDetails{Name="V67HabitatDetails",ZIndex=2};
+                        AddChild(habitat);habitat.Configure(Entities,water);
+                    }
+                }
             }
         }
         if(this is GreenhavenWorld)
@@ -95,6 +105,8 @@ public partial class World : Node2D
             }
         }
         camera.ForceUpdateScroll();
+        if(this is GreenhavenWorld or GreenwoodWorld or FarmIslandWorld or MistwoodWorld)
+            AddChild(new AtmosphereOverlay{Name="AtmosphereOverlay",Bounds=CameraBounds,Forest=this is GreenwoodWorld or MistwoodWorld,ZIndex=3});
         if(this is GreenhavenWorld or GreenwoodWorld or FarmIslandWorld or MistwoodWorld)AddChild(new AmbientMotes{Name="AmbientMotes",Bounds=CameraBounds,ZIndex=2});
     }
 }

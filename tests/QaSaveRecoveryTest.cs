@@ -47,6 +47,30 @@ public partial class QaSaveRecoveryTest : Node
             Check("save-after-corruption",save.TrySave("greenhaven",out _) && File.ReadAllText(file+".bak")==first);
             Check("recovered-primary",save.TryRead(out var current,out _) && current.Day==2);
             Check("invalid-region-preserves",!save.TrySave("invalid",out _) && save.TryRead(out var after,out _) && after.Day==2);
+            string primaryBefore = File.ReadAllText(file);
+            string backupBefore = File.ReadAllText(file+".bak");
+            // Simulate I/O failure at each pre-commit staging path without touching real user saves.
+            foreach (string suffix in new[]{".tmp", ".bak.tmp"})
+            {
+                Directory.CreateDirectory(file+suffix);
+                try
+                {
+                    Check("staging-failure-"+suffix.Replace(".","-"), !save.TrySave("greenhaven",out _)
+                        && File.ReadAllText(file)==primaryBefore && File.ReadAllText(file+".bak")==backupBefore);
+                }
+                finally { Directory.Delete(file+suffix); }
+            }
+            File.WriteAllText(file+".tmp","{interrupted");
+            File.WriteAllText(file+".bak.tmp","{interrupted");
+            Check("stale-staging-ignored",save.TryRead(out var checkpoint,out _) && checkpoint.Day==2);
+            Check("stale-staging-replaced",save.TrySave("greenhaven",out _) && !File.Exists(file+".tmp") && !File.Exists(file+".bak.tmp"));
+            // A future-format backup must never be rotated out by an older executable.
+            var futureBackup=JsonNode.Parse(primaryBefore).AsObject();
+            futureBackup["Schema"]=SaveSession.Schema+1;
+            File.WriteAllText(file+".bak",futureBackup.ToJsonString());
+            string futureBytes=File.ReadAllText(file+".bak");
+            Check("future-backup-preserved",!save.TrySave("greenhaven",out _) && File.ReadAllText(file+".bak")==futureBytes && File.ReadAllText(file)==primaryBefore);
+            File.WriteAllText(file+".bak",backupBefore);
             save.SelectSlot(2);
             Check("slot-isolation",save.PreviewSlot(2).State==AdventureSlotState.Empty);
             Check("slot-two",save.TrySave("greenhaven",out _) && save.PreviewSlot(1).State==AdventureSlotState.Ready);

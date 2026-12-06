@@ -202,7 +202,7 @@ public partial class InventoryHud : CanvasLayer
         _categoryFilter = new OptionButton { Name = "CategoryFilter", Position = new Vector2(179, 95), Size = new Vector2(71, 26) };
         _categoryFilter.AddThemeFontSizeOverride("font_size", 10);
         _panel.AddChild(_categoryFilter);
-        _categoryFilter.ItemSelected += _ => { _hovered = null; Refresh(); };
+        _categoryFilter.ItemSelected += _ => { _hovered = null; JumpToMatches(); Refresh(); };
         RefreshCategories();
         _bagHeader=ManagementSkin.Header(_panel,"BagHeader",L.T("Backpack"),PFIcon.Bag,new Vector2(13,5),new Vector2(162,25));
         _bag = MakeGrid(_panel, 20, 35, false);
@@ -227,7 +227,7 @@ public partial class InventoryHud : CanvasLayer
         _search = new LineEdit { Name="ItemSearch", Position=new Vector2(20,165), Size=new Vector2(230,25) };
         _search.AddThemeFontSizeOverride("font_size", 11);
         _panel.AddChild(_search);
-        _search.TextChanged += _ => { _hovered=null; Refresh(); };
+        _search.TextChanged += _ => { _hovered=null; JumpToMatches(); Refresh(); };
         _transferMode=SmallButton(_panel,"TransferMode",275,165,130,"",()=>{_halfTransfer=!_halfTransfer;Refresh();});
         SmallButton(_panel,"StoreMatching",411,165,94,L.T("Store match"),()=>{if(IsOpen&&ChestOpen)Notify(L.F("Stored {0} items",_session.Bag.TransferMatchingTo(_session.Chest,8,id=>!_session.Management.IsFavorite(id))));});
         _detail = MakeLabel(_panel, "", new Vector2(20, 195), new Vector2(492, 24), 12);
@@ -437,7 +437,7 @@ public partial class InventoryHud : CanvasLayer
         _chargeFrame.Visible=canPlay&&_combatRegion&&_combat.Charging&&!_promptFrame.Visible;
         if(_chargeFrame.Visible)
         {
-            float fraction=(float)System.Math.Clamp(_combat.ChargeTime/CombatModel.ChargeDuration,0,1);
+            float fraction=(float)System.Math.Clamp(_combat.ChargeTime/_combat.RequiredCharge,0,1);
             _chargeFill.Size=new Vector2(Mathf.Round(116*fraction),6);
             _chargeFill.Color=new Color(fraction>=1?"DDF5EA":"75B7B7");
             _heldName.Hide();
@@ -579,7 +579,7 @@ public partial class InventoryHud : CanvasLayer
         IsOpen = false;
         ChestOpen = false;
         _hovered=null;
-        PFMotion.Dismiss(_panel);
+        PFMotion.FadeOut(_panel);
         Refresh();
     }
 
@@ -698,10 +698,20 @@ public partial class InventoryHud : CanvasLayer
         _capacity.Text=$"{occupied}/{_session.Bag.Capacity}";
         _capacity.Position=new Vector2(179,154);_capacity.Visible=false;
         _bagPageLabel.TooltipText=_capacity.Text;
+        if (SearchActive)
+        {
+            int bagMatches=CountMatches(_session.Bag), chestMatches=CountMatches(_session.Chest);
+            _search.TooltipText=L.F("Matching stacks: {0}",bagMatches+(ChestOpen?chestMatches:0));
+            _bagPageLabel.Text+=" · "+bagMatches;
+            if(ChestOpen)_chestPageLabel.Text+=" · "+chestMatches;
+        }
+        else _search.TooltipText=L.T("Search items");
         RefreshInspector();
         UpdateQuickActions();
+        _detail.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;
         _detail.Text = _capacity.Text+"  |  "+(ChestOpen ? L.T("Click to transfer · Drag to a slot · I / Esc: close.")
             : (selection is ItemStack stack ? L.T(stack.Item.DisplayName) + " x" + stack.Quantity : L.T("Empty slot")) + "   |   "+L.T("Drag to move · I / Esc: close"));
+        _detail.TooltipText=_detail.Text;
     }
 
     private void Render(Slot slot, ItemStack? stack, bool selected)

@@ -104,6 +104,6 @@ public partial class Week300BrightCozyTest : Node
                 Check(Inside(regionRoot.GetNode<Panel>("HeaderBackground"))&&Inside(regionRoot.GetNode<Panel>("TimeFrame")),$"corner plates {region}");
             }
         }
-        Check(GameInfo.Version=="6.0.0-alpha","release version");
+        Check(GameInfo.Version=="7.0.0-alpha","release version");
     }
 }

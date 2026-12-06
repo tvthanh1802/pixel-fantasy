@@ -168,7 +168,7 @@ public partial class ElaraHud : CanvasLayer
 
     private Button MakeButton(string name, string text, float x, float y, float width, Action action)
     {
-        Button button = new() { Name = name, Text = L.T(text), Position = new Vector2(x,y>=186?y+18:y), Size = new Vector2(width,32), FocusMode = Control.FocusModeEnum.None };
+        Button button = new() { Name = name, Text = L.T(text), Position = new Vector2(x,y>=186?y+18:y), Size = new Vector2(width,32), FocusMode = Control.FocusModeEnum.All };
         button.AddThemeFontSizeOverride("font_size", 13);
         button.Pressed += action;
         string itemId = name switch
@@ -305,6 +305,8 @@ public partial class ElaraHud : CanvasLayer
 
     private void Refresh()
     {
+        var portrait=_panel.GetNode<TextureRect>("Portrait");
+        portrait.Texture=GD.Load<Texture2D>(_model.Quest==FirstFlowStage.RewardClaimed&&!_shopping?"res://assets/sprites/npc/elara/portrait_happy.png":"res://assets/sprites/npc/elara/portrait.png");
         _dialogue.AddThemeFontSizeOverride("font_size",_preferences.Current.LargeDialogue?18:15);
         _objective.Text = L.T(_model.Quest switch {
             FirstFlowStage.NotStarted => "Visit Elara near the dry trough",

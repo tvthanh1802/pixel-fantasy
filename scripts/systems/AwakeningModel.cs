@@ -3,7 +3,7 @@ using System.Numerics;
 namespace PixelFantasy.Systems;
 
 public enum AetherStyle { Blade, Bow, Staff }
-public readonly record struct AwakeningProgress(bool SunscarOpen, int Trades, int Guilds, bool CityOpen, int Fragments, int GuardianHits, bool Restored, bool Delivered, AetherStyle Style, int GardenLayout=0, int BladeRank=0, int BowRank=0, int StaffRank=0, bool VaultOpen=false, int VaultHits=0, bool VaultLoot=false, bool SkyOpen=false, bool SkyRestored=false);
+public readonly record struct AwakeningProgress(bool SunscarOpen, int Trades, int Guilds, bool CityOpen, int Fragments, int GuardianHits, bool Restored, bool Delivered, AetherStyle Style, int GardenLayout=0, int BladeRank=0, int BowRank=0, int StaffRank=0, bool VaultOpen=false, int VaultHits=0, bool VaultLoot=false, bool SkyOpen=false, bool SkyRestored=false, bool MeadowOwned=false, int MeadowLayout=0, int MeadowRotation=0, int MeadowRewardDay=0);
 public sealed class AwakeningModel
 {
     public AwakeningProgress State {get;private set;}
@@ -20,6 +20,59 @@ public sealed class AwakeningModel
     {
         if(!unlocked||i<0||i>=6)return false;
         int shift=i*2;Update(State with{GardenLayout=(State.GardenLayout&~(3<<shift))|(((GardenAt(i)+1)%4)<<shift)});return true;
+    }
+    public const int MeadowPrice = 45;
+    public bool BuyMeadow(bool farmstead, InventoryModel bag, NpcModel npc)
+    {
+        if (!farmstead || State.MeadowOwned || bag == null || npc == null || npc.Coins < MeadowPrice ||
+            !bag.TryConsumePair("wooden_plank", 3, "stone_fitting", 2)) return false;
+        npc.Debit(MeadowPrice);
+        Update(State with { MeadowOwned = true });
+        bag.PublishChanged(); npc.PublishChanged();
+        return true;
+    }
+    // Four isolated pads flank a permanent public walkway. 1=bench, 2=flower bed, 3=herb bed.
+    public int MeadowAt(int slot) => slot is >= 0 and < 4 ? (State.MeadowLayout >> (slot * 2)) & 3 : 0;
+    public int MeadowFacing(int slot) => slot is >= 0 and < 4 ? (State.MeadowRotation >> slot) & 1 : 0;
+    public bool SetMeadow(int slot, int kind, bool clear)
+    {
+        if (!State.MeadowOwned || slot is < 0 or >= 4 || kind is < 0 or > 3 || (kind != 0 && (!clear || MeadowAt(slot) != 0))) return false;
+        int shift = slot * 2;
+        Update(State with { MeadowLayout = (State.MeadowLayout & ~(3 << shift)) | (kind << shift),
+            MeadowRotation = State.MeadowRotation & ~(1 << slot) });
+        return true;
+    }
+    public bool RotateMeadow(int slot, bool clear)
+    {
+        if (!State.MeadowOwned || !clear || MeadowAt(slot) != 1) return false;
+        Update(State with { MeadowRotation = State.MeadowRotation ^ (1 << slot) }); return true;
+    }
+    public bool MoveMeadow(int from, int to, bool clear)
+    {
+        if (!State.MeadowOwned || !clear || from is < 0 or >= 4 || to is < 0 or >= 4 || from == to ||
+            MeadowAt(from) == 0 || MeadowAt(to) != 0) return false;
+        int layout = (State.MeadowLayout & ~(3 << (from * 2))) | (MeadowAt(from) << (to * 2));
+        int rotation = (State.MeadowRotation & ~(1 << from)) | (MeadowFacing(from) << to);
+        Update(State with { MeadowLayout = layout, MeadowRotation = rotation }); return true;
+    }
+    public bool GatherMeadow(FarmingModel farm, InventoryModel bag, ItemDefinition honey, ItemDefinition herb)
+    {
+        if (!State.MeadowOwned || farm.Day <= State.MeadowRewardDay || farm.SeasonIndex == 3 || farm.Weather == WeatherKind.Rainy) return false;
+        int flowers = 0, herbs = 0;
+        for (int i = 0; i < 4; i++) { if (MeadowAt(i) == 2) flowers++; if (MeadowAt(i) == 3) herbs++; }
+        if (flowers < 2 && herbs < 2) return false;
+        var item = flowers >= herbs ? honey : herb;
+        if (item == null || !bag.CanAdd(item, 1)) return false;
+        State = State with { MeadowRewardDay = farm.Day };
+        bag.TryAdd(item, 1); Changed?.Invoke(); return true;
+    }
+    public static bool ValidMeadow(AwakeningProgress s)
+    {
+        if (!s.MeadowOwned) return s.MeadowLayout == 0 && s.MeadowRotation == 0 && s.MeadowRewardDay == 0;
+        if (s.MeadowRewardDay < 0 || s.MeadowLayout is < 0 or > 255 || s.MeadowRotation is < 0 or > 15) return false;
+        for (int i = 0; i < 4; i++)
+            if ((s.MeadowRotation & (1 << i)) != 0 && ((s.MeadowLayout >> (i * 2)) & 3) != 1) return false;
+        return true;
     }
     public bool OpenSunscar(bool archiveDelivered,InventoryModel bag)
     {
@@ -60,10 +113,19 @@ public sealed class AwakeningModel
         if(!State.CityOpen||!Enum.IsDefined(style))return false;Update(State with{Style=style});return true;
     }
     public float Reach=>State.Style switch{AetherStyle.Blade=>30,AetherStyle.Bow=>70,_=>96};
-    public bool Strike(float distance,CombatModel combat)
+    public bool Strike(float distance,CombatModel combat,bool charged=false)
     {
-        if(!State.CityOpen||State.Restored||State.GuardianHits>=6||!float.IsFinite(distance)||distance<0||distance>Reach||!combat.TryAttackAction(State.Style==AetherStyle.Staff,State.Style))return false;
-        Update(State with{GuardianHits=Math.Min(6,State.GuardianHits+(State.Style==AetherStyle.Staff?2:1))});return true;
+        var style=State.Style;
+        return BeginCityAttack(distance,combat,charged)&&ResolveCityHit(style,charged);
+    }
+    public bool BeginCityAttack(float distance,CombatModel combat,bool charged=false)
+    {
+        return State.CityOpen&&!State.Restored&&State.GuardianHits<6&&float.IsFinite(distance)&&distance>=0&&distance<=Reach&&combat.TryAttackAction(State.Style==AetherStyle.Staff,State.Style,charged);
+    }
+    public bool ResolveCityHit(AetherStyle style,bool charged=false)
+    {
+        if(!State.CityOpen||State.Restored||State.GuardianHits>=6||!Enum.IsDefined(style))return false;
+        Update(State with{GuardianHits=Math.Min(6,State.GuardianHits+(style==AetherStyle.Staff?2:1)+(charged?1:0))});return true;
     }
     public bool RestoreCity(InventoryModel bag)
     {
@@ -91,14 +153,14 @@ public sealed class AwakeningModel
     public const int VaultMaxHits=12;
     public float VaultReach=>Reach+Rank(State.Style)*8;
     public bool CanVaultAttack=>State.VaultOpen&&State.VaultHits<VaultMaxHits;
-    public bool BeginVaultAttack(float range,CombatModel combat,bool skill=false)
+    public bool BeginVaultAttack(float range,CombatModel combat,bool skill=false,bool charged=false)
     {
-        return CanVaultAttack&&float.IsFinite(range)&&range>=0&&range<=VaultReach&&(!skill||Rank(State.Style)>0)&&combat.TryAttackAction(skill||State.Style==AetherStyle.Staff,State.Style);
+        return CanVaultAttack&&float.IsFinite(range)&&range>=0&&range<=VaultReach&&(!skill||Rank(State.Style)>0)&&combat.TryAttackAction(skill||State.Style==AetherStyle.Staff,State.Style,charged);
     }
-    public bool ResolveVaultHit(AetherStyle style,bool skill)
+    public bool ResolveVaultHit(AetherStyle style,bool skill,bool charged=false)
     {
         if(!CanVaultAttack||!Enum.IsDefined(style))return false;
-        int damage=1+(Rank(style)>=2?1:0)+(skill?1:0);
+        int damage=1+(Rank(style)>=2?1:0)+(skill?1:0)+(charged?1:0);
         Update(State with{VaultHits=Math.Min(VaultMaxHits,State.VaultHits+damage)});return true;
     }
     public bool ClaimVault(InventoryModel bag,ItemDefinition crystal,ItemDefinition fitting)
@@ -122,7 +184,7 @@ public sealed class AwakeningModel
     internal void Restore(AwakeningProgress state)=>Update(state);
     private void Update(AwakeningProgress state){State=state;Changed?.Invoke();}
     public static bool Valid(AwakeningProgress s,bool flow,bool archive)=>
-        s.GardenLayout is >=0 and <=4095&&s.Trades is >=0 and <=7&&s.Guilds is >=0 and <=7&&s.Fragments is >=0 and <=7&&s.GuardianHits is >=0 and <=6&&Enum.IsDefined(s.Style)&&
+        ValidMeadow(s)&&s.GardenLayout is >=0 and <=4095&&s.Trades is >=0 and <=7&&s.Guilds is >=0 and <=7&&s.Fragments is >=0 and <=7&&s.GuardianHits is >=0 and <=6&&Enum.IsDefined(s.Style)&&
         (s.Guilds==0||flow)&&(!s.SunscarOpen? s.Trades==0&&!s.CityOpen:archive)&&
         (!s.CityOpen?s.Fragments==0&&s.GuardianHits==0&&!s.Restored&&s.Style==AetherStyle.Blade:BitOperations.PopCount((uint)s.Trades)>=2)&&
         (!s.Restored||s.Fragments==7)&&(!s.Delivered||s.Restored)&&

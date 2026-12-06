@@ -1,6 +1,6 @@
 # PixelFantasy
 
-**Living Aetheria V6.0.0-alpha — integration RC:** merged AI00–AI06 V5 work. Internal candidate only; Windows playtest, visual approval and release certification remain required. See [V6 integration review](docs/reviews/V6_0_INTEGRATION.md).
+**Living Aetheria V7.0.0-alpha — playable demo RC:** merged AI00–AI06 V6 work. Internal candidate only; Windows playtest, visual approval and release certification remain required. See [V7 integration review](docs/reviews/V7_0_INTEGRATION.md).
 
 Game nhập vai sinh tồn đời sống fantasy 2D, góc nhìn top-down, đồ họa pixel art. Bản V6 tích hợp tùy chỉnh nhân vật, quản lý hành trang, combat, cốt truyện Aether, thế giới sống và nhạc thích ứng. Chưa phải public demo; Windows standalone và playtest còn chờ nghiệm thu.
 

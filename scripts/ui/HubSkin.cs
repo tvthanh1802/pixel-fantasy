@@ -13,8 +13,8 @@ public static class HubSkin
     {
         kind = kind switch { "sky" => "sky", "wood" => "wood", _ => "moss" };
         if(Frames.TryGetValue(kind,out var frame))return frame;
-        string material = kind == "sky" ? "aether" : kind == "wood" ? "parchment" : "greenhaven";
-        frame=new StyleBoxTexture{Texture=GD.Load<Texture2D>($"res://assets/sprites/ui/design_system/frame_{material}.png")};
+        string material = kind == "wood" ? "frame_wood" : "frame_moss";
+        frame=new StyleBoxTexture{Texture=GD.Load<Texture2D>($"res://assets/sprites/ui/management/{material}.png")};
         foreach(var side in new[]{Side.Left,Side.Right,Side.Top,Side.Bottom})
         {
             frame.SetTextureMargin(side,10);

@@ -87,8 +87,8 @@ public partial class Week130FrostlandsTest : Node
         var mist=(MistwoodWorld)tree.CurrentScene;At(mist,"FrostGate");
         Check(!mist.TryInteract()&&!archive.Opened,"pass missing herbs");
         Check(npcs.Mistwood.Harvest(0,farm.Day,bag)&&npcs.Mistwood.Harvest(1,farm.Day,bag),"gather pass supplies");
-        int before=bag.Count("stone");
-        Check(mist.TryInteract()&&archive.Opened&&bag.Count("mistleaf")==0&&bag.Count("stone")==before-3,"open pass atomically");
+        int before=bag.Count("stone"), leaves=bag.Count("mistleaf");
+        Check(mist.TryInteract()&&archive.Opened&&leaves==3&&bag.Count("mistleaf")==leaves-2&&bag.Count("stone")==before-3,"open pass atomically");
         hud=mist.GetNode<AdventureHud>("AdventureHud");Check(hud.OpenJournal()&&hud.GetNode<RegionMap>("Journal/RegionMap").TryLandmark("FrostGate",out _,out _),"pass map pin");hud.Close();
         Check(mist.TryInteract(),"enter Frostlands");await Wait(tree,FrostlandsWorld.Path);
         var frost=(FrostlandsWorld)tree.CurrentScene;var ice=frost.GetNode<TileMapLayer>("Water");
@@ -123,7 +123,7 @@ public partial class Week130FrostlandsTest : Node
         var json=JsonNode.Parse(JsonSerializer.Serialize(end)).AsObject();json["FrostArchive"]=JsonSerializer.SerializeToNode(new FrostArchiveProgress(true,7,1,true));
         Check(!save.TryRestore(JsonSerializer.Deserialize<SaveData>(json.ToJsonString()))&&archive.Delivered,"corrupt delivery rejected");
         save.NewGame();Check(archive.Capture()==default&&fair.Capture()==default,"new game resets expansion");
-        Check(GameInfo.Version=="6.0.0-alpha","version 1.30");
+        Check(GameInfo.Version=="7.0.0-alpha","version 1.30");
         File.Delete(ProjectSettings.GlobalizePath(_path+".prefs"));
     }
 }

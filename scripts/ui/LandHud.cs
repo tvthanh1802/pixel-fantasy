@@ -29,7 +29,7 @@ public partial class LandHud : CanvasLayer
         _root.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         _root.AddChild(new ColorRect{Size=new Vector2(640,360),Color=new Color(0,0,0,.45f),MouseFilter=Control.MouseFilterEnum.Stop});
         _panel=new Panel{Name="Panel",Position=new Vector2(40,37),Size=new Vector2(560,286)};
-        _panel.AddThemeStyleboxOverride("panel",new StyleBoxFlat{BgColor=new Color("20312b"),BorderColor=new Color("d5b077"),BorderWidthLeft=2,BorderWidthRight=2,BorderWidthTop=2,BorderWidthBottom=2});_root.AddChild(_panel);
+        _panel.AddThemeStyleboxOverride("panel",ManagementSkin.Frame("frame_wood"));_root.AddChild(_panel);
         _title=LabelAt("Title",16,12,525,30,20);
         _preview=new TextureRect{Name="Preview",Position=new Vector2(16,53),Size=new Vector2(158,164),Texture=GD.Load<Texture2D>("res://assets/sprites/environment/homestead/cottage_tier2.png"),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCentered,TextureFilter=CanvasItem.TextureFilterEnum.Nearest,MouseFilter=Control.MouseFilterEnum.Ignore};_panel.AddChild(_preview);
         _tier=LabelAt("Tier",188,53,350,24,16);
@@ -49,9 +49,9 @@ public partial class LandHud : CanvasLayer
     }
     private Button ButtonAt(string name,int x,int y,int w,Action action)
     {
-        var b=new Button{Name=name,Position=new Vector2(x,y),Size=new Vector2(w,30),FocusMode=Control.FocusModeEnum.None};b.AddThemeFontSizeOverride("font_size",13);b.Pressed+=action;_panel.AddChild(b);return b;
+        var b=new Button{Name=name,Position=new Vector2(x,y),Size=new Vector2(w,30),FocusMode=Control.FocusModeEnum.All};b.AddThemeFontSizeOverride("font_size",13);b.Pressed+=action;_panel.AddChild(b);return b;
     }
-    public void Open(){_confirm=false;_root.Show();Refresh();}
+    public void Open(){_confirm=false;_root.Show();PFMotion.Reveal(_panel);Refresh();}
     public void Close(){if(!IsOpen)return;_confirm=false;_root.Hide();Closed?.Invoke();}
     public void RequestUpgrade()
     {
