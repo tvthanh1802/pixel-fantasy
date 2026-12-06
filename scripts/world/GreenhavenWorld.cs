@@ -9,6 +9,19 @@ namespace PixelFantasy.World;
 
 public partial class GreenhavenWorld : World
 {
+    // Keep dynamically loaded village textures rooted across scene visits. The
+    // native cache can otherwise reuse a RefCounted whose managed handle is finalizing.
+    private static readonly System.Collections.Generic.Dictionary<string, Texture2D> RuntimeTextures = new();
+    private static Texture2D VillageTexture(string path)
+    {
+        if (!RuntimeTextures.TryGetValue(path, out var texture))
+        {
+            texture = GD.Load<Texture2D>(path);
+            if (texture != null) RuntimeTextures.Add(path, texture);
+        }
+        return texture;
+    }
+
     public const float InteractionRange = 24.0f;
     private GameManager _game;
     private SceneManager _scenes;
@@ -70,7 +83,7 @@ public partial class GreenhavenWorld : World
     {
         base._Ready();
         var v67Anchor=Entities.GetNode<Node2D>("VillageWell");
-        v67Anchor.AddChild(new Sprite2D{Name="V67TrailDetail",Texture=GD.Load<Texture2D>("res://assets/sprites/environment/meadow/basket.png"),Position=new Vector2(21,5)});
+        v67Anchor.AddChild(new Sprite2D{Name="V67TrailDetail",Texture=VillageTexture("res://assets/sprites/environment/meadow/basket.png"),Position=new Vector2(21,5)});
         _profile=GetNode<ProfileSession>("/root/ProfileSession");
         _game = GetNode<GameManager>("/root/GameManager");
         _scenes = GetNode<SceneManager>("/root/SceneManager");
@@ -88,13 +101,13 @@ public partial class GreenhavenWorld : World
         plaque.AddThemeFontSizeOverride("font_size",8);plaque.AddThemeColorOverride("font_color",new Color("f7dc93"));_homeDoor.AddChild(plaque);
         _mist=GetNode<NpcSession>("/root/NpcSession").Mistwood;
         _mistResearch=new Node2D{Name="MistResearch",Position=new Vector2(446,83)};Entities.AddChild(_mistResearch);
-        _mistDisplay=new Sprite2D{Name="Sprite2D",Texture=GD.Load<Texture2D>("res://assets/sprites/environment/cottage/mistbloom_vase.png"),Position=new Vector2(0,-12)};
+        _mistDisplay=new Sprite2D{Name="Sprite2D",Texture=VillageTexture("res://assets/sprites/environment/cottage/mistbloom_vase.png"),Position=new Vector2(0,-12)};
         _mistResearch.AddChild(_mistDisplay);_mist.Changed+=RefreshMistResearch;RefreshMistResearch();
         _landBoard=Entities.GetNode<Node2D>("LandBoard");
         _hearth=Entities.GetNode<Node2D>("CookingHearth");
         _houseSprite=_cottage.GetNode<Sprite2D>("Sprite2D");
         _houseStarter=_houseSprite.Texture;
-        _houseUpgraded=GD.Load<Texture2D>("res://assets/sprites/world_overhaul/cottage_tier2.png");
+        _houseUpgraded=VillageTexture("res://assets/sprites/world_overhaul/cottage_tier2.png");
         _farming = GetNode<FarmingSession>("/root/FarmingSession");
         _farming.EnsureStarterSupplies(_session);
         foreach (Node node in Entities.GetChildren())
@@ -115,10 +128,10 @@ public partial class GreenhavenWorld : World
         _quest = GetNode<NpcSession>("/root/NpcSession").State;
         _awakening=GetNode<NpcSession>("/root/NpcSession").Awakening;
         _farmsteadGate=new Node2D{Name="FarmsteadGate",Position=new Vector2(65,305)};Entities.AddChild(_farmsteadGate);
-        _farmsteadGate.AddChild(new Sprite2D{Texture=GD.Load<Texture2D>("res://assets/sprites/world_overhaul/gate.png"),Position=new Vector2(0,-12)});
+        _farmsteadGate.AddChild(new Sprite2D{Texture=VillageTexture("res://assets/sprites/world_overhaul/gate.png"),Position=new Vector2(0,-12)});
         _guildBoard=new Node2D{Name="GuildBoard",Position=new Vector2(262,101)};Entities.AddChild(_guildBoard);
-        _guildBoard.AddChild(new Sprite2D{Name="Sprite",Texture=GD.Load<Texture2D>("res://assets/sprites/environment/awakening/guild_banner.png"),Position=new Vector2(0,-16)});
-        for(int i=0;i<3;i++){_guildBoard.AddChild(new Sprite2D{Name="Banner"+i,Texture=GD.Load<Texture2D>("res://assets/sprites/environment/awakening/guild_banner.png"),Position=new Vector2(-28+28*i,-26),Scale=new Vector2(.65f,.65f),Modulate=new[]{new Color("a4e98d"),new Color("85eaff"),new Color("f3c892")}[i]});}
+        _guildBoard.AddChild(new Sprite2D{Name="Sprite",Texture=VillageTexture("res://assets/sprites/environment/awakening/guild_banner.png"),Position=new Vector2(0,-16)});
+        for(int i=0;i<3;i++){_guildBoard.AddChild(new Sprite2D{Name="Banner"+i,Texture=VillageTexture("res://assets/sprites/environment/awakening/guild_banner.png"),Position=new Vector2(-28+28*i,-26),Scale=new Vector2(.65f,.65f),Modulate=new[]{new Color("a4e98d"),new Color("85eaff"),new Color("f3c892")}[i]});}
         _guildPanel=new AwakeningPanel{Name="GuildPanel"};AddChild(_guildPanel);_guildPanel.Configure(GetNode<NpcSession>("/root/NpcSession"),_farming.Farm,_session.Bag,true);_guildPanel.Closed+=()=>_player.InputLocked=false;
         _awakening.Changed+=RefreshAwakening;_farming.Farm.Changed+=RefreshAwakening;_quest.Changed+=RefreshAwakening;RefreshAwakening();
         _elaraHud.Configure(_quest, _session.Bag, _farming.Seed, _farming.Farm);
@@ -127,8 +140,8 @@ public partial class GreenhavenWorld : World
         _newBed = Entities.GetNode<Sprite2D>("NewMoonrootBed/Sprite2D");
         _dryTrough = _trough.Texture;
         _dryPlanter = _planter.Texture;
-        _flowTrough = GD.Load<Texture2D>("res://assets/sprites/world_overhaul/water_trough_flowing.png");
-        _lushPlanter = GD.Load<Texture2D>("res://assets/sprites/world_overhaul/lush_planter.png");
+        _flowTrough = VillageTexture("res://assets/sprites/world_overhaul/water_trough_flowing.png");
+        _lushPlanter = VillageTexture("res://assets/sprites/world_overhaul/lush_planter.png");
         _glints = new WaterGlints { Name = "WaterGlints", Position = new Vector2(0,-13), ZIndex = 1 };
         _trough.GetParent().AddChild(_glints);
         _quest.Changed += RefreshGarden;
@@ -166,20 +179,20 @@ public partial class GreenhavenWorld : World
         _sanctuarySite=Entities.GetNode<Node2D>("SanctuarySite");
         _shelter=_sanctuarySite.GetNode<Sprite2D>("Shelter");_troughArt=_sanctuarySite.GetNode<Sprite2D>("Trough");
         _hare=_sanctuarySite.GetNode<Sprite2D>("Moonhare");_finch=_sanctuarySite.GetNode<Sprite2D>("Fernfinch");
-        _creatureArt=new[]{GD.Load<Texture2D>("res://assets/sprites/creatures/moonhare_awake.png"),GD.Load<Texture2D>("res://assets/sprites/creatures/moonhare_sleep.png"),GD.Load<Texture2D>("res://assets/sprites/creatures/fernfinch_awake.png"),GD.Load<Texture2D>("res://assets/sprites/creatures/fernfinch_sleep.png")};
+        _creatureArt=new[]{VillageTexture("res://assets/sprites/creatures/moonhare_awake.png"),VillageTexture("res://assets/sprites/creatures/moonhare_sleep.png"),VillageTexture("res://assets/sprites/creatures/fernfinch_awake.png"),VillageTexture("res://assets/sprites/creatures/fernfinch_sleep.png")};
         _sanctuary.Changed+=RefreshSanctuary;_farming.Farm.Changed+=RefreshSanctuary;_farming.Farm.ClockChanged+=RefreshCreaturePose;RefreshSanctuary();
         _sanctuaryHud=new SanctuaryHud{Name="SanctuaryHud"};AddChild(_sanctuaryHud);_sanctuaryHud.Configure(_sanctuary,_session.Bag,_farming.Farm);_sanctuaryHud.Closed+=()=>_player.InputLocked=false;
         _teaGarden=GetNode<NpcSession>("/root/NpcSession").TeaGarden;_teaSite=Entities.GetNode<Node2D>("TeaGardenSite");_teaGarden.Changed+=RefreshTea;RefreshTea();
         _teaHud=new TeaGardenHud{Name="TeaGardenHud"};AddChild(_teaHud);_teaHud.Configure(_teaGarden,GetNode<NpcSession>("/root/NpcSession").Friendship,_session.Bag,_farming.Farm);_teaHud.Closed+=()=>_player.InputLocked=false;
         _dispatchBoard=Entities.GetNode<Node2D>("ExpeditionBoard");_helperSite=Entities.GetNode<Node2D>("HelperSite");_helper=GetNode<NpcSession>("/root/NpcSession").FarmHelper;
         _dispatchHud=new ExpeditionHud{Name="ExpeditionHud"};AddChild(_dispatchHud);_dispatchHud.Configure(GetNode<NpcSession>("/root/NpcSession"),_session.Bag,_farming.Farm);_dispatchHud.Closed+=()=>_player.InputLocked=false;
-        _helperAwake=GD.Load<Texture2D>("res://assets/sprites/creatures/sproutling_awake.png");_helperSleep=GD.Load<Texture2D>("res://assets/sprites/creatures/sproutling_sleep.png");
+        _helperAwake=VillageTexture("res://assets/sprites/creatures/sproutling_awake.png");_helperSleep=VillageTexture("res://assets/sprites/creatures/sproutling_sleep.png");
         _expansionHud=new FarmExpansionHud{Name="FarmExpansionHud"};AddChild(_expansionHud);_expansionHud.Configure(_farming.Farm,_session.Bag,_helper);_expansionHud.Closed+=()=>_player.InputLocked=false;
         _helper.Changed+=RefreshHelper;_farming.Farm.ClockChanged+=RefreshHelper;RefreshHelper();
         _coreDisplay=Entities.GetNode<Sprite2D>("SentinelCoreDisplay");_construct.Changed+=RefreshCore;RefreshCore();
         _mineGate=Entities.GetNode<Node2D>("MineGate");
         var lantern=new Node2D{Name="WorkshopLantern",Position=new Vector2(405,263)};Entities.AddChild(lantern);
-        _aetherLantern=new Sprite2D{Name="Sprite2D",Texture=GD.Load<Texture2D>("res://assets/sprites/environment/mine/lantern.png"),Position=new Vector2(0,-16)};lantern.AddChild(_aetherLantern);
+        _aetherLantern=new Sprite2D{Name="Sprite2D",Texture=VillageTexture("res://assets/sprites/environment/mine/lantern.png"),Position=new Vector2(0,-16)};lantern.AddChild(_aetherLantern);
         _aetherGlow=new PointLight2D{Name="Glow",Texture=AncientMineWorld.GlowTexture(),Color=new Color("72e8dc"),Energy=.8f,Position=new Vector2(0,-20)};lantern.AddChild(_aetherGlow);
         _session.Bag.Changed+=RefreshLantern;_session.Chest.Changed+=RefreshLantern;RefreshLantern();
         _requestBoard=Entities.GetNode<Node2D>("CommunityBoard");
@@ -189,19 +202,19 @@ public partial class GreenhavenWorld : World
         _requests.Delivered+=()=>_audio.Emit(WorldCue.Pickup,_requestBoard.GlobalPosition);
         var npcSession=GetNode<NpcSession>("/root/NpcSession");_fair=npcSession.LanternFair;_archive=npcSession.FrostArchive;
         _fairSite=new Node2D{Name="LanternFair",Position=new Vector2(310,111)};Entities.AddChild(_fairSite);
-        _fairSite.AddChild(new Sprite2D{Name="Pavilion",Texture=GD.Load<Texture2D>("res://assets/sprites/environment/fair/pavilion.png"),Position=new Vector2(0,-19)});
+        _fairSite.AddChild(new Sprite2D{Name="Pavilion",Texture=VillageTexture("res://assets/sprites/environment/fair/pavilion.png"),Position=new Vector2(0,-19)});
         for(int i=0;i<4;i++)
         {
-            _fairLights[i]=new Sprite2D{Name="Lantern"+i,Texture=GD.Load<Texture2D>($"res://assets/sprites/environment/fair/lantern{i}.png"),Position=new Vector2(-20+i*13,-16)};
+            _fairLights[i]=new Sprite2D{Name="Lantern"+i,Texture=VillageTexture($"res://assets/sprites/environment/fair/lantern{i}.png"),Position=new Vector2(-20+i*13,-16)};
             _fairSite.AddChild(_fairLights[i]);
             _fairGlow[i]=new PointLight2D{Name="Glow"+i,Texture=AncientMineWorld.GlowTexture(),Color=new Color(new[]{"87dca1","f3ce73","ed9865","8ee4ee"}[i]),Energy=.2f,Position=_fairLights[i].Position};_fairSite.AddChild(_fairGlow[i]);
         }
-        _archiveDisplay=new Sprite2D{Name="ArchiveDisplay",Texture=GD.Load<Texture2D>("res://assets/sprites/environment/frostlands/lectern.png"),Position=new Vector2(30,-9)};_fairSite.AddChild(_archiveDisplay);
+        _archiveDisplay=new Sprite2D{Name="ArchiveDisplay",Texture=VillageTexture("res://assets/sprites/environment/frostlands/lectern.png"),Position=new Vector2(30,-9)};_fairSite.AddChild(_archiveDisplay);
         _fairHud=new LanternFairHud{Name="LanternFairHud"};AddChild(_fairHud);_fairHud.Configure(npcSession,_farming.Farm,_session.Bag);_fairHud.Closed+=()=>_player.InputLocked=false;_fairHud.Rewarded+=()=>_audio.Emit(WorldCue.Restore,_fairSite.GlobalPosition);
         _fair.Changed+=RefreshFair;_archive.Changed+=RefreshFair;_quest.Changed+=RefreshFair;_farming.Farm.Changed+=RefreshFair;RefreshFair();
         _alden=new StaticBody2D{Name="Alden",Position=ElaraSchedule.AldenAnchor(_farming.Farm),CollisionMask=0};
         Entities.AddChild(_alden);
-        _alden.AddChild(new Sprite2D{Name="Sprite2D",Position=new Vector2(0,-16),Texture=GD.Load<Texture2D>("res://assets/sprites/world_overhaul/alden_v65.png")});
+        _alden.AddChild(new Sprite2D{Name="Sprite2D",Position=new Vector2(0,-16),Texture=VillageTexture("res://assets/sprites/world_overhaul/alden_v65.png")});
         _alden.AddChild(new CollisionShape2D{Position=new Vector2(0,-4),Shape=new RectangleShape2D{Size=new Vector2(12,8)}});
         RefreshSchedule();
         var life=new VillageLife{Name="VillageLife",ZIndex=1};AddChild(life);
@@ -213,7 +226,7 @@ public partial class GreenhavenWorld : World
         {
             var sprite=i==0?_hare:_finch;var idle=new AnimalIdle{Name="Idle",DayOnly=true};sprite.AddChild(idle);idle.Configure(sprite,i*2);
         }
-        var chime=new Sprite2D{Name="WindChime",Texture=GD.Load<Texture2D>("res://assets/sprites/environment/greenhaven/wind_chime.png"),Position=new Vector2(23,-40),ZIndex=1};_cottage.AddChild(chime);
+        var chime=new Sprite2D{Name="WindChime",Texture=VillageTexture("res://assets/sprites/environment/greenhaven/wind_chime.png"),Position=new Vector2(23,-40),ZIndex=1};_cottage.AddChild(chime);
     }
 
     private void RefreshFair()
