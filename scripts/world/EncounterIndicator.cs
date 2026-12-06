@@ -10,7 +10,10 @@ public partial class EncounterIndicator : Node2D
     private float _charge,_radius;
     private bool _alert;
     private Texture2D _warning;
-    public override void _Ready(){TextureFilter=TextureFilterEnum.Nearest;_warning=GD.Load<Texture2D>("res://assets/sprites/combat/warning_rune.svg");}
+    private Texture2D[] _states;
+    private int _state=-1;
+    public void SetIntent(int state){if(_state==state)return;_state=state;QueueRedraw();}
+    public override void _Ready(){TextureFilter=TextureFilterEnum.Nearest;_warning=GD.Load<Texture2D>("res://assets/sprites/combat/warning_rune.svg");_states=new[]{GD.Load<Texture2D>("res://assets/sprites/combat/state_patrol.svg"),GD.Load<Texture2D>("res://assets/sprites/combat/state_pursue.svg"),GD.Load<Texture2D>("res://assets/sprites/combat/state_return.svg"),GD.Load<Texture2D>("res://assets/sprites/combat/state_recover.svg")};}
     public int Health=>_health;
     public float Charge=>_charge;
     public void UpdateState(int health,int max,bool alert,float charge=0,float radius=0)
@@ -23,6 +26,7 @@ public partial class EncounterIndicator : Node2D
     public override void _Draw()
     {
         if(_health<=0)return;
+        if(_charge<=0&&_state>=0&&_state<4&&_states!=null)DrawTextureRect(_states[_state],new Rect2(-8,-47,16,16),false);
         if(_alert)
         {
             DrawRect(new Rect2(-13,-29,26,5),new Color("262824"));

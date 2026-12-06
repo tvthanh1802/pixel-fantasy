@@ -164,6 +164,7 @@ public partial class GreenwoodWorld : World
             { _hud.Notify("Slime bumps you! Step away.");_audio.Emit(WorldCue.Hit,_player.GlobalPosition); }
         }
         _slime.Visible = !_combat.IsDefeated;
+        _enemyIndicator.SetIntent(_behavior.Recovering?3:_behavior.Intent==SlimeIntent.Pursue?1:_behavior.Intent==SlimeIntent.Return?2:0);
         _enemyIndicator.UpdateState(_combat.SlimeHealth,CombatModel.SlimeMaxHealth,_behavior.Intent==SlimeIntent.Pursue||_combat.SlimeHealth<CombatModel.SlimeMaxHealth,_behavior.Telegraphing?Mathf.Max(.02f,_behavior.Charge):0,SlimeBehavior.StrikeRadius);
         if (_combat.NeedsRetreat)
         {

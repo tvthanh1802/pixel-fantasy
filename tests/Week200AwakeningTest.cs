@@ -113,6 +113,13 @@ public partial class Week200AwakeningTest : Node
         Check(a.TradeReward(0,1)>a.TradeReward(0,0),"seasonal premium");
         Check(quest.BuySeed(bag,Item("dunemint_seed"))==TradeResult.Success&&CropCatalog.Get(CropKind.Dunemint).Suitable(1)&&!CropCatalog.Get(CropKind.Dunemint).Suitable(3),"new mint seeds and growing season");
         At(frontier,"Gate");Check(frontier.TryInteract()&&a.State.CityOpen,"city entry");await Wait(tree,FrontierWorld.LostCityPath);frontier=(FrontierWorld)tree.CurrentScene;
+        var staminaProbe=new CombatModel();
+        staminaProbe.SetEncounterStamina(true);
+        Check(staminaProbe.TryAttackAction(false,AetherStyle.Bow,true)&&staminaProbe.Stamina==76,"charged bow stamina");
+        staminaProbe.Tick(1);staminaProbe.Tick(2);
+        Check(staminaProbe.Stamina==100&&staminaProbe.TryDodge()&&staminaProbe.Stamina==80,"stamina regen and dodge");
+        staminaProbe.SetEncounterStamina(false);
+        Check(staminaProbe.Stamina==100,"safe region stamina reset");
         At(frontier,"TrainingDummy");
         combat.Tick(5);a.SelectStyle(AetherStyle.Bow);
         int trainingCoins=quest.Coins;

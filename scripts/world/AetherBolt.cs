@@ -21,7 +21,7 @@ public partial class AetherBolt : Node2D
     public void Advance(double delta)
     {
         if(!InFlight||!double.IsFinite(delta)||delta<=0)return;
-        _progress=Mathf.Min(1,_progress+(float)delta*250/Mathf.Max(8,_from.DistanceTo(_to)));
+        _progress=Mathf.Min(1,_progress+(float)delta*(_color.R>_color.B?320:220)/Mathf.Max(8,_from.DistanceTo(_to)));
         GlobalPosition=_from.Lerp(_to,_progress);QueueRedraw();
         if(_progress>=1){var hit=_hit;Cancel();hit();}
     }

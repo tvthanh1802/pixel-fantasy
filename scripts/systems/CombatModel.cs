@@ -6,6 +6,13 @@ namespace PixelFantasy.Systems;
 public sealed class CombatModel
 {
     public const int MaxHealth = 5;
+    public const double MaxStamina=100;
+    public double Stamina {get;private set;}=MaxStamina;
+    public bool EncounterStamina {get;private set;}
+    public void SetEncounterStamina(bool enabled){EncounterStamina=enabled;Stamina=MaxStamina;}
+    public static double AttackCost(AetherStyle style,bool charged)=> (style switch{AetherStyle.Bow=>12,AetherStyle.Staff=>22,_=>10})+(charged?12:0);
+    private bool Spend(double amount){if(!EncounterStamina)return true;if(Stamina<amount)return false;Stamina-=amount;return true;}
+
     public const int SlimeMaxHealth = 3;
     public const double AttackInterval = 0.45;
     public const double WardBlockInterval = 0.5;
@@ -17,17 +24,17 @@ public sealed class CombatModel
     public double DodgeCooldown {get;private set;}
     public double WardRemaining {get;private set;}
     public double WardCooldown {get;private set;}
-    public bool CanDodge=>!NeedsRetreat&&DodgeCooldown<=0;
-    public bool CanWard=>!NeedsRetreat&&WardCooldown<=0;
+    public bool CanDodge=>!NeedsRetreat&&DodgeCooldown<=0&&(!EncounterStamina||Stamina>=20);
+    public bool CanWard=>!NeedsRetreat&&WardCooldown<=0&&(!EncounterStamina||Stamina>=18);
     internal Func<int> WardBonus {get;set;}
     public bool TryDodge()
     {
-        if(!CanDodge)return false;
+        if(!CanDodge||!Spend(20))return false;
         CancelCharge();ResetCombo();DodgeRemaining=DodgeDuration;DodgeCooldown=DodgeInterval;return true;
     }
     public bool TryWard()
     {
-        if(!CanWard)return false;
+        if(!CanWard||!Spend(18))return false;
         WardRemaining=2+.5*Math.Clamp(WardBonus?.Invoke()??0,0,2);WardCooldown=WardInterval;return true;
     }
     public void ClearDefense(){DodgeRemaining=WardRemaining=0;CancelCharge();ResetCombo();}
@@ -64,6 +71,7 @@ public sealed class CombatModel
     public void Tick(double delta)
     {
         if (!double.IsFinite(delta) || delta <= 0) return;
+        if(EncounterStamina&&!Charging&&AttackCooldown<=0&&DodgeRemaining<=0)Stamina=Math.Min(MaxStamina,Stamina+18*delta);
         AttackCooldown = Math.Max(0, AttackCooldown - delta);
         if(Charging)ChargeTime=Math.Min(RequiredCharge,ChargeTime+delta);
         _comboRemaining=Math.Max(0,_comboRemaining-delta);
@@ -77,6 +85,7 @@ public sealed class CombatModel
     public bool TryAttackAction(bool pulse=false,AetherStyle style=AetherStyle.Blade,bool charged=false)
     {
         if (Charging || NeedsRetreat || DodgeRemaining>0 || AttackCooldown > 0 || (pulse&&PulseCooldown>0)) return false;
+        if(!Spend(AttackCost(style,charged)))return false;
         if(pulse||style==AetherStyle.Staff)
         {
             ResetCombo();
@@ -126,6 +135,7 @@ public sealed class CombatModel
     public void Rest()
     {
         Health = MaxHealth;
+        Stamina=MaxStamina;
         HitCooldown = 0;
         AttackCooldown = PulseCooldown = 0;ResetDefense();
     }

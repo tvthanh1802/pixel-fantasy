@@ -73,7 +73,13 @@ public partial class PlayerAnimation : AnimatedSprite2D
         }
         _actionTime=Mathf.Max(0,_actionTime-(float)delta);
         if(_actionTime<=0){if(_held!=null)_held.Visible=_held.Texture!=null;HidePose();}
-        else ShowPose(CurrentAction,_actionDirection,_prefs?.Current.ReducedMotion==true?0:Mathf.Min(3,(int)((1-_actionTime/_actionDuration)*4)));
+        else
+        {
+            int phase=Mathf.Min(3,(int)((1-_actionTime/_actionDuration)*4));
+            if(CurrentAction==CharacterAction.Attack&&GetParent()?.GetParent()?.GetParent() is PixelFantasy.World.FrontierWorld frontier&&frontier.CombatActionActive)
+                phase=frontier.ActionFrame;
+            ShowPose(CurrentAction,_actionDirection,_prefs?.Current.ReducedMotion==true?(CurrentAction==CharacterAction.Attack?2:0):phase);
+        }
         if(_actionTime<=0||_prefs?.Current.ReducedMotion==true)Position=_anchor;
         else
         {
