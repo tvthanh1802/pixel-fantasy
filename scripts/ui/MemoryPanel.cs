@@ -24,14 +24,14 @@ public partial class MemoryPanel : Control
     {
         _model=model;_prefs=GetNode<PreferenceSession>("/root/PreferenceSession");
         MouseFilter=MouseFilterEnum.Stop;SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        AddChild(new ColorRect{Size=new Vector2(640,360),Color=new Color("182b30"),MouseFilter=MouseFilterEnum.Stop});
+        HubSkin.Plate(this,"MemoryFrame",new Vector2(4,4),new Vector2(632,352),"sky").MouseFilter=MouseFilterEnum.Stop;
         _art=new TextureRect{Position=new Vector2(20,12),Size=new Vector2(60,60),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCentered,TextureFilter=TextureFilterEnum.Nearest,MouseFilter=MouseFilterEnum.Ignore};AddChild(_art);
         _title=LabelAt("Title",92,14,526,27,20);
         _hint=LabelAt("Hint",92,43,526,30,12);_hint.AutowrapMode=TextServer.AutowrapMode.WordSmart;
         for(int i=0;i<MemoryJournal.Count;i++)
         {
             int index=i,y=80+i*112;
-            AddChild(new ColorRect{Position=new Vector2(16,y),Size=new Vector2(608,105),Color=new Color("283e43"),MouseFilter=MouseFilterEnum.Ignore});
+            HubSkin.Plate(this,"ClueFrame"+i,new Vector2(16,y),new Vector2(608,105),"moss");
             _names[i]=LabelAt("Clue"+i,26,y+5,582,21,15);
             _details[i]=LabelAt("Evidence"+i,26,y+29,444,70,13);
             _details[i].AutowrapMode=TextServer.AutowrapMode.WordSmart;

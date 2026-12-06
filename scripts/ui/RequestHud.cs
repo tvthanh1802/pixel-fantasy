@@ -28,14 +28,14 @@ public partial class RequestHud : CanvasLayer
         _root=new Control{Name="Root",MouseFilter=Control.MouseFilterEnum.Stop};AddChild(_root);_root.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         _root.AddChild(new ColorRect{Size=new Vector2(640,360),Color=new Color(0,0,0,.45f),MouseFilter=Control.MouseFilterEnum.Stop});
         _panel=new Panel{Name="Panel",Position=new Vector2(28,22),Size=new Vector2(584,316)};
-        _panel.AddThemeStyleboxOverride("panel",new StyleBoxFlat{BgColor=new Color("283a30"),BorderColor=new Color("d5b077"),BorderWidthLeft=2,BorderWidthRight=2,BorderWidthTop=2,BorderWidthBottom=2});_root.AddChild(_panel);
+        _panel.AddThemeStyleboxOverride("panel",HubSkin.Frame("moss"));_root.AddChild(_panel);
         var icon=new TextureRect{Position=new Vector2(14,10),Size=new Vector2(40,40),Texture=GD.Load<Texture2D>("res://assets/sprites/ui/requests/scroll.png"),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCentered,TextureFilter=CanvasItem.TextureFilterEnum.Nearest,MouseFilter=Control.MouseFilterEnum.Ignore};
         _panel.AddChild(icon);
         _title=LabelAt("Title",62,8,500,30,19);_hint=LabelAt("Hint",62,36,508,22,12);
         for(int i=0;i<CommunityRequests.Count;i++)
         {
             int index=i,y=65+i*67;
-            _panel.AddChild(new ColorRect{Position=new Vector2(12,y),Size=new Vector2(560,61),Color=new Color("344c3b"),MouseFilter=Control.MouseFilterEnum.Ignore});
+            HubSkin.Plate(_panel,"RequestRow"+i,new Vector2(12,y),new Vector2(560,61),"sky");
             _details[i]=LabelAt("Request"+i,22,y+5,402,51,13);
             _actions[i]=ButtonAt("Action"+i,428,y+14,134,()=>Act(index));
         }
