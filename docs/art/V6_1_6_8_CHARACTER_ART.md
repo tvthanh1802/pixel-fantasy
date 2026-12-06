@@ -5,3 +5,5 @@ Base: V6 integrated release candidate. This checkpoint adds a runtime action-pos
 Remaining: high-resolution original male/female silhouette redesign, full independently authored body/hair/clothing/weapon layers with occluded pixels, truly hand-drawn action cycles and directional weapon animation, distinct seasonal garment silhouettes, comprehensive NPC expressions and item icon refresh. Do not represent this checkpoint as completion of those tasks.
 
 Local V5.1-derived regression harness: build 0 warnings/errors; 130 pose cases and 31 combat cases pass. Full V6 merged-source QA and visual review remain necessary.
+
+Elara happy portrait: original image-generation edit of the project's existing Elara portrait, retaining leaf clip, chestnut hair and herbalist costume; smiling closed eyes. Transparent 96×96 runtime asset. Dialogue switches to this expression upon completion of First Flow, excluding the trading view.

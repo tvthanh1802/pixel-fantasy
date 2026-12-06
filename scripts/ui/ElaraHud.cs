@@ -305,6 +305,8 @@ public partial class ElaraHud : CanvasLayer
 
     private void Refresh()
     {
+        var portrait=_panel.GetNode<TextureRect>("Portrait");
+        portrait.Texture=GD.Load<Texture2D>(_model.Quest==FirstFlowStage.RewardClaimed&&!_shopping?"res://assets/sprites/npc/elara/portrait_happy.png":"res://assets/sprites/npc/elara/portrait.png");
         _dialogue.AddThemeFontSizeOverride("font_size",_preferences.Current.LargeDialogue?18:15);
         _objective.Text = L.T(_model.Quest switch {
             FirstFlowStage.NotStarted => "Visit Elara near the dry trough",

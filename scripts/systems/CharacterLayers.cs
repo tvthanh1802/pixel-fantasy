@@ -33,6 +33,16 @@ public static class CharacterLayers
                     float l=pixel.R*.2126f+pixel.G*.7152f+pixel.B*.0722f;pixel=new Color(Wardrobes[wardrobe][l<.24f?0:l<.53f?1:2]);
                 }
             }
+            // Original season-specific embroidered trim, clipped to garment ownership.
+            if(index==(int)Layer.Clothing&&wardrobe>=4&&wardrobe<=7&&pixel.A>0)
+            {
+                int lx=x%32,ly=y%32;
+                if(ly>=18&&ly<=23&&lx>=11&&lx<=20&&pixel.ToRgba32()!=new Color("492C1F").ToRgba32())
+                {
+                    bool stitch=wardrobe switch {4=>ly==19&&lx%3==0,5=>ly==22&&lx%2==0,6=>ly==18&&(lx+ly)%3==0,7=>ly==19||ly==22,_=>false};
+                    if(stitch)pixel=new Color(wardrobe==4?"B5C66B":wardrobe==5?"F6D889":wardrobe==6?"D96E41":"FFF0D2");
+                }
+            }
             layers[index].SetPixel(x,y,pixel);
         }
         return layers;
