@@ -133,7 +133,7 @@ public partial class AncientMineWorld : World
         if(_swingTime>0){_swingTime-=delta;_sword.Visible=_swingTime>0;}
         float d=_player.GlobalPosition.DistanceTo(_sentinel.GlobalPosition);
         if(_construct.Awake&&d>110)_construct.Sleep();
-        if(_construct.Tick(delta,d<=PulseRadius,_combat)){_hud.Notify("Sentinel pulse! Step away.");_audio.Emit(WorldCue.Hit,_player.GlobalPosition);}
+        if(_construct.Tick(delta,d<=PulseRadius,_combat)){_hud.Notify("Sentinel pulse! Step away.");_audio.EmitIncomingHit(_player.GlobalPosition);}
         if(_combat.NeedsRetreat){_player.InputLocked=true;if(_scenes.ChangeScene(GreenwoodWorld.VillagePath)!=Error.Ok)_player.InputLocked=false;}
     }
     public bool TryDodge()

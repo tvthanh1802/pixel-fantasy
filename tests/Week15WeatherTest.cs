@@ -30,6 +30,11 @@ public partial class Week15WeatherTest : Node
     }
     private async Task Cases(SceneTree tree)
     {
+        foreach(string scene in new[]{"seed_study","village_archive","council_lodge","forge_interior","mill_interior"})
+            Check("TC-V74-WX-"+scene, AudioManager.SelectTrack(scene+".tscn",720,false)==AudioManager.SelectTrack(scene+".tscn",720,true));
+        Check("TC-V74-WX-fallback",AudioManager.SelectTrack("unknown.tscn",1200,true)==AudioManager.DefaultTrack &&
+            AudioManager.SelectTrack("greenhaven.tscn",1200,true)=="rain");
+
         Check("TC-549",Enumerable.Range(1,5).All(d=>WeatherCalendar.ForDay(d)!=WeatherKind.Rainy));
         Check("TC-550",WeatherCalendar.ForDay(6)==WeatherKind.Rainy&&WeatherCalendar.Tomorrow(5)==WeatherKind.Rainy);
         Check("TC-551",Enumerable.Range(1,14).Count(d=>WeatherCalendar.ForDay(d)==WeatherKind.Rainy)==4);

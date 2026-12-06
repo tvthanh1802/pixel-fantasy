@@ -36,6 +36,17 @@ public partial class Week60QualityTest : Node
     }
     private async Task Cases(SceneTree tree)
     {
+        var music=new MusicCrossfade();
+        Check("TC-V74-Q-01",music.Request("village",AudioManager.LicensedTrackPath("village")));
+        foreach(string scene in new[]{"greenwood","ancient_mine","seed_study","mill_interior"})
+        {
+            var track=AudioManager.SelectTrack(scene+".tscn",720,false);
+            Check("TC-V74-Q-"+scene,!music.Request(track,AudioManager.LicensedTrackPath(track)));
+        }
+        Check("TC-V74-Q-02",music.Advance(MusicCrossfade.FadeSeconds)&&!music.StartLatest()&&music.Track=="village");
+        var tracks=CozyScore.Tracks.Append("caravan").Select(AudioManager.LicensedTrackPath).Distinct().ToArray();
+        Check("TC-V74-Q-03",tracks.Length==6&&tracks.All(path=>ResourceLoader.Exists(path)&&path.EndsWith(".ogg")));
+
         ItemDefinition Item(string id)=>GD.Load<ItemDefinition>($"res://resources/items/{id}.tres");
         var save=tree.Root.GetNode<SaveSession>("SaveSession");save.ActivePath=_path;
         var inv=tree.Root.GetNode<SessionInventory>("SessionInventory");

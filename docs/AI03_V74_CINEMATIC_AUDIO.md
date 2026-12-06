@@ -39,3 +39,31 @@ Use the same commands above, plus `godot --headless --path . res://tests/week60_
 
 ### Reference art continuation
 Six new original Bright Cozy concept images were generated in this handoff: day/night, rain, four seasons, dawn rays, Mùa Lữ Hành, First Flow before/after. The 640×360 review previews live in `docs/art/references/v74/continuation/` (original larger PNGs shown in chat). They communicate atmosphere/palette targets, not literal tile maps, final sprites, UI, or in-engine screenshots. They intentionally stay outside runtime assets and the existing three cinematic panels remain unchanged. Their per-file source, license, preview hash and original PNG hash are in the visual manifest.
+
+## Independent review remediation (2026-12-06)
+Baseline `6ff0a81`; previous AI03 HEAD `7f556c59e96c70a99bb49c3d4bac5cdb230544e6`. Partner contracts inspected without merging: AI02 `e897581641260e6f5b2255a52e08f6712d66c077`, AI05 `f81c0fa7dbfff6e2b27dacd67dfd3646221a49c4`. Branch remains `feature/v7.4-7.8-cinematic-audio`.
+
+- P1 scene fallback: `seed_study`, `village_archive`, `council_lodge` → cottage; `forge_interior`, `mill_interior` → village. Stable in day/night/rain. Unknown/null scene → menu/At Home. Transient null during scene replacement preserves existing playback rather than switching to menu.
+- P1 combat sync: AI02 CombatActionClock owns timing (frame 2 / 80 ms). SwingArc enters the scene on the committed melee callback; AetherBolt.Launch emits on the committed projectile release; positive-damage ImpactSpark emits on accepted melee contact or actual projectile arrival. Legacy input-time Swing/Hit calls are ignored; incoming player damage explicitly invokes EmitIncomingHit. Miss/cancel/blocked shot cannot create an impact cue absent a damage marker. Separate audio voices for release/impact/incoming hit prevent the release from being cut off by contact or footsteps. No new clock or change to attack physics/visuals. Reduced Motion remains independent.
+- Integration note for AI00/AI02: preserve AI02's combat physics, sprites, clock and LaunchAt; retain the AI03 audio hook inside Launch (avoid duplicate using), the two marker _EnterTree hooks, and the two EmitIncomingHit calls with AI02's incoming-hit conditions. Week11AudioTest's new boundary checks supersede AI02's original expectation of input-time Swing; preserve both branches' other test cases. The test discovers the optional clock solely to let this stand-alone branch build before integration; production code has no reflection or timer. Test actual integrated clock and scene markers after merge by the owner/integrator.
+- P1 crossfade: two persistent decks, 1.5 s equal-power transition; a pending target is replaced by newest context throughout the fade, not started on a third deck. Stop previous deck only at zero gain; same asset across logical keys does not restart or layer the track. Headless updates logical context immediately. Runtime imports six derived OGGs, sets Loop=true and LoopOffset=0; legacy synthesized music only emergency placeholders.
+- P1 license/seam: CC0 source pages rechecked; six source MP3s unchanged; six OGG derivatives added. See manifest, source URLs, hashes and actual decoded near-seam RMS/sample jump in V74_MUSIC_LOOP_EVIDENCE.json. Source mirrors include excerpts; original publisher byte match not independently established. No digital silence at measured boundaries; numeric evidence cannot certify musical phrasing, click audibility, or Godot device buffering.
+- P2 owner listening rubric below. No build/test/gameplay/screenshot/listening performed by AI03.
+
+### Owner listening checklist (all pending)
+For each loop hear at least two wraps in Godot with music solo, then with ambience/SFX; accept only if no click, silent gap, obvious beat/phrase jump, clipping, abrupt volume jump, or inappropriate atmosphere. Note device, build SHA, timestamp, result PASS/FAIL and comment. Use the actual runtime OGG, not the source MP3. For combat use recurring engaged encounters or the Godot audio player in a temporary owner-only audition scene to keep battle soundtrack selected long enough.
+
+| Track / scene | Loop seconds | Seam jump (dBFS) | Last → first 50 ms RMS (dBFS) | Owner |
+|---|---:|---:|---|---|
+| Town / Greenhaven + all five interiors | 60.25 | -45.6 | -15.53 → -15.7 | PENDING |
+| Bard / caravan or festival | 148.0 | -50.7 | -28.5 → -29.34 | PENDING |
+| Exploration / Greenwood day | 63.05 | -45.42 | -22.74 → -20.92 | PENDING |
+| At Home / menu, night, rain | 60.2 | -33.58 | -21.98 → -17.66 | PENDING |
+| Cave / Ancient Mine | 66.15 | -49.51 | -25.94 → -24.79 | PENDING |
+| Battle / combat | 68.8 | -47.76 | -29.58 → -31.37 | PENDING |
+
+### Owner verification
+1. Fetch/switch AI03 feature branch, import in Godot 4.7.2 .NET, then `dotnet build -warnaserror`. Run headless with `godot --headless --path . res://tests/<suite>.tscn`: audio_system_test, week11_audio_test, week14_day_night_test, week15_weather_test, week60_quality_test. These source tests cover mappings, fallback, OGG presence/length, queued fade and gains, unique sources, release/contact/cancel/incoming hits and partner-clock boundary when integrated.
+2. On integrated branch enter each of five AI05 interiors during sunny day, rain, and night; no silence, matching listed music. Unknown scene falls back to menu. Rapidly go Greenhaven → Greenwood → Mine → Greenhaven (or use scene transitions in a local debug session), <1.5 s apart; last context wins, at most two decks during fade and one afterward. Same-source Greenhaven ↔ interior keeps playhead. Repeat with Music muted then unmuted; no sudden jump or residual track.
+3. AI02 integration: use blade against empty space, then enemy; bow/staff projectile toward target, then miss/obstacle, cancel before release, and enemy incoming hit. At 60 FPS release marker and SFX occur together (clock frame 2), contact marker and SFX together; ranged impact only at actual collision. No hit audio on miss or rejected input; verify independently with Reduced Motion enabled. Check in week11 source tests before/after 80 ms without needing screenshot.
+4. Follow the six listening rows above. Keep status pending until human listening verifies actual loops. V7.8 art joint review remains separate; no visual assets changed in this revision.

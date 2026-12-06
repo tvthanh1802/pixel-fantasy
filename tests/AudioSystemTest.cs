@@ -1,6 +1,7 @@
 using System;
 using Godot;
 using PixelFantasy.Systems;
+using PixelFantasy.World;
 
 namespace PixelFantasy.Tests;
 
@@ -15,7 +16,7 @@ public partial class AudioSystemTest : Node
         Check(AudioManager.SelectTrack("res://scenes/world/greenhaven.tscn", 1200, false) == "evening", "Night");
         Check(AudioManager.SelectTrack("res://scenes/world/greenhaven.tscn", 400, true) == "rain", "Rain");
         Check(AudioManager.SelectTrack("res://scenes/world/ancient_mine.tscn", 400, true) == "mine", "Mine");
-        Check(AudioManager.SelectTrack("", 400, false) == "", "Unknown");
+        Check(AudioManager.SelectTrack("", 400, false) == AudioManager.DefaultTrack, "Unknown scene defaults to menu");
         Check(AudioManager.SelectTrack("res://scenes/world/greenwood.tscn",1200,false)=="forest_night","Forest night");
         Check(AudioManager.SelectTrack("res://scenes/world/farm_island.tscn",1200,false)=="island_night","Island night");
         Check(PixelFantasy.World.AtmosphereOverlay.FogAt(360)>0 && PixelFantasy.World.AtmosphereOverlay.FogAt(720)==0,"Morning fog");
@@ -68,9 +69,51 @@ public partial class AudioSystemTest : Node
             PixelFantasy.UI.CharacterCreation.CinematicArtPath(3)=="","Cinematic page bounds");
         foreach(string key in System.Linq.Enumerable.Append(CozyScore.Tracks,"caravan"))
         {
-            var licensed=GD.Load<AudioStreamMP3>(AudioManager.LicensedTrackPath(key));
+            var licensed=GD.Load<AudioStreamOggVorbis>(AudioManager.LicensedTrackPath(key));
             Check(licensed!=null && licensed.GetLength()>30, "Licensed music "+key);
         }
+        foreach(var name in new[]{"seed_study","village_archive","council_lodge","forge_interior","mill_interior"})
+        {
+            string expected=name is "forge_interior" or "mill_interior"?"village":"cottage";
+            Check(AudioManager.SelectTrack($"res://scenes/world/{name}.tscn",400,false)==expected &&
+                AudioManager.SelectTrack($"res://scenes/world/{name}.tscn",1300,true)==expected,"AI05 interior "+name);
+        }
+        Check(AudioManager.SelectTrack(null,400,false)==AudioManager.DefaultTrack &&
+            AudioManager.SelectTrack("future_region.tscn",1300,true)==AudioManager.DefaultTrack &&
+            AudioManager.LicensedTrackPath(AudioManager.DefaultTrack).EndsWith("at_home.ogg"),"Nonempty unknown fallback");
+        var fade=new MusicCrossfade();
+        Check(fade.Request("village","town") && fade.Fading,"First deck starts");
+        fade.Advance(.5);
+        var beforeGain=fade.Gains(.4f);
+        Check(!fade.Request("forest","explore") && !fade.Request("mine","cave") &&
+            fade.Gains(.4f)==beforeGain && fade.Track=="village","Rapid requests do not reset active fade");
+        Check(fade.Advance(1) && fade.StartLatest() && fade.Track=="mine" && fade.Source=="cave","Only latest request starts after old deck stops");
+        fade.Advance(.75);var middle=fade.Gains(.4f);
+        Check(Math.Abs(middle.Incoming*middle.Incoming+middle.Outgoing*middle.Outgoing-.16f)<.001f,"Equal-power midpoint");
+        Check(!fade.Request("forest","explore") && !fade.Request("ancient","cave") &&
+            fade.Advance(.75) && !fade.StartLatest() && fade.Track=="ancient","Returning to same source cancels queued change without restart");
+        Check(fade.Gains(.4f).Outgoing<.00001f && fade.Gains(.4f).Incoming==.4f,"Finished gains");
+        Check(!fade.Request("menu","home",true) && fade.Track=="menu" && !fade.Fading,"Headless latest immediately");
+        var world=new Node2D();AddChild(world);
+        var audio=new WorldAudio{Name="WorldAudio"};world.AddChild(audio);audio.Configure(null,null,true,Vector2.Zero,mine:true);
+        audio.Emit(WorldCue.Swing,Vector2.Zero,"blade");audio.Emit(WorldCue.Hit,Vector2.Zero);
+        Check(audio.CueCount==0,"Input-time legacy swing/hit suppressed");
+        world.AddChild(new SwingArc());
+        Check(audio.WeaponReleaseCount==1 && audio.WeaponImpactCount==0 && audio.LastFoleyId=="blade","Committed arc release");
+        world.AddChild(new ImpactSpark{Damage=0});
+        Check(audio.WeaponImpactCount==0,"Zero-damage marker silent");
+        world.AddChild(new ImpactSpark{Damage=1});
+        Check(audio.WeaponImpactCount==1 && audio.LastCue==WorldCue.Hit,"Accepted contact impact");
+        var bolt=new AetherBolt{Visible=false};world.AddChild(bolt);
+        bolt.Launch(Vector2.Zero,new Vector2(100,0),new Color("F6D889"),()=>world.AddChild(new ImpactSpark{Damage=1,Style=AetherStyle.Bow}));
+        Check(audio.WeaponReleaseCount==2 && audio.WeaponImpactCount==1 && audio.LastFoleyId=="bow","Bow release precedes projectile impact");
+        bolt.Advance(.01);Check(audio.WeaponImpactCount==1,"No impact during flight");
+        bolt.Advance(1);Check(audio.WeaponImpactCount==2,"Projectile arrival contact");
+        bolt.Launch(Vector2.Zero,new Vector2(100,0),new Color("75B7B7"),()=>world.AddChild(new ImpactSpark{Damage=1,Style=AetherStyle.Staff}));
+        Check(audio.WeaponReleaseCount==3 && audio.LastFoleyId=="staff","Staff release");
+        bolt.Cancel();bolt.Advance(1);Check(audio.WeaponImpactCount==2,"Cancelled projectile no impact");
+        audio.EmitIncomingHit(Vector2.Zero);Check(audio.IncomingHitCount==1 && audio.WeaponImpactCount==2,"Incoming hit independent");
+        world.QueueFree();
         Check(AudioManager.LicensedTrackPath("unknown")=="","Unknown track has no licensed override");
         Check(AudioManager.LicensedTrackPath("forest")!=AudioManager.LicensedTrackPath("forest_night") &&
             AudioManager.LicensedTrackPath("combat")!=AudioManager.LicensedTrackPath("mine"),"Distinct day/night and combat themes");

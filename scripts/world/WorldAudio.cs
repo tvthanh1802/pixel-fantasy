@@ -13,6 +13,7 @@ public partial class WorldAudio : Node2D
     private readonly Dictionary<WorldCue,AudioStream> _clips=new();
     private readonly AudioStreamPlayer[] _voices=new AudioStreamPlayer[3];
     private AudioStreamPlayer _ambience;
+    private AudioStreamPlayer _releaseVoice, _impactVoice, _incomingVoice;
     private AudioStreamPlayer2D _flow;
     private PlayerController _player;
     private NpcModel _quest;
@@ -35,6 +36,9 @@ public partial class WorldAudio : Node2D
     public static string ResolveFoley(WorldCue cue, bool hasWand, string explicitId = null) => explicitId ?? (cue == WorldCue.Water && hasWand ? "wand" : cue == WorldCue.Swing ? "blade" : null);
     public static string GatheringFoley(GatherKind kind) => kind switch { GatherKind.Wood => "axe", GatherKind.Stone => "stone", GatherKind.Copper => "copper", _ => "aether" };
     public int CueCount { get; private set; }
+    public int WeaponReleaseCount { get; private set; }
+    public int WeaponImpactCount { get; private set; }
+    public int IncomingHitCount { get; private set; }
     public WorldCue? LastCue { get; private set; }
     public bool FlowEnabled => _restored;
     public string AmbiencePath { get; private set; }
@@ -51,6 +55,9 @@ public partial class WorldAudio : Node2D
             _voices[i]=new AudioStreamPlayer{Name="Voice"+i,Bus="SFX",VolumeDb=-7};
             AddChild(_voices[i]);
         }
+        _releaseVoice=CreateCombatVoice("WeaponRelease");
+        _impactVoice=CreateCombatVoice("WeaponImpact");
+        _incomingVoice=CreateCombatVoice("IncomingHit");
         if(mine)return; // Underground uses existing local SFX, no surface ambience or water channel.
         _farm=GetNode<FarmingSession>("/root/FarmingSession").Farm;
         if(ambientVariant!="cottage"){_nature=new AudioStreamPlayer{Name="NatureAmbience",Bus="Ambience",VolumeDb=-17};AddChild(_nature);RefreshNature();}
@@ -90,7 +97,37 @@ public partial class WorldAudio : Node2D
             _flowFade.TweenCallback(Callable.From(_flow.Stop));
         }
     }
+    private AudioStreamPlayer CreateCombatVoice(string name)
+    {
+        var voice=new AudioStreamPlayer{Name=name,Bus="SFX",VolumeDb=-7};
+        AddChild(voice);return voice;
+    }
+    // Old input-time cues are deliberately ignored. Only committed presentation
+    // markers (created by AI02's action callback) may emit attack audio.
     public void Emit(WorldCue cue,Vector2 position,string foley=null)
+    {
+        if(cue is WorldCue.Swing or WorldCue.Hit)return;
+        EmitCore(cue,position,foley);
+    }
+    public void EmitWeaponRelease(AetherStyle style)
+    {
+        if(_releaseVoice==null)return;
+        WeaponReleaseCount++;
+        EmitCore(WorldCue.Swing,Vector2.Zero,WeaponFoley(style),_releaseVoice);
+    }
+    public void EmitWeaponImpact(AetherStyle style)
+    {
+        if(_impactVoice==null)return;
+        WeaponImpactCount++;
+        EmitCore(WorldCue.Hit,Vector2.Zero,null,_impactVoice);
+    }
+    public void EmitIncomingHit(Vector2 position)
+    {
+        if(_incomingVoice==null)return;
+        IncomingHitCount++;
+        EmitCore(WorldCue.Hit,position,null,_incomingVoice);
+    }
+    private void EmitCore(WorldCue cue,Vector2 position,string foley=null,AudioStreamPlayer dedicatedVoice=null)
     {
         if(!_clips.TryGetValue(cue,out var clip))return;
         CueCount++;LastCue=cue;
@@ -99,7 +136,7 @@ public partial class WorldAudio : Node2D
         if(cue is WorldCue.Swing or WorldCue.Hit) GetNodeOrNull<AudioManager>("/root/AudioManager")?.CombatCue();
         if(!Headless)
         {
-            var voice=_voices[_voice++%_voices.Length];
+            var voice=dedicatedVoice??_voices[_voice++%_voices.Length];
             voice.Stream=foley!=null?(ToolClip(foley)??clip):cue==WorldCue.Step?Footstep(position):clip;voice.PitchScale=1;voice.VolumeDb=cue==WorldCue.Step?-18:-7;voice.Play();
         }
         if(!_preferences.Current.ReducedMotion && cue is WorldCue.Pickup or WorldCue.Plant or WorldCue.Harvest or WorldCue.Water or WorldCue.Restore)
@@ -147,6 +184,7 @@ public partial class WorldAudio : Node2D
         _flowFade?.Kill();
         if(_quest is not null)_quest.Changed-=OnQuestChanged;
         foreach(var voice in _voices)if(GodotObject.IsInstanceValid(voice))voice.Stop();
+        foreach(var voice in new[]{_releaseVoice,_impactVoice,_incomingVoice})if(GodotObject.IsInstanceValid(voice))voice.Stop();
         if(GodotObject.IsInstanceValid(_ambience))_ambience.Stop();
         if(GodotObject.IsInstanceValid(_flow))_flow.Stop();
         if(GodotObject.IsInstanceValid(_nature))_nature.Stop();

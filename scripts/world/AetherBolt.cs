@@ -1,5 +1,6 @@
 using System;
 using Godot;
+using PixelFantasy.Systems;
 namespace PixelFantasy.World;
 
 // One reusable projectile; its hit is resolved only on arrival, never when launched.
@@ -16,6 +17,7 @@ public partial class AetherBolt : Node2D
     public void Launch(Vector2 from,Vector2 to,Color color,Action hit,bool charged=false)
     {
         _charged=charged;_from=from;_to=to;_color=color;_hit=hit;_progress=0;GlobalPosition=from;Show();QueueRedraw();
+        if(InFlight)GetParent()?.GetNodeOrNull<WorldAudio>("WorldAudio")?.EmitWeaponRelease(color.R>color.B?AetherStyle.Bow:AetherStyle.Staff);
     }
     public void Cancel(){_hit=null;Hide();}
     public void Advance(double delta)

@@ -161,7 +161,7 @@ public partial class GreenwoodWorld : World
             int frame = SlimeFrame(_time, _slime.Velocity.LengthSquared() > 4, _prefs.Current.ReducedMotion);
             _slimeSprite.Texture = frame == 1 ? _slimeSquash : frame == 2 ? _slimeRise : _slimeIdle;
             if (_behavior.TickStrike(delta,_player.GlobalPosition.DistanceTo(_slime.GlobalPosition),_behavior.Intent==SlimeIntent.Pursue) && AetherPulse.CanReach(_player,_slime,SlimeBehavior.StrikeRadius,false) && _combat.TryContact())
-            { _hud.Notify("Slime bumps you! Step away.");_audio.Emit(WorldCue.Hit,_player.GlobalPosition); }
+            { _hud.Notify("Slime bumps you! Step away.");_audio.EmitIncomingHit(_player.GlobalPosition); }
         }
         _slime.Visible = !_combat.IsDefeated;
         _enemyIndicator.UpdateState(_combat.SlimeHealth,CombatModel.SlimeMaxHealth,_behavior.Intent==SlimeIntent.Pursue||_combat.SlimeHealth<CombatModel.SlimeMaxHealth,_behavior.Telegraphing?Mathf.Max(.02f,_behavior.Charge):0,SlimeBehavior.StrikeRadius);

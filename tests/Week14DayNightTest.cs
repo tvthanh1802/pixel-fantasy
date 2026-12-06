@@ -27,6 +27,10 @@ public partial class Week14DayNightTest : Node
     }
     private async Task Cases(SceneTree tree)
     {
+        foreach(string scene in new[]{"seed_study","village_archive","council_lodge","forge_interior","mill_interior"})
+            Check("TC-V74-DN-"+scene, AudioManager.SelectTrack(scene+".tscn",360,false)==AudioManager.SelectTrack(scene+".tscn",1200,false) &&
+                AudioManager.LicensedTrackPath(AudioManager.SelectTrack(scene+".tscn",1200,false)).Length>0);
+
         var model=new FarmingModel();
         Check("TC-511",model.ClockText=="06:00"&&model.Part==Daypart.Morning);
         model.AdvanceTime(320);

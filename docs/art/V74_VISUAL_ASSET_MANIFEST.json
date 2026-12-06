@@ -170,5 +170,6 @@
       "pivot": "not applicable",
       "status": "reference-only JPEG review preview derived from original 1672x941 chat PNG, not palette-locked runtime art or screenshot"
     }
-  ]
+  ],
+  "review_revision": "V7.4 independent review fixes: no new/changed visual assets; SwingArc/ImpactSpark/AetherBolt already-existing presentation markers now emit synchronized audio without modifying art or reduced-motion behavior. Visual approval pending V7.8."
 }

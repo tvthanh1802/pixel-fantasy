@@ -102,10 +102,32 @@ public partial class Week11AudioTest : Node
         player.GlobalPosition=village.GetNode<Node2D>("Entities/ForestGate").GlobalPosition;village.TryInteract();await Wait(tree,scenes,GreenwoodWorld.Path);
         var forest=(GreenwoodWorld)tree.CurrentScene;player=forest.GetNode<PlayerController>("Entities/Player");audio=forest.GetNode<WorldAudio>("WorldAudio");
         Check("TC-421",audio.AmbiencePath.EndsWith("forest_ambience.ogg")&&!audio.FlowEnabled);
-        player.GlobalPosition=new Vector2(74,248);Check("TC-422",forest.TryAttack()&&audio.LastCue==WorldCue.Swing);
+        // V7.4 is independently usable before AI02 integration. When the partner
+        // clock exists, exercise its actual release boundary, not a second timer.
+        var action=combat.GetType().GetProperty("Action")?.GetValue(combat);
+        void AdvanceAction(double dt)=>action?.GetType().GetMethod("Advance")?.Invoke(action,new object[]{dt});
+        player.GlobalPosition=new Vector2(74,248);
+        int release=audio.WeaponReleaseCount;
+        Check("TC-422a",forest.TryAttack());
+        if(action!=null)
+        {
+            Check("TC-V74-CLOCK-01",audio.WeaponReleaseCount==release);
+            AdvanceAction(.079);
+            Check("TC-V74-CLOCK-02",audio.WeaponReleaseCount==release);
+            AdvanceAction(.002);
+        }
+        Check("TC-422",audio.WeaponReleaseCount==release+1&&audio.LastCue==WorldCue.Swing);
         count=audio.CueCount;Check("TC-423",!forest.TryAttack()&&audio.CueCount==count);
-        combat.Tick(1);player.GlobalPosition=forest.GetNode<Node2D>("Entities/Slime").GlobalPosition;
-        Check("TC-424",forest.TryAttack()&&audio.LastCue==WorldCue.Hit&&combat.SlimeHealth==2);
+        AdvanceAction(.16);combat.Tick(1);player.GlobalPosition=forest.GetNode<Node2D>("Entities/Slime").GlobalPosition;
+        int impacts=audio.WeaponImpactCount;
+        Check("TC-424a",forest.TryAttack());
+        if(action!=null)
+        {
+            Check("TC-V74-CLOCK-03",audio.WeaponImpactCount==impacts);
+            AdvanceAction(.081);
+        }
+        Check("TC-424",audio.LastCue==WorldCue.Hit&&audio.WeaponImpactCount==impacts+1&&combat.SlimeHealth==2);
+        AdvanceAction(.16);
         var tools=forest.GetNode<AdventureHud>("AdventureHud");count=audio.CueCount;
         Check("TC-425",tools.OpenJournal()&&!forest.TryAttack()&&audio.CueCount==count&&game.IsPaused);tools.Close();
         player.GlobalPosition=forest.GetNode<Node2D>("Entities/AncientChannel").GlobalPosition+new Vector2(0,20);
