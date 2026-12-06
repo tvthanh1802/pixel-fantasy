@@ -344,3 +344,6 @@ v0.80.0-dev, days 505–560. Inventory inspector and successful-pickup badge; bo
 
 ## Weeks 81–85 · Aether adventure
 v0.85.0-dev, days 561–595. Static terrain details, character shadow and short action pose, Aether rune alignment and restoration burst, equipment sheet with safe hotbar transfer, Slime pursuit and readable Sentinel pulse. 1,623 PASS (31 new); 53 scene tests plus 2 cold-save probes. Week 03 initially crashed in engine shutdown after all assertions, then passed with explicit scene teardown. Debug and ExportRelease compile cleanly, Windows x64 archive integrity verified. Windows visual, device input and FPS acceptance remain pending.
+
+## Weeks 86–90 · Aether mastery
+v0.90.0-dev, days 596–630. Drifting cloud shadows, weather splashes, capped redraw, NPC idle animation, persistent three-category XP, conditional directional Aether pulse and central button tint scheduler. 1,671 assertions PASS (48 new); 54 scene tests plus 2 cold-save probes. Week 01 initially failed on Godot/.NET finalization after its 20 checks; explicit scene teardown and managed cleanup while engine is alive enabled a clean isolated rerun. Windows visual, FPS and physical touch-device acceptance pending.

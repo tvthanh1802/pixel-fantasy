@@ -114,6 +114,7 @@ public sealed class FarmingModel
     private readonly FarmPlotState[] _plots = new FarmPlotState[GreenhouseStart+GreenhousePlotCount];
 
     public event Action Changed;
+    public event Action HarvestSucceeded;
     public int Day { get; private set; } = 1;
     public int Year => (Day - 1) / (DaysPerSeason * SeasonsPerYear) + 1;
     public int SeasonIndex => (Day - 1) / DaysPerSeason % SeasonsPerYear;
@@ -191,6 +192,7 @@ public sealed class FarmingModel
             _plots[index] = previous;
             return false;
         }
+        HarvestSucceeded?.Invoke();
         Changed?.Invoke();
         return true;
     }

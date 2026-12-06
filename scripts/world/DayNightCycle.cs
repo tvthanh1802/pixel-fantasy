@@ -21,6 +21,9 @@ public partial class DayNightCycle : Node2D
     private int _lastDay;
     private int _displayMinute=-1,_displayDay=-1;
     private string _displayLanguage;
+    private int _lightMinute=-1;
+    private WeatherKind? _lightWeather;
+    public int LightUpdates {get;private set;}
     private bool _forest,_mine,_indoor;
     private Label _forestDate;
     public Color WorldTint => _tint.Color;
@@ -84,12 +87,17 @@ public partial class DayNightCycle : Node2D
 
     private void Render()
     {
+        int lightingMinute=(int)_farm.MinuteOfDay;
+        if(_lightMinute!=lightingMinute||_lightWeather!=_farm.Weather)
+        {
+        _lightMinute=lightingMinute;_lightWeather=_farm.Weather;LightUpdates++;
         _tint.Color=_indoor?new Color("f5f1db"):_mine?new Color("8e99b0"):WeatherTint(TintAt(_farm.MinuteOfDay),_farm.Weather);
         float energy=Mathf.Clamp((float)(_farm.MinuteOfDay-1020)/120f,0,1)*.95f;
         foreach(var light in _lights)
         {
             light.Energy=energy;
             light.Enabled=energy>.001f;
+        }
         }
         int minute=(int)_farm.MinuteOfDay;
         if(minute==_displayMinute&&_farm.Day==_displayDay&&_displayLanguage==L.Language)return;

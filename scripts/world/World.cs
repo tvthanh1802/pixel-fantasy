@@ -61,6 +61,17 @@ public partial class World : Node2D
             {
                 var details=new TerrainDetails{Name="TerrainDetails"};
                 ground.AddChild(details);details.Configure(ground,water,this is AncientMineWorld);
+                if(this is not AncientMineWorld)ground.AddChild(new SkyShadows{Name="SkyShadows",Bounds=CameraBounds});
+            }
+        }
+        if(this is GreenhavenWorld)
+        {
+            foreach(string name in new[]{"Garrick","Lyra"})
+            {
+                var npc=Entities.GetNodeOrNull<Node2D>(name);
+                if(npc?.GetNodeOrNull<Sprite2D>("Sprite2D") is not Sprite2D sprite)continue;
+                var npcShadow=new CharacterShadow{Name="ContactShadow"};npc.AddChild(npcShadow);npc.MoveChild(npcShadow,0);
+                var idle=new NpcIdlePose{Name="IdlePose"};npc.AddChild(idle);idle.Configure(sprite,name=="Garrick"?0:1);
             }
         }
         camera.ForceUpdateScroll();

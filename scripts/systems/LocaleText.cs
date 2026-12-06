@@ -14,6 +14,20 @@ public static class LocaleText
     public static int TranslationCount => Vietnamese.Count;
     private static readonly Dictionary<string,string> Vietnamese = new()
     {
+        ["Mastery / Skills"]="Thành thạo / Kỹ năng",
+        ["Skills (L)"]="Kỹ năng (L)",
+        ["Earn XP from harvests, gathering, discovery and hits."]="XP từ thu hoạch, khai thác, khám phá và đánh trúng.",
+        ["Farming"]="Nông nghiệp",
+        ["Gathering"]="Khai thác",
+        ["{0}  |  Lv {1}  |  {2} XP"]="{0}  |  Cấp {1}  |  {2} XP",
+        ["Aether Pulse (Q): ranged strike, 3s recovery."]="Xung Aether (Q): đánh xa, hồi 3 giây.",
+        ["Aether Pulse: restore the ancient channel to unlock."]="Xung Aether: khôi phục dòng chảy cổ để mở khóa.",
+        ["Aether Pulse (Q)"]="Xung Aether (Q)",
+        ["Pulse (Q) · {0}s"]="Xung (Q) · {0}s",
+        ["Pulse locked"]="Xung chưa mở",
+        ["Face a nearby enemy to cast."]="Hướng về đối thủ ở gần để thi triển.",
+        ["Restore the ancient channel first."]="Khôi phục dòng chảy cổ trước.",
+        ["Aether Pulse!"]="Xung Aether!",
         ["Runes aligned: {0}/3"]="Phù văn đúng: {0}/3",
         ["Character / Equipment"]="Nhân vật / Trang bị",
         ["Gear (K)"]="Trang bị (K)",

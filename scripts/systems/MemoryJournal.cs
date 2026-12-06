@@ -21,6 +21,7 @@ public sealed class MemoryJournal
     private const MemoryClue All=MemoryClue.ForestInscription|MemoryClue.MineRecord;
     private MemoryProgress _progress;
     public event Action Changed;
+    public event Action Discovered;
     public static int Count=>Specs.Length;
     public static MemorySpec Spec(int index)=>Specs[index];
     private static bool Known(MemoryClue id)=>id is MemoryClue.ForestInscription or MemoryClue.MineRecord;
@@ -31,7 +32,7 @@ public sealed class MemoryJournal
     public bool Discover(MemoryClue id)
     {
         if(!Known(id)||Found(id))return false;
-        _progress=_progress with{Discovered=_progress.Discovered|id};Changed?.Invoke();return true;
+        _progress=_progress with{Discovered=_progress.Discovered|id};Discovered?.Invoke();Changed?.Invoke();return true;
     }
     public bool Interpret(MemoryClue id)
     {

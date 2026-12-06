@@ -44,6 +44,16 @@ public partial class Week01IntegrationTest : Node
         finally
         {
             RestoreInputAndPause(game);
+            // Dispose the active scene before Godot/.NET resource finalization.
+            if(tree.CurrentScene is Node current&&current!=this)
+            {
+                tree.CurrentScene=null;current.QueueFree();
+                await ToSignal(tree,SceneTree.SignalName.ProcessFrame);
+                await ToSignal(tree,SceneTree.SignalName.ProcessFrame);
+            }
+            // Release wrappers from the twenty scene transitions while engine is still alive.
+            GC.Collect();GC.WaitForPendingFinalizers();GC.Collect();
+            await ToSignal(tree,SceneTree.SignalName.ProcessFrame);
             tree.Quit(_failures == 0 ? 0 : 1);
         }
     }
@@ -150,7 +160,7 @@ public partial class Week01IntegrationTest : Node
             Check("TC-109", productionScenesClean && GetParent() == tree.Root
                 && !ProjectSettings.HasSetting("autoload/Week01IntegrationTest"));
             string version = GameInfo.Version;
-            Check("TC-110", version == "0.85.0-dev");
+            Check("TC-110", version == "0.90.0-dev");
             GD.Print($"[Week01Integration] Round trips: {completedTrips}; transitions: {completedTrips * 2}.");
         }
         finally

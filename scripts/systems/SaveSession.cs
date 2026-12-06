@@ -69,6 +69,13 @@ public partial class SaveSession : Node
     private MemoryJournal _memory;
     private CartographyModel _cartography;
     private CombatModel _combat;
+    public MasteryModel Mastery {get;}=new();
+    private void FarmXp()=>Mastery.Award(MasteryKind.Farming);
+    private void GatherXp()=>Mastery.Award(MasteryKind.Gathering);
+    private void CombatXp()=>Mastery.Award(MasteryKind.Adventure);
+    private void DiscoveryXp()=>Mastery.Award(MasteryKind.Adventure,3);
+    private void FlowXp()=>Mastery.Award(MasteryKind.Adventure,10);
+    public override void _ExitTree(){if(_farming!=null)_farming.Farm.HarvestSucceeded-=FarmXp;if(_inventory!=null)_inventory.Gathering.GatherSucceeded-=GatherXp;if(_combat!=null)_combat.HitLanded-=CombatXp;if(_construct!=null)_construct.HitLanded-=CombatXp;if(_npc!=null)_npc.FlowRestored-=FlowXp;if(_memory!=null)_memory.Discovered-=DiscoveryXp;}
     private ConstructModel _construct;
     private SanctuaryModel _sanctuary;
     private TeaGardenModel _teaGarden;
@@ -90,6 +97,7 @@ public partial class SaveSession : Node
         _friendship=GetNode<NpcSession>("/root/NpcSession").Friendship;
         _combat = GetNode<CombatSession>("/root/CombatSession").State;
         _construct=GetNode<CombatSession>("/root/CombatSession").Construct;
+        _farming.Farm.HarvestSucceeded+=FarmXp;_inventory.Gathering.GatherSucceeded+=GatherXp;_combat.HitLanded+=CombatXp;_construct.HitLanded+=CombatXp;_npc.FlowRestored+=FlowXp;_memory.Discovered+=DiscoveryXp;
         foreach (string id in new[] { "wood", "stone", "moonroot_seed", "moonroot", "sunberry", "sunberry_seed", "frostbloom", "frostbloom_seed", "moonroot_stew", "sunberry_jam", "frostbloom_tea", "wooden_plank", "stone_fitting", "watering_wand", GatheringModel.AxeId, GatheringModel.PickaxeId, "copper_ore", "aether_crystal", "aether_lantern","copper_ingot",GatheringModel.CopperPickaxeId,"ancient_core","goldenwheat","goldenwheat_seed","wheat_flour","hearth_bread","moon_fluff","fern_feather","aether_thread","jadeleaf_seed","jadeleaf","jade_tea","garden_charm","waystone_shard","sunpear","sunhoney","farm_egg","meadow_milk","meadow_cheese","golden_omelet","silverfin","amberfin","herb_fish","duck_egg","duck_pastry","starleaf","starleaf_seed","starleaf_tonic","sunpear_juice","mooncap","mooncap_soup","tideflower","tide_elixir" })
             _items.Add(id, GD.Load<ItemDefinition>($"res://resources/items/{id}.tres"));
     }
@@ -112,7 +120,7 @@ public partial class SaveSession : Node
         Requests=_requests.Capture(),
         ElaraFriendship=_friendship.Get(FriendNpc.Elara),GarrickFriendship=_friendship.Get(FriendNpc.Garrick),
         Coins=_npc.Coins, Quest=_npc.Quest, RestoredDay=_npc.RestoredDay, Runes=_npc.Puzzle.Capture(),
-        Health=_combat.Health, SlimeHealth=_combat.SlimeHealth
+        Mastery=Mastery.Capture(),Health=_combat.Health, SlimeHealth=_combat.SlimeHealth
     };
 
     private static SaveSlot[] CaptureSlots(InventoryModel inventory)
@@ -161,6 +169,7 @@ public partial class SaveSession : Node
         if(!OrchardModel.Valid(data.Orchard,data.Day,data.IslandUnlocked)||(data.Schema<3&&data.Orchard!=default))return false;
         if(!TeaGardenModel.Valid(data.TeaGarden,data.ElaraFriendship,data.GarrickFriendship)||(data.Schema<3&&data.TeaGarden!=default))return false;
         if(!SanctuaryModel.Valid(data.Sanctuary,data.Day)||(data.Schema<3&&data.Sanctuary!=default))return false;
+        if(!MasteryModel.Valid(data.Mastery)||(data.Schema<3&&data.Mastery!=default))return false;
         if(!ConstructModel.Valid(data.Construct)||(data.Schema<3&&data.Construct!=default))return false;
         if(!CartographyModel.Valid(data.Cartography,data.Memories)||(data.Schema<3&&data.Cartography!=default))return false;
         if(!MemoryJournal.Valid(data.Memories)||(data.Schema<3&&data.Memories!=default))return false;
@@ -194,7 +203,7 @@ public partial class SaveSession : Node
         _requests.Restore(data.Requests);
         _friendship.Restore(data.ElaraFriendship,data.GarrickFriendship);
         _npc.Restore(data.Coins,data.Quest,data.RestoredDay,data.Runes);
-        _combat.Restore(data.Health,data.SlimeHealth);
+        _combat.Restore(data.Health,data.SlimeHealth);Mastery.Restore(data.Mastery);
         if(data.Schema==1)_profile.Restore(ProfileSession.DefaultName,ProfileSession.DefaultOutfit,GuideFlags.None,true);
         else _profile.Restore(data.PlayerName,data.Outfit,data.GuideCompleted,data.GuideHidden);
         return true;

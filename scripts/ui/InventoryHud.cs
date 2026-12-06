@@ -23,7 +23,11 @@ public partial class InventoryHud : CanvasLayer
     private TextureRect _inspectIcon;
     private Label _inspectName, _inspectType, _inspectDetail, _capacity;
     private Slot _hovered;
-    private Button _quickEat,_quickAttack;
+    private Button _quickEat,_quickAttack,_quickPulse;
+    private NpcModel _quest;
+    private string _pulseLanguage;
+    private int _pulseSeconds=-1;
+    private bool _pulseUnlocked;
     private PixelFantasy.Player.PlayerController _player;
     private CombatModel _combat;
     private bool _combatRegion;
@@ -53,6 +57,7 @@ public partial class InventoryHud : CanvasLayer
         _session = session;
         _prefs=GetNode<PreferenceSession>("/root/PreferenceSession");
         _combat=GetNode<CombatSession>("/root/CombatSession").State;
+        _quest=GetNode<NpcSession>("/root/NpcSession").State;
         _player=GetParent().GetNodeOrNull<PixelFantasy.Player.PlayerController>("Entities/Player");
         _normal = GD.Load<Texture2D>("res://assets/sprites/ui/aether/slot_normal.png");
         _selected = GD.Load<Texture2D>("res://assets/sprites/ui/aether/slot_selected.png");
@@ -168,11 +173,17 @@ public partial class InventoryHud : CanvasLayer
     public void SetCalendar(FarmingModel farm) =>
         _calendar.Text = L.F("Year {0} | {1} {2}",farm.Year,L.T(farm.SeasonName),farm.DayOfSeason);
 
-    public void SetCombatRegion()
+    public void SetCombatRegion(System.Func<bool> pulse=null)
     {
         _calendar.Hide();
         _vitals.SetCombatRegion(true);
-        _combatRegion=true;UpdateQuickActions();
+        _combatRegion=true;
+        if(pulse!=null&&_quickPulse==null)
+        {
+            _quickPulse=new Button{Name="QuickPulse",Position=new Vector2(8,162),Size=new Vector2(139,26),FocusMode=Control.FocusModeEnum.None};
+            _quickPulse.AddThemeFontSizeOverride("font_size",11);_root.AddChild(_quickPulse);_quickPulse.Pressed+=()=>pulse();
+        }
+        UpdateQuickActions();
     }
 
     public void SetPrompt(string text)
@@ -368,6 +379,18 @@ public partial class InventoryHud : CanvasLayer
         _quickAttack.Visible=available&&_combatRegion;
         _quickEat.Disabled=!food.HasValue||_combat.Health>=CombatModel.MaxHealth||_combat.NeedsRetreat;
         _quickAttack.Disabled=_combat.NeedsRetreat||_combat.AttackCooldown>0;
+        if(_quickPulse!=null)
+        {
+            bool unlocked=_quest.IsFlowRestored;
+            _quickPulse.Visible=available&&_combatRegion;
+            _quickPulse.Disabled=!unlocked||!_combat.CanPulse;
+            int seconds=(int)System.Math.Ceiling(_combat.PulseCooldown);
+            if(L.Language!=_pulseLanguage||unlocked!=_pulseUnlocked||seconds!=_pulseSeconds)
+            {
+                _pulseLanguage=L.Language;_pulseUnlocked=unlocked;_pulseSeconds=seconds;_quickPulse.Text=unlocked?(seconds>0?L.F("Pulse (Q) · {0}s",seconds):L.T("Aether Pulse (Q)")):L.T("Pulse locked");
+                _quickPulse.TooltipText=L.T(unlocked?"Face a nearby enemy to cast.":"Restore the ancient channel first.");
+            }
+        }
         string state=(food?.Healing.ToString()??"-")+L.Language;
         if(_quickState!=state)
         {

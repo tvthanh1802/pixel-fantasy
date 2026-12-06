@@ -1,4 +1,5 @@
 using Godot;
+using System.Collections.Generic;
 using PixelFantasy.Systems;
 
 namespace PixelFantasy.UI;
@@ -8,15 +9,49 @@ public partial class ButtonFeedback : Node
 {
     private PreferenceSession _prefs;
     private AudioStreamPlayer _click;
+    private sealed record Tint(BaseButton Button,Color Start,Color Target)
+    {
+        public double Elapsed;
+    }
+    private readonly List<Tint> _active=new();
+    public int ActiveTintCount=>_active.Count;
+    private void Cancel(BaseButton button)
+    {
+        for(int i=_active.Count-1;i>=0;i--)if(ReferenceEquals(_active[i].Button,button))_active.RemoveAt(i);
+        if(_active.Count==0)SetProcess(false);
+    }
+    private void Animate(BaseButton button,Color color)
+    {
+        Cancel(button);
+        if(!button.IsVisibleInTree()||_prefs?.Current.ReducedMotion==true||button.SelfModulate==color)
+        {
+            button.SelfModulate=color;return;
+        }
+        _active.Add(new Tint(button,button.SelfModulate,color));SetProcess(true);
+    }
+    public override void _Process(double delta)
+    {
+        for(int i=_active.Count-1;i>=0;i--)
+        {
+            var entry=_active[i];
+            if(!GodotObject.IsInstanceValid(entry.Button)||!entry.Button.IsInsideTree()){_active.RemoveAt(i);continue;}
+            entry.Elapsed+=delta;
+            float t=_prefs?.Current.ReducedMotion==true?1:Mathf.Clamp((float)(entry.Elapsed/.085),0,1);
+            entry.Button.SelfModulate=entry.Start.Lerp(entry.Target,t);
+            if(t>=1)_active.RemoveAt(i);
+        }
+        if(_active.Count==0)SetProcess(false);
+    }
     public override void _Ready()
     {
+        ProcessMode=ProcessModeEnum.Always;SetProcess(false);
         _prefs = GetNodeOrNull<PreferenceSession>("/root/PreferenceSession");
         _click = new AudioStreamPlayer { Name = "UiClick", VolumeDb = -15 };
         AddChild(_click);
         GetTree().NodeAdded += OnNode;
     }
 
-    public override void _ExitTree() => GetTree().NodeAdded -= OnNode;
+    public override void _ExitTree(){GetTree().NodeAdded-=OnNode;_active.Clear();}
 
     private void Click()
     {
@@ -32,22 +67,16 @@ public partial class ButtonFeedback : Node
         button.SetMeta("aether_feedback_registered", true);
         button.MouseDefaultCursorShape = Control.CursorShape.PointingHand;
         if (button is Button textButton) AetherButtonSkin.Apply(textButton);
-        Tween tween = null;
         bool hovered = false, held = false;
         void Refresh()
         {
             if (!GodotObject.IsInstanceValid(button) || !button.IsInsideTree()) return;
-            if (tween != null && tween.IsValid()) tween.Kill();
             Color color = button.Disabled ? Colors.White : held ? new Color(.83f, .85f, .79f)
                 : hovered ? new Color(1.06f, 1.06f, 1.06f) : Colors.White;
-            if ((_prefs ??= GetNodeOrNull<PreferenceSession>("/root/PreferenceSession"))?.Current.ReducedMotion == true)
-            {
-                button.SelfModulate = color;
-                return;
-            }
-            tween = button.CreateTween().SetPauseMode(Tween.TweenPauseMode.Process);
-            tween.TweenProperty(button, "self_modulate", color, .085);
+            _prefs??=GetNodeOrNull<PreferenceSession>("/root/PreferenceSession");
+            Animate(button,color);
         }
+        button.TreeExiting+=()=>Cancel(button);
         button.MouseEntered += () => { hovered = true; Refresh(); };
         button.MouseExited += () => { hovered = false; held = false; Refresh(); };
         button.ButtonDown += () => { held = true; Refresh(); };

@@ -20,6 +20,7 @@ public partial class AdventureHud : CanvasLayer
     private Control _buttons, _journal;
     private SettingsPanel _settings;
     private EquipmentPanel _equipment;
+    private MasteryPanel _mastery;
     private RegionMap _map;
     private Label _objective, _schedule, _forecast, _questStage;
     private PixelMeter _questProgress;
@@ -40,6 +41,7 @@ public partial class AdventureHud : CanvasLayer
         _quest=GetNode<NpcSession>("/root/NpcSession").State;_farm=GetNode<FarmingSession>("/root/FarmingSession").Farm;
         _buttons=new Control{Name="Buttons",MouseFilter=Control.MouseFilterEnum.Ignore};AddChild(_buttons);_buttons.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         ButtonAt(_buttons,"Equipment","Gear (K)",8,106,139,()=>OpenEquipment());
+        ButtonAt(_buttons,"Mastery","Skills (L)",8,134,139,()=>OpenMastery());
         ButtonAt(_buttons,"Compass","Compass (C)",493,251,139,()=>OpenCartography());
         ButtonAt(_buttons,"Memory","Memory (J)",493,277,139,()=>OpenMemory());
         ButtonAt(_buttons,"Map","Map (M)",493,303,68,()=>OpenJournal());
@@ -74,6 +76,7 @@ public partial class AdventureHud : CanvasLayer
         _cartography=new CartographyPanel{Name="CartographyPanel"};AddChild(_cartography);_cartography.Configure(GetNode<NpcSession>("/root/NpcSession"),world,player);_cartography.Closed+=Close;
         _equipment=new EquipmentPanel{Name="EquipmentPanel"};AddChild(_equipment);_equipment.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         _equipment.Configure(GetNode<SessionInventory>("/root/SessionInventory"),world.GetNode<InventoryHud>("InventoryHud"),GetNode<ProfileSession>("/root/ProfileSession"),GetNode<CombatSession>("/root/CombatSession").State);_equipment.Closed+=Close;
+        _mastery=new MasteryPanel{Name="MasteryPanel"};AddChild(_mastery);_mastery.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);_mastery.Configure(GetNode<SaveSession>("/root/SaveSession").Mastery,_quest);_mastery.Closed+=Close;
         _settings=new SettingsPanel{Name="SettingsPanel"};AddChild(_settings);_settings.Closed+=Close;
     }
 
@@ -135,12 +138,13 @@ public partial class AdventureHud : CanvasLayer
         _cartography.Open(_world is GreenhavenWorld village&&village.NearLyra());return true;
     }
     public bool OpenEquipment(){if(!Acquire())return false;_equipment.Open();return true;}
+    public bool OpenMastery(){if(!Acquire())return false;_mastery.Open();return true;}
     public bool OpenSettings(){if(!Acquire())return false;_settings.Open();return true;}
     public void Close()
     {
         if(!_ownsPause)return;
         _ownsPause=false;
-        _journal.Hide();_memory.Dismiss();_cartography.Dismiss();_settings.Hide();_equipment.Hide();_player.InputLocked=false;
+        _journal.Hide();_memory.Dismiss();_cartography.Dismiss();_settings.Hide();_equipment.Hide();_mastery.Hide();_player.InputLocked=false;
         _game.ResumeGame();_buttons.Show();UpdateWaypoint();
     }
     public override void _Process(double delta)
@@ -150,8 +154,8 @@ public partial class AdventureHud : CanvasLayer
     public override void _Input(InputEvent input)
     {
         if(input is not InputEventKey key || !key.Pressed || key.Echo)return;
-        if(_ownsPause && (key.Keycode is Key.Escape or Key.M or Key.F1 or Key.J or Key.C or Key.K)){Close();GetViewport().SetInputAsHandled();}
-        else if(!_ownsPause && (key.Keycode==Key.M?OpenJournal():key.Keycode==Key.J?OpenMemory():key.Keycode==Key.C?OpenCartography():key.Keycode==Key.K?OpenEquipment():key.Keycode==Key.F1&&OpenSettings()))GetViewport().SetInputAsHandled();
+        if(_ownsPause && (key.Keycode is Key.Escape or Key.M or Key.F1 or Key.J or Key.C or Key.K or Key.L)){Close();GetViewport().SetInputAsHandled();}
+        else if(!_ownsPause && (key.Keycode==Key.M?OpenJournal():key.Keycode==Key.J?OpenMemory():key.Keycode==Key.C?OpenCartography():key.Keycode==Key.K?OpenEquipment():key.Keycode==Key.L?OpenMastery():key.Keycode==Key.F1&&OpenSettings()))GetViewport().SetInputAsHandled();
     }
     public override void _ExitTree(){if(_ownsPause && GodotObject.IsInstanceValid(_game))_game.ResumeGame();}
     private static void ButtonAt(Control parent,string name,string text,int x,int y,int w,System.Action action)

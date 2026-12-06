@@ -9,6 +9,10 @@ public sealed class CombatModel
     public const int SlimeMaxHealth = 3;
     public const double AttackInterval = 0.45;
     public const double HitInterval = 1.0;
+    public const double PulseInterval=3.0;
+    public double PulseCooldown {get;private set;}
+    public event Action HitLanded;
+    public bool CanPulse=>!NeedsRetreat&&AttackCooldown<=0&&PulseCooldown<=0;
     public int Health { get; private set; } = MaxHealth;
     public int SlimeHealth { get; private set; } = SlimeMaxHealth;
     public double AttackCooldown { get; private set; }
@@ -20,7 +24,7 @@ public sealed class CombatModel
     {
         Health = health;
         SlimeHealth = slimeHealth;
-        AttackCooldown = HitCooldown = 0;
+        AttackCooldown = HitCooldown = PulseCooldown = 0;
     }
 
     public void Tick(double delta)
@@ -28,17 +32,20 @@ public sealed class CombatModel
         if (!double.IsFinite(delta) || delta <= 0) return;
         AttackCooldown = Math.Max(0, AttackCooldown - delta);
         HitCooldown = Math.Max(0, HitCooldown - delta);
+        PulseCooldown = Math.Max(0, PulseCooldown - delta);
     }
 
-    public bool TryAttackAction()
+    public bool TryAttackAction(bool pulse=false)
     {
-        if (NeedsRetreat || AttackCooldown > 0) return false;
+        if (NeedsRetreat || AttackCooldown > 0 || (pulse&&PulseCooldown>0)) return false;
+        if(pulse)PulseCooldown=PulseInterval;
         AttackCooldown = AttackInterval;return true;
     }
-    public bool TrySwing(bool inReach)
+    public bool TrySwing(bool inReach,bool pulse=false)
     {
-        if(!TryAttackAction())return false;
-        if (inReach && !IsDefeated) SlimeHealth--;
+        if(pulse&&(!inReach||IsDefeated))return false;
+        if(!TryAttackAction(pulse))return false;
+        if (inReach && !IsDefeated){SlimeHealth--;HitLanded?.Invoke();}
         return true;
     }
 
@@ -66,6 +73,6 @@ public sealed class CombatModel
     {
         Health = MaxHealth;
         HitCooldown = 0;
-        AttackCooldown = 0;
+        AttackCooldown = PulseCooldown = 0;
     }
 }

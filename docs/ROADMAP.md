@@ -247,3 +247,10 @@ Day 498–504: shared pixel frames, five-segment HP, actual attack recovery, NPC
 - [Week 83: Aether puzzle feedback](WEEK_83_PLAN.md).
 - [Week 84: Equipment and character panel](WEEK_84_PLAN.md).
 - [Week 85: Encounter readability](WEEK_85_PLAN.md).
+
+## Weeks 86–90 — Aether mastery
+- [Week 86: Sky and weather](WEEK_86_PLAN.md).
+- [Week 87: NPC life](WEEK_87_PLAN.md).
+- [Week 88: Mastery sheet](WEEK_88_PLAN.md).
+- [Week 89: Aether pulse](WEEK_89_PLAN.md).
+- [Week 90: Performance and validation](WEEK_90_PLAN.md).

@@ -283,3 +283,11 @@
 - Character and equipment sheet, K/mouse opening, safe hotbar selection and transfer.
 - Slime pursuit/return states, enemy HP and Sentinel pulse radius/charge.
 - Bilingual labels, same save schema and reduced-motion support.
+
+## 0.90.0-dev · Weeks 86–90
+- Drifting pixel cloud shadows, rain splashes, cached lighting, bounded redraw.
+- Garrick/Lyra shadows and idle poses; quieter Elara idle.
+- Three mastery categories, level/XP bars, L or mouse, optional backward-readable save field.
+- Aether Pulse Q or mouse, quest unlock, directional range and terrain obstruction, three-second recovery and visual feedback.
+- Reduced motion and bilingual controls.
+- Central button-color interpolation avoids per-click Tween allocation and idles when no active transitions.

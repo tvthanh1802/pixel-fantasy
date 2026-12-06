@@ -36,7 +36,8 @@ public partial class Elara : StaticBody2D
     public override void _Process(double delta)
     {
         if(_prefs.Current.ReducedMotion){_sprite.Position=new Vector2(0,-16);return;}
-        _idleTime += delta;
-        _sprite.Position = new Vector2(0, -16 - ((int)(_idleTime * 1.5) % 2));
+        _idleTime = (_idleTime+delta)%4;
+        var pose=new Vector2(0,-16-(_idleTime>=1.5&&_idleTime<2?1:0));
+        if(_sprite.Position!=pose)_sprite.Position=pose;
     }
 }

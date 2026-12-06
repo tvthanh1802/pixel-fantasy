@@ -22,6 +22,7 @@ public sealed class GatheringModel
     };
     private readonly Dictionary<string,int> _last=new();
     private readonly InventoryModel _bag;
+    public event Action GatherSucceeded;
     public GatheringModel(InventoryModel bag)=>_bag=bag;
     public static bool TryKind(string id,out GatherKind kind) => Sites.TryGetValue(id??"",out kind);
     public static int RecoveryDays(GatherKind kind)=>kind switch {GatherKind.Wood=>2,GatherKind.Mooncap=>2,GatherKind.Tideflower=>3,GatherKind.Aether=>4,_=>3};
@@ -50,7 +51,7 @@ public sealed class GatheringModel
             if(had)_last[id]=previous;else _last.Remove(id);
             return GatherResult.BackpackFull;
         }
-        quantity=count;return GatherResult.Success;
+        quantity=count;GatherSucceeded?.Invoke();return GatherResult.Success;
     }
     internal GatherStamp[] Capture()=>_last.OrderBy(p=>p.Key,StringComparer.Ordinal).Select(p=>new GatherStamp(p.Key,p.Value)).ToArray();
     internal void Restore(GatherStamp[] stamps)

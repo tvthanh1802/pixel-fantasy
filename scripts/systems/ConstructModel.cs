@@ -17,14 +17,15 @@ public sealed class ConstructModel
     public double Charge{get;private set;}
     private double _recovery;
     public event Action Changed;
+    public event Action HitLanded;
     public ConstructProgress Capture()=>_progress;
     public static bool Valid(ConstructProgress p)=>p.Hits>=0&&p.Hits<=MaxHealth&&(!p.Claimed||p.Hits==MaxHealth);
     public bool Awaken(){if(Awake||Defeated)return false;Awake=true;Charge=0;_recovery=0;Changed?.Invoke();return true;}
     public void Sleep(){Awake=false;Charge=0;_recovery=0;Changed?.Invoke();}
-    public bool Strike(CombatModel combat,bool inReach)
+    public bool Strike(CombatModel combat,bool inReach,bool pulse=false)
     {
-        if(!Awake||Defeated||!combat.TryAttackAction())return false;
-        if(inReach){_progress=_progress with{Hits=_progress.Hits+1};if(Defeated)Sleep();else Changed?.Invoke();}
+        if(!Awake||Defeated||(pulse&&!inReach)||!combat.TryAttackAction(pulse))return false;
+        if(inReach){_progress=_progress with{Hits=_progress.Hits+1};HitLanded?.Invoke();if(Defeated)Sleep();else Changed?.Invoke();}
         return true;
     }
     public bool Tick(double dt,bool near,CombatModel combat)

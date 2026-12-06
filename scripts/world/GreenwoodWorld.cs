@@ -77,7 +77,7 @@ public partial class GreenwoodWorld : World
         AddChild(_hud);
         _hud.Configure(_bag);
         SetupLabels();
-        _hud.SetCombatRegion();
+        _hud.SetCombatRegion(TryAetherPulse);
         _puzzle = new AetherHud { Name = "AetherHud" };
         AddChild(_puzzle);
         _puzzle.Configure(_quest, GetNode<FarmingSession>("/root/FarmingSession").Farm);
@@ -216,6 +216,18 @@ public partial class GreenwoodWorld : World
         return _hud.TryEatSelected(_combat);
     }
 
+    public bool TryAetherPulse()
+    {
+        if(_player.InputLocked||_hud.IsOpen||_puzzle.IsOpen||!_game.IsPlaying||_scenes.IsTransitioning||GetTree().Paused||!_quest.IsFlowRestored||_combat.IsDefeated||!_combat.CanPulse)return false;
+        if(!AetherPulse.CanReach(_player,_slime)){_hud.Notify("Face a nearby enemy to cast.");return false;}
+        if(!_combat.TrySwing(true,true))return false;
+        var origin=_player.GlobalPosition+new Vector2(0,-8);
+        AddChild(new AetherPulse{Position=ToLocal(origin),End=_slime.GlobalPosition+new Vector2(0,-8)-origin});
+        _player.GetNode<PlayerAnimation>("AnimatedSprite2D").PlayAction(_player.FacingDirection);
+        _audio.Emit(WorldCue.Restore,origin);_slime.Visible=!_combat.IsDefeated;_hud.Notify("Aether Pulse!");
+        return true;
+    }
+
     public bool TryAttack()
     {
         if (_player.InputLocked || _hud.IsOpen || _puzzle.IsOpen || !_game.IsPlaying || _scenes.IsTransitioning || GetTree().Paused) return false;
@@ -258,6 +270,7 @@ public partial class GreenwoodWorld : World
         else if (input is InputEventKey select && select.Pressed && !select.Echo && (long)select.PhysicalKeycode>=49 && (long)select.PhysicalKeycode<=56) _hud.Select((int)select.PhysicalKeycode-49);
         else if (input.IsActionPressed(InputActions.Interact)) TryInteract();
         else if (input.IsActionPressed(InputActions.Attack)) TryAttack();
+        else if(input is InputEventKey pulse&&pulse.Pressed&&!pulse.Echo&&pulse.Keycode==Key.Q)TryAetherPulse();
         else return;
         GetViewport().SetInputAsHandled();
     }

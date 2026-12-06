@@ -48,6 +48,7 @@ public sealed class NpcModel
     internal void PublishChanged()=>Changed?.Invoke();
     public FirstFlowStage Quest { get; private set; }
     public event Action Changed;
+    public event Action FlowRestored;
     public AetherPuzzle Puzzle { get; } = new();
     public int RestoredDay { get; private set; }
     public bool IsFlowRestored => Quest is FirstFlowStage.FlowRestored or FirstFlowStage.RewardClaimed;
@@ -75,6 +76,7 @@ public sealed class NpcModel
         if (Quest != FirstFlowStage.ChannelDiscovered || !Puzzle.IsAligned || day < 1) return false;
         RestoredDay = day;
         Quest = FirstFlowStage.FlowRestored;
+        FlowRestored?.Invoke();
         Changed?.Invoke();
         return true;
     }

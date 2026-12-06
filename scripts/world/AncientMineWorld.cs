@@ -59,7 +59,7 @@ public partial class AncientMineWorld : World
         _indicator=new EncounterIndicator{Name="EncounterIndicator",ZIndex=4};_sentinel.AddChild(_indicator);
         _construct.Changed+=RefreshSentinel;RefreshSentinel();
         _sword=new Sprite2D{Name="SentinelSwing",Texture=GD.Load<Texture2D>("res://assets/sprites/greenwood/sword.png"),Visible=false,ZIndex=2};_player.AddChild(_sword);_exit=Entities.GetNode<Node2D>("VillageExit");
-        _hud=new InventoryHud{Name="InventoryHud"};AddChild(_hud);_hud.Configure(_session);_hud.SetCombatRegion();
+        _hud=new InventoryHud{Name="InventoryHud"};AddChild(_hud);_hud.Configure(_session);_hud.SetCombatRegion(TryAetherPulse);
         foreach(Node node in _hud.GetNode<Control>("HUD").GetChildren())
             if(node is Label label&&label.Text.StartsWith("GREENHAVEN"))label.Text=L.T("Ancient Mine").ToUpperInvariant()+"  /  "+GetNode<ProfileSession>("/root/ProfileSession").PlayerName;
             else if(node is Label controls&&controls.Text.StartsWith("WASD"))controls.Text=L.T("WASD  Move   E  Interact   Space  Attack   I  Bag   F  Eat");
@@ -127,6 +127,17 @@ public partial class AncientMineWorld : World
         if(_construct.Tick(delta,d<=PulseRadius,_combat)){_hud.Notify("Sentinel pulse! Step away.");_audio.Emit(WorldCue.Hit,_player.GlobalPosition);}
         if(_combat.NeedsRetreat){_player.InputLocked=true;if(_scenes.ChangeScene(GreenwoodWorld.VillagePath)!=Error.Ok)_player.InputLocked=false;}
     }
+    public bool TryAetherPulse()
+    {
+        if(!Active||!_construct.Awake||!_combat.CanPulse||!GetNode<NpcSession>("/root/NpcSession").State.IsFlowRestored)return false;
+        if(!AetherPulse.CanReach(_player,_sentinel)){_hud.Notify("Face a nearby enemy to cast.");return false;}
+        if(!_construct.Strike(_combat,true,true))return false;
+        Vector2 origin=_player.GlobalPosition+new Vector2(0,-8);
+        AddChild(new AetherPulse{Position=ToLocal(origin),End=_sentinel.GlobalPosition+new Vector2(0,-8)-origin});
+        _player.GetNode<PlayerAnimation>("AnimatedSprite2D").PlayAction(_player.FacingDirection);
+        _audio.Emit(WorldCue.Restore,origin);_hud.Notify("Aether Pulse!");return true;
+    }
+
     public bool TryAttack()
     {
         if(!Active)return false;
@@ -154,6 +165,7 @@ public partial class AncientMineWorld : World
         }
         else if(input.IsActionPressed(InputActions.Interact))TryInteract();
         else if(input.IsActionPressed(InputActions.Attack))TryAttack();
+        else if(input is InputEventKey pulse&&pulse.Pressed&&!pulse.Echo&&pulse.Keycode==Key.Q)TryAetherPulse();
         else if(input.IsActionPressed(InputActions.Eat))TryEat();
         else if(input is InputEventKey key&&key.Pressed&&!key.Echo&&(long)key.PhysicalKeycode>=49&&(long)key.PhysicalKeycode<=56)_hud.Select((int)key.PhysicalKeycode-49);
         else return;
