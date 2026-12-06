@@ -5,7 +5,8 @@ namespace PixelFantasy.UI;
 
 public partial class TitleAtmosphere : Control
 {
-    private double _time;
+    private double _time, _redrawTime;
+    private const double RedrawInterval = 1.0 / 30.0;
     private PreferenceSession _preferences;
     public override void _Ready()
     {
@@ -18,17 +19,21 @@ public partial class TitleAtmosphere : Control
     {
         SetProcess(!_preferences.Current.ReducedMotion);
         _time = 0;
+        _redrawTime = 0;
         QueueRedraw();
     }
     public override void _ExitTree() => _preferences.Changed -= Refresh;
     public override void _Process(double delta)
     {
         _time += delta;
+        _redrawTime += delta;
+        if (_redrawTime < RedrawInterval) return;
+        _redrawTime %= RedrawInterval;
         QueueRedraw();
     }
     public override void _Draw()
     {
-        if (_preferences == null || _preferences.Current.ReducedMotion) return;
+        if (_preferences == null || _preferences.Current.ReducedMotion || Size.X <= 0) return;
         for (int i = 0; i < 28; i++)
         {
             float x = (float)((i * 127 + _time * (4 + i % 5)) % Size.X);

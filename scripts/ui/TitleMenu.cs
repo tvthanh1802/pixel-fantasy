@@ -13,6 +13,9 @@ public partial class TitleMenu : Control
     private Label _status;
     private Button _continue;
     private bool _starting;
+    private int _confirmedNewSlot;
+    private ulong _confirmUntil;
+    private AcceptDialog _help;
     private SettingsPanel _settings;
     private PreferenceSession _preferences;
     private Button _recover,_automatic;
@@ -44,7 +47,8 @@ public partial class TitleMenu : Control
         AddButton("Quit","Quit",163,229,126,38,()=>ConfirmQuit());
         _status=AddLabel("Status","",29,276,260,45,13,new Color("fbe3a6"));
         _status.AutowrapMode=TextServer.AutowrapMode.WordSmart;
-        AddLabel("Version",GameInfo.Version,29,321,260,18,11,new Color("dcecc9"));
+        AddLabel("Version",GameInfo.Version,29,321,150,18,11,new Color("dcecc9"));
+        AddButton("Help","How to play",175,318,114,23,OpenHelp).AddThemeFontSizeOverride("font_size",11);
         var slotShade = new Panel { Name="SlotShade",
             Position=new Vector2(320,14), Size=new Vector2(306,332), MouseFilter=MouseFilterEnum.Ignore };
         slotShade.AddThemeStyleboxOverride("panel",HubSkin.Frame("sky"));AddChild(slotShade);
@@ -66,6 +70,8 @@ public partial class TitleMenu : Control
         _automatic=AddButton("AutoRecovery","Rest recovery",474,291,140,40,()=>RecoverRest());
         _settings=new SettingsPanel{Name="SettingsPanel",AllowLanguageChange=true};AddChild(_settings);
         _settings.VisibilityChanged+=UpdateMenuFocus;
+        _help=new AcceptDialog{Name="HelpDialog",Exclusive=true};AddChild(_help);
+        _help.VisibilityChanged+=UpdateMenuFocus;
         _preferences.Changed+=Refresh;
         Refresh();
         MenuMotion.Enter(shade); MenuMotion.Enter(slotShade);
@@ -106,6 +112,15 @@ public partial class TitleMenu : Control
         _automatic.Position=new Vector2(_recover.Visible?474:332,291);_automatic.Size=new Vector2(_recover.Visible?140:282,40);_recover.Size=new Vector2(_automatic.Visible?138:282,40);
         _status.Text=message+(_recover.Visible?"\n"+L.T("Backup available."):_continue.Disabled?"":"\n"+L.T("New adventure preserves the save until you save again."));
     }
+    private void OpenHelp()
+    {
+        if (_starting || _settings.Visible) return;
+        _help.Title=L.T("How to play");
+        _help.DialogText=L.T("WASD / arrows: move • E / right click: interact\nI: inventory • Esc: pause • H: field guide\nStart by opening your chest, planting and watering Moonroot.\nRest at your cottage, then meet Elara in Greenhaven.");
+        _help.GetOkButton().Text=L.T("Close");
+        _help.PopupCentered(new Vector2I(440,180));
+    }
+
     private bool _quitPending;
     private void ConfirmQuit()
     {
@@ -120,15 +135,15 @@ public partial class TitleMenu : Control
 
     private void FocusPrimary()
     {
-        if(!IsInsideTree()||_settings.Visible||_starting)return;
+        if(!IsInsideTree()||_settings.Visible||_help.Visible||_starting)return;
         (_continue.Disabled?GetNode<Button>("NewGame"):_continue).GrabFocus();
     }
 
     private void UpdateMenuFocus()
     {
         foreach(Node node in GetChildren())
-            if(node is Button button)button.FocusMode=_settings.Visible?FocusModeEnum.None:FocusModeEnum.All;
-        if(!_settings.Visible)FocusPrimary();
+            if(node is Button button)button.FocusMode=(_settings.Visible||_help.Visible)?FocusModeEnum.None:FocusModeEnum.All;
+        if(!_settings.Visible&&!_help.Visible)FocusPrimary();
     }
 
     public override void _ExitTree()
@@ -142,19 +157,20 @@ public partial class TitleMenu : Control
     }
     public bool SelectSlot(int slot)
     {
-        if (_starting || _scenes.IsTransitioning || _settings.Visible || !_save.SelectSlot(slot)) return false;
+        if (_starting || _scenes.IsTransitioning || _settings.Visible || _help.Visible || !_save.SelectSlot(slot)) return false;
+        _confirmedNewSlot=0; _quitPending=false;
         Refresh();
         return true;
     }
 
     public bool RecoverRest()
     {
-        if(_starting||_scenes.IsTransitioning||_settings.Visible||!_automatic.Visible||!_save.TryReadRecovery(out var data,out _)||!_save.TryRestore(data))return false;
+        if(_starting||_scenes.IsTransitioning||_settings.Visible||_help.Visible||!_automatic.Visible||!_save.TryReadRecovery(out var data,out _)||!_save.TryRestore(data))return false;
         _starting=_scenes.ChangeScene(SaveSession.RegionPath(data.Region))==Error.Ok;return _starting;
     }
     public bool RecoverGame()
     {
-        if(_starting||_scenes.IsTransitioning||_settings.Visible||!_recover.Visible)return false;
+        if(_starting||_scenes.IsTransitioning||_settings.Visible||_help.Visible||!_recover.Visible)return false;
         if(!_save.TryReadBackup(out SaveData data,out string message,_save.ActivePath)){_status.Text=message;return false;}
         if(!_save.TryRestore(data))return false;
         _starting=_scenes.ChangeScene(SaveSession.RegionPath(data.Region))==Error.Ok;
@@ -162,6 +178,7 @@ public partial class TitleMenu : Control
     }
     public override void _Input(InputEvent input)
     {
+        if(_help?.Visible==true)return;
         if(input is not InputEventKey key || !key.Pressed || key.Echo || _starting || _settings is null)return;
         if(_settings.Visible && key.Keycode is Key.Escape or Key.F1)
         { _settings.Cancel();GetViewport().SetInputAsHandled(); }
@@ -170,13 +187,22 @@ public partial class TitleMenu : Control
     }
     public bool StartNew()
     {
-        if(_starting || _scenes.IsTransitioning || _settings.Visible)return false;
+        if(_starting || _scenes.IsTransitioning || _settings.Visible || _help.Visible)return false;
+        int slot=_save.ActiveSlot;
+        bool occupied=_save.PreviewSlot(slot).State!=AdventureSlotState.Empty || _save.TryReadRecovery(out _,out _);
+        if(occupied && (_confirmedNewSlot!=slot || Time.GetTicksMsec()>_confirmUntil))
+        {
+            _confirmedNewSlot=slot; _confirmUntil=Time.GetTicksMsec()+5000;
+            _status.Text=L.T("Slot occupied. Click New adventure again to confirm.");
+            return false;
+        }
+        _confirmedNewSlot=0;
         _starting=_scenes.ChangeScene(CharacterCreation.Path)==Error.Ok;
         return _starting;
     }
     public bool ContinueGame()
     {
-        if(_starting || _scenes.IsTransitioning || _settings.Visible)return false;
+        if(_starting || _scenes.IsTransitioning || _settings.Visible || _help.Visible)return false;
         if(!_save.TryRead(out SaveData data,out string message,_save.ActivePath)){_status.Text=message;return false;}
         if(!_save.TryRestore(data)){_status.Text=L.T("Unable to restore save.");return false;}
         _starting=_scenes.ChangeScene(SaveSession.RegionPath(data.Region))==Error.Ok;

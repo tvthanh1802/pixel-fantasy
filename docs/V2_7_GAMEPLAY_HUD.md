@@ -30,3 +30,24 @@ Scope: live HUD only; no inventory save schema, combat rules, art/theme or quest
 
 ## Follow-up
 Dedicated persisted HUD scale, custom pixel interaction icons and world-space item pickup toasts need visual QA and coordination with AI 01/04/06; they are not included in this implementation.
+
+## HUD & gameplay controls follow-up
+
+- Block mouse events inside visible HUD plates; transparent gaps and cinematic mode remain usable.
+- Convert world/screen coordinates into logical HUD coordinates, retaining the 640×360 integer-scaled layout.
+- Move touch combat buttons above vitals, reducing overlapping controls.
+- Show real bag quantity gains beside the player, without reporting reorder operations or inventory modal transfers.
+- Distinguish mastery level-up from XP gain; respect reduced motion.
+- Added seven regression cases to Week72HudTest; actual runtime/visual QA remains pending.
+- No new art assets: the existing palette has not been formally locked in ART_DIRECTION.md.
+
+## Follow-up: HUD controls polish
+
+Plan and implementation:
+1. Safe logical layout: clamp projected prompts/toasts to the 640×360 safe rectangle and correct player overlap detection using the HUD transform.
+2. Input safety: reject quick actions during pause, scene transitions or active drag; expire abandoned drag tokens; block drag commits in cinematic or paused state.
+3. Feedback: aggregate repeated pickups per item during a three-second window; reset after expiration; shift receipt away from active prompt/XP/arrival when intersecting.
+4. Hotbar lock: disable the move-to-hotbar button, refresh state on toggle, and display localized lock/unlock confirmation.
+5. Add six regression assertions for receipt accumulation/reset and safe rectangle boundaries.
+
+No new asset or palette changes. Runtime validation at different resolutions and visual review are pending; the engine installed here is not the .NET build.

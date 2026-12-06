@@ -77,8 +77,9 @@ public partial class CottageWorld : QuietRegionWorld
         if(near==_hearth){Player.InputLocked=true;_cooking.Open();return true;}
         if(near!=_bed||Farm.Day==int.MaxValue)return false;
         Farm.AdvanceDay();GetNode<CombatSession>("/root/CombatSession").State.Rest();Cycle.Tick(0);
-        GetNode<ProfileSession>("/root/ProfileSession").Observe(GuideFlags.Rest);GetNode<SaveSession>("/root/SaveSession").TrySaveRecovery("cottage",out _);
-        Hud.Notify(L.F("Good morning! {0} {1}",L.T(Farm.SeasonName),Farm.DayOfSeason));Audio.Emit(WorldCue.Rest,_bed.GlobalPosition);return true;
+        GetNode<ProfileSession>("/root/ProfileSession").Observe(GuideFlags.Rest);
+        bool saved=GetNode<SaveSession>("/root/SaveSession").TrySaveRecovery("cottage",out _);
+        Hud.Notify(QuestJournal.MorningMessage(Farm,GetNode<NpcSession>("/root/NpcSession").State,saved));Audio.Emit(WorldCue.Rest,_bed.GlobalPosition);return true;
     }
     protected override bool HandleModal(InputEvent input)
     {

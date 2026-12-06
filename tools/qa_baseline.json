@@ -4,6 +4,7 @@
   "player_controller_test": 25,
   "prototype_world_test": 30,
   "qa_layout_test": 20,
+  "qa_legacy_migration_test": 21,
   "qa_save_recovery_test": 20,
   "qa_scene_stress_test": 30,
   "scene_manager_test": 20,

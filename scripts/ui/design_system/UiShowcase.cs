@@ -68,6 +68,7 @@ public partial class UiShowcase : Control
             actions.AddChild(PFComponents.PFButton("Close", PFIcon.Close, pressed: () => PFMotion.FadeOut(_sample)));
             actions.AddChild(PFComponents.PFButton("Confirm", PFIcon.Check, pressed: Confirm));
             _content.AddChild(_sample);
+            _content.AddChild(PFComponents.PFInfoPanel("Nhiệm vụ", "Khôi phục nguồn nước Greenhaven."));
         }
         else if (page == 1)
         {

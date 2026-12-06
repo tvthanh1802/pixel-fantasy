@@ -71,7 +71,14 @@ public partial class InventoryHud : CanvasLayer
     private Panel _questFrame;
     private Label _heldName, _arrival, _skillStatus;
     private double _hotbarIdle, _arrivalTime=3, _xpTime;
-    private Label _xpToast;
+    private Label _xpToast, _itemToast;
+    private double _itemTime;
+    private readonly System.Collections.Generic.Dictionary<string,(string Name,int Count)> _receiptGains=new();
+    private bool _dragWasActive;
+    private const float HudWidth=640, HudHeight=360;
+    private readonly System.Collections.Generic.Dictionary<string,int> _bagTotals=new();
+    private bool _bagBaseline;
+    private readonly System.Collections.Generic.List<Control> _pointerPlates=new();
     private MasteryModel _mastery;
     private MasteryProgress _lastMastery;
     private bool _hotbarLocked;
@@ -175,6 +182,8 @@ public partial class InventoryHud : CanvasLayer
         _arrival=MakeLabel(_root,"",new Vector2(220,70),new Vector2(200,26),16,true);_arrival.Name="RegionArrival";
         _skillStatus=MakeLabel(_root,"",new Vector2(8,252),new Vector2(103,25),10,true);_skillStatus.Name="SkillStatus";
         _xpToast=MakeLabel(_root,"",new Vector2(220,100),new Vector2(200,24),12,true);_xpToast.Name="XpToast";_xpToast.Hide();
+        _itemToast=MakeLabel(_root,"",new Vector2(180,130),new Vector2(280,24),12,true);
+        _itemToast.Name="ItemReceipt";_itemToast.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;_itemToast.Hide();
         _panel = new Panel { Name = "InventoryPanel", Position = new Vector2(56, 65), Size = new Vector2(528, 222), Visible = false };
         _root.AddChild(_panel);
         _panel.AddThemeStyleboxOverride("panel", HubSkin.Frame());
@@ -206,7 +215,7 @@ public partial class InventoryHud : CanvasLayer
         _transferMode=SmallButton(_panel,"TransferMode",275,165,130,"",()=>{_halfTransfer=!_halfTransfer;Refresh();});
         SmallButton(_panel,"StoreMatching",411,165,94,L.T("Store match"),()=>{if(IsOpen&&ChestOpen)Notify(L.F("Stored {0} items",_session.Bag.TransferMatchingTo(_session.Chest,8)));});
         _detail = MakeLabel(_panel, "", new Vector2(20, 195), new Vector2(492, 24), 12);
-        _session.Bag.Changed += Refresh;
+        _session.Bag.Changed += OnBagChanged;
         _session.Chest.Changed += Refresh;
         _prefs.Changed += Refresh;
         _inspectPanel = new Panel { Name="ItemInspector",Position=new Vector2(267,8),Size=new Vector2(250,151),MouseFilter=Control.MouseFilterEnum.Ignore };
@@ -224,6 +233,12 @@ public partial class InventoryHud : CanvasLayer
         foreach(Node node in _root.GetChildren())
             if(node is Control c&&(c.Name.ToString().StartsWith("Hotbar")||c==_heldName))_hotbarVisuals.Add(c);
         _pack.TooltipText=L.T("Backpack")+" (I) · F4 / F6 / F7";
+        foreach(string name in new[]{"HeaderBackground","ObjectiveFrame","TimeFrame","VitalsFrame","HotbarFrame","PromptFrame","FeedbackFrame"})
+            _pointerPlates.Add(_root.GetNode<Control>(name));
+        // Keep the root transparent outside its actual panels; decorative frames cannot trigger world actions.
+        foreach(Control plate in _pointerPlates)
+            if(plate!=_promptFrame&&plate!=_feedbackFrame)plate.MouseFilter=Control.MouseFilterEnum.Stop;
+        CaptureBagReceipt();
         Refresh();UpdateHub();_arrival.Text=_hubTitle.Text;
     }
 
@@ -249,7 +264,7 @@ public partial class InventoryHud : CanvasLayer
         {
             _questIdle=0;_hubRegion=region;_hubLanguage=L.Language;_hubStage=_quest.Quest;_hubDay=farm.Day;
             _hubTitle.Text=L.T(SaveSession.RegionName(region));
-            var (a,b)=region=="greenhaven"?_quest.Quest switch{FirstFlowStage.NotStarted=>("Meet Elara","Dry water trough"),FirstFlowStage.InvestigateGreenwood or FirstFlowStage.ChannelDiscovered=>("Ancient channel","Explore Greenwood"),FirstFlowStage.FlowRestored=>("Return to Elara","Claim Moonroot seeds"),_=>("Greenhaven","First Flow restored")}:region=="greenwood"?("First Flow","Explore the ancient channel"):("Explore "+SaveSession.RegionName(region),"Open the journal for objectives");
+            var (a,b)=region=="greenhaven"?_quest.Quest switch{FirstFlowStage.NotStarted=>("Meet Elara","Dry water trough"),FirstFlowStage.InvestigateGreenwood or FirstFlowStage.ChannelDiscovered=>("Ancient channel","Explore Greenwood"),FirstFlowStage.FlowRestored=>("Return to Elara","Claim Moonroot seeds"),FirstFlowStage.RewardClaimed when !_quest.HasNewGarden(farm.Day)=>("Visit tomorrow","Rest at the cottage"),_=>("Greenhaven","First Flow restored")}:region=="greenwood"?(_quest.Quest switch{FirstFlowStage.NotStarted=>("Meet Elara","Return to Greenhaven"),FirstFlowStage.InvestigateGreenwood=>("First Flow","Explore the ancient channel"),FirstFlowStage.ChannelDiscovered=>("Ancient channel","Align the three runes"),_=>("Return to Elara","Water flows again")}):("Explore "+SaveSession.RegionName(region),"Open the journal for objectives");
             _hubObjective.Text=L.T(a);_hubDetail.Text=L.T(b);
             if(region!="greenhaven")_calendar.Hide();else SetCalendar(farm);
         }
@@ -292,9 +307,19 @@ public partial class InventoryHud : CanvasLayer
         return new Vector2(Mathf.Clamp(screen.X-width/2,left,490-width),Mathf.Clamp(screen.Y-62,118,274));
     }
 
+    // A logical safe rectangle keeps projected world prompts and notifications inside the HUD.
+    internal static Vector2 ClampHud(Vector2 position,Vector2 size,float top=8,float bottom=8)
+    {
+        return new Vector2(Mathf.Clamp(position.X,8,Mathf.Max(8,HudWidth-size.X-8)),
+            Mathf.Clamp(position.Y,top,Mathf.Max(top,HudHeight-size.Y-bottom)));
+    }
+
     // Queue through the same scene input route as the keyboard; no bypass of interaction guards.
     private void QuickAction(string action)
     {
+        if(GetTree().Paused||GetViewport().GuiIsDragging()||GetNode<PixelFantasy.Core.SceneManager>("/root/SceneManager").IsTransitioning)return;
+        if(action!=PixelFantasy.Core.InputActions.Inventory&&(IsOpen||_player?.InputLocked==true||CinematicActive))return;
+        if(action==PixelFantasy.Core.InputActions.Inventory&&!IsOpen&&_player?.InputLocked==true)return;
         var input=new InputEventAction{Action=action,Pressed=true};
         Input.ParseInputEvent(input);
         Input.ParseInputEvent(new InputEventAction{Action=action,Pressed=false});
@@ -303,7 +328,7 @@ public partial class InventoryHud : CanvasLayer
     public override void _ExitTree()
     {
         if (_session is null) return;
-        _session.Bag.Changed -= Refresh;
+        _session.Bag.Changed -= OnBagChanged;
         _session.Chest.Changed -= Refresh;
         _prefs.Changed -= Refresh;
     }
@@ -330,6 +355,9 @@ public partial class InventoryHud : CanvasLayer
     {
         bool canPlay=!IsOpen&&_player?.InputLocked!=true&&!GetTree().Paused;
         _root.Visible=!CinematicActive;
+        bool dragging=GetViewport().GuiIsDragging();
+        if(_dragWasActive&&!dragging)_dragToken=0;
+        _dragWasActive=dragging;
         _hotbarIdle+=delta;
         Vector2 mouse=_root.GetLocalMousePosition();
         bool hover=new Rect2(152,296,324,64).HasPoint(mouse);
@@ -337,7 +365,7 @@ public partial class InventoryHud : CanvasLayer
         bool showBar=Mode!=GameplayHudMode.Minimal||_hotbarIdle<4||GetViewport().GuiIsDragging();
         foreach(Control visual in _hotbarVisuals)visual.Visible=showBar;
         // Preserve readability while revealing the player behind the hotbar.
-        bool coversPlayer=_player!=null&&new Rect2(144,285,340,75).HasPoint(_player.GetGlobalTransformWithCanvas().Origin);
+        bool coversPlayer=_player!=null&&new Rect2(144,285,340,75).HasPoint(_root.GetGlobalTransformWithCanvas().AffineInverse()*_player.GetGlobalTransformWithCanvas().Origin);
         float alpha=canPlay&&!hover&&coversPlayer ? .45f : 1f;
         foreach(Control visual in _hotbarVisuals)visual.Modulate=new Color(1,1,1,alpha);
         _heldName.Visible=canPlay&&showBar&&_hotbarIdle<3&&!_promptFrame.Visible;
@@ -345,8 +373,32 @@ public partial class InventoryHud : CanvasLayer
         _arrivalTime-=delta;_arrival.Visible=canPlay&&_arrivalTime>0;
         var now=_mastery.Capture();
         int gain=(now.Farming+now.Gathering+now.Adventure)-(_lastMastery.Farming+_lastMastery.Gathering+_lastMastery.Adventure);
-        if(gain>0){_xpToast.Text=$"+{gain} XP";_xpTime=2.5;}
+        if(gain>0)
+        {
+            bool levelUp=now.Farming/MasteryModel.Step>_lastMastery.Farming/MasteryModel.Step||
+                now.Gathering/MasteryModel.Step>_lastMastery.Gathering/MasteryModel.Step||
+                now.Adventure/MasteryModel.Step>_lastMastery.Adventure/MasteryModel.Step;
+            _xpToast.Text=(levelUp?L.T("Level up!")+" · ":"")+$"+{gain} XP";
+            _xpToast.Modulate=levelUp?new Color("fbe3a6"):Colors.White;
+            _xpTime=levelUp?4:2.5;
+        }
         _lastMastery=now;_xpTime-=delta;_xpToast.Visible=canPlay&&_xpTime>0;
+        _itemTime-=delta;
+        if(_itemTime<=0)_receiptGains.Clear();
+        _itemToast.Visible=canPlay&&_itemTime>0;
+        if(_itemToast.Visible&&_player!=null)
+        {
+            Vector2 pos=_root.GetGlobalTransformWithCanvas().AffineInverse()*_player.GetGlobalTransformWithCanvas().Origin;
+            float rise=_prefs.Current.ReducedMotion?0:Mathf.Clamp((float)(3-_itemTime)*8,0,20);
+            Vector2 candidate=ClampHud(new Vector2(pos.X-140,pos.Y-78-rise),_itemToast.Size,104,88);
+            // Keep the pickup readable when a nearby interaction or XP label occupies the same space.
+            var rect=new Rect2(candidate,_itemToast.Size);
+            if((_promptFrame.Visible&&rect.Intersects(_promptFrame.GetRect()))||
+                (_xpToast.Visible&&rect.Intersects(_xpToast.GetRect()))||
+                (_arrival.Visible&&rect.Intersects(_arrival.GetRect())))
+                candidate=ClampHud(new Vector2(180,150),_itemToast.Size,104,88);
+            _itemToast.Position=candidate;
+        }
         string cd(double remaining)=>remaining>0?System.Math.Ceiling(remaining).ToString():"✓";
         _skillStatus.Text=$"Q {(_quest.IsFlowRestored?cd(_combat.PulseCooldown):"–")}  R {(_quest.IsFlowRestored?cd(_combat.WardCooldown):"–")}  ⇧ {cd(_combat.DodgeCooldown)}";
         _skillStatus.Visible=canPlay&&_combatRegion&&!_prefs.Current.TouchControls;
@@ -365,6 +417,7 @@ public partial class InventoryHud : CanvasLayer
     {
         _hotbarLocked=value;_prefs.SetMeta("gameplay_hotbar_locked",value);
         _dragToken=0;_hotbarIdle=0;
+        Refresh();
     }
 
     public bool CycleHotbar(int direction)
@@ -374,14 +427,26 @@ public partial class InventoryHud : CanvasLayer
         Select((start+direction+8)%8);return true;
     }
 
+    public bool IsPointerOverHud(Vector2 viewportPosition)
+    {
+        if(_root==null||!_root.IsVisibleInTree())return false;
+        Vector2 local=_root.GetGlobalTransformWithCanvas().AffineInverse()*viewportPosition;
+        foreach(Control plate in _pointerPlates)
+            if(plate.IsVisibleInTree()&&plate.GetRect().HasPoint(local))return true;
+        return IsOpen&&_panel.GetRect().HasPoint(local);
+    }
+
     public override void _UnhandledInput(InputEvent input)
     {
-        if(_root==null||IsOpen||!CanDragInWorld())return;
+        if(_root==null)return;
+        if(input is InputEventMouseButton pointer&&IsPointerOverHud(pointer.Position))
+        {GetViewport().SetInputAsHandled();return;}
+        if(IsOpen||!CanDragInWorld()||GetViewport().GuiIsDragging())return;
         if(input is InputEventKey key&&key.Pressed&&!key.Echo)
         {
             if(key.Keycode==Key.F4){if(Mode==GameplayHudMode.Cinematic)SetHudMode(_previousMode);else{_previousMode=Mode;_prefs.SetMeta("gameplay_hud_previous",(int)_previousMode);SetHudMode(GameplayHudMode.Cinematic);}GetViewport().SetInputAsHandled();}
             else if(key.Keycode==Key.F6){SetHudMode(Mode==GameplayHudMode.Minimal?GameplayHudMode.Standard:GameplayHudMode.Minimal);GetViewport().SetInputAsHandled();}
-            else if(key.Keycode==Key.F7){SetHotbarLocked(!HotbarLocked);GetViewport().SetInputAsHandled();}
+            else if(key.Keycode==Key.F7){SetHotbarLocked(!HotbarLocked);Notify(HotbarLocked?"Hotbar locked":"Hotbar unlocked");GetViewport().SetInputAsHandled();}
         }
         else if(input is InputEventMouseButton wheel&&wheel.Pressed&&(wheel.ButtonIndex==MouseButton.WheelUp||wheel.ButtonIndex==MouseButton.WheelDown))
         {
@@ -401,19 +466,19 @@ public partial class InventoryHud : CanvasLayer
         _combatRegion=true;
         if(pulse!=null&&_quickPulse==null)
         {
-            _quickPulse=new Button{Name="QuickPulse",Position=new Vector2(8,162),Size=new Vector2(139,26),FocusMode=Control.FocusModeEnum.None};
+            _quickPulse=new Button{Name="QuickPulse",Position=new Vector2(8,116),Size=new Vector2(139,22),FocusMode=Control.FocusModeEnum.None};
             _quickPulse.AddThemeFontSizeOverride("font_size",11);_root.AddChild(_quickPulse);_quickPulse.Pressed+=()=>pulse();
         }
         if(dodge!=null&&_quickDodge==null)
         {
-            _quickDodge=DefenseButton("QuickDodge",190,dodge);
-            _quickWard=DefenseButton("QuickWard",218,ward);
+            _quickDodge=DefenseButton("QuickDodge",140,dodge);
+            _quickWard=DefenseButton("QuickWard",164,ward);
         }
         UpdateQuickActions();
     }
     private Button DefenseButton(string name,int y,System.Func<bool> action)
     {
-        var b=new Button{Name=name,Position=new Vector2(8,y),Size=new Vector2(139,26),FocusMode=Control.FocusModeEnum.None};
+        var b=new Button{Name=name,Position=new Vector2(8,y),Size=new Vector2(139,22),FocusMode=Control.FocusModeEnum.None};
         b.AddThemeFontSizeOverride("font_size",11);_root.AddChild(b);b.Pressed+=()=>action?.Invoke();return b;
     }
 
@@ -568,6 +633,7 @@ public partial class InventoryHud : CanvasLayer
     {
         _dragToken=0;
         if(!chest&&index<8&&_hotbarLocked)return 0;
+        if(CinematicActive||GetTree().Paused)return 0;
         if((!IsOpen&&(!hotbar||chest||index<0||index>=8||!CanDragInWorld()))||(chest&&!ChestOpen))return 0;
         _hotbarDrag=!IsOpen;
         var source=chest?_session.Chest:_session.Bag;
@@ -581,6 +647,7 @@ public partial class InventoryHud : CanvasLayer
 
     internal bool CanDropSlot(int token,bool chest,int index)
     {
+        if(CinematicActive||GetTree().Paused)return false;
         if(token==0||token!=_dragToken||((chest||_dragChest)&&!ChestOpen))return false;
         if(_hotbarLocked&&(!chest&&index<8||!_dragChest&&_dragIndex<8))return false;
         if(_hotbarDrag ? IsOpen||chest||index<0||index>=8||!CanDragInWorld() : !IsOpen)return false;
@@ -649,6 +716,49 @@ public partial class InventoryHud : CanvasLayer
             item.Item.Id.Contains(query,System.StringComparison.OrdinalIgnoreCase));
     }
 
+    private void OnBagChanged()
+    {
+        CaptureBagReceipt();
+        Refresh();
+    }
+
+    private void CaptureBagReceipt()
+    {
+        var totals=new System.Collections.Generic.Dictionary<string,int>();
+        var names=new System.Collections.Generic.Dictionary<string,string>();
+        for(int i=0;i<_session.Bag.Capacity;i++)
+            if(_session.Bag.GetSlot(i) is ItemStack stack)
+            {
+                totals.TryGetValue(stack.Item.Id,out int count);
+                totals[stack.Item.Id]=count+stack.Quantity;
+                names[stack.Item.Id]=stack.Item.DisplayName;
+            }
+        if(_bagBaseline&&!IsOpen&&_itemToast!=null)
+        {
+            if(_itemTime<=0)_receiptGains.Clear();
+            bool changed=false;
+            foreach(var pair in totals)
+            {
+                _bagTotals.TryGetValue(pair.Key,out int old);
+                if(pair.Value>old)
+                {
+                    _receiptGains.TryGetValue(pair.Key,out var prior);
+                    _receiptGains[pair.Key]=(names[pair.Key],prior.Count+pair.Value-old);
+                    changed=true;
+                }
+            }
+            if(changed)
+            {
+                var gains=new System.Collections.Generic.List<string>();
+                foreach(var entry in _receiptGains.Values)gains.Add($"+{entry.Count} {L.T(entry.Name)}");
+                _itemToast.Text=string.Join(" · ",gains);_itemTime=3;
+            }
+        }
+        _bagTotals.Clear();
+        foreach(var pair in totals)_bagTotals[pair.Key]=pair.Value;
+        _bagBaseline=true;
+    }
+
     private void Refresh()
     {
         RefreshCategories();
@@ -668,7 +778,7 @@ public partial class InventoryHud : CanvasLayer
         }
         _bagPageLabel.Text=$"{_bagPage+1}/{(_session.Bag.Capacity+PageSize-1)/PageSize}";_chestPageLabel.Text=$"{_chestPage+1}/{(_session.Chest.Capacity+PageSize-1)/PageSize}";
         _bagPrev.Disabled=_bagPage==0;_bagNext.Disabled=(_bagPage+1)*PageSize>=_session.Bag.Capacity;_chestPrev.Disabled=_chestPage==0;_chestNext.Disabled=(_chestPage+1)*PageSize>=_session.Chest.Capacity;
-        _panel.GetNode<Button>("ToHotbar").Disabled=_selectedIndex<8||SelectedItem==null;
+        _panel.GetNode<Button>("ToHotbar").Disabled=_hotbarLocked||_selectedIndex<8||SelectedItem==null;
         ItemStack? selection = _session.Bag.GetSlot(_selectedIndex);
         _panel.GetNode<Button>("CloseBag").Visible=ChestOpen||_selectedIndex<8||SelectedItem==null;
         _panel.GetNode<Button>("ToHotbar").Visible=!ChestOpen&&_selectedIndex>=8&&SelectedItem!=null;

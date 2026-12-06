@@ -1,0 +1,72 @@
+#!/usr/bin/env python3
+"""Verify regression evidence and Windows archive; never certify untested manual gates."""
+import argparse
+import hashlib
+import json
+from pathlib import Path, PurePosixPath
+import struct
+import zipfile
+
+ROOT=Path(__file__).resolve().parents[1]
+
+def verify_package(path):
+    checks={}
+    with zipfile.ZipFile(path) as z:
+        names=z.namelist()
+        files=set(names)
+        checks["crc"]=z.testzip() is None
+        checks["safe_paths"]=all(not PurePosixPath(n).is_absolute() and ".." not in PurePosixPath(n).parts and "\\" not in n and ":" not in n for n in names)
+        checks["unique_names"]=len(names)==len({n.casefold() for n in names})
+        checks["required_files"]={"PixelFantasy.exe","PixelFantasy.pck"}.issubset(files)
+        prefix="data_PixelFantasy_windows_x86_64/"
+        checks["managed_runtime"]=all(prefix+n in files for n in ("PixelFantasy.dll","PixelFantasy.deps.json","PixelFantasy.runtimeconfig.json","GodotSharp.dll","coreclr.dll","hostfxr.dll","hostpolicy.dll"))
+        checks["no_test_or_docs_entries"]=not any(n.startswith(("tests/","docs/")) for n in names)
+        if "PixelFantasy.exe" in files:
+            with z.open("PixelFantasy.exe") as exe:
+                header=exe.read(64)
+                if len(header)==64 and header[:2]==b"MZ":
+                    offset=struct.unpack_from("<I",header,60)[0]
+                    if 64<=offset<=65536:
+                        exe.read(offset-64)
+                        pe=exe.read(6)
+                        checks["pe_x64"]=pe==b"PE\x00\x00\x64\x86"
+        checks.setdefault("pe_x64",False)
+        if "PixelFantasy.pck" in files:
+            with z.open("PixelFantasy.pck") as pack:
+                checks["godot_pck"]=pack.read(4)==b"GDPC"
+        checks.setdefault("godot_pck",False)
+    manifest=json.loads(path.with_suffix(".json").read_text())
+    with path.open("rb") as stream:
+        digest=hashlib.file_digest(stream,"sha256").hexdigest()
+    checks["manifest"]=manifest.get("archive")==path.name and manifest.get("bytes")==path.stat().st_size and manifest.get("files")==len(names) and manifest.get("sha256")==digest
+    return checks,manifest
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--summary",required=True)
+    parser.add_argument("--assets",required=True)
+    parser.add_argument("--package",required=True)
+    parser.add_argument("--output",default="builds/qa-release/gate.json")
+    args=parser.parse_args()
+    baseline=json.loads((ROOT/"tools/qa_baseline.json").read_text())
+    results=json.loads(Path(args.summary).read_text())
+    assets=json.loads(Path(args.assets).read_text())
+    names=[r["scene"] for r in results]
+    by_name={r["scene"]:r for r in results}
+    checks={
+        "unique_suites":len(names)==len(set(names)),
+        "all_baseline_suites":set(baseline).issubset(by_name),
+        "all_suites_pass":bool(results) and all(r["ok"] and r["exit_code"]==0 and r["failed"]==0 and r["passed"]>=baseline.get(r["scene"],1) for r in results),
+        "asset_audit":assets.get("textures",0)>0 and assets.get("errors")==[],
+    }
+    package_checks,manifest=verify_package(Path(args.package))
+    checks.update(package_checks)
+    report=dict(technical_gate="PASS" if all(checks.values()) else "FAIL",
+                release_certified=False,checks=checks,suites=len(results),passed=sum(r["passed"] for r in results),
+                package=manifest,manual_pending=["Rendered 720p/1080p/1440p/4K","Windows launch and play","Physical touch","GPU FPS/RAM/VRAM profiling","Visual art approval"])
+    output=Path(args.output);output.parent.mkdir(parents=True,exist_ok=True);output.write_text(json.dumps(report,indent=2),encoding="utf-8")
+    print(json.dumps(report,indent=2))
+    return 0 if all(checks.values()) else 1
+
+if __name__=="__main__":
+    raise SystemExit(main())

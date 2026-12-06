@@ -21,7 +21,7 @@ public partial class Week08SaveTest : Node
         SceneTree tree=GetTree();
         try{if(tree.CurrentScene==this)tree.CurrentScene=null;await Cases(tree);}
         catch(Exception ex){_failures++;GD.PushError(ex.ToString());}
-        finally{File.Delete(ProjectSettings.GlobalizePath(_path));File.Delete(ProjectSettings.GlobalizePath(_path)+".tmp");tree.Quit(_failures==0?0:1);}
+        finally{File.Delete(ProjectSettings.GlobalizePath(_path));File.Delete(ProjectSettings.GlobalizePath(_path)+".tmp");File.Delete(ProjectSettings.GlobalizePath(_path)+".auto");tree.Quit(_failures==0?0:1);}
     }
     private async Task Cases(SceneTree tree)
     {
@@ -34,6 +34,28 @@ public partial class Week08SaveTest : Node
         var seed=farming.Seed;
         var wood=GD.Load<ItemDefinition>("res://resources/items/wood.tres");
         string local=ProjectSettings.GlobalizePath(_path);
+        // Complete the economy loop on isolated models without modifying a live save.
+        var loopBag=new InventoryModel(8);var loopChest=new InventoryModel(8);
+        var loopFarm=new FarmingModel();var loopNpc=new NpcModel();
+        var moonroot=GD.Load<ItemDefinition>("res://resources/items/moonroot.tres");
+        Check("V35-buy-plant",loopNpc.BuySeed(loopBag,seed)==TradeResult.Success&&loopFarm.TryPlant(0,loopBag,seed)&&loopFarm.TryWater(0));
+        var gather=new GatheringModel(loopBag);
+        Check("V35-gather",gather.Gather("greenhaven/deadwood",1,out _)==GatherResult.Success&&gather.Gather("greenwood/deadwood",1,out _)==GatherResult.Success);
+        Check("V35-gather-no-repeat",gather.Gather("greenhaven/deadwood",1,out _)==GatherResult.Recovering);
+        var craft=new CraftingModel(loopBag,loopChest);
+        Check("V35-craft",craft.Craft(0)==CraftResult.Success&&loopBag.Count("wood")==0&&loopBag.Count("wooden_plank")==1);
+        loopFarm.AdvanceDay();
+        Check("V35-day-two",loopFarm.Day==2&&loopFarm.GetPlot(0).Stage==CropStage.Young&&loopFarm.TryWater(0));
+        loopFarm.AdvanceDay();
+        Check("V35-harvest",loopFarm.TryHarvest(0,loopBag,moonroot,seed)&&loopBag.Count("moonroot")==1);
+        Check("V35-sell",loopNpc.Sell(loopBag,"moonroot")==TradeResult.Success&&loopNpc.Coins==15&&loopBag.Count("moonroot")==0);
+        var encounter=new CombatModel();
+        Check("V35-combat-cooldown",encounter.TrySwing(true)&&!encounter.TrySwing(true)&&encounter.SlimeHealth==2);
+        encounter.Tick(CombatModel.AttackInterval);
+        Check("V35-combat-second-hit",encounter.TrySwing(true)&&encounter.SlimeHealth==1);
+        encounter.Tick(CombatModel.AttackInterval);
+        Check("V35-combat-optional",encounter.TrySwing(true)&&encounter.IsDefeated&&!encounter.TryContact());
+        Check("V35-guide-before-rest",QuestJournal.VillageGuide(GuideFlags.Chest|GuideFlags.Plant|GuideFlags.Water,loopFarm,loopNpc).Contains("Elara"));
         Check("TC-293", (string)ProjectSettings.GetSetting("application/run/main_scene")==SaveSession.MenuPath);
         Check("TC-294", !save.TryRead(out _,out _,_path));
         tree.ChangeSceneToFile(SaveSession.MenuPath);await Wait(tree,scenes,SaveSession.MenuPath);
@@ -45,6 +67,7 @@ public partial class Week08SaveTest : Node
         inv.Chest.TryTransferTo(0,inv.Bag,2);farming.Farm.TryPlant(0,inv.Bag,seed);farming.Farm.TryWater(0);
         inv.TryCollect("greenhaven/wood1",wood,2);npc.Sell(inv.Bag,"wood");
         npc.AcceptFirstFlow();npc.DiscoverChannel();npc.RotateRune(0);
+        Check("V35-guide-quest",QuestJournal.VillageGuide(GuideFlags.Chest|GuideFlags.Plant|GuideFlags.Water,farming.Farm,npc).Contains("Greenwood"));
         Check("TC-298", save.TrySave("greenhaven",out _,_path) && File.Exists(local));
         Check("TC-299", save.TryRead(out SaveData before,out _,_path) && before.Quest==FirstFlowStage.ChannelDiscovered && before.Runes[0]==Rune.Moon);
         Check("TC-300", before.Bag.Length==SessionInventory.BagCapacity && before.Chest.Length==SessionInventory.ChestCapacity && before.Plots[0].Watered && before.Coins==14);
@@ -94,8 +117,13 @@ public partial class Week08SaveTest : Node
         Check("TC-318", village.GetNode<Sprite2D>("Entities/OldWaterTrough/Sprite2D").Texture.ResourcePath.EndsWith("water_trough_flowing.png") && combat.Health==5);
         player.GlobalPosition=village.GetNode<Elara>("Entities/Elara").GlobalPosition+new Vector2(0,20);village.TryInteract();
         var elara=village.GetNode<ElaraHud>("ElaraHud");elara.GetNode<Button>("Root/DialoguePanel/Accept").EmitSignal(BaseButton.SignalName.Pressed);elara.Close();
+        Check("V35-return-guide",QuestJournal.VillageGuide(GuideFlags.Complete,farming.Farm,npc).Contains("tomorrow"));
         Check("TC-319", npc.Quest==FirstFlowStage.RewardClaimed && inv.Bag.Count(seed.Id)==4);
         player.GlobalPosition=new Vector2(171,240);village.TryInteract();
+        Check("V35-morning",QuestJournal.MorningMessage(farming.Farm,npc,true).Contains("garden")&&QuestJournal.MorningMessage(farming.Farm,npc,false).Contains("failed"));
+        Check("V35-crop-growth",farming.Farm.GetPlot(0).Stage==CropStage.Young&&!farming.Farm.GetPlot(0).Watered);
+        Check("V35-reward-once",!npc.ClaimFlowReward(inv.Bag,seed));
+        Check("V35-recovery-save",save.TryReadRecovery(out var recovery,out _)&&recovery.Day==2&&recovery.Quest==FirstFlowStage.RewardClaimed);
         Check("TC-320", farming.Farm.Day==2 && village.GetNode<Sprite2D>("Entities/NewMoonrootBed/Sprite2D").Visible);
         var hud=village.GetNode<SaveHud>("SaveHud");
         var saveButton=hud.GetNode<Button>("Root/Save");

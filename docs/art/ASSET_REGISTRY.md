@@ -108,3 +108,31 @@ Fourteen integrated original livestock, dairy, dock, pond and food sprites. [Pro
 
 ## Weeks 43–52
 21 original integrated sprites (duck, greenhouse, crop, artisan, delivery, gathering, lighthouse and emitter). [Provenance](WEEK_43_52_PROVENANCE.md).
+
+## AI 01 · Bright Cozy (2026-12-06)
+| File | Type | Tool | Source / prompt | License | Edits |
+|---|---|---|---|---|---|
+| `assets/sprites/ui/aether/button_atlas.png` | 32×24 button states | Pillow | Original project frames, honey wood, gold focus, moss/sky color cues | Original PixelFantasy project art | Scripted bevel and palette |
+| `assets/sprites/ui/aether/panel_frame.png` | 32×32 panel | Pillow | Botanical nine-slice, sky interior | Original project art | Scripted corner decorations |
+| `assets/sprites/ui/aether/slot_*.png` | 32×32 inventory states | Pillow | Original pixel slots | Original project art | State-specific colors |
+| `assets/sprites/ui/design_system/frame_*.png` (except high contrast) | 40×40 scoped frames | Pillow | Original material frames | Original project art | Palette and bevel |
+| `assets/sprites/ui/aether/icon_atlas.png`, `assets/sprites/ui/design_system/icons_16.png`, `icons_32.png` | Pixel icons | Pillow | Existing original AI01 silhouettes | Original project art | Palette snap, nearest 2× |
+
+## AI 05 — Living World (2026-12-06)
+Original project-specific pixel drawings using Python/Pillow, no external source
+or third-party art. Source: `tools/generate_living_world.py`; remapped to
+`PALETTE_BRIGHT_COZY.json`, padded to grid with binary alpha. Visual approval pending.
+All paths relative to `assets/sprites/environment/living_world/`.
+
+| File | Loại | Công cụ | Ngày | Prompt/Nguồn | Giấy phép | Chỉnh tay |
+|---|---|---|---|---|---|---|
+| fence.png | Prop | Pillow | 2026-12-06 | Original wooden fence | Project original | Palette, grid |
+| grass_tuft.png | Decal | Pillow | 2026-12-06 | Original grass | Project original | Palette, grid |
+| meadow_bloom.png | Decal | Pillow | 2026-12-06 | Original meadow flowers | Project original | Palette, grid |
+| path_gravel.png | Decal | Pillow | 2026-12-06 | Original gravel | Project original | Palette, grid |
+| chimney_smoke.png | FX | Pillow | 2026-12-06 | Original smoke cluster | Project original | Palette, grid |
+| butterfly_0.png | FX | Pillow | 2026-12-06 | Original open wings | Project original | Palette, grid |
+| butterfly_1.png | FX | Pillow | 2026-12-06 | Original closed wings; shared pivot | Project original | Palette, grid |
+| pond_ripple.png | FX | Pillow | 2026-12-06 | Original water ripple | Project original | Palette, grid |
+| fallen_leaf.png | Decal | Pillow | 2026-12-06 | Original autumn leaf | Project original | Palette, grid |
+| snow_patch.png | Decal | Pillow | 2026-12-06 | Original snow patch | Project original | Palette, grid |

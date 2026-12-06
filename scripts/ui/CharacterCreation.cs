@@ -35,13 +35,14 @@ public partial class CharacterCreation : Control
         LabelAt(_form,"Your name",28,65,260,22,14);
         _name=new LineEdit{Name="NameInput",Text=L.T(ProfileSession.DefaultName),MaxLength=20,Position=new Vector2(28,90),Size=new Vector2(260,30)};_form.AddChild(_name);
         LabelAt(_form,"Choose a travel outfit",28,126,260,24,14);
-        _preview=new TextureRect{Name="Preview",Position=new Vector2(28,153),Size=new Vector2(96,96),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.Scale};_form.AddChild(_preview);
+        _preview=new TextureRect{Name="Preview",Position=new Vector2(28,153),Size=new Vector2(82,82),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.Scale};_form.AddChild(_preview);
         for(int i=0;i<Outfits.Length;i++)
         {
             int index=i;
             ButtonAt(_form,Outfits[i],ProfileSession.OutfitNames[i],136,151+i*26,152,24,()=>SelectOutfit(index));
         }
-        ButtonAt(_form,"Rotate","Rotate",28,250,96,25,RotatePreview);
+        ButtonAt(_form,"Rotate","Rotate",28,236,96,23,RotatePreview);
+        ButtonAt(_form,"RandomOutfit","Random outfit",28,260,96,23,()=>SelectOutfit((_outfit+GD.RandRange(1,Outfits.Length-1))%Outfits.Length));
         _status=LabelAt(_form,"",28,283,260,19,12);_status.AutowrapMode=TextServer.AutowrapMode.WordSmart;
         ButtonAt(_form,"Cancel","Back",28,304,110,29,()=>Cancel());
         ButtonAt(_form,"Confirm","Continue",150,304,138,29,()=>ConfirmProfile());

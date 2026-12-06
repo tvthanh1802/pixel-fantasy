@@ -16,3 +16,10 @@ Run Godot 4.7.2 .NET and `dotnet build`, then run `godot --headless tests/week28
 
 ## Integration
 Merge after reconciling PreferenceSession with the audio branch (preserve both schema additions) and shared theme changes. Keep existing scene and named-node paths for regression tests.
+
+## Player experience follow-up
+- Title help dialog gives controls and first-day guidance without changing canon.
+- Random outfit selector uses existing five approved sprites; no new art.
+- Starting a new adventure in an occupied slot requires a second click within five seconds. Selecting another slot clears the confirmation.
+- Existing SceneArrivalFade provides reduced-motion-aware arrival transitions; no new scene ownership.
+- User-supplied main menu artwork is pending delivery; retain existing texture path until approved artwork is provided.

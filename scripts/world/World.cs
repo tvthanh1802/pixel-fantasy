@@ -75,11 +75,13 @@ public partial class World : Node2D
         }
         if(this is GreenhavenWorld)
         {
-            foreach(string name in new[]{"Cottage","Forge","Windmill"})
+            // Authored footprint widths match the current building sprites (80, 48, 72 px).
+            // Avoid borrowing native texture handles during scene activation.
+            foreach(var (name,width) in new[]{("Cottage",58),("Forge",36),("Windmill",58)})
             {
                 var building=Entities.GetNodeOrNull<Node2D>(name);
-                if(building?.GetNodeOrNull<Sprite2D>("Sprite2D") is not Sprite2D art)continue;
-                var baseArt=new BuildingFootprint{Name="Foundation",Width=Mathf.Clamp((int)art.Texture.GetWidth()-12,24,58)};
+                if(building?.GetNodeOrNull<Sprite2D>("Sprite2D") is null)continue;
+                var baseArt=new BuildingFootprint{Name="Foundation",Width=width};
                 building.AddChild(baseArt);building.MoveChild(baseArt,0);
             }
             foreach(string name in new[]{"Garrick","Lyra"})

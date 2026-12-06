@@ -43,6 +43,7 @@ project/assembly_name="PixelFantasy"
 [gui]
 
 theme/custom="res://resources/ui/aether_theme.tres"
+timers/tooltip_delay_sec=0.2
 
 [input_devices]
 

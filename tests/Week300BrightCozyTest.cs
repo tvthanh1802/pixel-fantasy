@@ -47,6 +47,7 @@ public partial class Week300BrightCozyTest : Node
         var prefs=tree.Root.GetNode<PreferenceSession>("PreferenceSession");
         var save=tree.Root.GetNode<SaveSession>("SaveSession");
         var game=tree.Root.GetNode<GameManager>("GameManager");
+        var scenes=tree.Root.GetNode<SceneManager>("SceneManager");
         var farm=tree.Root.GetNode<FarmingSession>("FarmingSession").Farm;
         var quest=tree.Root.GetNode<NpcSession>("NpcSession").State;
         prefs.TryCommit(PlayerPreferences.Defaults with{Language="vi",ReducedMotion=true});
@@ -88,7 +89,13 @@ public partial class Week300BrightCozyTest : Node
         {
             string path=SaveSession.RegionPath(region);
             Check(!string.IsNullOrEmpty(path)&&ResourceLoader.Exists(path),$"region asset {region}");
-            tree.ChangeSceneToFile(path);await Frames(tree,4);
+            if(scenes.CurrentScenePath!=path)
+            {
+                if(scenes.ChangeScene(path)!=Error.Ok)throw new InvalidOperationException("Cannot route "+path);
+                for(int i=0;i<240&&(scenes.IsTransitioning||scenes.CurrentScenePath!=path);i++)await Frames(tree,1);
+                if(scenes.IsTransitioning||scenes.CurrentScenePath!=path)throw new TimeoutException(path);
+            }
+            await Frames(tree,4);
             var scene=tree.CurrentScene;
             Check(scene is PixelFantasy.World.World&&scene.GetNodeOrNull<InventoryHud>("InventoryHud")!=null,$"region HUD {region}");
             if(scene?.GetNodeOrNull<InventoryHud>("InventoryHud") is InventoryHud regionHud)
