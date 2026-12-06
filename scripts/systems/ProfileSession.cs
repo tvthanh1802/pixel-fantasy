@@ -15,6 +15,9 @@ public partial class ProfileSession : Node
     public const string DefaultGender = "male";
     public string Gender { get; private set; } = DefaultGender;
     public static bool ValidGender(string gender) => gender is "male" or "female";
+    public CharacterAppearance Appearance { get; private set; }
+    public bool TrySetAppearance(CharacterAppearance value)
+    { if(!value.IsValid||value==Appearance)return false; Appearance=value;Changed?.Invoke();return true; }
     public string Outfit { get; private set; } = DefaultOutfit;
     public GuideFlags Completed { get; private set; }
     public bool GuideHidden { get; private set; }
@@ -33,18 +36,18 @@ public partial class ProfileSession : Node
         Outfit=outfit;Changed?.Invoke();return true;
     }
     public static bool ValidFlags(GuideFlags flags) => (flags & ~GuideFlags.Complete) == 0;
-    public static SpriteFrames Frames(string outfit, string gender=DefaultGender) => GD.Load<SpriteFrames>((outfit switch
+    public static SpriteFrames Frames(string outfit, string gender=DefaultGender, CharacterAppearance appearance=default) => AppearanceFrames.Apply(GD.Load<SpriteFrames>((outfit switch
     {
         "azure" => "res://resources/player/wanderer_azure_frames.tres",
         "ember" => "res://resources/player/wanderer_ember_frames.tres",
         "violet" => "res://resources/player/wanderer_violet_frames.tres",
         "sunset" => "res://resources/player/wanderer_sunset_frames.tres",
         _ => "res://resources/player/wanderer_frames.tres"
-    }).Replace("/wanderer", gender=="female"?"/wanderer_female":"/wanderer"));
+    }).Replace("/wanderer", gender=="female"?"/wanderer_female":"/wanderer")),outfit,gender,appearance);
 
-    public void Restore(string name, string outfit, GuideFlags completed, bool hidden, string gender=DefaultGender)
+    public void Restore(string name, string outfit, GuideFlags completed, bool hidden, string gender=DefaultGender, CharacterAppearance appearance=default)
     {
-        PlayerName=name; Outfit=outfit; Gender=ValidGender(gender)?gender:DefaultGender; Completed=completed; GuideHidden=hidden; Changed?.Invoke();
+        Appearance=appearance.IsValid?appearance:default; PlayerName=name; Outfit=outfit; Gender=ValidGender(gender)?gender:DefaultGender; Completed=completed; GuideHidden=hidden; Changed?.Invoke();
     }
 
     public void Observe(GuideFlags action)

@@ -29,6 +29,8 @@ public partial class CharacterCreation : Control
     private double _previewTime;
     private Button _walk;
     private PreferenceSession _preferences;
+    private CharacterAppearance _appearance;
+    private Button[] _appearanceButtons;
     private string _gender=ProfileSession.DefaultGender;
 
     public override void _Ready()
@@ -42,7 +44,7 @@ public partial class CharacterCreation : Control
         LabelAt(_form,"CREATE YOUR WANDERER",28,24,308,30,19);
         LabelAt(_form,"Your name",28,57,308,19,14);
         _name=new LineEdit{Name="NameInput",Text=L.T(ProfileSession.DefaultName),MaxLength=20,Position=new Vector2(28,78),Size=new Vector2(308,30)};_form.AddChild(_name);
-        LabelAt(_form,"Character appearance",28,111,308,18,12);
+        _status=LabelAt(_form,"Character appearance",28,110,308,20,12);
         ButtonAt(_form,"Male","Male",28,132,150,27,()=>SelectGender("male"));
         ButtonAt(_form,"Female","Female",186,132,150,27,()=>SelectGender("female"));
         LabelAt(_form,"Choose a travel outfit",28,164,308,20,14);
@@ -52,7 +54,9 @@ public partial class CharacterCreation : Control
             ButtonAt(_form,Outfits[i],ProfileSession.OutfitNames[i],28+(i%2)*158,188+(i/2)*29,150,26,()=>SelectOutfit(index));
         }
         ButtonAt(_form,"RandomOutfit","Random outfit",186,246,150,26,()=>SelectOutfit((_outfit+GD.RandRange(1,Outfits.Length-1))%Outfits.Length));
-        _status=LabelAt(_form,"",28,275,308,29,12);_status.AutowrapMode=TextServer.AutowrapMode.WordSmart;
+        _appearanceButtons=new Button[3];
+        for(int i=0;i<3;i++){int index=i;_appearanceButtons[i]=ButtonAt(_form,new[]{"HairColor","EyeColor","SkinColor"}[i],"",28+104*i,275,100,27,()=>CycleAppearance(index));_appearanceButtons[i].AddThemeFontSizeOverride("font_size",10);}
+        RefreshAppearanceLabels();
         ButtonAt(_form,"Cancel","Back",28,308,116,29,()=>Cancel());
         ButtonAt(_form,"Confirm","Continue",158,308,178,29,()=>ConfirmProfile());
         var heading=LabelAt(_form,"Character preview",374,27,238,25,17);heading.HorizontalAlignment=HorizontalAlignment.Center;
@@ -75,6 +79,17 @@ public partial class CharacterCreation : Control
         _name.CallDeferred(Control.MethodName.GrabFocus);
     }
 
+    public void CycleAppearance(int index)
+    {
+        if(_starting||_page>=0)return;
+        _appearance=index switch {0=>_appearance with {Hair=(_appearance.Hair+1)%4},1=>_appearance with {Eyes=(_appearance.Eyes+1)%4},2=>_appearance with {Skin=(_appearance.Skin+1)%4},_=>_appearance};
+        RefreshAppearanceLabels();UpdatePreview();
+    }
+    private void RefreshAppearanceLabels()
+    {
+        string[] labels={"Hair","Eyes","Skin"};string[] names={CharacterAppearance.HairNames[_appearance.Hair],CharacterAppearance.EyeNames[_appearance.Eyes],CharacterAppearance.SkinNames[_appearance.Skin]};
+        for(int i=0;i<3;i++){_appearanceButtons[i].Text=L.T(labels[i])+": "+L.T(names[i]);_appearanceButtons[i].TooltipText=_appearanceButtons[i].Text;}
+    }
     public void SelectGender(string gender)
     {
         if(_page>=0||_starting||!ProfileSession.ValidGender(gender))return;
@@ -103,7 +118,7 @@ public partial class CharacterCreation : Control
     }
     private void UpdatePreview()
     {
-        var frames = _previewFrames = ProfileSession.Frames(Outfits[_outfit],_gender);
+        var frames = _previewFrames = ProfileSession.Frames(Outfits[_outfit],_gender,_appearance);
         string direction = Directions[_direction];
         _preview.TooltipText=L.T(new[]{"Front","Left","Back view","Right"}[_direction]);
         string clip=_walking && !_preferences.Current.ReducedMotion ? direction.Replace("idle_", "walk_") : direction;
@@ -146,7 +161,7 @@ public partial class CharacterCreation : Control
         if(scenes.ChangeScene(GreenwoodWorld.VillagePath)!=Error.Ok)return false;
         _starting=true;
         GetNode<SaveSession>("/root/SaveSession").NewGame();
-        GetNode<ProfileSession>("/root/ProfileSession").Restore(_name.Text,Outfits[_outfit],GuideFlags.None,false,_gender);
+        GetNode<ProfileSession>("/root/ProfileSession").Restore(_name.Text,Outfits[_outfit],GuideFlags.None,false,_gender,_appearance);
         return true;
     }
 

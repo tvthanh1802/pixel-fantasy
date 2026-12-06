@@ -155,3 +155,8 @@ locks and braid, same clothing options and gameplay collision. Legacy saves
 without Gender default to male; new profiles persist male/female per slot.
 ## V3.7–V3.8 World Art Overhaul (AI05)
 30 runtime PNGs: project-original sprite derivatives, two independently authored terrain atlases, moss-pine variation and Slime rise frame. The source artwork remains intact. See [manifest](WORLD_OVERHAUL_MANIFEST.json) for dimensions, provenance and pivot; visual approval remains pending. Reproduce with `python tools/build_world_overhaul.py` (Pillow).
+
+## V4.1 — Character appearance and identity
+- Ten 128×512 semantic appearance masks, authored with `tools/draw_wanderer_v33.py`, map hair, eye and skin regions independently of garments. Marker colors are metadata (never displayed), not palette violations. All runtime replacement colors use the approved Bright Cozy palette.
+- `assets/sprites/ui/pixelfantasy_logo_v41.png`: original wordmark rendered with DejaVu Serif Bold and hand-drawn leaf/crystal ornament, 268×42. Font is only rendered into the raster.
+- `assets/sprites/ui/title_background_v41.png`: warm color grade of the existing project-original title artwork; original retained. Reproduce both with `tools/draw_v41_identity.py`.

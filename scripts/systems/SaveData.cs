@@ -5,6 +5,7 @@ public sealed record SaveSlot(string Id, int Quantity);
 public sealed class SaveData
 {
     public string PlayerName { get; init; } = ProfileSession.DefaultName;
+    public CharacterAppearance Appearance { get; init; }
     public string Gender { get; init; } = ProfileSession.DefaultGender;
     public string Outfit { get; init; } = ProfileSession.DefaultOutfit;
     public GuideFlags GuideCompleted { get; init; }

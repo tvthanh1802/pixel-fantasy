@@ -8,6 +8,11 @@ public partial class PlayerAnimation : AnimatedSprite2D
     private PixelFantasy.Systems.PreferenceSession _prefs;
     private Vector2 _anchor;
     private float _actionTime;
+    private Sprite2D _held;
+    private PixelFantasy.Systems.CombatModel _combat;
+    private int _lastHealth;
+    private float _hurtTime;
+    private Vector2 _facing=Vector2.Down;
     private Vector2 _actionDirection;
     // Intern the sixteen animation names once, not on every physics tick.
     private static readonly StringName[] IdleNames = CreateNames("idle");
@@ -23,19 +28,33 @@ public partial class PlayerAnimation : AnimatedSprite2D
     public override void _Ready()
     {
         _anchor=Position;_prefs=GetNodeOrNull<PixelFantasy.Systems.PreferenceSession>("/root/PreferenceSession");
+        _combat=GetNodeOrNull<PixelFantasy.Systems.CombatSession>("/root/CombatSession")?.State;
+        _lastHealth=_combat?.Health??0;
+        _held=new Sprite2D{Name="HeldGear",Visible=false,TextureFilter=TextureFilterEnum.Nearest,Scale=new Vector2(.65f,.65f)};AddChild(_held);
         UpdatePose(Vector2.Down, false);
     }
 
+    public void SetHeldGear(Texture2D texture)
+    {
+        if(_held==null)return;
+        _held.Texture=texture;_held.Visible=texture!=null&&_actionTime<=0;
+        _held.Position=GearAnchor(_facing);_held.ZIndex=_facing.Y<-.4f?-1:1;
+    }
+    public static Vector2 GearAnchor(Vector2 facing)=>new((facing.X<-.4f?-1:1)*10, facing.Y<-.4f?-3:5);
     public void PlayAction(Vector2 direction)
     {
         _actionTime=.16f;
+        if(_held!=null)_held.Hide();
         _actionDirection=direction;
         Position=_prefs?.Current.ReducedMotion==true?_anchor:_anchor+direction.Round();
     }
     public override void _Process(double delta)
     {
+        if(_combat!=null){if(_combat.Health<_lastHealth)_hurtTime=.22f;_lastHealth=_combat.Health;}
+        if(_hurtTime>0){_hurtTime=Mathf.Max(0,_hurtTime-(float)delta);SelfModulate=_hurtTime>0&&_prefs?.Current.ReducedMotion!=true?new Color(1,.65f,.65f):Colors.White;}
         if(_actionTime<=0)return;
         _actionTime=Mathf.Max(0,_actionTime-(float)delta);
+        if(_actionTime<=0&&_held!=null)_held.Visible=_held.Texture!=null;
         if(_actionTime<=0||_prefs?.Current.ReducedMotion==true)Position=_anchor;
         else Position=_anchor+(_actionDirection*2*Mathf.Sin(Mathf.Pi*_actionTime/.16f)).Round();
     }
@@ -53,6 +72,9 @@ public partial class PlayerAnimation : AnimatedSprite2D
 
     public void UpdatePose(Vector2 facing, bool moving)
     {
+        _facing=facing;
+        if(_held!=null){_held.Position=GearAnchor(facing);_held.ZIndex=facing.Y<-.4f?-1:1;}
+        SpeedScale=GetParentOrNull<PlayerController>()?.IsDodging==true?1.7f:1f;
         StringName next = ResolveAnimation(facing, moving);
         if (Animation != next || !IsPlaying())
         {

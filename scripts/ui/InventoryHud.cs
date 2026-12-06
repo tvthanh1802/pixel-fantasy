@@ -359,6 +359,9 @@ public partial class InventoryHud : CanvasLayer
     private void UpdatePresentation(double delta)
     {
         bool canPlay=!IsOpen&&_player?.InputLocked!=true&&!GetTree().Paused;
+        var held=SelectedItem;
+        bool isGear=held?.Id is "field_axe" or "field_pickaxe" or "copper_pickaxe" or "watering_can" or "watering_wand" or "aether_lantern";
+        _player?.GetNodeOrNull<PixelFantasy.Player.PlayerAnimation>("AnimatedSprite2D")?.SetHeldGear(canPlay&&isGear?held.Icon:null);
         _root.Visible=!CinematicActive;
         bool dragging=GetViewport().GuiIsDragging();
         if(_dragWasActive&&!dragging)_dragToken=0;
