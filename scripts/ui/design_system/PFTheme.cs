@@ -25,7 +25,7 @@ public static class PFTheme
         theme.SetFont("font", "PFHeading", GD.Load<FontFile>("res://assets/fonts/NotoSerif-Regular.ttf"));
         theme.SetFontSize("font_size", "PFHeading", fontSize + 4);
         string name = material == PFMaterial.HighContrast ? "high_contrast" : material.ToString().ToLowerInvariant();
-        var frame = new StyleBoxTexture { Texture = GD.Load<Texture2D>(Root + $"frame_{name}.png") };
+        var frame = new StyleBoxTexture { Texture = GD.Load<Texture2D>(material == PFMaterial.Greenhaven ? ManagementSkin.Root + "frame_wood.png" : Root + $"frame_{name}.png") };
         foreach (Side side in new[] { Side.Left, Side.Top, Side.Right, Side.Bottom })
         {
             frame.SetTextureMargin(side, 10);

@@ -1,7 +1,7 @@
 [gd_resource type="Theme" load_steps=30 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/aether/button_atlas.png" id="1_atlas"]
-[ext_resource type="Texture2D" path="res://assets/sprites/ui/aether/panel_frame.png" id="2_panel"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/management/frame_wood.png" id="2_panel"]
 
 [ext_resource type="FontFile" path="res://assets/fonts/NotoSans-Regular.ttf" id="3_font"]
 

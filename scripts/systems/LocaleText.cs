@@ -179,6 +179,7 @@ public static class LocaleText
 
         ["In backpack: {0}"]="Trong túi: {0}",
         ["Search items"]="Tìm vật phẩm",
+        ["Matching stacks: {0}"]="Ô phù hợp: {0}",
         ["Transfer: half stack"]="Chuyển: nửa chồng",
         ["Transfer: full stack"]="Chuyển: cả chồng",
         ["Qty ×{0}"]="SL ×{0}",

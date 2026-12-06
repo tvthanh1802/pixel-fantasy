@@ -83,6 +83,25 @@ public partial class QaLayoutTest : Node
             hud.Open(false);
             hud._Process(0);
             Check("modal-pad",!pad.Visible);
+            var bag=tree.Root.GetNode<SessionInventory>("SessionInventory").Bag;
+            var wood=GD.Load<ItemDefinition>("res://resources/items/wood.tres");
+            bag.TryAdd(wood,1);
+            int source=Enumerable.Range(0,bag.Capacity).First(i=>bag.GetSlot(i)?.Item.Id=="wood");
+            int target=Enumerable.Range(16,Math.Max(0,bag.Capacity-16)).FirstOrDefault(i=>bag.GetSlot(i)==null);
+            if(target>=16)
+            {
+                bag.Swap(source,target);
+                var search=root.GetNode<LineEdit>("InventoryPanel/ItemSearch");
+                search.Text="wood";search.EmitSignal(LineEdit.SignalName.TextChanged,search.Text);
+                Check("search-all-pages",hud.BagPage==target/16);
+                Check("search-stable-slot",bag.GetSlot(target)?.Item.Id=="wood");
+            }
+            var panel=root.GetNode<Panel>("InventoryPanel");
+            foreach(int scale in new[]{2,3,4,6})
+            {
+                var bounds=new Rect2(Vector2.Zero,new Vector2(640,360)*scale);
+                Check("inventory-bounds-"+scale,bounds.Encloses(new Rect2(panel.Position*scale,panel.Size*scale)));
+            }
             hud.Close();
             var font = root.GetNode<Label>("RegionTitle").GetThemeFont("font");
             Check("font", "Tiếng Việt – Đường về Greenhaven ăâêôơưđ ĂÂÊÔƠƯĐ ệ ố ữ ắ ộ".All(c => font.HasChar(c)));

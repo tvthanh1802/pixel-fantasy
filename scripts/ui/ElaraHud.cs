@@ -168,7 +168,7 @@ public partial class ElaraHud : CanvasLayer
 
     private Button MakeButton(string name, string text, float x, float y, float width, Action action)
     {
-        Button button = new() { Name = name, Text = L.T(text), Position = new Vector2(x,y>=186?y+18:y), Size = new Vector2(width,32), FocusMode = Control.FocusModeEnum.None };
+        Button button = new() { Name = name, Text = L.T(text), Position = new Vector2(x,y>=186?y+18:y), Size = new Vector2(width,32), FocusMode = Control.FocusModeEnum.All };
         button.AddThemeFontSizeOverride("font_size", 13);
         button.Pressed += action;
         string itemId = name switch

@@ -48,7 +48,7 @@ public partial class FieldGuidePanel : Control
     {
         var b=new Button{Name=name,Text=text,Position=new Vector2(x,y),Size=new Vector2(w,h),TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis};b.AddThemeFontSizeOverride("font_size",11);b.Pressed+=action;_panel.AddChild(b);return b;
     }
-    public void Open(){Show();Refresh();}
+    public void Open(){PFMotion.Reveal(this);Refresh();}
     public bool SetPage(int page){if(!Visible||page<0||page>1||page==_page)return false;_page=page;Refresh();return true;}
     public bool ClaimRow(int row)
     {

@@ -25,7 +25,7 @@ public partial class ManagementPanel : Control
         _tab=new OptionButton{Name="Category",Visible=false};panel.AddChild(_tab);_tab.ItemSelected+=_=>{_isOverview=false;Refresh();};
         for(int i=0;i<Categories.Length;i++)
         {
-            int index=i;var button=new Button{Name="Nav"+i,Position=new(8,5+i*27),Size=new(150,25),Icon=PFTheme.Icon(Icons[i]),Alignment=HorizontalAlignment.Left,FocusMode=FocusModeEnum.All};
+            int index=i;var button=new Button{Name="Nav"+i,Position=new(8,5+i*27),Size=new(150,25),Icon=PFTheme.Icon(Icons[i]),Alignment=HorizontalAlignment.Left,TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis,FocusMode=FocusModeEnum.All};
             button.AddThemeFontSizeOverride("font_size",10);nav.AddChild(button);_navigation[i]=button;button.Pressed+=()=>{_isOverview=false;_tab.Select(index);Refresh();};
         }
         _overview=new Button{Name="Overview",Position=new(332,12),Size=new(106,27),Icon=PFTheme.Icon(PFIcon.Home)};_overview.AddThemeFontSizeOverride("font_size",10);panel.AddChild(_overview);_overview.Pressed+=()=>{_isOverview=true;Refresh();};
