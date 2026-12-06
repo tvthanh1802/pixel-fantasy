@@ -177,6 +177,7 @@ public partial class AdventureHud : CanvasLayer
     }
     public override void _Input(InputEvent input)
     {
+        if (GetViewport().GuiGetFocusOwner() is LineEdit) return;
         if(!_ownsPause&&_menuExpanded&&input.IsActionPressed("ui_cancel")){SetHubMenu(false);GetViewport().SetInputAsHandled();return;}
         if(_ownsPause&&(input.IsActionPressed("ui_cancel")||input.IsActionPressed(InputActions.Journal))){Close();GetViewport().SetInputAsHandled();return;}
         if(!_ownsPause&&input.IsActionPressed(InputActions.Journal)){if(OpenJournal())GetViewport().SetInputAsHandled();return;}

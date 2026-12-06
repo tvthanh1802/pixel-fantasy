@@ -15,6 +15,15 @@ public static class LocaleText
     private static readonly Dictionary<string,string> Vietnamese = new()
     {
         ["In backpack: {0}"]="Trong túi: {0}",
+        ["Search items"]="Tìm vật phẩm",
+        ["Transfer: half stack"]="Chuyển: nửa chồng",
+        ["Transfer: full stack"]="Chuyển: cả chồng",
+        ["Qty ×{0}"]="SL ×{0}",
+        ["Change quantity: 1, 5, 10"]="Đổi số lượng: 1, 5, 10",
+        ["Choose trade quantity."]="Chọn số lượng giao dịch.",
+        ["Buy {0} ×{1}: {2}c"]="Mua {0} ×{1}: {2} xu",
+        ["Sell {0} ×{1}: {2}c"]="Bán {0} ×{1}: {2} xu",
+        ["Produced: {0} ×{1}"]="Đã tạo: {0} ×{1}",
         ["All items"]="Tất cả",
         ["Show full text"]="Hiện cả câu",
         ["Category {0}/9"]="Nhóm {0}/9",

@@ -75,6 +75,14 @@ public sealed class InventoryModel
         return true;
     }
 
+    // A batch is a single transaction, never a partially completed series of crafts.
+    internal CraftResult ExchangeBatch(ItemStack[] costs, ItemStack output, int quantity, bool commit)
+    {
+        if (quantity is < 1 or > 99) return CraftResult.Unavailable;
+        var scaled = Array.ConvertAll(costs, cost => new ItemStack(cost.Item, checked(cost.Quantity * quantity)));
+        return Exchange(scaled, new ItemStack(output.Item, checked(output.Quantity * quantity)), commit);
+    }
+
     // Simulate removal and output insertion on a private copy. Publish exactly once on commit.
     internal CraftResult Exchange(ItemStack[] costs, ItemStack output, bool commit,bool notify=true)
     {

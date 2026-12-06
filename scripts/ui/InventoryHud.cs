@@ -52,6 +52,9 @@ public partial class InventoryHud : CanvasLayer
     private Slot[] _chest;
     private const int PageSize=16;
     private OptionButton _categoryFilter;
+    private LineEdit _search;
+    private Button _transferMode;
+    private bool _halfTransfer;
     private string _categoryLanguage;
     private int _bagPage,_chestPage;private Label _bagPageLabel,_chestPageLabel;private Button _bagPrev,_bagNext,_chestPrev,_chestNext;
     private int _selectedIndex;
@@ -137,7 +140,7 @@ public partial class InventoryHud : CanvasLayer
             WireDrag(_hotbar[i],false,()=>index);
             MakeLabel(_root, (i + 1).ToString(), new Vector2(162 + i * 40, 306), new Vector2(15, 15), 10);
         }
-        _panel = new Panel { Name = "InventoryPanel", Position = new Vector2(56, 65), Size = new Vector2(528, 192), Visible = false };
+        _panel = new Panel { Name = "InventoryPanel", Position = new Vector2(56, 65), Size = new Vector2(528, 222), Visible = false };
         _root.AddChild(_panel);
         _panel.AddThemeStyleboxOverride("panel", HubSkin.Frame());
         _categoryFilter = new OptionButton { Name = "CategoryFilter", Position = new Vector2(179, 95), Size = new Vector2(71, 26) };
@@ -161,7 +164,12 @@ public partial class InventoryHud : CanvasLayer
         SmallButton(_chestArea,"SortChest",175,95,71,L.T("Sort"),()=>{if(IsOpen&&ChestOpen)_session.Chest.Sort();});
         SmallButton(_panel,"ToHotbar",179,130,71,L.T("To hotbar"),()=>{if(IsOpen&&!ChestOpen&&_selectedIndex>=8){int index=0;for(int i=0;i<8;i++)if(_session.Bag.GetSlot(i)==null){index=i;break;}MoveSelectedToHotbar(index);}});
         _panel.GetNode<Button>("ToHotbar").TooltipText=L.T("Move to first empty hotbar slot, or swap slot 1.");
-        _detail = MakeLabel(_panel, "", new Vector2(20, 165), new Vector2(492, 24), 12);
+        _search = new LineEdit { Name="ItemSearch", Position=new Vector2(20,165), Size=new Vector2(230,25) };
+        _search.AddThemeFontSizeOverride("font_size", 11);
+        _panel.AddChild(_search);
+        _search.TextChanged += _ => { _hovered=null; Refresh(); };
+        _transferMode=SmallButton(_panel,"TransferMode",275,165,230,"",()=>{_halfTransfer=!_halfTransfer;Refresh();});
+        _detail = MakeLabel(_panel, "", new Vector2(20, 195), new Vector2(492, 24), 12);
         _session.Bag.Changed += Refresh;
         _session.Chest.Changed += Refresh;
         _prefs.Changed += Refresh;
@@ -303,6 +311,7 @@ public partial class InventoryHud : CanvasLayer
         _hovered=null;
         _bagPage=_selectedIndex/PageSize;_chestPage=0;
         _categoryFilter.Select(0);
+        _search.Text=""; _halfTransfer=false;
         _panel.Show();
         _chestArea.Visible = chest;
         SetPrompt("");
@@ -373,8 +382,9 @@ public partial class InventoryHud : CanvasLayer
         InventoryModel source = chest ? _session.Chest : _session.Bag;
         InventoryModel destination = chest ? _session.Bag : _session.Chest;
         if (source.GetSlot(index) is not ItemStack stack) return;
-        Notify(source.TryTransferTo(index, destination, stack.Quantity)
-            ? L.F(chest?"Taken: {0} x{1}":"Stored: {0} x{1}",L.T(stack.Item.DisplayName),stack.Quantity)
+        int quantity = _halfTransfer ? (stack.Quantity+1)/2 : stack.Quantity;
+        Notify(source.TryTransferTo(index, destination, quantity)
+            ? L.F(chest?"Taken: {0} x{1}":"Stored: {0} x{1}",L.T(stack.Item.DisplayName),quantity)
             : "Destination is full");
     }
 
@@ -473,12 +483,22 @@ public partial class InventoryHud : CanvasLayer
     }
 
     private bool MatchesCategory(ItemStack? stack)
-        => _categoryFilter.Selected <= 0 || (stack is ItemStack item &&
-            (int)ItemPresentation.Category(item.Item.Id) == _categoryFilter.Selected - 1);
+        {
+        string query = _search?.Text.Trim() ?? "";
+        if (stack is not ItemStack item) return _categoryFilter.Selected <= 0 && query.Length == 0;
+        bool category = _categoryFilter.Selected <= 0 || (int)ItemPresentation.Category(item.Item.Id) == _categoryFilter.Selected - 1;
+        var compare = System.Globalization.CultureInfo.CurrentCulture.CompareInfo;
+        var options = System.Globalization.CompareOptions.IgnoreCase | System.Globalization.CompareOptions.IgnoreNonSpace;
+        return category && (query.Length == 0 || compare.IndexOf(L.T(item.Item.DisplayName),query,options)>=0 ||
+            item.Item.Id.Contains(query,System.StringComparison.OrdinalIgnoreCase));
+    }
 
     private void Refresh()
     {
         RefreshCategories();
+        _search.PlaceholderText=L.T("Search items");
+        _transferMode.Visible=ChestOpen;
+        _transferMode.Text=L.T(_halfTransfer?"Transfer: half stack":"Transfer: full stack");
         for (int i = 0; i < _hotbar.Length; i++) Render(_hotbar[i], _session.Bag.GetSlot(i), i == _selectedIndex);
         for (int i = 0; i < _bag.Length; i++)
         {

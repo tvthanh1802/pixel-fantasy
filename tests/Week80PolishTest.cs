@@ -53,6 +53,10 @@ public partial class Week80PolishTest : Node
         category.EmitSignal(OptionButton.SignalName.ItemSelected,(long)category.Selected);
         Check("V29-filter",panel.GetNode<TextureButton>("BagSlot0").Modulate.A==1 && panel.GetNode<TextureButton>("BagSlot1").Modulate.A<.5f);
         category.Select(0);category.EmitSignal(OptionButton.SignalName.ItemSelected,0L);
+        var search=panel.GetNode<LineEdit>("ItemSearch");
+        search.Text="WOOD";search.EmitSignal(LineEdit.SignalName.TextChanged,search.Text);
+        Check("V293-search",panel.GetNode<TextureButton>("BagSlot1").Modulate.A==1&&panel.GetNode<TextureButton>("BagSlot0").Modulate.A<.5f);
+        search.Text="";search.EmitSignal(LineEdit.SignalName.TextChanged,"");
         Check("TC-1545",inspector.Visible&&inspector.GetNode<Label>("ItemName").Text==Item("tide_elixir").DisplayName);
         Check("TC-1546",inspector.GetNode<Label>("ItemDetail").Text.Contains("+5 HP")&&panel.GetNode<Label>("BagCapacity").Text=="2/32");
         var slot0=panel.GetNode<TextureButton>("BagSlot0");var slot1=panel.GetNode<TextureButton>("BagSlot1");
@@ -63,7 +67,12 @@ public partial class Week80PolishTest : Node
         prefs.TryCommit(prefs.Current with{Language="vi"});
         Check("TC-1551",slot0.TooltipText.Contains("Hiếm")&&inspector.GetNode<Label>("ItemType").Text.Contains("Thức ăn"));
         prefs.TryCommit(PlayerPreferences.Defaults);hud.Close();hud.Open(true);
-        Check("TC-1552",!inspector.Visible&&panel.GetNode<Button>("CloseBag").Visible);hud.Close();
+        Check("TC-1552",!inspector.Visible&&panel.GetNode<Button>("CloseBag").Visible);
+        panel.GetNode<Button>("TransferMode").EmitSignal(BaseButton.SignalName.Pressed);
+        slot1.EmitSignal(BaseButton.SignalName.Pressed);
+        Check("V293-half-transfer",bag.Count("wood")==1&&inv.Chest.Count("wood")==2);
+        inv.Chest.TryTransferTo(0,bag,2);
+        hud.Close();
         var wood=world.Entities.GetNode<ResourcePickup>("Wood1");int prior=bag.Count("wood");
         Check("TC-1553",wood.TryCollect(inv)&&bag.Count("wood")==prior+3);
         var badge=world.Entities.GetChildren().OfType<PickupBadge>().Single();

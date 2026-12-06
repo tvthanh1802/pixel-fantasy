@@ -34,6 +34,12 @@ public partial class Week16CraftingTest : Node
         var stone=GD.Load<ItemDefinition>("res://resources/items/stone.tres");
         var seed=GD.Load<ItemDefinition>("res://resources/items/moonroot_seed.tres");
         var bag=new InventoryModel(3);var chest=new InventoryModel(3);
+        var batchBag=new InventoryModel(2);var batch=new CraftingModel(batchBag,new InventoryModel(2));
+        batchBag.TryAdd(wood,10);
+        Check("V293-craft-preview",batch.Preview(0,5)==CraftResult.Success&&batchBag.Count("wood")==10);
+        Check("V293-craft-rollback",batch.Craft(0,6)==CraftResult.MissingMaterials&&batchBag.Count("wood")==10);
+        Check("V293-craft-batch",batch.Craft(0,5)==CraftResult.Success&&batchBag.Count("wooden_plank")==5&&batchBag.Count("wood")==0);
+        Check("V293-unique-tool",batch.Craft(2,5)!=CraftResult.Success);
         var craft=new CraftingModel(bag,chest);int changes=0;bag.Changed+=()=>changes++;
         Check("TC-586",CraftingModel.RecipeCount==8&&craft.Output(2).Item.Id==CraftingModel.WandId);
         Check("TC-587",craft.Craft(-1)==CraftResult.Unavailable&&craft.Craft(8)==CraftResult.Unavailable);

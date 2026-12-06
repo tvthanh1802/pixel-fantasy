@@ -125,28 +125,32 @@ public sealed class NpcModel
         return true;
     }
 
-    public TradeResult BuySeed(InventoryModel bag, ItemDefinition item)
+    public TradeResult BuySeed(InventoryModel bag, ItemDefinition item, int quantity = 1)
     {
-        if (bag is null || CropCatalog.BySeed(item?.Id) is not CropSpec spec) return TradeResult.Unavailable;
-        if (Coins < spec.SeedPrice) return TradeResult.InsufficientCoins;
-        if (!bag.CanAdd(item, 1)) return TradeResult.BackpackFull;
-        Coins -= spec.SeedPrice;
-        if (!bag.TryAdd(item, 1))
+        if (quantity is < 1 or > 99 || bag is null || CropCatalog.BySeed(item?.Id) is not CropSpec spec) return TradeResult.Unavailable;
+        int total = spec.SeedPrice * quantity;
+        if (Coins < total) return TradeResult.InsufficientCoins;
+        if (!bag.CanAdd(item, quantity)) return TradeResult.BackpackFull;
+        Coins -= total;
+        if (!bag.TryAdd(item, quantity))
         {
-            Coins += spec.SeedPrice;
+            Coins += total;
             return TradeResult.BackpackFull;
         }
         Changed?.Invoke();
         return TradeResult.Success;
     }
 
-    public TradeResult Sell(InventoryModel bag, string id)
+    public static int SellPrice(string id) => id switch { "moonroot" => CropPrice, "sunberry" => CropCatalog.Get(CropKind.Sunberry).SellPrice, "frostbloom" => CropCatalog.Get(CropKind.Frostbloom).SellPrice, "goldenwheat" => CropCatalog.Get(CropKind.Goldenwheat).SellPrice, "wheat_flour" => 22, "aether_thread" => 28, "starleaf"=>16,"dunemint"=>19,"mooncap"=>10,"tideflower"=>32,"starleaf_tonic"=>38,"sunpear_juice"=>30,"mooncap_soup"=>23,"jadeleaf" => 12, "jade_tea" => 16, "sunpear"=>12, "sunhoney"=>24, "farm_egg"=>12, "meadow_milk"=>16, "meadow_cheese"=>38, "silverfin"=>15,"amberfin"=>28,"herb_fish"=>32,"duck_egg"=>18,"duck_pastry"=>46,"golden_omelet"=>24, "wood" => WoodPrice, "stone" => StonePrice, "wooden_plank" or "stone_fitting" => ProcessedPrice, _ => 0 };
+
+    public TradeResult Sell(InventoryModel bag, string id, int quantity = 1)
     {
-        int price = id switch { "moonroot" => CropPrice, "sunberry" => CropCatalog.Get(CropKind.Sunberry).SellPrice, "frostbloom" => CropCatalog.Get(CropKind.Frostbloom).SellPrice, "goldenwheat" => CropCatalog.Get(CropKind.Goldenwheat).SellPrice, "wheat_flour" => 22, "aether_thread" => 28, "starleaf"=>16,"dunemint"=>19,"mooncap"=>10,"tideflower"=>32,"starleaf_tonic"=>38,"sunpear_juice"=>30,"mooncap_soup"=>23,"jadeleaf" => 12, "jade_tea" => 16, "sunpear"=>12, "sunhoney"=>24, "farm_egg"=>12, "meadow_milk"=>16, "meadow_cheese"=>38, "silverfin"=>15,"amberfin"=>28,"herb_fish"=>32,"duck_egg"=>18,"duck_pastry"=>46,"golden_omelet"=>24, "wood" => WoodPrice, "stone" => StonePrice, "wooden_plank" or "stone_fitting" => ProcessedPrice, _ => 0 };
+        if (quantity is < 1 or > 99) return TradeResult.Unavailable;
+        int price = SellPrice(id) * quantity;
         if (bag is null || price == 0 || Coins > int.MaxValue - price) return TradeResult.Unavailable;
-        if (bag.Count(id) < 1) return TradeResult.MissingItem;
+        if (bag.Count(id) < quantity) return TradeResult.MissingItem;
         Coins += price;
-        if (!bag.TryRemove(id, 1))
+        if (!bag.TryRemove(id, quantity))
         {
             Coins -= price;
             return TradeResult.MissingItem;

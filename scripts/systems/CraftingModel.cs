@@ -23,12 +23,12 @@ public sealed class CraftingModel
     }
     public ItemStack Output(int index) => _outputs[index];
     public ItemStack[] Costs(int index) => (ItemStack[])_costs[index].Clone();
-    public CraftResult Preview(int index) => Execute(index,false);
-    public CraftResult Craft(int index) => Execute(index,true);
-    private CraftResult Execute(int index,bool commit)
+    public CraftResult Preview(int index, int quantity = 1) => Execute(index,false,quantity);
+    public CraftResult Craft(int index, int quantity = 1) => Execute(index,true,quantity);
+    private CraftResult Execute(int index,bool commit,int quantity)
     {
-        if(index<0||index>=RecipeCount)return CraftResult.Unavailable;
-        if(index>=2&&index!=6&&(_bag.Count(_outputs[index].Item.Id)>0||_chest.Count(_outputs[index].Item.Id)>0))return CraftResult.AlreadyOwned;
-        return _bag.Exchange(_costs[index],_outputs[index],commit);
+        if(index<0||index>=RecipeCount||quantity is < 1 or > 99)return CraftResult.Unavailable;
+        if(index>=2&&index!=6&&(quantity!=1||_bag.Count(_outputs[index].Item.Id)>0||_chest.Count(_outputs[index].Item.Id)>0))return CraftResult.AlreadyOwned;
+        return _bag.ExchangeBatch(_costs[index],_outputs[index],quantity,commit);
     }
 }

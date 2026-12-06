@@ -67,10 +67,10 @@ public sealed class CookingModel
     }
     public ItemStack Output(int index) => _outputs[index];
     public ItemStack[] Costs(int index) => (ItemStack[])_costs[index].Clone();
-    public CraftResult Preview(int index) => Execute(index,false);
-    public CraftResult Cook(int index) => Execute(index,true);
-    private CraftResult Execute(int index,bool commit) => index<0 || index>=RecipeCount || _bag is null
-        ? CraftResult.Unavailable : _bag.Exchange(_costs[index],_outputs[index],commit);
+    public CraftResult Preview(int index, int quantity = 1) => Execute(index,false,quantity);
+    public CraftResult Cook(int index, int quantity = 1) => Execute(index,true,quantity);
+    private CraftResult Execute(int index,bool commit,int quantity) => index<0 || index>=RecipeCount || quantity is < 1 or > 99 || _bag is null
+        ? CraftResult.Unavailable : _bag.ExchangeBatch(_costs[index],_outputs[index],quantity,commit);
 
     public static FoodResult Eat(InventoryModel bag,CombatModel combat,string id,out int restored)
     {
