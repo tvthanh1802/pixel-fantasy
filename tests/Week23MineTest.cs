@@ -74,6 +74,9 @@ public partial class Week23MineTest : Node
         await Wait(tree,scenes,AncientMineWorld.Path);
         var mine=(AncientMineWorld)tree.CurrentScene;player=mine.Entities.GetNode<PlayerController>("Player");
         var floor=mine.GetNode<TileMapLayer>("Ground");var walls=mine.GetNode<TileMapLayer>("Walls");
+        var mineCamera=player.GetNode<Camera2D>("Camera2D");
+        Check("TC-V76-PIXEL-09",floor.TextureFilter==CanvasItem.TextureFilterEnum.Nearest
+            && walls.TextureFilter==CanvasItem.TextureFilterEnum.Nearest && mineCamera.GlobalPosition==mineCamera.GlobalPosition.Round());
         Check("TC-919",mine.CameraBounds.Size==new Vector2I(640,352)&&floor.GetUsedCells().Count+walls.GetUsedCells().Count==880&&walls.CollisionEnabled&&!floor.CollisionEnabled);
         var reachable=new HashSet<Vector2I>();var queue=new Queue<Vector2I>();var start=floor.LocalToMap(floor.ToLocal(player.GlobalPosition));queue.Enqueue(start);reachable.Add(start);
         while(queue.Count>0){var cell=queue.Dequeue();foreach(var d in new[]{Vector2I.Up,Vector2I.Down,Vector2I.Left,Vector2I.Right}){var next=cell+d;if(floor.GetCellSourceId(next)>=0&&reachable.Add(next))queue.Enqueue(next);}}

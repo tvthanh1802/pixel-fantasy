@@ -94,6 +94,10 @@ public partial class Week06GreenwoodTest : Node
         await Wait(tree, scenes, GreenwoodWorld.VillagePath);
         GreenhavenWorld village = (GreenhavenWorld)tree.CurrentScene;
         PlayerController player = village.GetNode<PlayerController>("Entities/Player");
+        var villageCamera=player.GetNode<Camera2D>("Camera2D");
+        Check("TC-V76-PIXEL-07",village.TextureFilter==CanvasItem.TextureFilterEnum.Nearest
+            && village.GetNode<TileMapLayer>("Environment/Ground").TextureFilter==CanvasItem.TextureFilterEnum.Nearest
+            && villageCamera.GlobalPosition==villageCamera.GlobalPosition.Round());
         NpcModel state = tree.Root.GetNode<NpcSession>("NpcSession").State;
         state.AcceptFirstFlow();
         player.GlobalPosition = village.GetNode<Node2D>("Entities/ForestGate").GlobalPosition;
@@ -101,6 +105,10 @@ public partial class Week06GreenwoodTest : Node
         await Wait(tree, scenes, GreenwoodWorld.Path);
         GreenwoodWorld forest = (GreenwoodWorld)tree.CurrentScene;
         player = forest.GetNode<PlayerController>("Entities/Player");
+        var forestCamera=player.GetNode<Camera2D>("Camera2D");
+        Check("TC-V76-PIXEL-08",forest.GetNode<TileMapLayer>("Ground").TextureFilter==CanvasItem.TextureFilterEnum.Nearest
+            && forest.GetNode<TileMapLayer>("Water").TextureFilter==CanvasItem.TextureFilterEnum.Nearest
+            && forestCamera.GlobalPosition==forestCamera.GlobalPosition.Round());
         Check("TC-239", forest.GetNode<TileMapLayer>("Ground").GetUsedCells().Count == 1344);
         Check("TC-240", forest.GetNode<TileMapLayer>("Water").GetUsedCells().Count > 0 && forest.CameraBounds.Size == new Vector2I(768,448));
         Check("TC-241", forest.GetNode<Sprite2D>("Entities/Slime/Sprite2D").Texture.GetSize() == new Vector2(32,32));

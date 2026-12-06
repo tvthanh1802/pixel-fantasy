@@ -24,7 +24,10 @@ script = ExtResource("3_animation")
 shape = SubResource("RectangleShape2D_feet")
 
 [node name="Camera2D" type="Camera2D" parent="."]
+top_level = true
+physics_interpolation_mode = 2
 enabled = false
 zoom = Vector2(2, 2)
 process_callback = 0
 position_smoothing_enabled = false
+limit_smoothed = false

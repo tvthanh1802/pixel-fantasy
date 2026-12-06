@@ -105,6 +105,10 @@ public partial class Week200AwakeningTest : Node
             !a.GatherMeadow(farm,bag,Item("sunhoney"),Item("mistleaf")),"habitat harvest once per day");
         Check(a.MoveMeadow(2,6,true)&&a.MeadowAt(6)==2,"persist upper grid bits");
         var parcelPlayer=frontier.Entities.GetNode<PlayerController>("Player");
+        var meadowCamera=parcelPlayer.GetNode<Camera2D>("Camera2D");
+        Check(frontier.GetNode<TileMapLayer>("Ground").TextureFilter==CanvasItem.TextureFilterEnum.Nearest
+            && frontier.GetNode<TileMapLayer>("Water").TextureFilter==CanvasItem.TextureFilterEnum.Nearest
+            && meadowCamera.GlobalPosition==meadowCamera.GlobalPosition.Round(),"Meadow pixel camera and nearest terrain");
         parcelPlayer.GlobalPosition=MeadowParcel.Pads[7];Check(!meadow.PlacementClear(7),"player feet block placement");
         parcelPlayer.GlobalPosition=MeadowParcel.BoardPosition;
         var obstacle=new StaticBody2D{Position=MeadowParcel.Pads[7]};frontier.Entities.AddChild(obstacle);

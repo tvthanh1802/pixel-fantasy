@@ -13,6 +13,8 @@ public partial class World : Node2D
 
     public override void _Ready()
     {
+        // Every world, including runtime-added tiles and props, inherits nearest sampling.
+        TextureFilter=CanvasItem.TextureFilterEnum.Nearest;
         if (Entities is null || PlayerSpawn is null)
         {
             GD.PushError("[World] Configure Entities and the PlayerSpawn marker.");
@@ -56,10 +58,10 @@ public partial class World : Node2D
         camera.LimitTop = CameraBounds.Position.Y;
         camera.LimitRight = CameraBounds.End.X;
         camera.LimitBottom = CameraBounds.End.Y;
+        camera.AddChild(new CameraLookAhead{Name="CameraLookAhead"});
         camera.Enabled = true;
         camera.MakeCurrent();
         camera.ResetSmoothing();
-        camera.AddChild(new CameraLookAhead{Name="CameraLookAhead"});
         player.AddChild(new PlayerMotionEffects{Name="MotionEffects"});
         player.AddChild(new ToolAction{Name="ToolAction"});
         if(this is GreenwoodWorld or AncientMineWorld || (this is FrontierWorld combatWorld && (combatWorld.RegionId is "lostcity" or "aethervault")))
