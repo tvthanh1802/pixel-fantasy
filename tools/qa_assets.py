@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import re
 import struct
+from PIL import Image, ImageFont
 
 ROOT=Path(__file__).resolve().parents[1]
 
@@ -23,6 +24,13 @@ def main():
             errors.append("Invalid PNG: "+name)
             continue
         w,h=struct.unpack(">II",data[16:24])
+        try:
+            with Image.open(path) as im:
+                im.verify()
+            with Image.open(path) as im:
+                im.load()
+        except (OSError, ValueError, SyntaxError) as exc:
+            errors.append(f"Undecodable PNG: {name}: {exc}")
         if not w or not h or max(w,h)>4096:
             errors.append("Texture dimensions outside budget: "+name)
         textures.append(dict(path=name,width=w,height=h,rgba_bytes=w*h*4,file_bytes=len(data)))
@@ -34,7 +42,16 @@ def main():
             for resource in re.findall(r'path="res://([^"]+)"',path.read_text(encoding="utf-8")):
                 if not (ROOT/resource).is_file():
                     errors.append(f"Missing resource: {resource} referenced by {path.relative_to(ROOT)}")
-    report=dict(textures=len(textures),rgba_estimate_bytes=sum(t["rgba_bytes"] for t in textures),
+    fonts=[]
+    for path in sorted((ROOT/"assets/fonts").glob("*.ttf")):
+        try:
+            ImageFont.truetype(str(path), 16)
+            fonts.append(path.relative_to(ROOT).as_posix())
+        except OSError as exc:
+            errors.append(f"Invalid font: {path.name}: {exc}")
+    if not fonts:
+        errors.append("No readable TTF fonts")
+    report=dict(fonts=fonts,textures=len(textures),rgba_estimate_bytes=sum(t["rgba_bytes"] for t in textures),
                 png_bytes=sum(t["file_bytes"] for t in textures),
                 largest=sorted(textures,key=lambda t:t["rgba_bytes"],reverse=True)[:10],
                 identical_groups=[v for v in hashes.values() if len(v)>1],errors=errors)

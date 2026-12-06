@@ -1,7 +1,7 @@
 name: PixelFantasy QA
 on:
   push:
-    branches: ['feature/v2.7-v3.0-qa-optimization', 'feature/v3.0-rc-qa-build', 'integration/v3.0-bright-cozy-rc', 'feature/v3.9-quality-performance']
+    branches: ['feature/v2.7-v3.0-qa-optimization', 'feature/v3.0-rc-qa-build', 'integration/v3.0-bright-cozy-rc', 'feature/v3.9-quality-performance', 'feature/v4.9-release-quality', 'integration/v4.0-bright-cozy-rc']
   pull_request:
   workflow_dispatch:
 permissions:
@@ -29,12 +29,15 @@ jobs:
       - name: Build and import
         run: |
           dotnet build
-          "$GODOT" --headless --path . --editor --import
+          "$GODOT" --headless --path . --editor --import 2>&1 | tee import-first.log
+          "$GODOT" --headless --path . --editor --import 2>&1 | tee import.log
+          ! grep -E "^ *(ERROR|SCRIPT ERROR):" import.log
       - name: Asset audit
-        run: python3 tools/qa_assets.py
-      - name: Audit scoped art changes
         run: |
           python3 -m pip install Pillow
+          python3 tools/qa_assets.py
+      - name: Audit scoped art changes
+        run: |
           python3 tools/test_art_style_audit.py
           git fetch origin integration/v3.0-bright-cozy-rc
           python3 tools/qa_art_delta.py --base FETCH_HEAD
@@ -64,3 +67,4 @@ jobs:
           path: |
             builds/qa/
             builds/qa-release/
+            import*.log

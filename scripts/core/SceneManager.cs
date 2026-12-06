@@ -73,7 +73,8 @@ public partial class SceneManager : Node
 
         if (!_sceneCache.TryGetValue(scenePath,out PackedScene scene))
         {
-            scene=ResourceLoader.Load(scenePath) as PackedScene;
+            // Bypass stale native subresource handles on first visit; own the resulting pack for future visits.
+            scene=ResourceLoader.Load(scenePath,"PackedScene",ResourceLoader.CacheMode.IgnoreDeep) as PackedScene;
             if(scene==null)return ReportFailure(scenePath,Error.InvalidData);
             _sceneCache.Add(scenePath,scene);
         }

@@ -94,7 +94,8 @@ public partial class FriendshipHud : CanvasLayer
         foreach(var b in _gifts)b.Visible=active;
         _close.Text=L.T("Close (Esc)");
         if(Target is not FriendNpc npc){_dialogue.Text=L.T("Visit Elara or Garrick and press G to chat or give a daily gift.");return;}
-        _dialogue.Text=npc+": "+L.T(FriendshipModel.Dialogue(npc,_model.Get(npc).Points));
+        var session=GetNode<NpcSession>("/root/NpcSession");
+        _dialogue.Text=npc+": "+L.T(_model.ContextDialogue(npc,_farm,session.State,session.Requests));
         var talk=_model.PreviewTalk(npc,_farm.Day);_chat.Disabled=talk!=FriendshipResult.Success;
         _chat.Text=L.T(talk==FriendshipResult.Success?"Chat (+2)":Status(talk));
         var gifts=FriendshipModel.Gifts(npc);

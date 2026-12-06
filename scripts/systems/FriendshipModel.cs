@@ -39,6 +39,19 @@ public sealed class FriendshipModel
         _ => "Good tools start with patient hands and sound materials."
     };
 
+    public string ContextDialogue(FriendNpc npc, FarmingModel farm, NpcModel quest, CommunityRequests requests)
+    {
+        var state=Get(npc);
+        if(state.LastGiftDay==farm.Day) return "Your gift brightened my day. Thank you!";
+        if(state.LastRequestDay==farm.Day) return "Your help made a real difference in the village.";
+        if(npc==FriendNpc.Elara && quest.IsFlowRestored && requests.Status(0)==RequestStatus.Completed)
+            return "Our new garden supplies let the channel water two dry plots each morning.";
+        if(farm.Weather==WeatherKind.Rainy) return npc==FriendNpc.Elara
+            ? "Rain gives us time to share stories and plan the next harvest."
+            : "A rainy day is perfect for repairing tools.";
+        return Dialogue(npc,state.Points);
+    }
+
     public FriendshipResult PreviewTalk(FriendNpc npc,int day)
     {
         if(!IsKnown(npc)||day<1)return FriendshipResult.Unavailable;

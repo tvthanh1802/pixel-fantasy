@@ -3,10 +3,10 @@
   "living_world_art_test": 21,
   "player_controller_test": 25,
   "prototype_world_test": 30,
-  "qa_layout_test": 20,
+  "qa_layout_test": 24,
   "qa_legacy_migration_test": 21,
   "qa_save_recovery_test": 20,
-  "qa_scene_stress_test": 30,
+  "qa_scene_stress_test": 90,
   "scene_manager_test": 20,
   "ui_design_system_test": 1,
   "ui_framework_test": 1,
@@ -20,7 +20,7 @@
   "week08_cold_save_probe_read": 31,
   "week08_cold_save_probe_write": 26,
   "week08_save_test": 38,
-  "week09_onboarding_test": 31,
+  "week09_onboarding_test": 39,
   "week100_release_test": 53,
   "week10_ux_test": 31,
   "week11_audio_test": 32,
@@ -68,5 +68,7 @@
   "week80_polish_test": 49,
   "week85_adventure_test": 31,
   "week90_mastery_test": 48,
-  "week95_guardian_test": 48
+  "week95_guardian_test": 48,
+  "qa_v4_save_soak_test": 116,
+  "advanced_inventory_test": 1
 }

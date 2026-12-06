@@ -9,6 +9,7 @@ public partial class PlayerController : CharacterBody2D
     private PlayerAnimation _animation;
     private ProfileSession _profile;
     private string _outfit, _gender;
+    private CharacterAppearance _appearance;
     private double _dodgeTime;
     private Vector2 _dodgeDirection;
     public bool IsDodging=>_dodgeTime>0;
@@ -51,13 +52,13 @@ public partial class PlayerController : CharacterBody2D
     {
         _animation = GetNode<PlayerAnimation>("AnimatedSprite2D");
         _profile=GetNodeOrNull<ProfileSession>("/root/ProfileSession");
-        if(_profile!=null){_outfit=_profile.Outfit;_gender=_profile.Gender;_animation.SpriteFrames=ProfileSession.Frames(_outfit,_gender);_profile.Changed+=RefreshOutfit;}
+        if(_profile!=null){_outfit=_profile.Outfit;_gender=_profile.Gender;_appearance=_profile.Appearance;_animation.SpriteFrames=ProfileSession.Frames(_outfit,_gender,_appearance);_profile.Changed+=RefreshOutfit;}
     }
 
     private void RefreshOutfit()
     {
-        if(_outfit==_profile.Outfit&&_gender==_profile.Gender)return;
-        _outfit=_profile.Outfit;_gender=_profile.Gender;_animation.SpriteFrames=ProfileSession.Frames(_outfit,_gender);_animation.UpdatePose(FacingDirection,IsMoving);
+        if(_outfit==_profile.Outfit&&_gender==_profile.Gender&&_appearance==_profile.Appearance)return;
+        _outfit=_profile.Outfit;_gender=_profile.Gender;_appearance=_profile.Appearance;_animation.SpriteFrames=ProfileSession.Frames(_outfit,_gender,_appearance);_animation.UpdatePose(FacingDirection,IsMoving);
     }
     public override void _ExitTree(){if(_profile!=null)_profile.Changed-=RefreshOutfit;}
 

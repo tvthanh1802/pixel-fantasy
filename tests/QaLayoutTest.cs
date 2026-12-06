@@ -31,7 +31,8 @@ public partial class QaLayoutTest : Node
             var prefs = tree.Root.GetNode<PreferenceSession>("PreferenceSession");
             save.NewGame();
             tree.Root.GetNode<GameManager>("GameManager").StartGame();
-            tree.ChangeSceneToFile(GreenwoodWorld.VillagePath);
+            var scenes = tree.Root.GetNode<SceneManager>("SceneManager");
+            if (scenes.ChangeScene(GreenwoodWorld.VillagePath) != Error.Ok) throw new InvalidOperationException("Village transition failed");
             for (int i = 0; i < 240 && tree.CurrentScene?.SceneFilePath != GreenwoodWorld.VillagePath; i++)
                 await ToSignal(tree, SceneTree.SignalName.ProcessFrame);
             await ToSignal(tree, SceneTree.SignalName.ProcessFrame);
@@ -56,6 +57,9 @@ public partial class QaLayoutTest : Node
                     contained &= new Rect2(Vector2.Zero,screen).Encloses(rect);
                 }
                 Check("layout-"+(360*scale),contained);
+                var hotbar = root.GetNode<Control>("HotbarFrame");
+                var vitals = root.GetNode<Control>("VitalsFrame");
+                Check("hud-overlap-"+scale, !hotbar.GetRect().Intersects(vitals.GetRect()));
             }
             foreach (bool touch in new[]{false,true})
             {
@@ -79,7 +83,8 @@ public partial class QaLayoutTest : Node
             hud._Process(0);
             Check("modal-pad",!pad.Visible);
             hud.Close();
-            Check("font",root.GetNode<Label>("RegionTitle").GetThemeFont("font").HasChar('ệ'));
+            var font = root.GetNode<Label>("RegionTitle").GetThemeFont("font");
+            Check("font", "Tiếng Việt – Đường về Greenhaven ăâêôơưđ ĂÂÊÔƠƯĐ ệ ố ữ ắ ộ".All(c => font.HasChar(c)));
             Check("animation-cache",ReferenceEquals(PlayerAnimation.ResolveAnimation(Vector2.Down,true),PlayerAnimation.ResolveAnimation(Vector2.Down,true)));
             Check("animation-diagonal",PlayerAnimation.ResolveAnimation(Vector2.One,true)=="walk_down_right");
         }

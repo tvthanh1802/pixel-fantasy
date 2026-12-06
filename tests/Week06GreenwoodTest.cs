@@ -22,6 +22,24 @@ public partial class Week06GreenwoodTest : Node
     }
     private async Task Cases(SceneTree tree)
     {
+        CombatModel combo = new();
+        Check("V43-01",combo.TryAttackAction()&&combo.ComboStep==1&&!combo.TryAttackAction());
+        combo.Tick(CombatModel.AttackInterval);
+        Check("V43-02",combo.TryAttackAction()&&combo.ComboStep==2&&combo.AttackCooldown==.40);
+        combo.Tick(.40);
+        Check("V43-03",combo.TryAttackAction()&&combo.ComboStep==3);
+        combo.Tick(1);
+        Check("V43-04",combo.ComboStep==0&&combo.TryAttackAction(false,AetherStyle.Bow)&&combo.ComboStep==1);
+        combo.Tick(.45);
+        Check("V43-05",combo.TryAttackAction(false,AetherStyle.Bow)&&combo.ComboStep==2);
+        combo.Tick(.45);
+        Check("V43-06",combo.TryAttackAction(false,AetherStyle.Bow)&&combo.ComboStep==1&&combo.TryDodge()&&combo.ComboStep==0);
+        var warning=new SlimeBehavior();
+        Check("V43-07",!warning.TickStrike(.01,10,true)&&warning.Telegraphing);
+        Check("V43-08",!warning.TickStrike(.2,10,true)&&warning.Charge>0);
+        Check("V43-09",!warning.TickStrike(.3,30,true)&&!warning.Telegraphing);
+        Check("V43-10",!warning.TickStrike(1,10,true)&&warning.Telegraphing&&warning.TickStrike(.5,10,true));
+        Check("V43-11",!warning.TickStrike(.01,10,true)&&!warning.Telegraphing);
         CombatModel m = new();
         Check("TC-223", m.Health == 5 && m.SlimeHealth == 3);
         Check("TC-224", m.TrySwing(false) && m.SlimeHealth == 3);

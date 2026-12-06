@@ -24,6 +24,7 @@ def main():
     args = p.parse_args()
     palettes = {kind: set(json.loads((ROOT / "docs/art" / file).read_text()))
                 for kind, file in [("world", "PALETTE_BRIGHT_COZY.json"), ("ui", "bright_cozy_palette.json")]}
+    palettes["appearance-mask"]={"#FF00FF","#FF0080","#00FFFF","#0080FF","#00FF80","#FF8000"}
     paths = git("diff", "--name-only", "--diff-filter=AM", args.base, "HEAD", "--", "assets").decode().splitlines()
     rows = []
     for name in sorted(paths):
@@ -32,9 +33,11 @@ def main():
         path = ROOT / name
         kind = "ui" if "/ui/" in name else "world"
         # Illustration is a distinct review scope, never silently certified.
-        if any(x in name.lower() for x in ("title", "background", "concept")):
+        if name.endswith("_appearance_mask.png"):
+            kind = "appearance-mask"
+        elif any(x in name.lower() for x in ("title", "background", "concept", "logo_v41")):
             kind = "illustration"
-        row = inspect(path, palettes.get(kind), 16 if kind == "world" else None)
+        row = inspect(path, palettes.get(kind), 16 if kind in ("world","appearance-mask") else None)
         row.update(path=name, scope=kind)
         with Image.open(path) as im:
             row["bounds"] = bounds(im)

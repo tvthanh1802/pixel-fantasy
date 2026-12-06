@@ -9,7 +9,7 @@ STYLES={'classic':('#344D32','#506933','#768A43','#A34C32','#D96E41'),
         'ember':('#344D32','#406554','#768A43','#344D32','#B5C66B'),
         'violet':('#492C1F','#77689B','#B9A4DA','#77689B','#B9A4DA'),
         'sunset':('#794B32','#AE794C','#F6D889','#A34C32','#F0A16A')}
-def frame(style,direction,phase,walking,female=False):
+def frame(style,direction,phase,walking,female=False, mask=False):
     im=Image.new('RGBA',(32,32));d=ImageDraw.Draw(im)
     dark,mid,light,scarf,scarf_hi=STYLES[style]
     front=direction in ('down','down_right','down_left')
@@ -55,7 +55,11 @@ def frame(style,direction,phase,walking,female=False):
         d.line([(19,16),(15,20),(12,21)],fill=o,width=2)
         p([(8,21),(13,20),(15,22),(14,25),(8,25),(7,23)],o)
         r((9,22,13,24),h);r((9,22,12,22),l);r((11,23,12,23),gold)
+    # Deliberate seam highlights keep tunic and boot silhouette readable at 32px.
+    r((11,23,11,23),gold);r((19,23,19,23),gold)
+    r((12,27,12,27),C['l']);r((18,27,18,27),C['l'])
     # Hair silhouette: sweeping spiky chestnut fringe.
+    if mask: h,l='#FF00FF','#FF0080';skin='#00FFFF'
     y=bob
     p([(8,6+y),(10,4+y),(12,3+y),(15,3+y),(15,1+y),(19,3+y),(21,3+y),(23,5+y),(24,7+y),(23,8+y),(25,10+y),(23,12+y),(22,14+y),(19,15+y),(11,15+y),(8,13+y),(7,10+y),(6,9+y),(8,8+y)],o)
     p([(9,6+y),(12,4+y),(16,4+y),(17,3+y),(21,5+y),(23,8+y),(22,12+y),(19,14+y),(12,14+y),(9,12+y),(8,9+y)],h)
@@ -63,19 +67,21 @@ def frame(style,direction,phase,walking,female=False):
     p([(17,5+y),(20,6+y),(19,8+y),(17,8+y)],l)
     if not back:
         if side:
-            p([(9,9+y),(16,8+y),(19,10+y),(18,14+y),(15,15+y),(10,14+y),(7,12+y),(8,11+y)],C['shade'])
+            p([(9,9+y),(16,8+y),(19,10+y),(18,14+y),(15,15+y),(10,14+y),(7,12+y),(8,11+y)],('#0080FF' if mask else C['shade']))
             p([(9,10+y),(15,9+y),(17,11+y),(16,14+y),(11,14+y),(8,12+y)],skin)
-            r((9,10+y,9,12+y),o);r((10,13+y,12,13+y),C['blush'])
+            r((9,10+y,9,12+y),'#FF8000' if mask else o);r((10,13+y,12,13+y),('#00FF80' if mask else C['blush']))
             p([(9,7+y),(17,6+y),(19,8+y),(15,11+y),(14,9+y),(11,10+y)],h)
         else:
-            p([(10+dx,9+y),(20+dx,9+y),(21+dx,12+y),(19+dx,15+y),(12+dx,15+y),(9+dx,12+y)],C['shade'])
+            p([(10+dx,9+y),(20+dx,9+y),(21+dx,12+y),(19+dx,15+y),(12+dx,15+y),(9+dx,12+y)],('#0080FF' if mask else C['shade']))
             p([(11+dx,9+y),(19+dx,9+y),(20+dx,12+y),(18+dx,14+y),(12+dx,14+y),(10+dx,12+y)],skin)
             for ex in (12+dx,18+dx):
-                r((ex,10+y,ex,12+y),o)
-            r((14+dx,13+y,16+dx,13+y),C['blush']);r((15+dx,14+y,15+dx,14+y),C['h'])
+                r((ex,10+y,ex,12+y),'#FF8000' if mask else o)
+            r((14+dx,13+y,16+dx,13+y),('#00FF80' if mask else C['blush']));r((15+dx,14+y,15+dx,14+y),C['h'])
             p([(10,7+y),(20,6+y),(21,8+y),(18,9+y),(18,8+y),(14,9+y),(13,8+y),(10,9+y)],h)
     else:
         d.line([(11,8+y),(12,12+y),(16,14+y),(20,12+y)],fill=l,width=1)
+    # One-pixel crown highlight follows the semantic hair highlight mask.
+    r((14,5+y,15,5+y),l)
     if female:
         # Distinct longer chestnut locks and tied braid; same body/pivot and clothes.
         if back:
@@ -120,4 +126,15 @@ def female_atlases():
 if __name__=='__main__':
     main()
     female_atlases()
+    for female in (False,True):
+        for style in STYLES:
+            atlas=Image.new('RGBA',(128,512))
+            for block in range(4):
+                for row in range(4):
+                    for phase in range(4):
+                        atlas.paste(frame(style,DIRS[(block//2)*4+row],phase,block%2==1,female,True),(phase*32,(block*4+row)*32))
+            markers={(255,0,255),(255,0,128),(0,255,255),(0,128,255),(0,255,128),(255,128,0)}
+            atlas.putdata([pixel if pixel[:3] in markers and pixel[3] else (0,0,0,0) for pixel in atlas.getdata()])
+            suffix=('_female' if female else '')+('' if style=='classic' else '_'+style)
+            atlas.save(OUT/f'wanderer{suffix}_appearance_mask.png')
 

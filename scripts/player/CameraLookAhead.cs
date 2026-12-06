@@ -24,7 +24,7 @@ public partial class CameraLookAhead : Node
     {
         if(_prefs.Current.ReducedMotion){_lead=Vector2.Zero;_camera.Position=Vector2.Zero;return;}
         Vector2 velocity=_player.GetRealVelocity();
-        Vector2 target=!_player.InputLocked&&velocity.LengthSquared()>4?velocity.Normalized()*MaxLead:Vector2.Zero;
+        Vector2 target=!_player.InputLocked&&velocity.LengthSquared()>4?velocity.Normalized()*(_player.IsDodging?MaxLead*.5f:MaxLead):Vector2.Zero;
         _lead=EaseLead(_lead,target,delta);
         if(target.IsZeroApprox()&&_lead.LengthSquared()<.25f)_lead=Vector2.Zero;
         _camera.Position=_lead.Round();

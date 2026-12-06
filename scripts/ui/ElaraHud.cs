@@ -316,7 +316,8 @@ public partial class ElaraHud : CanvasLayer
         _balance.Text = L.F("Coins: {0}    |    Seeds: {1}    Moonroot: {2}",_model.Coins,_bag.Count("moonroot_seed"),_bag.Count("moonroot"));
         string speech = L.T(_shopping
             ? (_shopPage==8 ? "Starleaf grows in spring and winter; the greenhouse grows crops out of season." : _shopPage==7 ? "Reed ducks live near the island fishpond." : _shopPage==6 ? "I buy fish and cooked fish from Willow Isle." : _shopPage==5 ? "I buy eggs, milk, cheese and omelets from your island farm." : _shopPage==4 ? "Sunpear trees and honey come from Willow Isle. I buy both." : _shopPage==3 ? "Jadeleaf grows in spring and autumn, in 3 watered days. Brew tea at the garden." : _shopPage==2 ? "Goldenwheat grows in spring, summer and autumn, in 3 watered days. Grind at the village mill." : _shopPage==1 ? "Sunberry: spring/summer, 3 watered days. Frostbloom: autumn/winter, 4 watered days." : "I buy your harvest, raw resources and crafted components. What would you like?")
-            : _model.GardenDialogue(_farm));
+            : _model.HasNewGarden(_farm.Day) && _model.Quest==FirstFlowStage.RewardClaimed && GetNode<NpcSession>("/root/NpcSession").Requests.Status(0)==RequestStatus.Completed
+                ? "Our new garden supplies let the channel water two dry plots each morning." : _model.GardenDialogue(_farm));
         if (_speech != speech || _dialogue.Text != speech)
         {
             _speech = speech;
@@ -365,8 +366,9 @@ public partial class ElaraHud : CanvasLayer
             pair.Key.Text = _quantity == 1 ? L.T(_shopLabels[pair.Key]) : L.F(buy ? "Buy {0} ×{1}: {2}c" : "Sell {0} ×{1}: {2}c",
                 L.T(pair.Value.DisplayName), _quantity, price * _quantity);
             pair.Key.TooltipText = pair.Key.Text + "\n" + ItemPresentation.Summary(new ItemStack(pair.Value, _quantity)) + "\n" + ItemPresentation.ValueLine(new ItemStack(pair.Value, _quantity)) + "\n" + L.F("In backpack: {0}", count);
-            pair.Key.Disabled = buy ? _model.Coins < price * _quantity || !_bag.CanAdd(pair.Value,_quantity)
-                : count < _quantity || !_model.CanCredit(price * _quantity);
+            int maximum=buy?_model.MaximumBuy(_bag,pair.Value):_model.MaximumSell(_bag,pair.Value.Id);
+            pair.Key.TooltipText += "\n"+L.F("Maximum trade: {0}",maximum);
+            pair.Key.Disabled = maximum < _quantity;
         }
         _panel.GetNode<Button>("ShopBack").Visible = _shopping;
         _panel.GetNode<Label>("Title").Text = L.T(_shopping ? "ELARA  /  Trade" : "ELARA  /  Seed Keeper");

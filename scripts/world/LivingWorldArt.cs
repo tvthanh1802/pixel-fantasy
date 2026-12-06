@@ -68,6 +68,12 @@ public partial class LivingWorldArt : Node2D
         var ecosystem = new SeasonalEcosystem { Name = "SeasonalEcosystem" };
         water.AddChild(ecosystem);
         ecosystem.Configure(ground, water);
+        var terrain = new SeasonalTerrain { Name = "SeasonalTerrain" };
+        AddChild(terrain);
+        terrain.Configure(ground, water, false);
+        var atmosphere = new WorldAtmosphere { Name = "WorldAtmosphere" };
+        water.AddChild(atmosphere);
+        atmosphere.Configure(ground, water, false);
         Refresh();
     }
 

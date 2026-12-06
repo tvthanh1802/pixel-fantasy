@@ -63,10 +63,16 @@ public partial class Week10UxTest : Node
         var map=tools.GetNode<RegionMap>("Journal/RegionMap");
         Check("TC-379",tools.OpenJournal()&&tools.IsOpen&&game.IsPaused&&tree.Paused&&player.InputLocked);
         Check("TC-380",map.Target=="Elara"&&map.LandmarkCount==21&&map.MapPosition(new Vector2(640,352)).IsEqualApprox(map.Size));
+        var filter=tools.GetNode<OptionButton>("Journal/QuestFilter");filter.Select(2);filter.EmitSignal(OptionButton.SignalName.ItemSelected,2);
+        Check("TC-V42-JOURNAL",tools.GetNode<Label>("Journal/QuestObjective").Text==LocaleText.T("No matching quests"));
+        filter.Select(0);filter.EmitSignal(OptionButton.SignalName.ItemSelected,0);
+        Check("TC-V42-MAP",map.CycleLandmark(1)&&map.SelectedLandmark!=null&&map.SetTracked(map.SelectedLandmark));map.SetTracked(null);
         Check("TC-381",tools.GetNode<TextureRect>("Journal/JournalArt").Texture.GetSize()==new Vector2(208,92));
         Check("TC-382",!tools.OpenSettings()&&!village.TryInteract()&&farm.Farm.Day==1);
         tools.Close();Check("TC-383",!tree.Paused&&!player.InputLocked&&game.IsPlaying);
-        village.OpenInventory(false);Check("TC-384",!tools.OpenJournal()&&!tools.OpenSettings());village.CloseInventory();
+        village.OpenInventory(false);Check("TC-384",!tools.OpenJournal()&&!tools.OpenSettings());var inventory=village.GetNode<InventoryHud>("InventoryHud");
+        Check("TC-V42-FOCUS",inventory.GetNode<TextureButton>("HUD/InventoryPanel/BagSlot0").FocusMode==Control.FocusModeEnum.All&&inventory.GetNode<Button>("HUD/InventoryPanel/UseItem").Visible);
+        village.CloseInventory();
         var dialogue=village.GetNode<ElaraHud>("ElaraHud");
         Check("TC-385",dialogue.GetNode<Label>("Root/DialoguePanel/Dialogue").GetThemeFontSize("font_size")==18);
         Check("TC-386",tools.OpenSettings());settings=tools.GetNode<SettingsPanel>("SettingsPanel");settings.ResetDraft();settings.Cancel();

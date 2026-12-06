@@ -27,6 +27,11 @@ public partial class CottageWorld : QuietRegionWorld
             if(x>=8&&x<=31&&y>=5&&y<=17)floor.SetCell(cell,0,new Vector2I((x+y)%4,0));
             else wall.SetCell(cell,0,new Vector2I((x+y)%4,2));
         }
+        var rugTexture = GD.Load<Texture2D>("res://assets/sprites/living_seasons/floor_rug.png");
+        var floorDecor = new Node2D { Name = "FixedFloorDecor" };
+        floor.AddChild(floorDecor);
+        foreach (Vector2 position in new[] { new Vector2(304, 248), new Vector2(320, 248), new Vector2(336, 248) })
+            floorDecor.AddChild(new Sprite2D { Texture = rugTexture, Position = position });
         _exit=Prop("VillageExit",new Vector2(320,268),"res://assets/sprites/environment/island/greenhouse_door.png");
         _bed=Prop("Bed",new Vector2(180,133),Art+"bed.png",solid:true);
         _desk=Prop("DesignDesk",new Vector2(450,153),Art+"design_desk.png",solid:true);

@@ -45,6 +45,7 @@ public static class ItemPresentation
         string text = L.F("Stack: {0}/{1}",stack.Quantity,stack.Item.MaxStack);
         if (CookingModel.Food(stack.Item.Id) is FoodSpec food) text += "\n" + L.F("+{0} HP (F)",food.Healing);
         if (CropCatalog.BySeed(stack.Item.Id) is CropSpec seed) text += "\n" + L.F("Watered days: {0}",seed.Days);
+        if (EquipmentComparison.Effect(stack.Item.Id) is string effect) text += "\n" + L.T(effect);
         return text;
     }
 

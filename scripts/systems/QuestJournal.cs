@@ -30,6 +30,7 @@ public static class QuestJournal
         if (!saved) return LocaleText.T("Morning arrived. Recovery save failed; save manually.");
         if (quest.RestoredDay == farm.Day-1 && quest.IsFlowRestored)
             return LocaleText.T("Good morning! Visit Elara's recovering garden.");
+        if(quest.IsFlowRestored && LanternFairModel.IsCelebration(farm)) return LocaleText.T("Celebration today! Bring an offering or enjoy the lanterns.");
         return LocaleText.F("Good morning! {0} {1}",LocaleText.T(farm.SeasonName),farm.DayOfSeason);
     }
 

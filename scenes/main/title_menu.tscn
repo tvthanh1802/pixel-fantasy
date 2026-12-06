@@ -1,5 +1,7 @@
 [gd_scene format=3]
 [ext_resource type="Script" path="res://scripts/ui/TitleMenu.cs" id="1_menu"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/pixelfantasy_logo_v41.png" id="2_logo"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/title_background_v41.png" id="3_art"]
 [node name="TitleMenu" type="Control"]
 layout_mode = 3
 anchors_preset = 15
@@ -9,3 +11,6 @@ grow_horizontal = 2
 grow_vertical = 2
 texture_filter = 1
 script = ExtResource("1_menu")
+
+MenuLogo = ExtResource("2_logo")
+MenuArtwork = ExtResource("3_art")

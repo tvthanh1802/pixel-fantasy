@@ -7,7 +7,7 @@ namespace PixelFantasy.UI;
 public partial class SceneArrivalFade : CanvasLayer
 {
     private ColorRect _shade;
-    private Label _loading;
+    private Label _loading, _tip;
     private PixelFantasy.Core.SceneManager _scenes;
     private PreferenceSession _prefs;
     private float _remaining;
@@ -21,6 +21,9 @@ public partial class SceneArrivalFade : CanvasLayer
         _loading=new Label{Name="LoadingCaption",HorizontalAlignment=HorizontalAlignment.Center,VerticalAlignment=VerticalAlignment.Center,MouseFilter=Control.MouseFilterEnum.Ignore};
         _loading.AddThemeFontSizeOverride("font_size",18);
         _shade.AddChild(_loading);_loading.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        _tip=new Label{Name="LoadingTip",HorizontalAlignment=HorizontalAlignment.Center,VerticalAlignment=VerticalAlignment.Center,MouseFilter=Control.MouseFilterEnum.Ignore};
+        _tip.AddThemeFontSizeOverride("font_size",12);_shade.AddChild(_tip);
+        _tip.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);_tip.OffsetTop=44;
         _scenes=GetParent<PixelFantasy.Core.SceneManager>();
         _scenes.SceneChanging+=ShowLoading;
         _scenes.SceneChangeFailed+=Failure;
@@ -31,7 +34,7 @@ public partial class SceneArrivalFade : CanvasLayer
     {
         _remaining=0;SetProcess(false);
         _loading.Text=LocaleText.T("Loading adventure…");
-        _loading.Show();_shade.Show();_shade.Color=new Color("503b2e");
+        _tip.Text=LocaleText.T("Explore at your own pace.");_tip.Show();_loading.Show();_shade.Show();_shade.Color=new Color("503b2e");
     }
     private void Failure(string path,Error error)
     {
@@ -39,12 +42,12 @@ public partial class SceneArrivalFade : CanvasLayer
     }
     public void Begin()
     {
-        _loading.Hide();
+        _loading.Hide();_tip.Hide();
         _prefs??=GetNodeOrNull<PreferenceSession>("/root/PreferenceSession");
         if(_prefs?.Current.ReducedMotion!=false){Reset();return;}
         _remaining=Duration;_shade.Show();_shade.Color=new Color(new Color("503b2e"),.7f);SetProcess(true);
     }
-    private void Reset(){_remaining=0;_loading.Hide();_shade.Hide();SetProcess(false);}
+    private void Reset(){_remaining=0;_loading.Hide();_tip.Hide();_shade.Hide();SetProcess(false);}
     public override void _Process(double delta)
     {
         if(_prefs?.Current.ReducedMotion!=false){Reset();return;}

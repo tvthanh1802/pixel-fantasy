@@ -1,0 +1,92 @@
+{
+  "fonts": [
+    "assets/fonts/NotoSans-Regular.ttf",
+    "assets/fonts/NotoSerif-Regular.ttf"
+  ],
+  "textures": 306,
+  "rgba_estimate_bytes": 7176656,
+  "png_bytes": 892081,
+  "largest": [
+    {
+      "path": "assets/sprites/ui/design_system/icons_32.png",
+      "width": 3200,
+      "height": 128,
+      "rgba_bytes": 1638400,
+      "file_bytes": 19313
+    },
+    {
+      "path": "assets/sprites/ui/design_system/icons_16.png",
+      "width": 1600,
+      "height": 64,
+      "rgba_bytes": 409600,
+      "file_bytes": 14145
+    },
+    {
+      "path": "assets/sprites/player/wanderer/wanderer.png",
+      "width": 128,
+      "height": 512,
+      "rgba_bytes": 262144,
+      "file_bytes": 7920
+    },
+    {
+      "path": "assets/sprites/player/wanderer/wanderer_azure.png",
+      "width": 128,
+      "height": 512,
+      "rgba_bytes": 262144,
+      "file_bytes": 7989
+    },
+    {
+      "path": "assets/sprites/player/wanderer/wanderer_ember.png",
+      "width": 128,
+      "height": 512,
+      "rgba_bytes": 262144,
+      "file_bytes": 8036
+    },
+    {
+      "path": "assets/sprites/player/wanderer/wanderer_female.png",
+      "width": 128,
+      "height": 512,
+      "rgba_bytes": 262144,
+      "file_bytes": 8478
+    },
+    {
+      "path": "assets/sprites/player/wanderer/wanderer_female_azure.png",
+      "width": 128,
+      "height": 512,
+      "rgba_bytes": 262144,
+      "file_bytes": 8483
+    },
+    {
+      "path": "assets/sprites/player/wanderer/wanderer_female_ember.png",
+      "width": 128,
+      "height": 512,
+      "rgba_bytes": 262144,
+      "file_bytes": 8440
+    },
+    {
+      "path": "assets/sprites/player/wanderer/wanderer_female_sunset.png",
+      "width": 128,
+      "height": 512,
+      "rgba_bytes": 262144,
+      "file_bytes": 8406
+    },
+    {
+      "path": "assets/sprites/player/wanderer/wanderer_female_violet.png",
+      "width": 128,
+      "height": 512,
+      "rgba_bytes": 262144,
+      "file_bytes": 8161
+    }
+  ],
+  "identical_groups": [
+    [
+      "assets/sprites/crops/dunemint/mature.png",
+      "assets/sprites/ui/inventory/dunemint.png"
+    ],
+    [
+      "assets/sprites/ui/design_system/frame_aether.png",
+      "assets/sprites/ui/design_system/frame_moonlight.png"
+    ]
+  ],
+  "errors": []
+}

@@ -28,3 +28,6 @@ quantize the whole game without comparing readability. Tile 16×16, sprite canva
 multiples of 16, top-down 3/4, upper-left light, lower-right shadow, 1px dark
 chromatic outline, flat 2–3-level shading, binary alpha, nearest and integer scale.
 Ground decals and FX may use small opaque clusters inside transparent 16px cells.
+
+## V4.1 Character system handoff
+Keep 32×32 cells, 8 directional idle/walk clips, foot pivot (16,30). Hair/eyes/skin are semantic masks, not whole-sprite tint. Do not modify their marker palette or dimensions without regenerating and testing both genders and all outfits. Gear anchor is presentation-only; inventory still owns items and combat owns hit logic. The V4.1 title artwork and logo can be assigned to TitleMenu's exported properties by AI03 without touching player state.

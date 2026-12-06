@@ -62,7 +62,7 @@ public partial class Week85AdventureTest : Node
         gear.Refresh();Check("TC-1599",panel.GetNode<Button>("Ready0").Disabled&&!gear.ReadyGear(0)&&bag.Count("wood")==8&&bag.GetSlot(8)?.Item.Id==GatheringModel.AxeId);
         adventure.Close();Check("TC-1600",!tree.Paused&&!player.InputLocked&&!gear.Visible&&!gear.ReadyGear(0));
         prefs.TryCommit(prefs.Current with{Language="vi"});adventure.OpenEquipment();
-        Check("TC-1601",panel.GetNode<Label>("Title").Text=="Nhân vật / Trang bị"&&panel.GetNode<Button>("Ready0").TooltipText=="Thanh nhanh đã đầy");
+        Check("TC-1601",panel.GetNode<Label>("Title").Text=="Nhân vật / Trang bị"&&panel.GetNode<Button>("Ready0").TooltipText.EndsWith("Thanh nhanh đã đầy")&&panel.GetNode<Button>("Ready0").TooltipText.Contains("\n"));
         adventure.Close();prefs.TryCommit(PlayerPreferences.Defaults);
         Check("TC-1602",quest.AcceptFirstFlow()&&quest.DiscoverChannel());
         tree.ChangeSceneToFile(GreenwoodWorld.Path);await Wait(tree,GreenwoodWorld.Path);var forest=(GreenwoodWorld)tree.CurrentScene;

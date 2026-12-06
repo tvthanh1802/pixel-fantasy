@@ -46,6 +46,7 @@ def main():
     parser.add_argument("--summary",required=True)
     parser.add_argument("--assets",required=True)
     parser.add_argument("--package",required=True)
+    parser.add_argument("--require-certified", action="store_true", help="Block publication while manual gates remain unverified")
     parser.add_argument("--output",default="builds/qa-release/gate.json")
     args=parser.parse_args()
     baseline=json.loads((ROOT/"tools/qa_baseline.json").read_text())
@@ -56,17 +57,20 @@ def main():
     checks={
         "unique_suites":len(names)==len(set(names)),
         "all_baseline_suites":set(baseline).issubset(by_name),
-        "all_suites_pass":bool(results) and all(r["ok"] and r["exit_code"]==0 and r["failed"]==0 and r["passed"]>=baseline.get(r["scene"],1) for r in results),
+        "all_suites_pass":bool(results) and all(r["ok"] and r["exit_code"]==0 and r["failed"]==0 and r.get("engine_errors")==0 and r["passed"]>=baseline.get(r["scene"],1) for r in results),
         "asset_audit":assets.get("textures",0)>0 and assets.get("errors")==[],
     }
-    package_checks,manifest=verify_package(Path(args.package))
+    try:
+        package_checks,manifest=verify_package(Path(args.package))
+    except (OSError, ValueError, KeyError, zipfile.BadZipFile) as exc:
+        package_checks,manifest={"package_readable":False},{"error":str(exc)}
     checks.update(package_checks)
     report=dict(technical_gate="PASS" if all(checks.values()) else "FAIL",
-                release_certified=False,checks=checks,suites=len(results),passed=sum(r["passed"] for r in results),
+                release_certified=False,release_decision="BLOCKED" if not all(checks.values()) else "WAITING_MANUAL",checks=checks,suites=len(results),passed=sum(r["passed"] for r in results),
                 package=manifest,manual_pending=["Rendered 720p/1080p/1440p/4K","Windows launch and play","Physical touch","GPU FPS/RAM/VRAM profiling","Visual art approval"])
     output=Path(args.output);output.parent.mkdir(parents=True,exist_ok=True);output.write_text(json.dumps(report,indent=2),encoding="utf-8")
     print(json.dumps(report,indent=2))
-    return 0 if all(checks.values()) else 1
+    return 0 if all(checks.values()) and not args.require_certified else 1
 
 if __name__=="__main__":
     raise SystemExit(main())

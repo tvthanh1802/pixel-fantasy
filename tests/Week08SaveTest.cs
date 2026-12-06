@@ -87,6 +87,27 @@ public partial class Week08SaveTest : Node
         Check("V36-rain-schedule",ElaraSchedule.Anchor(Daypart.Afternoon,WeatherKind.Rainy)==ElaraSchedule.Anchor(Daypart.Evening));
         var ward=new CombatModel();ward.TryWard();Check("V36-ward",!ward.TryDamage()&&!ward.TryDamage()&&ward.Health==5);
         ward.Tick(CombatModel.WardBlockInterval);Check("V36-ward-expiry",ward.TryDamage()&&ward.Health==4);
+        var friends=new FriendshipModel();var requests=new CommunityRequests();var fair=new LanternFairModel();
+        var storyFarm=new FarmingModel();var storyNpc=new NpcModel();var storyBag=new InventoryModel(8);
+        storyNpc.AcceptFirstFlow();storyNpc.DiscoverChannel();
+        for(int i=0;i<3;i++){storyNpc.RotateRune(i);storyNpc.RotateRune(i);}
+        Check("V45-flow",storyNpc.RestoreFlow(1)&&storyNpc.ClaimFlowReward(storyBag,seed));
+        storyBag.TryAdd(moonroot,4);storyBag.TryAdd(wood,3);
+        Check("V45-gift",friends.Give(FriendNpc.Elara,1,storyBag,"moonroot",out _)==FriendshipResult.Success&&friends.ContextDialogue(FriendNpc.Elara,storyFarm,storyNpc,requests).Contains("gift"));
+        Check("V45-gift-once",friends.Give(FriendNpc.Elara,1,storyBag,"moonroot",out _)==FriendshipResult.AlreadyToday);
+        Check("V45-request",requests.Accept(0)&&requests.Complete(0,1,storyBag,storyNpc,friends,out _)==RequestResult.Success&&storyNpc.ChannelCapacity(requests)==2);
+        Check("V45-request-once",requests.Complete(0,1,storyBag,storyNpc,friends,out _)==RequestResult.NotAccepted);
+        storyFarm.TryPlant(0,storyBag,seed);storyFarm.TryPlant(1,storyBag,seed);storyFarm.TryPlant(2,storyBag,seed);
+        storyFarm.AdvanceDay();Check("V45-two-plots",storyNpc.WaterFromRestoredChannel(storyFarm,requests)==2&&storyFarm.GetPlot(0).Watered&&storyFarm.GetPlot(1).Watered&&!storyFarm.GetPlot(2).Watered);
+        var storyCraft=new CraftingModel(storyBag,new InventoryModel(8));
+        Check("V45-craft-preview",storyCraft.MaximumCraftable(0)==1&&storyBag.Count("wood")==3&&storyCraft.Craft(0)==CraftResult.Success);
+        for(int day=2;day<14;day++)storyFarm.AdvanceDay();
+        Check("V45-festival",LanternFairModel.IsCelebration(storyFarm)&&QuestJournal.MorningMessage(storyFarm,storyNpc,true).Contains("Celebration"));
+        Check("V45-trade-maximum",storyNpc.MaximumBuy(storyBag,seed)==storyNpc.Coins/3&&storyNpc.MaximumSell(storyBag,"wood")==1);
+        storyBag.TryAdd(moonroot,2);int balance=storyNpc.Coins;
+        Check("V45-fair-offer",fair.Deliver(storyFarm,storyNpc,storyBag)==RequestResult.Success&&storyNpc.Coins==balance+20&&fair.Delivered(storyFarm));
+        Check("V45-fair-once",fair.Deliver(storyFarm,storyNpc,storyBag)==RequestResult.Unavailable&&storyNpc.Coins==balance+20);
+        storyFarm.AdvanceDay();Check("V45-season-boundary",storyFarm.SeasonIndex==1&&!LanternFairModel.IsCelebration(storyFarm)&&!fair.Delivered(storyFarm));
         Check("TC-293", (string)ProjectSettings.GetSetting("application/run/main_scene")==SaveSession.MenuPath);
         Check("TC-294", !save.TryRead(out _,out _,_path));
         tree.ChangeSceneToFile(SaveSession.MenuPath);await Wait(tree,scenes,SaveSession.MenuPath);
@@ -178,23 +199,28 @@ public partial class Week08SaveTest : Node
         Check("TC-330", combat.SlimeHealth==2 && npc.Puzzle.IsAligned && npc.RestoredDay==1);
         // Keep the real village session alive, sleep and reload the recovery
         // checkpoint each day; verifies serialization, not only the pure model.
-        for(int day=3;day<=7;day++)
+        for(int day=3;day<=14;day++)
         {
             var farm=farming.Farm;
             if(farm.GetPlot(0).Stage==CropStage.Mature)
             {
-                Check($"V36-live-harvest-{day}",farm.TryHarvest(0,inv.Bag,moonroot,seed));
-                Check($"V36-live-sell-{day}",npc.Sell(inv.Bag,"moonroot")==TradeResult.Success);
+                Check($"V45-live-harvest-{day}",farm.TryHarvest(0,inv.Bag,moonroot,seed));
+                Check($"V45-live-sell-{day}",npc.Sell(inv.Bag,"moonroot")==TradeResult.Success);
             }
-            if(farm.GetPlot(0).Stage==CropStage.Empty)Check($"V36-live-plant-{day}",farm.TryPlant(0,inv.Bag,seed));
+            if(farm.GetPlot(0).Stage==CropStage.Empty)Check($"V45-live-plant-{day}",farm.TryPlant(0,inv.Bag,seed));
             if(!farm.GetPlot(0).Watered)farm.TryWater(0);
             int coins=npc.Coins;
             player=village.GetNode<PlayerController>("Entities/Player");
             player.GlobalPosition=new Vector2(171,240);
-            Check($"V36-live-sleep-{day}",village.TryInteract()&&farm.Day==day);
-            Check($"V36-live-save-{day}",save.TryReadRecovery(out var daily,out _)&&daily.Day==day&&daily.Coins==coins&&daily.Quest==FirstFlowStage.RewardClaimed&&daily.Plots[0]==farm.GetPlot(0));
-            if(daily!=null)Check($"V36-live-reload-{day}",save.TryRestore(daily)&&farm.Day==day&&npc.Coins==coins&&!npc.ClaimFlowReward(inv.Bag,seed));
+            Check($"V45-live-sleep-{day}",village.TryInteract()&&farm.Day==day);
+            Check($"V45-live-save-{day}",save.TryReadRecovery(out var daily,out _)&&daily.Day==day&&daily.Coins==coins&&daily.Quest==FirstFlowStage.RewardClaimed&&daily.Plots[0]==farm.GetPlot(0));
+            if(daily!=null)Check($"V45-live-reload-{day}",save.TryRestore(daily)&&farm.Day==day&&npc.Coins==coins&&!npc.ClaimFlowReward(inv.Bag,seed));
         }
+        var liveNpcs=tree.Root.GetNode<NpcSession>("NpcSession");
+        inv.Bag.TryAdd(moonroot,4);inv.Bag.TryAdd(wood,1);
+        Check("V45-live-request",liveNpcs.Requests.Accept(0)&&liveNpcs.Requests.Complete(0,14,inv.Bag,npc,liveNpcs.Friendship,out _)==RequestResult.Success);
+        Check("V45-live-fair",liveNpcs.LanternFair.Deliver(farming.Farm,npc,inv.Bag)==RequestResult.Success);
+        Check("V45-live-final-save",save.TrySave("greenhaven",out _,_path)&&save.TryRead(out var finalDay,out _,_path)&&save.TryRestore(finalDay)&&npc.ChannelCapacity(liveNpcs.Requests)==2&&liveNpcs.LanternFair.Delivered(farming.Farm));
 
     }
     private static async Task FinishCreation(SceneTree tree,SceneManager scenes)

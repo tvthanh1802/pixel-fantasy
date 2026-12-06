@@ -32,7 +32,7 @@ public partial class RegionMap : Control
         foreach(var entry in world is FrontierWorld frontier?frontier.Landmarks:world is FrostlandsWorld?new[]{("MistwoodExit","Mistwood exit"),("ArchivePage0","Moon page"),("ArchivePage1","Sun page"),("ArchivePage2","River page"),("ArchiveCore","Archive core")}:world is CottageWorld?new[]{("VillageExit","Village exit"),("Bed","Bed"),("DesignDesk","Design desk"),("StorageChest","Chest"),("IndoorHearth","Hearth")}:world is MistwoodWorld?new[]{("GreenwoodExit","Greenwood exit"),("EchoStone0","Echo stone"),("EchoStone1","Echo stone"),("EchoStone2","Echo stone"),("Mistleaf0","Mistleaf"),("Mistleaf1","Mistleaf"),("TeaShelter","Tea shelter")}:world is GreenhouseWorld?new[]{("IslandExit","Island exit"),("FarmPlot18","Planters"),("Emitter","Emitter"),("StorageChest","Chest")}:island?new[]{("VillageExit","Village exit"),("IslandHut","Island hut"),("StorageChest","Chest"),("FarmPlot12","Farm"),("IslandHelper","Farm helper"),("OrchardTree0","Orchard"),("Beehive","Beehive"),("ChickenCoop","Chicken coop"),("CowBarn","Cow barn"),("FishingDock","Fishing dock"),("FishPond","Fishpond"),("DuckShelter","Duck shelter"),("Greenhouse","Greenhouse"),("IslandOrders","Weekly deliveries"),("MooncapPatch","Mooncap patch"),("IslandCrystal","Island crystal"),("Lighthouse","Lighthouse"),("TideShrine","Tide shrine"),("Tideflower","Tideflower")}:mine?new[]{("VillageExit","Village exit"),("Copper1","Copper vein"),("Copper2","Copper vein"),("Aether","Aether crystal vein"),("MineTablet","Ancient inscription"),("SurveyBeacon","Survey beacon"),("AncientSentinel","Ancient sentinel")}:forest?new[]{("VillageExit","Village exit"),("AncientChannel","Ancient channel"),("DeadwoodSite","Deadwood"),("SlateSite","Slate deposit"),("ForestTablet","Ancient inscription"),("SurveyBeacon","Survey beacon"),("WildMoonhare","Moonhare"),("WildFernfinch","Fernfinch")}:
             new[]{("Cottage","Cottage"),("StorageChest","Chest"),("FarmPlot0","Farm"),("Elara","Elara"),("ForestGate","Forest gate"),("CraftingWorkbench","Workshop"),("DeadwoodSite","Deadwood"),("SlateSite","Slate deposit"),("LandBoard","Land management"),("CookingHearth","Cooking"),("CommunityBoard","Requests"),("MineGate","Ancient Mine"),("Lyra","Lyra"),("Forge","Forge"),("Windmill","Windmill"),("SanctuarySite","Living sanctuary"),("TeaGardenSite","Tea garden"),("ExpeditionBoard","Expeditions"),("HelperSite","Farm helper"),("IrrigationSite","Irrigation"),("IslandDock","Willow Isle")})
             _markers.Add((entry.Item1,entry.Item2,world.Entities.GetNode<Node2D>(entry.Item1)));
-        MouseFilter=MouseFilterEnum.Stop;
+        MouseFilter=MouseFilterEnum.Stop;FocusMode=FocusModeEnum.All;
         TextureFilter=TextureFilterEnum.Nearest;
         var size=world.CameraBounds.Size/16;
         var image=Image.CreateEmpty(Mathf.CeilToInt(size.X),Mathf.CeilToInt(size.Y),false,Image.Format.Rgba8);
@@ -80,8 +80,18 @@ public partial class RegionMap : Control
     }
     public override void _GuiInput(InputEvent input)
     {
+        if(input.IsActionPressed("ui_right")||input.IsActionPressed("ui_left")){CycleLandmark(input.IsActionPressed("ui_right")?1:-1);AcceptEvent();return;}
         if(input is not InputEventMouseButton mouse||!mouse.Pressed||mouse.ButtonIndex!=MouseButton.Left)return;
         SelectAt(mouse.Position);AcceptEvent();
+    }
+    public bool CycleLandmark(int direction)
+    {
+        if(direction is not (-1 or 1))return false;
+        var available=_markers.FindAll(m=>Available(m.Node));
+        if(available.Count==0)return false;
+        int index=available.FindIndex(m=>m.Name==SelectedLandmark);
+        index=index<0?(direction>0?0:available.Count-1):(index+direction+available.Count)%available.Count;
+        SelectedLandmark=available[index].Name;LandmarkSelected?.Invoke(available[index].Label);QueueRedraw();return true;
     }
     public bool SelectAt(Vector2 point)
     {
