@@ -238,7 +238,23 @@ public partial class V72UiAccessibilityTest : Node
             Check("filter-popup-open",popup.Visible);
             if(popup.Visible)
             {
-                Joy(popup,JoyButton.DpadDown);Joy(popup,JoyButton.A);
+                await ToSignal(tree, SceneTree.SignalName.ProcessFrame);
+                await ToSignal(tree, SceneTree.SignalName.ProcessFrame);
+
+                Input.ParseInputEvent(new InputEventJoypadButton { Device=0, ButtonIndex=JoyButton.DpadDown, Pressed=true });
+                Input.FlushBufferedEvents();
+                await ToSignal(tree, SceneTree.SignalName.ProcessFrame);
+                Input.ParseInputEvent(new InputEventJoypadButton { Device=0, ButtonIndex=JoyButton.DpadDown, Pressed=false });
+                Input.FlushBufferedEvents();
+                await ToSignal(tree, SceneTree.SignalName.ProcessFrame);
+
+                Input.ParseInputEvent(new InputEventJoypadButton { Device=0, ButtonIndex=JoyButton.A, Pressed=true });
+                Input.FlushBufferedEvents();
+                await ToSignal(tree, SceneTree.SignalName.ProcessFrame);
+                Input.ParseInputEvent(new InputEventJoypadButton { Device=0, ButtonIndex=JoyButton.A, Pressed=false });
+                Input.FlushBufferedEvents();
+                await ToSignal(tree, SceneTree.SignalName.ProcessFrame);
+                await ToSignal(tree, SceneTree.SignalName.ProcessFrame);
                 Check("filter-popup-accept",!popup.Visible);
                 if(popup.Visible)popup.Hide();
             }
