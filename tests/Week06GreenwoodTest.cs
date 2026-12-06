@@ -40,6 +40,16 @@ public partial class Week06GreenwoodTest : Node
         Check("V43-09",!warning.TickStrike(.3,30,true)&&!warning.Telegraphing);
         Check("V43-10",!warning.TickStrike(1,10,true)&&warning.Telegraphing&&warning.TickStrike(.5,10,true));
         Check("V43-11",!warning.TickStrike(.01,10,true)&&!warning.Telegraphing);
+        CombatModel charged = new();
+        Check("V54-01",charged.BeginCharge()&&!charged.TrySwing(true));
+        charged.Tick(.2);
+        Check("V54-02",!charged.ReleaseCharge()&&charged.SlimeHealth==3);
+        Check("V54-03",charged.BeginCharge());
+        charged.Tick(CombatModel.ChargeDuration);
+        Check("V54-04",charged.ReleaseCharge()&&charged.TrySwing(true,false,true)&&charged.SlimeHealth==1);
+        Check("V54-05",!charged.BeginCharge());
+        charged.Tick(1);
+        Check("V54-06",charged.BeginCharge()&&charged.TryDodge()&&!charged.Charging);
         CombatModel m = new();
         Check("TC-223", m.Health == 5 && m.SlimeHealth == 3);
         Check("TC-224", m.TrySwing(false) && m.SlimeHealth == 3);

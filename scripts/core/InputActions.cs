@@ -7,6 +7,7 @@ public static class InputActions
     public const string MoveUp = "move_up";
     public const string Interact = "interact";
     public const string Attack = "attack";
+    public const string ChargeAttack = "charge_attack";
     public const string Inventory = "inventory";
     public const string Eat = "eat_food";
     public const string Friendship = "friendship";

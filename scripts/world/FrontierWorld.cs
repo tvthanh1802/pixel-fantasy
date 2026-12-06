@@ -16,7 +16,7 @@ public partial class FrontierWorld : QuietRegionWorld
     private AetherBolt _bolt;private Button _skill;private Vector2 _guardianHome;private float _patrolTime;private bool IsVault=>RegionId=="aethervault";private bool IsSky=>RegionId=="skylands";
     private readonly Node2D[] _decor=new Node2D[6];private readonly Texture2D[] _decorArt=new Texture2D[4];
     private readonly Node2D[] _fragments=new Node2D[3];private readonly List<Node2D> _targets=new();private readonly List<FarmPlot> _plots=new();
-    private Node2D[] _targetArray;private Label _status;private double _charge;private Control _styles;private PointLight2D _glow;
+    private Node2D[] _targetArray;private Label _status;private double _charge;private bool _widePulse;private EncounterIndicator _bossIndicator;private Control _styles;private PointLight2D _glow;
     public (string,string)[] Landmarks=>IsVault?new[]{("Exit","Lost City exit"),("Forge","Aether forge"),("Guardian","Vault sentinel"),("Loot","Reward cache"),("Skiff","Sky skiff")}:IsSky?new[]{("Exit","Vault skiff"),("Core","Sky beacon")}:RegionId=="farmstead"?new[]{("Exit","Greenhaven exit"),("Rest","Rest and save"),("Chest","Shared chest"),("FarmPlot21","Annex plots")}:RegionId=="sunscar"?new[]{("Exit","Frostlands exit"),("Market","Caravan market"),("Gate","Lost City gate")}:new[]{("Exit","Sunscar exit"),("Fragment0","Leaf fragment"),("Fragment1","River fragment"),("Fragment2","Moon fragment"),("Guardian","Aether guardian"),("Core","Restoration core"),("VaultGate","Aether Vault")};
     public string JournalObjective=>IsVault?_awakening.State.VaultLoot?"Repair the sky skiff (3 planks, 2 crystals).":"Upgrade your style at the forge, calm the sentinel and open its cache.":IsSky?_awakening.State.SkyRestored?"Sky beacon restored. Return to Greenhaven.":"Travel to the sky beacon and restore its light.":RegionId=="farmstead"?"Grow crops on twelve additional plots. Rest at the lodge to save.":RegionId=="sunscar"?"Complete two caravan contracts, then open the Lost City gate.":_awakening.State.Restored?"Bring the restored archive home to the guild board.":"Find three fragments. Calm the guardian or offer materials at the core.";
     public string JournalTarget=>IsVault?_awakening.State.VaultLoot?"Skiff":_awakening.State.VaultHits>=AwakeningModel.VaultMaxHits?"Loot":"Guardian":IsSky?"Core":RegionId=="farmstead"?"FarmPlot21":RegionId=="sunscar"?_awakening.TradeCount<2?"Market":"Gate":_awakening.State.Restored?"Exit":"Core";
@@ -76,7 +76,7 @@ public partial class FrontierWorld : QuietRegionWorld
         }
         _targetArray=_targets.ToArray();base._Ready();_awakening=GetNode<NpcSession>("/root/NpcSession").Awakening;
         SetupRegion(RegionId,SaveSession.RegionName(RegionId),false,RegionId=="farmstead"?"village":"mistwood");
-        _combat=GetNode<CombatSession>("/root/CombatSession").State;if(_guardian!=null)Hud.SetCombatRegion();
+        _combat=GetNode<CombatSession>("/root/CombatSession").State;if(_guardian!=null){Hud.SetCombatRegion();_bossIndicator=new EncounterIndicator{Name="BossIndicator",ZIndex=4};_guardian.AddChild(_bossIndicator);}
         if(RegionId=="sunscar"){_panel=new AwakeningPanel{Name="CaravanPanel"};AddChild(_panel);_panel.Configure(Npcs,Farm,Inventory.Bag,false);_panel.Closed+=()=>Player.InputLocked=false;}
         _status=new Label{Name="FrontierStatus",Position=new Vector2(155,55),Size=new Vector2(330,23),MouseFilter=Control.MouseFilterEnum.Ignore};_status.AddThemeFontSizeOverride("font_size",12);Hud.GetNode<Control>("HUD").AddChild(_status);
         if(_guardian!=null)
@@ -111,11 +111,15 @@ public partial class FrontierWorld : QuietRegionWorld
         _combat.Tick(delta);
         if(IsVault){_bolt.Advance(delta);_skill.Disabled=_awakening.Rank(_awakening.State.Style)==0||!_combat.CanPulse||_bolt.InFlight;
             if(_awakening.CanVaultAttack&&_charge<1.2){_patrolTime+=(float)delta;_guardian.Position=_guardianHome+new Vector2(Mathf.Sin(_patrolTime/1.3f)*22,0);}}
-        if(IsVault?!_awakening.CanVaultAttack:_awakening.State.Restored||_awakening.State.GuardianHits>=6){_charge=0;return;}
+        if(IsVault?!_awakening.CanVaultAttack:_awakening.State.Restored||_awakening.State.GuardianHits>=6){_charge=0;_bossIndicator.UpdateState(0,1,false);return;}
         float distance=Player.GlobalPosition.DistanceTo(_guardian.GlobalPosition);
-        if(distance>118){_charge=0;_guardian.GetNode<Sprite2D>("Sprite2D").Modulate=Colors.White;return;}
-        _charge+=delta;_guardian.GetNode<Sprite2D>("Sprite2D").Modulate=_charge>=1.2?new Color("ffcb79"):Colors.White;
-        if(_charge>=(IsVault&&_awakening.State.VaultHits>=6?1.65:2.2)){_charge=0;if(distance<100&&_combat.TryDamage())Hud.Notify("Guardian pulse! Dodge or ward.");if(_combat.NeedsRetreat){_combat.Rest();Scenes.ChangeScene(IsVault?LostCityPath:SunscarPath);}}
+        if(distance>118){_charge=0;_bossIndicator.UpdateState(0,1,false);_guardian.GetNode<Sprite2D>("Sprite2D").Modulate=Colors.White;return;}
+        double duration=IsVault&&_awakening.State.VaultHits>=6?1.65:2.2;
+        float radius=_widePulse?100:62;
+        _charge+=delta;
+        _bossIndicator.UpdateState(1,1,false,(float)Math.Min(1,_charge/duration),radius);
+        _guardian.GetNode<Sprite2D>("Sprite2D").Modulate=_charge>=1.2?new Color("ffcb79"):Colors.White;
+        if(_charge>=duration){_charge=0;_widePulse=!_widePulse;if(distance<radius&&AetherPulse.CanReach(Player,_guardian,radius,false)&&_combat.TryDamage())Hud.Notify("Guardian pulse! Dodge or ward.");if(_combat.NeedsRetreat){_combat.Rest();Scenes.ChangeScene(IsVault?LostCityPath:SunscarPath);}}
     }
     private void Strike(bool skill=false)
     {
@@ -125,12 +129,13 @@ public partial class FrontierWorld : QuietRegionWorld
             var style=_awakening.State.Style;Vector2 from=Player.GlobalPosition,to=_guardian.GlobalPosition;
             var ray=PhysicsRayQueryParameters2D.Create(from,to,1);ray.Exclude=new Godot.Collections.Array<Rid>{Player.GetRid()};
             if(_bolt.InFlight||GetWorld2D().DirectSpaceState.IntersectRay(ray).Count>0||!_awakening.BeginVaultAttack(from.DistanceTo(to),_combat,skill)){Hud.Notify("Out of reach, blocked or recovering.");return;}
-            void Hit(){if(_guardian.GlobalPosition.DistanceTo(to)<=28&&_awakening.ResolveVaultHit(style,skill)){Audio.Emit(WorldCue.Hit,_guardian.GlobalPosition);var spark=new ImpactSpark();AddChild(spark);spark.GlobalPosition=_guardian.GlobalPosition+new Vector2(0,-8);GetNode<SaveSession>("/root/SaveSession").Mastery.Award(MasteryKind.Adventure);}}
+            void Hit(){int before=_awakening.State.VaultHits;if(_guardian.GlobalPosition.DistanceTo(to)<=28&&_awakening.ResolveVaultHit(style,skill)){Audio.Emit(WorldCue.Hit,_guardian.GlobalPosition);var spark=new ImpactSpark{Damage=_awakening.State.VaultHits-before};AddChild(spark);spark.GlobalPosition=_guardian.GlobalPosition+new Vector2(0,-8);GetNode<SaveSession>("/root/SaveSession").Mastery.Award(MasteryKind.Adventure);}}
             if(style==AetherStyle.Blade&&!skill){var arc=new SwingArc{Facing=(to-from).Normalized(),ComboStep=_combat.ComboStep};AddChild(arc);arc.GlobalPosition=from+new Vector2(0,-9);Hit();}
             else _bolt.Launch(from+new Vector2(0,-8),to+new Vector2(0,-8),style==AetherStyle.Bow?new Color("f1d088"):new Color("82e8df"),Hit);
             return;
         }
-        if(_awakening.Strike(Player.GlobalPosition.DistanceTo(_guardian.GlobalPosition),_combat)){var arc=new SwingArc{Facing=( _guardian.GlobalPosition-Player.GlobalPosition).Normalized(),ComboStep=_combat.ComboStep};AddChild(arc);arc.GlobalPosition=Player.GlobalPosition+new Vector2(0,-9);Audio.Emit(WorldCue.Hit,_guardian.GlobalPosition);var spark=new ImpactSpark();AddChild(spark);spark.GlobalPosition=_guardian.GlobalPosition+new Vector2(0,-8);GetNode<SaveSession>("/root/SaveSession").Mastery.Award(MasteryKind.Adventure);}
+        int prior=_awakening.State.GuardianHits;
+        if(AetherPulse.CanReach(Player,_guardian,_awakening.Reach,false)&&_awakening.Strike(Player.GlobalPosition.DistanceTo(_guardian.GlobalPosition),_combat)){var arc=new SwingArc{Facing=( _guardian.GlobalPosition-Player.GlobalPosition).Normalized(),ComboStep=_combat.ComboStep};AddChild(arc);arc.GlobalPosition=Player.GlobalPosition+new Vector2(0,-9);Audio.Emit(WorldCue.Hit,_guardian.GlobalPosition);var spark=new ImpactSpark{Damage=_awakening.State.GuardianHits-prior};AddChild(spark);spark.GlobalPosition=_guardian.GlobalPosition+new Vector2(0,-8);GetNode<SaveSession>("/root/SaveSession").Mastery.Award(MasteryKind.Adventure);}
         else Hud.Notify("Out of reach or recovering.");
     }
     public override void _UnhandledInput(InputEvent input)
@@ -139,7 +144,7 @@ public partial class FrontierWorld : QuietRegionWorld
         {
             if(IsVault&&input.IsActionPressed(InputActions.Pulse)){Strike(true);GetViewport().SetInputAsHandled();return;}
             if(input.IsActionPressed(InputActions.Attack)){Strike();GetViewport().SetInputAsHandled();return;}
-            if(input.IsActionPressed(InputActions.Dodge)){_combat.TryDodge();GetViewport().SetInputAsHandled();return;}
+            if(input.IsActionPressed(InputActions.Dodge)){if(_combat.TryDodge())Player.BeginDodge();GetViewport().SetInputAsHandled();return;}
             if(input.IsActionPressed(InputActions.Ward)){_combat.TryWard();GetViewport().SetInputAsHandled();return;}
         }
         base._UnhandledInput(input);

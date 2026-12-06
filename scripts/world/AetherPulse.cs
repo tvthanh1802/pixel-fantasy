@@ -13,8 +13,12 @@ public partial class AetherPulse : Node2D
     public override void _Ready(){ZIndex=6;_reduced=GetNode<PreferenceSession>("/root/PreferenceSession").Current.ReducedMotion;}
     public static bool CanReach(PlayerController player,Node2D target)
     {
+        return CanReach(player,target,Reach);
+    }
+    public static bool CanReach(PlayerController player,Node2D target,float range,bool directional=true)
+    {
         Vector2 offset=target.GlobalPosition-player.GlobalPosition;
-        if(offset.Length()>Reach||(!offset.IsZeroApprox()&&player.FacingDirection.Dot(offset.Normalized())<.35f))return false;
+        if(offset.Length()>range||(directional&&!offset.IsZeroApprox()&&player.FacingDirection.Dot(offset.Normalized())<.35f))return false;
         if(offset.IsZeroApprox())return true;
         var exclude=new Godot.Collections.Array<Rid>{player.GetRid()};
         if(target is CollisionObject2D collider)exclude.Add(collider.GetRid());

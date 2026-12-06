@@ -140,7 +140,8 @@ public partial class GreenwoodWorld : World
 
     public override void _PhysicsProcess(double delta)
     {
-        if (_player is null || !_game.IsPlaying || _scenes.IsTransitioning || GetTree().Paused || _hud.IsOpen || _puzzle.IsOpen) return;
+        if (_player is null || !_game.IsPlaying || _scenes.IsTransitioning || GetTree().Paused || _hud.IsOpen || _puzzle.IsOpen) { _combat?.CancelCharge(); return; }
+        if(_player.InputLocked||!Input.IsActionPressed(InputActions.ChargeAttack))_combat.CancelCharge();
         _combat.Tick(delta);
         _time += delta;
         if (_swingTime > 0)
@@ -153,11 +154,11 @@ public partial class GreenwoodWorld : World
         {
             Vector2 target = _behavior.Target(_slimeHome,_slime.GlobalPosition,_player.GlobalPosition);
             Vector2 move = target - _slime.GlobalPosition;
-            _slime.Velocity = !_behavior.Telegraphing && move.Length() > 4 ? move.Normalized() * 30 : Vector2.Zero;
+            _slime.Velocity = !_behavior.Telegraphing && !_behavior.Recovering && move.Length() > 4 ? move.Normalized() * 30 : Vector2.Zero;
             _slime.MoveAndSlide();
             int frame = SlimeFrame(_time, _slime.Velocity.LengthSquared() > 4, _prefs.Current.ReducedMotion);
             _slimeSprite.Texture = frame == 1 ? _slimeSquash : frame == 2 ? _slimeRise : _slimeIdle;
-            if (_behavior.TickStrike(delta,_player.GlobalPosition.DistanceTo(_slime.GlobalPosition),_behavior.Intent==SlimeIntent.Pursue) && _combat.TryContact())
+            if (_behavior.TickStrike(delta,_player.GlobalPosition.DistanceTo(_slime.GlobalPosition),_behavior.Intent==SlimeIntent.Pursue) && AetherPulse.CanReach(_player,_slime,SlimeBehavior.StrikeRadius,false) && _combat.TryContact())
             { _hud.Notify("Slime bumps you! Step away.");_audio.Emit(WorldCue.Hit,_player.GlobalPosition); }
         }
         _slime.Visible = !_combat.IsDefeated;
@@ -265,23 +266,23 @@ public partial class GreenwoodWorld : World
         return true;
     }
 
-    public bool TryAttack()
+    public bool TryAttack()=>TryAttack(false);
+    private bool TryAttack(bool charged)
     {
         if (_player.InputLocked || _hud.IsOpen || _puzzle.IsOpen || !_game.IsPlaying || _scenes.IsTransitioning || GetTree().Paused) return false;
-        Vector2 offset = _slime.GlobalPosition - _player.GlobalPosition;
-        bool hit = offset.Length() <= Reach && (offset.IsZeroApprox() || _player.FacingDirection.Dot(offset.Normalized()) >= 0.35f);
+        bool hit = AetherPulse.CanReach(_player,_slime,Reach);
         int prior = _combat.SlimeHealth;
-        if (!_combat.TrySwing(hit)) return false;
+        if (!_combat.TrySwing(hit,false,charged)) return false;
         _sword.Position = _player.FacingDirection * 15 + new Vector2(0, -9);
         _sword.Rotation = _player.FacingDirection.Angle() + Mathf.Pi / 2;
         _sword.Visible = true;
         _swingTime = 0.16;
         _player.GetNode<PlayerAnimation>("AnimatedSprite2D").PlayAction(_player.FacingDirection);
-        var arc=new SwingArc{Facing=_player.FacingDirection,ComboStep=_combat.ComboStep};AddChild(arc);arc.GlobalPosition=_player.GlobalPosition+new Vector2(0,-9);
+        var arc=new SwingArc{Facing=_player.FacingDirection,ComboStep=charged?3:_combat.ComboStep};AddChild(arc);arc.GlobalPosition=_player.GlobalPosition+new Vector2(0,-9);
         _audio.Emit(prior!=_combat.SlimeHealth?WorldCue.Hit:WorldCue.Swing,_player.GlobalPosition);
         if (prior != _combat.SlimeHealth)
         {
-            AddChild(new ImpactSpark{Position=_slime.GlobalPosition+new Vector2(0,-8),Direction=_player.FacingDirection});
+            AddChild(new ImpactSpark{Position=_slime.GlobalPosition+new Vector2(0,-8),Direction=_player.FacingDirection,Damage=prior-_combat.SlimeHealth});
             _slime.Visible = !_combat.IsDefeated;
             _hud.Notify(_combat.IsDefeated ? "Slime retreats into the forest!" : _combat.ComboStep>1?$"Combo ×{_combat.ComboStep}":"Hit!");
         }
@@ -306,6 +307,8 @@ public partial class GreenwoodWorld : World
         else if (input.IsActionPressed(InputActions.Eat)) TryEat();
         else if (input is InputEventKey select && select.Pressed && !select.Echo && (long)select.PhysicalKeycode>=49 && (long)select.PhysicalKeycode<=56) _hud.Select((int)select.PhysicalKeycode-49);
         else if (input.IsActionPressed(InputActions.Interact)) TryInteract();
+        else if(input.IsActionPressed(InputActions.ChargeAttack)){if(!_hud.IsOpen&&!_player.InputLocked&&_combat.BeginCharge())_hud.Notify("Charging...");}
+        else if(input.IsActionReleased(InputActions.ChargeAttack)){if(_combat.ReleaseCharge())TryAttack(true);}
         else if (input.IsActionPressed(InputActions.Attack)) TryAttack();
         else if(input.IsActionPressed(InputActions.Pulse))TryAetherPulse();
         else if(input.IsActionPressed(InputActions.Dodge))TryDodge();

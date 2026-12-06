@@ -12,6 +12,7 @@ public sealed class SlimeBehavior
     public const float StrikeRadius=18;
     private double _windup,_recovery;
     public bool Telegraphing=>_windup>0;
+    public bool Recovering=>_recovery>0;
     public float Charge=>Telegraphing?(float)(1-_windup/Windup):0;
     public bool TickStrike(double delta,float distance,bool pursuing)
     {

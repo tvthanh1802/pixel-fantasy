@@ -153,15 +153,14 @@ public partial class AncientMineWorld : World
     public bool TryAttack()
     {
         if(!Active)return false;
-        Vector2 offset=_sentinel.GlobalPosition-_player.GlobalPosition;
-        bool hit=offset.Length()<=Reach&&(offset.IsZeroApprox()||_player.FacingDirection.Dot(offset.Normalized())>=.35f);
+        bool hit=AetherPulse.CanReach(_player,_sentinel,Reach);
         int before=_construct.Health;
         if(!_construct.Strike(_combat,hit))return false;
         _sword.Position=_player.FacingDirection*15+new Vector2(0,-9);_sword.Rotation=_player.FacingDirection.Angle()+Mathf.Pi/2;_sword.Visible=true;_swingTime=.16;
         _player.GetNode<PlayerAnimation>("AnimatedSprite2D").PlayAction(_player.FacingDirection);
-        var arc=new SwingArc{Facing=_player.FacingDirection};AddChild(arc);arc.GlobalPosition=_player.GlobalPosition+new Vector2(0,-9);
+        var arc=new SwingArc{Facing=_player.FacingDirection,ComboStep=_combat.ComboStep};AddChild(arc);arc.GlobalPosition=_player.GlobalPosition+new Vector2(0,-9);
         _audio.Emit(before!=_construct.Health?WorldCue.Hit:WorldCue.Swing,_player.GlobalPosition);
-        if(before!=_construct.Health)AddChild(new ImpactSpark{Position=_sentinel.GlobalPosition+new Vector2(0,-8),Direction=_player.FacingDirection});
+        if(before!=_construct.Health)AddChild(new ImpactSpark{Position=_sentinel.GlobalPosition+new Vector2(0,-8),Direction=_player.FacingDirection,Damage=before-_construct.Health});
         if(before!=_construct.Health)_hud.Notify(_construct.Defeated?"Sentinel rests. Claim its core.":"Hit!");
         return true;
     }

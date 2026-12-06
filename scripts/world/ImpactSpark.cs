@@ -5,13 +5,21 @@ namespace PixelFantasy.World;
 public partial class ImpactSpark : Node2D
 {
     private float _age; private PreferenceSession _prefs;
+    public int Damage {get;set;}
     public Vector2 Direction {get;set;}=Vector2.Zero;
     public override void _Ready(){ZIndex=5;_prefs=GetNode<PreferenceSession>("/root/PreferenceSession");}
-    public override void _Process(double delta){_age+=(float)delta;if(_age>=.22f)QueueFree();else QueueRedraw();}
+    public override void _Process(double delta){_age+=(float)delta;if(_age>=(Damage>0?.65f:.22f))QueueFree();else QueueRedraw();}
     public override void _Draw()
     {
-        float t=_age/.22f;
+        float t=Mathf.Clamp(_age/.22f,0,1);
         bool _reduced=_prefs.Current.ReducedMotion;
+        if(Damage>0)
+        {
+            var font=ThemeDB.FallbackFont;
+            var pos=new Vector2(-5,-18-(_reduced?0:Mathf.Round(_age*12)));
+            DrawString(font,pos+Vector2.One,Damage.ToString(),HorizontalAlignment.Left,-1,12,new Color("262824"));
+            DrawString(font,pos,Damage.ToString(),HorizontalAlignment.Left,-1,12,new Color("fff2c5"));
+        }
         float opacity=1-t;
         DrawRect(new Rect2(-4,-1,9,3),new Color(.22f,.20f,.15f,opacity));
         DrawRect(new Rect2(-1,-4,3,9),new Color(.22f,.20f,.15f,opacity));
