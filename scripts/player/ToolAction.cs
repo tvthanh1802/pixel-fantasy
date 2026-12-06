@@ -46,11 +46,12 @@ public partial class ToolAction : Node2D
     {
         if(!Active)return;
         float t=(float)(1-_remaining/Duration);bool reduced=_prefs.Current.ReducedMotion;
-        float arc=reduced?0:Mathf.Sin(t*Mathf.Pi)*5;
-        Vector2 center=(_direction*14+new Vector2(0,-11-arc)).Round();
+        float arc=reduced?0:Mathf.Sin(t*Mathf.Pi)*8;
+        float reach=reduced?14:10+8*Mathf.Sin(t*Mathf.Pi);
+        Vector2 center=(_direction*reach+new Vector2(0,-11-arc)).Round();
         DrawTextureRect(_activeIcon,new Rect2(center-new Vector2(8,8),new Vector2(16,16)),false);
         Color c=_pose==ToolPose.Water?new Color("83d8ec"):_pose==ToolPose.Mine?new Color("e9cf9e"):new Color("c9d594");
-        for(int i=0;i<5;i++)
+        for(int i=0;i<(reduced?3:5);i++)
         {
             Vector2 p=(_direction*(18+(reduced?0:t*7))+new Vector2(i*3-6,-3-i%2*4)).Round();
             DrawRect(new Rect2(p,new Vector2(2,2)),new Color(c,1-t));

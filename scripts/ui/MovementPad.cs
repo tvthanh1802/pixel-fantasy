@@ -35,7 +35,9 @@ public partial class MovementPad : Control
     internal static Vector2 Resolve(Vector2 at,Vector2 center,float radius)
     {
         Vector2 offset=(at-center)/radius;
-        return offset.Length()<.18f?Vector2.Zero:offset.LimitLength();
+        float length=offset.Length();
+        const float deadzone=.18f;
+        return length<=deadzone?Vector2.Zero:offset.Normalized()*Mathf.Clamp((length-deadzone)/(1-deadzone),0,1);
     }
     internal void Steer(Vector2 local)
     {

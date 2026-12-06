@@ -71,7 +71,9 @@ public partial class InventoryHud : CanvasLayer
     private Panel _questFrame;
     private Label _heldName, _arrival, _skillStatus;
     private double _hotbarIdle, _arrivalTime=3, _xpTime;
-    private Label _xpToast, _itemToast;
+    private Label _xpToast, _itemToast, _questToast;
+    private FirstFlowStage _lastQuestStage;
+    private double _questToastTime;
     private double _itemTime;
     private readonly System.Collections.Generic.Dictionary<string,(string Name,int Count)> _receiptGains=new();
     private bool _dragWasActive;
@@ -104,6 +106,7 @@ public partial class InventoryHud : CanvasLayer
         _lastMastery=_mastery.Capture();
         _combat=GetNode<CombatSession>("/root/CombatSession").State;
         _quest=GetNode<NpcSession>("/root/NpcSession").State;
+        _lastQuestStage=_quest.Quest;
         _player=GetParent().GetNodeOrNull<PixelFantasy.Player.PlayerController>("Entities/Player");
         _normal = GD.Load<Texture2D>("res://assets/sprites/ui/aether/slot_normal.png");
         _selected = GD.Load<Texture2D>("res://assets/sprites/ui/aether/slot_selected.png");
@@ -183,6 +186,8 @@ public partial class InventoryHud : CanvasLayer
         _skillStatus=MakeLabel(_root,"",new Vector2(8,252),new Vector2(103,25),10,true);_skillStatus.Name="SkillStatus";
         _xpToast=MakeLabel(_root,"",new Vector2(220,100),new Vector2(200,24),12,true);_xpToast.Name="XpToast";_xpToast.Hide();
         _itemToast=MakeLabel(_root,"",new Vector2(180,130),new Vector2(280,24),12,true);
+        _questToast=MakeLabel(_root,"",new Vector2(180,76),new Vector2(280,24),12,true);
+        _questToast.Name="QuestReceipt";HubSkin.Caption(_questToast,12);_questToast.Hide();
         _itemToast.Name="ItemReceipt";_itemToast.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;_itemToast.Hide();
         _panel = new Panel { Name = "InventoryPanel", Position = new Vector2(56, 65), Size = new Vector2(528, 222), Visible = false };
         _root.AddChild(_panel);
@@ -338,7 +343,7 @@ public partial class InventoryHud : CanvasLayer
         UpdateQuickActions();UpdateHub();
         bool hoverQuest=new Rect2(8,36,204,42).HasPoint(_root.GetLocalMousePosition());
         if(hoverQuest)_questIdle=0;else _questIdle+=delta;
-        bool expanded=_questIdle<6;
+        bool expanded=_questIdle<4;
         bool questVisible=Mode!=GameplayHudMode.Minimal||expanded;
         _questFrame.Visible=_hubObjective.Visible=questVisible;
         _root.GetNode<TextureRect>("QuestGem").Visible=questVisible;
@@ -361,16 +366,27 @@ public partial class InventoryHud : CanvasLayer
         _hotbarIdle+=delta;
         Vector2 mouse=_root.GetLocalMousePosition();
         bool hover=new Rect2(152,296,324,64).HasPoint(mouse);
-        if(hover||IsOpen||_prefs.Current.TouchControls)_hotbarIdle=0;
+        if(hover||IsOpen||_prefs.Current.TouchControls||dragging)_hotbarIdle=0;
         bool showBar=Mode!=GameplayHudMode.Minimal||_hotbarIdle<4||GetViewport().GuiIsDragging();
         foreach(Control visual in _hotbarVisuals)visual.Visible=showBar;
         // Preserve readability while revealing the player behind the hotbar.
         bool coversPlayer=_player!=null&&new Rect2(144,285,340,75).HasPoint(_root.GetGlobalTransformWithCanvas().AffineInverse()*_player.GetGlobalTransformWithCanvas().Origin);
-        float alpha=canPlay&&!hover&&coversPlayer ? .45f : 1f;
+        float alpha=canPlay&&!hover&&!dragging&&!_prefs.Current.TouchControls&&coversPlayer ? .45f : 1f;
         foreach(Control visual in _hotbarVisuals)visual.Modulate=new Color(1,1,1,alpha);
         _heldName.Visible=canPlay&&showBar&&_hotbarIdle<3&&!_promptFrame.Visible;
         _heldName.Text=(SelectedItem==null?L.T("Empty slot"):L.T(SelectedItem.DisplayName))+(_hotbarLocked?" ["+L.T("Locked")+"]":"");
-        _arrivalTime-=delta;_arrival.Visible=canPlay&&_arrivalTime>0;
+        if(_quest.Quest!=_lastQuestStage)
+        {
+            if(_quest.Quest==FirstFlowStage.RewardClaimed)
+            {
+                _questToast.Text=L.Language=="vi"?"✓ Hoàn thành nhiệm vụ · First Flow":"✓ Quest complete · First Flow";
+                _questToastTime=4;
+            }
+            _lastQuestStage=_quest.Quest;
+        }
+        _questToastTime=System.Math.Max(0,_questToastTime-delta);
+        _questToast.Visible=canPlay&&_questToastTime>0;
+        _arrivalTime-=delta;_arrival.Visible=canPlay&&_arrivalTime>0&&!_questToast.Visible;
         var now=_mastery.Capture();
         int gain=(now.Farming+now.Gathering+now.Adventure)-(_lastMastery.Farming+_lastMastery.Gathering+_lastMastery.Adventure);
         if(gain>0)
@@ -395,7 +411,8 @@ public partial class InventoryHud : CanvasLayer
             var rect=new Rect2(candidate,_itemToast.Size);
             if((_promptFrame.Visible&&rect.Intersects(_promptFrame.GetRect()))||
                 (_xpToast.Visible&&rect.Intersects(_xpToast.GetRect()))||
-                (_arrival.Visible&&rect.Intersects(_arrival.GetRect())))
+                (_arrival.Visible&&rect.Intersects(_arrival.GetRect()))||
+                (_questToast.Visible&&rect.Intersects(_questToast.GetRect())))
                 candidate=ClampHud(new Vector2(180,150),_itemToast.Size,104,88);
             _itemToast.Position=candidate;
         }
