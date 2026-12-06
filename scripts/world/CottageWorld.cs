@@ -66,7 +66,7 @@ public partial class CottageWorld : QuietRegionWorld
     public override void _Process(double delta)
     {
         if(Hud==null)return;Cycle.Tick(delta);var near=Nearest(_targets);
-        Hud.SetPrompt(near==_exit?"E  Return to Greenhaven":near==_bed?"E  Rest until tomorrow":near==_desk?"E  Design your home":near==_chest?"E  Open storage chest":near==_hearth?"E  Cook meals":"");
+        Hud.SetPrompt(near==_exit?"E  Return to Greenhaven":near==_bed?"E  Rest until tomorrow":near==_desk?"E  Design your home":near==_chest?"E  Open storage chest":near==_hearth?"E  Cook meals":"",near?.GlobalPosition);
     }
     public override bool TryInteract()
     {

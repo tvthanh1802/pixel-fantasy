@@ -1,0 +1,40 @@
+using Godot;
+using PixelFantasy.Systems;
+
+namespace PixelFantasy.UI;
+
+public partial class TitleAtmosphere : Control
+{
+    private double _time;
+    private PreferenceSession _preferences;
+    public override void _Ready()
+    {
+        MouseFilter = MouseFilterEnum.Ignore;
+        _preferences = GetNode<PreferenceSession>("/root/PreferenceSession");
+        _preferences.Changed += Refresh;
+        Refresh();
+    }
+    private void Refresh()
+    {
+        SetProcess(!_preferences.Current.ReducedMotion);
+        _time = 0;
+        QueueRedraw();
+    }
+    public override void _ExitTree() => _preferences.Changed -= Refresh;
+    public override void _Process(double delta)
+    {
+        _time += delta;
+        QueueRedraw();
+    }
+    public override void _Draw()
+    {
+        if (_preferences == null || _preferences.Current.ReducedMotion) return;
+        for (int i = 0; i < 28; i++)
+        {
+            float x = (float)((i * 127 + _time * (4 + i % 5)) % Size.X);
+            float y = (i * 53 % 340) + Mathf.Sin((float)_time * 0.7f + i) * 8;
+            float alpha = 0.35f + 0.2f * Mathf.Sin((float)_time + i);
+            DrawRect(new Rect2(x, y, 2, 2), new Color(1, 0.88f, 0.45f, alpha));
+        }
+    }
+}

@@ -32,7 +32,7 @@ public partial class AdventureHud : CanvasLayer
     private Button _track;
     private Panel _waypoint;
     private Label _waypointLabel;
-    private double _waypointTime;
+    private double _waypointTime, _menuIdle;
     public string TrackedLandmark=>_map?.TrackedLandmark;
     private Elara _elara;
     private TextureRect _art;
@@ -136,7 +136,7 @@ public partial class AdventureHud : CanvasLayer
 
     private void SetHubMenu(bool open)
     {
-        _menuExpanded=open;
+        _menuExpanded=open;_menuIdle=0;
         _hubMenuFrame.Visible=open;
         foreach(var b in _menuItems)b.Visible=open;
         _hubMenu.Text=open?"×":"≡";
@@ -224,7 +224,7 @@ public partial class AdventureHud : CanvasLayer
     }
     public override void _Process(double delta)
     {
-        if(_buttons is not null){_buttons.Visible=!_ownsPause&&!_player.InputLocked&&!_scenes.IsTransitioning&&_game.IsPlaying;_waypointTime+=delta;if(!_buttons.Visible&&_menuExpanded)SetHubMenu(false);if(_buttons.Visible&&_waypointTime>=.2){_waypointTime=0;UpdateWaypoint();}}
+        if(_buttons is not null){_buttons.Visible=!(_world.GetNodeOrNull<InventoryHud>("InventoryHud")?.CinematicActive??false)&&!_ownsPause&&!_player.InputLocked&&!_scenes.IsTransitioning&&_game.IsPlaying;_waypointTime+=delta;if(!_buttons.Visible&&_menuExpanded)SetHubMenu(false);if(_menuExpanded){bool hover=new Rect2(340,57,295,155).HasPoint(_buttons.GetLocalMousePosition())||_hubMenu.GetRect().HasPoint(_buttons.GetLocalMousePosition());_menuIdle=hover?0:_menuIdle+delta;if(_menuIdle>=6)SetHubMenu(false);}if(_buttons.Visible&&_waypointTime>=.2){_waypointTime=0;UpdateWaypoint();}}
     }
     public override void _Input(InputEvent input)
     {

@@ -4,6 +4,8 @@ using L = PixelFantasy.Systems.LocaleText;
 
 namespace PixelFantasy.UI;
 
+public enum GameplayHudMode { Standard, Minimal, Cinematic }
+
 public partial class InventoryHud : CanvasLayer
 {
     private sealed class Slot
@@ -64,6 +66,21 @@ public partial class InventoryHud : CanvasLayer
     private ItemStack? _dragStack;
     public int BagPage=>_bagPage;public int ChestPage=>_chestPage;
     private double _feedbackTime;
+    private double _questIdle;
+    private bool _hotbarDrag;
+    private Panel _questFrame;
+    private Label _heldName, _arrival, _skillStatus;
+    private double _hotbarIdle, _arrivalTime=3, _xpTime;
+    private Label _xpToast;
+    private MasteryModel _mastery;
+    private MasteryProgress _lastMastery;
+    private bool _hotbarLocked;
+    private readonly System.Collections.Generic.List<Control> _hotbarVisuals=new();
+    private GameplayHudMode _previousMode;
+    public GameplayHudMode Mode { get; private set; }
+    public bool CinematicActive=>Mode==GameplayHudMode.Cinematic&&!IsOpen&&_player?.InputLocked!=true&&!GetTree().Paused;
+    public bool HotbarLocked=>_hotbarLocked;
+    public int SelectedIndex=>_selectedIndex;
 
     public bool IsOpen { get; private set; }
     public bool ChestOpen { get; private set; }
@@ -73,6 +90,11 @@ public partial class InventoryHud : CanvasLayer
     {
         _session = session;
         _prefs=GetNode<PreferenceSession>("/root/PreferenceSession");
+        Mode=(GameplayHudMode)_prefs.GetMeta("gameplay_hud_mode",0).AsInt32();
+        _previousMode=(GameplayHudMode)_prefs.GetMeta("gameplay_hud_previous",0).AsInt32();
+        _hotbarLocked=_prefs.GetMeta("gameplay_hotbar_locked",false).AsBool();
+        _mastery=GetNode<SaveSession>("/root/SaveSession").Mastery;
+        _lastMastery=_mastery.Capture();
         _combat=GetNode<CombatSession>("/root/CombatSession").State;
         _quest=GetNode<NpcSession>("/root/NpcSession").State;
         _player=GetParent().GetNodeOrNull<PixelFantasy.Player.PlayerController>("Entities/Player");
@@ -91,7 +113,7 @@ public partial class InventoryHud : CanvasLayer
         _hubNpc=_quest;_hubFarm=GetNode<FarmingSession>("/root/FarmingSession").Farm;
         var icon=new TextureRect{Name="RegionIcon",Position=new Vector2(9,2),Size=new Vector2(31,31),Texture=GD.Load<Texture2D>("res://assets/sprites/environment/homestead/cottage.png"),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCentered,MouseFilter=Control.MouseFilterEnum.Ignore};_root.AddChild(icon);
         _hubTitle=MakeLabel(_root,"Greenhaven",new Vector2(39,8),new Vector2(136,25),15);_hubTitle.Name="RegionTitle";HubSkin.Caption(_hubTitle,15);_hubTitle.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;
-        HubSkin.Plate(_root,"ObjectiveFrame",new Vector2(8,37),new Vector2(198,38),"moss");
+        _questFrame=HubSkin.Plate(_root,"ObjectiveFrame",new Vector2(8,37),new Vector2(198,38),"moss");
         AddHubIcon("QuestGem","quest",new Vector2(15,42));
         _hubObjective=MakeLabel(_root,"",new Vector2(31,38),new Vector2(169,19),12);_hubObjective.Name="HubObjective";HubSkin.Caption(_hubObjective,12);_hubObjective.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;
         _hubDetail=MakeLabel(_root,"",new Vector2(15,56),new Vector2(185,16),10);_hubDetail.Name="HubDetail";HubSkin.Caption(_hubDetail,10);_hubDetail.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;
@@ -100,7 +122,7 @@ public partial class InventoryHud : CanvasLayer
         AddHubIcon("CoinIcon","coin",new Vector2(568,34));
         _coins=MakeLabel(_root,"",new Vector2(580,31),new Vector2(44,17),11);_coins.Name="Coins";_coins.HorizontalAlignment=HorizontalAlignment.Right;HubSkin.Caption(_coins,11);_coins.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;
         _vitalsFrame=HubSkin.Plate(_root,"VitalsFrame",new Vector2(8,307),new Vector2(103,45),"wood");
-        _vitals=new AdventureVitals{Name="Vitals",Position=new Vector2(13,314),Size=new Vector2(94,32)};
+        _vitals=new AdventureVitals{Name="Vitals",Position=new Vector2(13,312),Size=new Vector2(94,32)};
         _root.AddChild(_vitals);
         _vitals.Configure(GetNode<CombatSession>("/root/CombatSession").State,GetNode<PreferenceSession>("/root/PreferenceSession"));
         HubSkin.Plate(_root,"HotbarFrame",new Vector2(152,305),new Vector2(324,49),"moss");
@@ -144,10 +166,15 @@ public partial class InventoryHud : CanvasLayer
             int index = i;
             _hotbar[i] = MakeSlot(_root, new Vector2(160 + i * 40, 316), () => Select(index));
             _hotbar[i].Button.Name = "HotbarSlot" + i;
-            WireDrag(_hotbar[i],false,()=>index);
+            WireDrag(_hotbar[i],false,()=>index,true);
             var key=MakeLabel(_root, (i + 1).ToString(), new Vector2(160 + i * 40, 306), new Vector2(32, 13), 10,true);
             key.Name="HotbarKey"+i;HubSkin.Caption(key,10);
         }
+        _heldName=MakeLabel(_root,"",new Vector2(152,279),new Vector2(324,18),11,true);
+        _heldName.Name="HeldItem";_heldName.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;
+        _arrival=MakeLabel(_root,"",new Vector2(220,70),new Vector2(200,26),16,true);_arrival.Name="RegionArrival";
+        _skillStatus=MakeLabel(_root,"",new Vector2(8,252),new Vector2(103,25),10,true);_skillStatus.Name="SkillStatus";
+        _xpToast=MakeLabel(_root,"",new Vector2(220,100),new Vector2(200,24),12,true);_xpToast.Name="XpToast";_xpToast.Hide();
         _panel = new Panel { Name = "InventoryPanel", Position = new Vector2(56, 65), Size = new Vector2(528, 222), Visible = false };
         _root.AddChild(_panel);
         _panel.AddThemeStyleboxOverride("panel", HubSkin.Frame());
@@ -194,7 +221,10 @@ public partial class InventoryHud : CanvasLayer
         SmallButton(_panel,"CloseBag",179,130,71,L.T("Close"),()=>QuickAction(PixelFantasy.Core.InputActions.Inventory)).Visible=false;
         _movePad=new MovementPad{Name="MovementPad",Position=new Vector2(8,250),Size=new Vector2(100,100)};
         _root.AddChild(_movePad);_movePad.Configure(_player,_prefs);
-        Refresh();UpdateHub();
+        foreach(Node node in _root.GetChildren())
+            if(node is Control c&&(c.Name.ToString().StartsWith("Hotbar")||c==_heldName))_hotbarVisuals.Add(c);
+        _pack.TooltipText=L.T("Backpack")+" (I) · F4 / F6 / F7";
+        Refresh();UpdateHub();_arrival.Text=_hubTitle.Text;
     }
 
     private TextureRect AddHubIcon(string name,string icon,Vector2 at)
@@ -217,7 +247,7 @@ public partial class InventoryHud : CanvasLayer
         string region=_hubRegion??(GetParent() is PixelFantasy.World.FrontierWorld fw?fw.RegionId:GetParent() switch{PixelFantasy.World.GreenhavenWorld=>"greenhaven",PixelFantasy.World.GreenwoodWorld=>"greenwood",PixelFantasy.World.AncientMineWorld=>"ancientmine",PixelFantasy.World.FarmIslandWorld=>"farmisland",PixelFantasy.World.GreenhouseWorld=>"greenhouse",PixelFantasy.World.CottageWorld=>"cottage",PixelFantasy.World.MistwoodWorld=>"mistwood",PixelFantasy.World.FrostlandsWorld=>"frostlands",_=>"greenhaven"});
         if(_hubRegion!=region||_hubLanguage!=L.Language||_hubStage!=_quest.Quest||_hubDay!=farm.Day)
         {
-            _hubRegion=region;_hubLanguage=L.Language;_hubStage=_quest.Quest;_hubDay=farm.Day;
+            _questIdle=0;_hubRegion=region;_hubLanguage=L.Language;_hubStage=_quest.Quest;_hubDay=farm.Day;
             _hubTitle.Text=L.T(SaveSession.RegionName(region));
             var (a,b)=region=="greenhaven"?_quest.Quest switch{FirstFlowStage.NotStarted=>("Meet Elara","Dry water trough"),FirstFlowStage.InvestigateGreenwood or FirstFlowStage.ChannelDiscovered=>("Ancient channel","Explore Greenwood"),FirstFlowStage.FlowRestored=>("Return to Elara","Claim Moonroot seeds"),_=>("Greenhaven","First Flow restored")}:region=="greenwood"?("First Flow","Explore the ancient channel"):("Explore "+SaveSession.RegionName(region),"Open the journal for objectives");
             _hubObjective.Text=L.T(a);_hubDetail.Text=L.T(b);
@@ -226,9 +256,9 @@ public partial class InventoryHud : CanvasLayer
         if(GetParent() is PixelFantasy.World.FrontierWorld frontier && frontier.HubReady)
         {
             string current=L.T(frontier.HubObjective);
-            if(_hubObjective.Text!=current)_hubObjective.Text=current;
+            if(_hubObjective.Text!=current){_hubObjective.Text=current;_questIdle=0;}
             string detail=L.T(frontier.HubDetail);
-            if(_hubDetail.Text!=detail)_hubDetail.Text=detail;
+            if(_hubDetail.Text!=detail){_hubDetail.Text=detail;_questIdle=0;}
         }
         if(_hubCoins!=_hubNpc.Coins)
         {
@@ -238,8 +268,8 @@ public partial class InventoryHud : CanvasLayer
         // y=162..244. Keep the vital plate above those buttons, below the objective.
         _vitals.Position=_prefs.Current.TouchControls
             ?(_combatRegion?new Vector2(13,112):new Vector2(13,211))
-            :new Vector2(13,314);
-        _vitalsFrame.Position=_vitals.Position-new Vector2(5,_combatRegion?30:7);_vitalsFrame.Size=new Vector2(103,_combatRegion?68:45);
+            :new Vector2(13,312);
+        _vitalsFrame.Position=_vitals.Position-new Vector2(5,_combatRegion?30:7);_vitalsFrame.Size=new Vector2(103,_combatRegion?71:45);
         if(!_promptFrame.Visible)return;
         Vector2? worldAnchor=_promptAnchor??_player?.GlobalPosition;
         Vector2 screen=worldAnchor is Vector2 anchor?GetParent<CanvasItem>().GetCanvasTransform()*anchor:new Vector2(320,310);
@@ -281,9 +311,82 @@ public partial class InventoryHud : CanvasLayer
     public override void _Process(double delta)
     {
         UpdateQuickActions();UpdateHub();
+        bool hoverQuest=new Rect2(8,36,204,42).HasPoint(_root.GetLocalMousePosition());
+        if(hoverQuest)_questIdle=0;else _questIdle+=delta;
+        bool expanded=_questIdle<6;
+        bool questVisible=Mode!=GameplayHudMode.Minimal||expanded;
+        _questFrame.Visible=_hubObjective.Visible=questVisible;
+        _root.GetNode<TextureRect>("QuestGem").Visible=questVisible;
+        _hubDetail.Visible=questVisible&&expanded;
+        _questFrame.Size=new Vector2(198,expanded?38:22);
+
+        UpdatePresentation(delta);
         if (_feedbackTime <= 0) return;
         _feedbackTime -= delta;
         if (_feedbackTime <= 0) { _feedback.Text = ""; _feedbackFrame.Hide(); }
+    }
+
+    private void UpdatePresentation(double delta)
+    {
+        bool canPlay=!IsOpen&&_player?.InputLocked!=true&&!GetTree().Paused;
+        _root.Visible=!CinematicActive;
+        _hotbarIdle+=delta;
+        Vector2 mouse=_root.GetLocalMousePosition();
+        bool hover=new Rect2(152,296,324,64).HasPoint(mouse);
+        if(hover||IsOpen||_prefs.Current.TouchControls)_hotbarIdle=0;
+        bool showBar=Mode!=GameplayHudMode.Minimal||_hotbarIdle<4||GetViewport().GuiIsDragging();
+        foreach(Control visual in _hotbarVisuals)visual.Visible=showBar;
+        // Preserve readability while revealing the player behind the hotbar.
+        bool coversPlayer=_player!=null&&new Rect2(144,285,340,75).HasPoint(_player.GetGlobalTransformWithCanvas().Origin);
+        float alpha=canPlay&&!hover&&coversPlayer ? .45f : 1f;
+        foreach(Control visual in _hotbarVisuals)visual.Modulate=new Color(1,1,1,alpha);
+        _heldName.Visible=canPlay&&showBar&&_hotbarIdle<3&&!_promptFrame.Visible;
+        _heldName.Text=(SelectedItem==null?L.T("Empty slot"):L.T(SelectedItem.DisplayName))+(_hotbarLocked?" ["+L.T("Locked")+"]":"");
+        _arrivalTime-=delta;_arrival.Visible=canPlay&&_arrivalTime>0;
+        var now=_mastery.Capture();
+        int gain=(now.Farming+now.Gathering+now.Adventure)-(_lastMastery.Farming+_lastMastery.Gathering+_lastMastery.Adventure);
+        if(gain>0){_xpToast.Text=$"+{gain} XP";_xpTime=2.5;}
+        _lastMastery=now;_xpTime-=delta;_xpToast.Visible=canPlay&&_xpTime>0;
+        string cd(double remaining)=>remaining>0?System.Math.Ceiling(remaining).ToString():"✓";
+        _skillStatus.Text=$"Q {(_quest.IsFlowRestored?cd(_combat.PulseCooldown):"–")}  R {(_quest.IsFlowRestored?cd(_combat.WardCooldown):"–")}  ⇧ {cd(_combat.DodgeCooldown)}";
+        _skillStatus.Visible=canPlay&&_combatRegion&&!_prefs.Current.TouchControls;
+        bool showVitals=Mode!=GameplayHudMode.Minimal||_combatRegion||_combat.Health<CombatModel.MaxHealth;
+        _vitals.Visible=showVitals;_root.GetNode<Panel>("VitalsFrame").Visible=showVitals;
+    }
+
+    public void SetHudMode(GameplayHudMode mode)
+    {
+        if(!System.Enum.IsDefined(mode))return;
+        Mode=mode;_questIdle=0;_prefs.SetMeta("gameplay_hud_mode",(int)mode);
+        _hotbarIdle=0;_dragToken=0;UpdatePresentation(0);
+    }
+
+    public void SetHotbarLocked(bool value)
+    {
+        _hotbarLocked=value;_prefs.SetMeta("gameplay_hotbar_locked",value);
+        _dragToken=0;_hotbarIdle=0;
+    }
+
+    public bool CycleHotbar(int direction)
+    {
+        if(direction is not (-1 or 1)||IsOpen||!CanDragInWorld()||CinematicActive)return false;
+        int start=_selectedIndex<8?_selectedIndex:(direction>0?7:0);
+        Select((start+direction+8)%8);return true;
+    }
+
+    public override void _UnhandledInput(InputEvent input)
+    {
+        if(_root==null||IsOpen||!CanDragInWorld())return;
+        if(input is InputEventKey key&&key.Pressed&&!key.Echo)
+        {
+            if(key.Keycode==Key.F4){if(Mode==GameplayHudMode.Cinematic)SetHudMode(_previousMode);else{_previousMode=Mode;_prefs.SetMeta("gameplay_hud_previous",(int)_previousMode);SetHudMode(GameplayHudMode.Cinematic);}GetViewport().SetInputAsHandled();}
+            else if(key.Keycode==Key.F6){SetHudMode(Mode==GameplayHudMode.Minimal?GameplayHudMode.Standard:GameplayHudMode.Minimal);GetViewport().SetInputAsHandled();}
+            else if(key.Keycode==Key.F7){SetHotbarLocked(!HotbarLocked);GetViewport().SetInputAsHandled();}
+        }
+        else if(input is InputEventMouseButton wheel&&wheel.Pressed&&(wheel.ButtonIndex==MouseButton.WheelUp||wheel.ButtonIndex==MouseButton.WheelDown))
+        {
+            if(CycleHotbar(wheel.ButtonIndex==MouseButton.WheelUp?-1:1))GetViewport().SetInputAsHandled();
+        }
     }
 
     public void SetCalendar(FarmingModel farm)
@@ -318,6 +421,7 @@ public partial class InventoryHud : CanvasLayer
     {
         text??="";_promptAnchor=anchor;
         string next = IsOpen||_hubExpanded||_player?.InputLocked==true||GetTree().Paused ? "" : L.T(text);
+        if(next.Length>0&&anchor.HasValue&&(text.StartsWith("E ")||text.StartsWith("E:"))) next="E / RMB  "+next.Substring(1).TrimStart(' ',':');
         _promptClick.Visible=next.Length>0&&(text.StartsWith("E ")||text.StartsWith("E:"));
         if (_prompt.Text != next){_prompt.Text=next;_promptClick.TooltipText=next;}
         _promptFrame.Visible=next.Length>0;
@@ -356,6 +460,7 @@ public partial class InventoryHud : CanvasLayer
         _bagPage=_selectedIndex/PageSize;_chestPage=0;
         _categoryFilter.Select(0);
         _search.Text=""; _halfTransfer=false;
+        _root.Show();
         _panel.Show();
         _chestArea.Visible = chest;
         SetPrompt("");
@@ -402,6 +507,7 @@ public partial class InventoryHud : CanvasLayer
     {
         if (index < 0 || index >= _session.Bag.Capacity) return;
         _selectedIndex = index;
+        _hotbarIdle=0;
         Refresh();
     }
 
@@ -447,21 +553,23 @@ public partial class InventoryHud : CanvasLayer
     }
     public bool MoveSelectedToHotbar(int slot)
     {
-        if(!IsOpen||ChestOpen||slot<0||slot>=8||_selectedIndex<8||_session.Bag.GetSlot(_selectedIndex)==null)return false;
+        if(_hotbarLocked||!IsOpen||ChestOpen||slot<0||slot>=8||_selectedIndex<8||_session.Bag.GetSlot(_selectedIndex)==null)return false;
         if(!_session.Bag.Swap(_selectedIndex,slot))return false;Select(slot);return true;
     }
-    private void WireDrag(Slot slot,bool chest,System.Func<int> index)
+    private void WireDrag(Slot slot,bool chest,System.Func<int> index,bool hotbar=false)
     {
-        slot.Button.BeginDrag=()=>BeginSlotDrag(chest,index());
+        slot.Button.BeginDrag=()=>BeginSlotDrag(chest,index(),hotbar);
         slot.Button.CanDrop=token=>CanDropSlot(token,chest,index());
         slot.Button.Drop=token=>DropSlot(token,chest,index());
         slot.Button.DragIcon=()=>slot.Icon.Texture;
     }
 
-    internal int BeginSlotDrag(bool chest,int index)
+    internal int BeginSlotDrag(bool chest,int index,bool hotbar=false)
     {
         _dragToken=0;
-        if(!IsOpen||(chest&&!ChestOpen))return 0;
+        if(!chest&&index<8&&_hotbarLocked)return 0;
+        if((!IsOpen&&(!hotbar||chest||index<0||index>=8||!CanDragInWorld()))||(chest&&!ChestOpen))return 0;
+        _hotbarDrag=!IsOpen;
         var source=chest?_session.Chest:_session.Bag;
         if(source.GetSlot(index) is not ItemStack stack)return 0;
         _dragChest=chest;_dragIndex=index;_dragStack=stack;
@@ -469,9 +577,13 @@ public partial class InventoryHud : CanvasLayer
         return _dragToken=_nextDragToken;
     }
 
+    private bool CanDragInWorld()=>_player?.InputLocked!=true&&!GetTree().Paused&&!GetNode<PixelFantasy.Core.SceneManager>("/root/SceneManager").IsTransitioning;
+
     internal bool CanDropSlot(int token,bool chest,int index)
     {
-        if(!IsOpen||token==0||token!=_dragToken||((chest||_dragChest)&&!ChestOpen))return false;
+        if(token==0||token!=_dragToken||((chest||_dragChest)&&!ChestOpen))return false;
+        if(_hotbarLocked&&(!chest&&index<8||!_dragChest&&_dragIndex<8))return false;
+        if(_hotbarDrag ? IsOpen||chest||index<0||index>=8||!CanDragInWorld() : !IsOpen)return false;
         var source=_dragChest?_session.Chest:_session.Bag;
         return source.GetSlot(_dragIndex)==_dragStack&&source.CanMoveToSlot(_dragIndex,chest?_session.Chest:_session.Bag,index);
     }

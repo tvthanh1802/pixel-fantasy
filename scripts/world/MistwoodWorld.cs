@@ -76,7 +76,7 @@ public partial class MistwoodWorld : QuietRegionWorld
         var near=Nearest(_targets);string prompt=near==_exit?"E  Return to Greenwood":near==_shelter?"E  Brew Mistleaf tea (2 leaves)":near==_frostGate&&_mist.Delivered?(_archive.Opened?"E  Enter Frostlands":"E  Repair Frostlands pass (2 Mistleaf + 3 stone)"):"";
         for(int i=0;i<3;i++)if(near==_stones[i])prompt=_mist.Surveyed(i)?"Echo stone recorded":"E  Record echo stone";
         for(int i=0;i<2;i++)if(near==_herbs[i])prompt=_mist.CanHarvest(i,Farm.Day)?"E  Gather Mistleaf":"Mistleaf regrows tomorrow";
-        Hud.SetPrompt(prompt);
+        Hud.SetPrompt(prompt,near?.GlobalPosition);
     }
     public override bool TryInteract()
     {

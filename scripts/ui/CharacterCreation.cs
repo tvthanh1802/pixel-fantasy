@@ -21,7 +21,8 @@ public partial class CharacterCreation : Control
     private TextureRect _preview;
     private Control _form, _prologue;
     private Button _next, _back;
-    private int _outfit, _page=-1;
+    private int _outfit, _page=-1, _direction;
+    private static readonly string[] Directions = {"idle_down", "idle_left", "idle_up", "idle_right"};
     private bool _starting;
 
     public override void _Ready()
@@ -40,6 +41,7 @@ public partial class CharacterCreation : Control
             int index=i;
             ButtonAt(_form,Outfits[i],ProfileSession.OutfitNames[i],136,151+i*26,152,24,()=>SelectOutfit(index));
         }
+        ButtonAt(_form,"Rotate","Rotate",28,250,96,25,RotatePreview);
         _status=LabelAt(_form,"",28,283,260,19,12);_status.AutowrapMode=TextServer.AutowrapMode.WordSmart;
         ButtonAt(_form,"Cancel","Back",28,304,110,29,()=>Cancel());
         ButtonAt(_form,"Confirm","Continue",150,304,138,29,()=>ConfirmProfile());
@@ -57,10 +59,23 @@ public partial class CharacterCreation : Control
     {
         if(index<0 || index>=Outfits.Length || _page>=0)return;
         _outfit=index;
-        _preview.Texture=ProfileSession.Frames(Outfits[index]).GetFrameTexture("idle_down",0);
+        UpdatePreview();
         foreach(string outfit in Outfits)
             _form.GetNode<Button>(outfit).ThemeTypeVariation=outfit==Outfits[index]?AetherButtonSkin.Selected:AetherButtonSkin.Secondary;
         _status.Text=L.F("Selected: {0}",L.T(ProfileSession.OutfitNames[index]));
+    }
+
+    public void RotatePreview()
+    {
+        if (_page >= 0 || _starting) return;
+        _direction = (_direction + 1) % Directions.Length;
+        UpdatePreview();
+    }
+    private void UpdatePreview()
+    {
+        var frames = ProfileSession.Frames(Outfits[_outfit]);
+        string direction = Directions[_direction];
+        _preview.Texture = frames.GetFrameTexture(frames.HasAnimation(direction) ? direction : "idle_down", 0);
     }
 
     public bool ConfirmProfile()
@@ -97,7 +112,7 @@ public partial class CharacterCreation : Control
     private void RenderStory()
     {
         _form.Visible=_page<0;_prologue.Visible=_page>=0;
-        if(_page>=0){_story.Text=$"{_page+1} / {Story.Length}  —  {L.T(Story[_page])}";_next.Text=L.T(_page==Story.Length-1?"Begin adventure":"Next");_next.GrabFocus();}
+        if(_page>=0){_story.Text=$"{_page+1} / {Story.Length}  —  {L.T(Story[_page])}";_next.Text=L.T(_page==Story.Length-1?"Begin adventure":"Next");_next.GrabFocus();MenuMotion.Enter(_prologue);}
     }
     private static void Shade(Control parent,int x,int y,int w,int h)
     {

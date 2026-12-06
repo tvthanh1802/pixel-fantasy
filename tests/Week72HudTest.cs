@@ -36,6 +36,19 @@ public partial class Week72HudTest : Node
         tree.ChangeSceneToFile(GreenwoodWorld.VillagePath);await Wait(tree,GreenwoodWorld.VillagePath);
         var village=(GreenhavenWorld)tree.CurrentScene;var hud=village.GetNode<InventoryHud>("InventoryHud");
         var root=hud.GetNode<Control>("HUD");
+        hud.SetHudMode(GameplayHudMode.Minimal);
+        Check("V27-06",hud.Mode==GameplayHudMode.Minimal);
+        hud.Select(7);Check("V27-07",hud.CycleHotbar(1)&&hud.SelectedIndex==0);
+        Check("V27-08",hud.CycleHotbar(-1)&&hud.SelectedIndex==7);
+        hud.SetHotbarLocked(true);
+        Check("V27-09",hud.HotbarLocked&&hud.BeginSlotDrag(false,7,true)==0);
+        hud.SetHotbarLocked(false);
+        hud.SetHudMode(GameplayHudMode.Cinematic);
+        Check("V27-10",!root.Visible&&!hud.CycleHotbar(1));
+        hud.Open(false);Check("V27-11",root.Visible&&!hud.CycleHotbar(1));hud.Close();
+        hud.SetHudMode(GameplayHudMode.Standard);
+        Check("V27-12",root.Visible&&!hud.HotbarLocked);
+        hud.Select(0);
         var vitals=root.GetNode<AdventureVitals>("Vitals");
         var health=vitals.GetNode<PixelMeter>("Health");var attack=vitals.GetNode<PixelMeter>("AttackRecovery");
         Check("TC-1518",root.GetNode<Panel>("HeaderBackground").GetThemeStylebox("panel") is StyleBoxTexture);
@@ -75,6 +88,14 @@ public partial class Week72HudTest : Node
         Check("TC-1539",Math.Abs(attack.Fraction-.5f)<.001f);
         combat.Tick(CombatModel.AttackInterval);vitals.Refresh(false);
         Check("TC-1540",attack.Fraction==1&&vitals.GetNode<Label>("AttackLabel").Text=="Attack ready");
+        var energy=vitals.GetNode<PixelMeter>("Energy");
+        Check("V27-01",energy.Fraction==1);
+        Check("V27-02",combat.TryDodge());vitals.Refresh(true);
+        Check("V27-03",energy.Fraction==0);
+        combat.Tick(CombatModel.DodgeInterval/2);vitals.Refresh(true);
+        Check("V27-04",Math.Abs(energy.Fraction-.5f)<.001f);
+        combat.Tick(CombatModel.DodgeInterval);vitals.Refresh(true);
+        Check("V27-05",energy.Fraction==1);
         Check("TC-1541",!tree.CurrentScene.GetNode<Label>("InventoryHud/HUD/CombatStatus").Text.Contains("HP"));
     }
     private void Check(string id,bool pass){GD.Print(id+(pass?" PASS":" FAIL"));if(!pass)_failures++;}

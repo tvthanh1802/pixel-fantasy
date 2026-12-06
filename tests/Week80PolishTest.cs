@@ -132,7 +132,7 @@ public partial class Week80PolishTest : Node
         tree.ChangeSceneToFile(GreenwoodWorld.Path);await Wait(tree,GreenwoodWorld.Path);
         var forest=(GreenwoodWorld)tree.CurrentScene;player=forest.Entities.GetNode<PlayerController>("Player");
         var forestHud=forest.GetNode<InventoryHud>("InventoryHud");attack=forestHud.GetNode<Button>("HUD/QuickAttack");
-        Check("TC-1581",attack.Visible&&!attack.Disabled&&forest.Entities.GetNode<WildCreature>("WildMoonhare").HasNode("Idle"));
+        Check("TC-1581",attack.Visible==prefs.Current.TouchControls&&!attack.Disabled&&forest.Entities.GetNode<WildCreature>("WildMoonhare").HasNode("Idle"));
         var slime=forest.Entities.GetNode<CharacterBody2D>("Slime");player.GlobalPosition=new Vector2(74,248);
         Check("TC-1582",forest.TryAttack()&&combat.SlimeHealth==CombatModel.SlimeMaxHealth&&forest.GetChildren().OfType<SwingArc>().Count()==1);
         Check("TC-1583",!forest.TryAttack()&&forest.GetChildren().OfType<SwingArc>().Count()==1);

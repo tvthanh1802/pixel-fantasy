@@ -52,7 +52,7 @@ public partial class FrostlandsWorld : QuietRegionWorld
         if(near==_sunscar&&!_archive.Delivered)near=null;
         string prompt=near==_sunscar?"E  Sunscar (3 planks + 2 fittings)":near==_exit?"E  Return to Mistwood":near==_core?"E  Read archive and align runes":"";
         for(int i=0;i<3;i++)if(near==_pages[i])prompt=_archive.Found(i)?"E  Review archive page":"E  Read archive page";
-        Hud.SetPrompt(prompt);
+        Hud.SetPrompt(prompt,near?.GlobalPosition);
     }
     public override bool TryInteract()
     {

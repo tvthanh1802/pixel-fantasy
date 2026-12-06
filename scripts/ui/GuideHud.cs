@@ -36,7 +36,7 @@ public partial class GuideHud : CanvasLayer
         _profile.Changed+=Refresh;_profile.Milestone+=PlayCue;Refresh();
     }
     public void SetHubExpanded(bool expanded)=>_toggle.Visible=expanded;
-    public override void _Process(double delta) => _root.Visible=!_player.InputLocked;
+    public override void _Process(double delta) => _root.Visible=!_player.InputLocked&&!(GetParent().GetNodeOrNull<InventoryHud>("InventoryHud")?.CinematicActive??false);
     public override void _ExitTree()
     {
         if(_profile is null)return;

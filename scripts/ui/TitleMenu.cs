@@ -28,6 +28,8 @@ public partial class TitleMenu : Control
         if(!game.IsPlaying)game.StartGame();
         TextureRect background=new() { Name="Background",Texture=GD.Load<Texture2D>("res://assets/sprites/ui/title_background.png"),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCovered,MouseFilter=MouseFilterEnum.Ignore };
         AddChild(background);background.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        var atmosphere = new TitleAtmosphere { Name="TitleAtmosphere" };
+        AddChild(atmosphere); atmosphere.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         // Keep the scenic backdrop visible through the central gap. Panels use the shared
         // warm fantasy nine-slice frame instead of a dark full-screen overlay.
         Panel shade=new(){Name="MenuShade",Position=new Vector2(14,14),Size=new Vector2(292,332),MouseFilter=MouseFilterEnum.Ignore};
@@ -35,11 +37,11 @@ public partial class TitleMenu : Control
         AddChild(shade);
         AddLabel("Title","PIXELFANTASY",28,30,268,36,28,new Color("f9e8bc"));
         AddLabel("Subtitle","Echoes of Aetheria",29,66,268,26,18,new Color("bdedcf"));
-        AddLabel("Chapter","AWAKENING  /  TECHNICAL CANDIDATE",29,98,268,20,11,new Color("dcecc9"));
+        AddLabel("Chapter","AWAKENING  /  ADVENTURE",29,98,268,20,11,new Color("dcecc9"));
         _continue=AddButton("Continue","Continue adventure",29,137,260,38,()=>ContinueGame());
         AddButton("NewGame","New adventure",29,183,260,38,()=>StartNew());
         AddButton("Settings","Settings",29,229,126,38,()=>_settings.Open());
-        AddButton("Quit","Quit",163,229,126,38,()=>GetTree().Quit());
+        AddButton("Quit","Quit",163,229,126,38,()=>ConfirmQuit());
         _status=AddLabel("Status","",29,276,260,45,13,new Color("fbe3a6"));
         _status.AutowrapMode=TextServer.AutowrapMode.WordSmart;
         AddLabel("Version",GameInfo.Version,29,321,260,18,11,new Color("dcecc9"));
@@ -66,6 +68,7 @@ public partial class TitleMenu : Control
         _settings.VisibilityChanged+=UpdateMenuFocus;
         _preferences.Changed+=Refresh;
         Refresh();
+        MenuMotion.Enter(shade); MenuMotion.Enter(slotShade);
         // Focus lands on the available primary action, never on a disabled Continue.
         CallDeferred(MethodName.FocusPrimary);
     }
@@ -103,6 +106,18 @@ public partial class TitleMenu : Control
         _automatic.Position=new Vector2(_recover.Visible?474:332,291);_automatic.Size=new Vector2(_recover.Visible?140:282,40);_recover.Size=new Vector2(_automatic.Visible?138:282,40);
         _status.Text=message+(_recover.Visible?"\n"+L.T("Backup available."):_continue.Disabled?"":"\n"+L.T("New adventure preserves the save until you save again."));
     }
+    private bool _quitPending;
+    private void ConfirmQuit()
+    {
+        if (_settings.Visible || _starting) return;
+        if (_quitPending) { GetTree().Quit(); return; }
+        _quitPending = true;
+        GetNode<Button>("Quit").Text = L.T("Quit again?");
+        _status.Text = L.T("Click Quit again to close the game.");
+        var timer = GetTree().CreateTimer(4);
+        timer.Timeout += () => { if (GodotObject.IsInstanceValid(this) && IsInsideTree()) { _quitPending = false; Refresh(); } };
+    }
+
     private void FocusPrimary()
     {
         if(!IsInsideTree()||_settings.Visible||_starting)return;

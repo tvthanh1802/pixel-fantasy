@@ -60,7 +60,7 @@ public partial class PausePanel : Control
         _heading.Text=L.Language=="vi"?"Tạm dừng":"Paused";
         _subtitle.Text=L.T(SaveSession.RegionName(region))+"  ·  "+L.F("Slot {0}",_save.ActiveSlot);
         _resume.Text=L.T("Continue");_settings.Text=L.T("Settings");
-        Show();_resume.GrabFocus();
+        Show();MenuMotion.Enter(GetNode<Control>("Panel"));_resume.GrabFocus();
     }
 
     public void Close(){ResetConfirmation();Hide();}
