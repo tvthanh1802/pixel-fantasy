@@ -183,11 +183,11 @@ public partial class FarmIslandWorld : World
     public override void _UnhandledInput(InputEvent input)
     {
         if(!_game.IsPlaying||GetTree().Paused||_scenes.IsTransitioning)return;
-        if(_fishHud.IsOpen){if(input is InputEventKey fishEsc&&fishEsc.Pressed&&!fishEsc.Echo&&fishEsc.Keycode==Key.Escape)_fishHud.Close();GetViewport().SetInputAsHandled();return;}
+        if(_fishHud.IsOpen){if(input.IsActionPressed("ui_cancel"))_fishHud.Close();GetViewport().SetInputAsHandled();return;}
         if(input is InputEventKey cast&&cast.Pressed&&!cast.Echo&&cast.PhysicalKeycode==Key.R&&Active&&Nearest()==_dock){TryTimingFish();GetViewport().SetInputAsHandled();return;}
-        if(_ordersHud.IsOpen){if(input is InputEventKey orderEsc&&orderEsc.Pressed&&!orderEsc.Echo&&orderEsc.Keycode==Key.Escape)_ordersHud.Close();GetViewport().SetInputAsHandled();return;}
-        if(_livestockHud.IsOpen){if(input is InputEventKey e&&e.Pressed&&!e.Echo&&e.Keycode==Key.Escape)_livestockHud.Close();GetViewport().SetInputAsHandled();return;}
-        if(input.IsActionPressed(InputActions.Inventory)||(_hud.IsOpen&&input is InputEventKey esc&&esc.Pressed&&!esc.Echo&&esc.Keycode==Key.Escape))
+        if(_ordersHud.IsOpen){if(input.IsActionPressed("ui_cancel"))_ordersHud.Close();GetViewport().SetInputAsHandled();return;}
+        if(_livestockHud.IsOpen){if(input.IsActionPressed("ui_cancel"))_livestockHud.Close();GetViewport().SetInputAsHandled();return;}
+        if(input.IsActionPressed(InputActions.Inventory)||(_hud.IsOpen&&input.IsActionPressed("ui_cancel")))
         {if(_hud.IsOpen){_hud.Close();_player.InputLocked=false;}else if(!_player.InputLocked){_hud.Open(false);_player.InputLocked=true;}}
         else if(input.IsActionPressed(InputActions.Interact))TryInteract();
         else if(input.IsActionPressed(InputActions.Eat)&&Active)_hud.TryEatSelected(GetNode<CombatSession>("/root/CombatSession").State);

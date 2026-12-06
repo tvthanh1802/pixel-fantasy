@@ -10,5 +10,9 @@ public static class InputActions
     public const string Inventory = "inventory";
     public const string Eat = "eat_food";
     public const string Friendship = "friendship";
+    public const string Pulse="aether_pulse";
+    public const string Dodge="dodge";
+    public const string Ward="aether_ward";
+    public const string Journal="journal";
     public const string MoveDown = "move_down";
 }

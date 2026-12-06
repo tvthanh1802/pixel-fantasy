@@ -26,7 +26,16 @@ public partial class Week19CropTest : Node
         finally
         {
             foreach (string suffix in new[] {"", ".bak", ".tmp", ".bak.tmp"}) File.Delete(ProjectSettings.GlobalizePath(_path + suffix));
-            File.Delete(ProjectSettings.GlobalizePath(_prefs)); tree.Quit(_failures == 0 ? 0 : 1);
+            File.Delete(ProjectSettings.GlobalizePath(_prefs));
+            if(tree.CurrentScene is Node current&&current!=this)
+            {
+                tree.CurrentScene=null;current.QueueFree();
+                await ToSignal(tree,SceneTree.SignalName.ProcessFrame);
+                await ToSignal(tree,SceneTree.SignalName.ProcessFrame);
+            }
+            GC.Collect();GC.WaitForPendingFinalizers();GC.Collect();
+            await ToSignal(tree,SceneTree.SignalName.ProcessFrame);
+            tree.Quit(_failures == 0 ? 0 : 1);
         }
     }
     private static ItemDefinition Item(string id) => GD.Load<ItemDefinition>($"res://resources/items/{id}.tres");

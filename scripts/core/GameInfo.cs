@@ -3,5 +3,5 @@ namespace PixelFantasy.Core;
 public static class GameInfo
 {
     public const string Name = "PixelFantasy";
-    public const string Version = "0.95.0-dev";
+    public const string Version = "1.00.0-dev";
 }

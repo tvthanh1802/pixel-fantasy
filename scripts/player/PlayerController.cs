@@ -34,7 +34,17 @@ public partial class PlayerController : CharacterBody2D
 
     public Vector2 MoveDirection { get; private set; }
     public Vector2 FacingDirection { get; private set; } = Vector2.Down;
-    public bool InputLocked { get; set; }
+    private bool _inputLocked;
+    public Vector2 TouchDirection {get;private set;}
+    public bool InputLocked
+    {
+        get=>_inputLocked;
+        set{_inputLocked=value;if(value)TouchDirection=Vector2.Zero;}
+    }
+    public void SetTouchDirection(Vector2 direction)
+    {
+        TouchDirection=!_inputLocked&&!GetTree().Paused&&direction.IsFinite()?direction.LimitLength():Vector2.Zero;
+    }
     public bool IsMoving => !MoveDirection.IsZeroApprox();
 
     public override void _Ready()
@@ -58,6 +68,7 @@ public partial class PlayerController : CharacterBody2D
         MoveDirection = dodging?_dodgeDirection:InputLocked ? Vector2.Zero : Input.GetVector(
             InputActions.MoveLeft, InputActions.MoveRight,
             InputActions.MoveUp, InputActions.MoveDown);
+        if(!dodging&&!InputLocked)MoveDirection=(MoveDirection+TouchDirection).LimitLength();
 
         if (IsMoving)
         {
@@ -74,6 +85,7 @@ public partial class PlayerController : CharacterBody2D
     {
         if (what == NotificationPaused)
         {
+            TouchDirection=Vector2.Zero;
             MoveDirection = Vector2.Zero;
             Velocity = Vector2.Zero;
         }

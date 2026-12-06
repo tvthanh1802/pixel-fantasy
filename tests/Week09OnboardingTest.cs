@@ -35,7 +35,7 @@ public partial class Week09OnboardingTest : Node
         foreach(string outfit in new[]{"classic","azure","ember"})
         {
             var frames=ProfileSession.Frames(outfit);
-            bool valid=frames.GetAnimationNames().Length==8;
+            bool valid=frames.GetAnimationNames().Length==16;
             foreach(var name in frames.GetAnimationNames())valid &= frames.GetFrameCount(name)==4 && frames.GetFrameTexture(name,0).GetSize()==new Vector2(32,32);
             Check("TC-339-"+outfit,valid);
         }

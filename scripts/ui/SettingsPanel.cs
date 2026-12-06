@@ -13,7 +13,7 @@ public partial class SettingsPanel : Control
     private OptionButton _language,_resolution;
     private Panel _panel;
     public bool AllowLanguageChange { get; set; }
-    private CheckButton _motion, _dialogue, _contrast;
+    private CheckButton _motion, _dialogue, _contrast, _touch;
     public event Action Closed;
 
     public override void _Ready()
@@ -22,7 +22,7 @@ public partial class SettingsPanel : Control
         MouseFilter = MouseFilterEnum.Stop;
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         AddChild(new ColorRect { Color=new Color(0.02f,0.05f,0.04f,0.92f), Size=new Vector2(640,360), MouseFilter=MouseFilterEnum.Stop });
-        var panel = new Panel { Name="Panel", Position=new Vector2(88,19), Size=new Vector2(464,322) };
+        var panel = new Panel { Name="Panel", Position=new Vector2(88,8), Size=new Vector2(464,344) };
         AddChild(panel);_panel=panel;
         LabelAt(panel,"SETTINGS  /  Comfort",22,12,420,30,21);
         LabelAt(panel,"Language",22,43,116,24,14);
@@ -39,10 +39,11 @@ public partial class SettingsPanel : Control
         _motion=CheckAt(panel,"ReducedMotion","Reduce ambient animation",22,170);
         _dialogue=CheckAt(panel,"LargeDialogue","Larger NPC dialogue text",22,195);
         _contrast=CheckAt(panel,"HighContrastMap","High-contrast map markers",22,220);
-        _status=LabelAt(panel,"",22,248,420,22,12);
-        ButtonAt(panel,"Defaults","Defaults",22,278,120,ResetDraft);
-        ButtonAt(panel,"Cancel","Cancel",154,278,120,Cancel);
-        ButtonAt(panel,"Apply","Apply",288,278,154,()=>Apply());
+        _touch=CheckAt(panel,"TouchControls","On-screen movement pad",22,245);
+        _status=LabelAt(panel,"",22,273,420,22,12);
+        ButtonAt(panel,"Defaults","Defaults",22,301,120,ResetDraft);
+        ButtonAt(panel,"Cancel","Cancel",154,301,120,Cancel);
+        ButtonAt(panel,"Apply","Apply",288,301,154,()=>Apply());
         Hide();
     }
 
@@ -56,21 +57,21 @@ public partial class SettingsPanel : Control
         _volume.Value=values.MasterVolume;_sfx.Value=values.SfxVolume;_ambience.Value=values.AmbienceVolume;
         _language.Select((AllowLanguageChange?values.Language:_preferences.Current.Language)=="vi"?1:0);
         _resolution.Select(values.DisplayScale-1);
-        _motion.ButtonPressed=values.ReducedMotion;_dialogue.ButtonPressed=values.LargeDialogue;_contrast.ButtonPressed=values.HighContrastMap;
+        _motion.ButtonPressed=values.ReducedMotion;_dialogue.ButtonPressed=values.LargeDialogue;_contrast.ButtonPressed=values.HighContrastMap;_touch.ButtonPressed=values.TouchControls;
     }
 
     public void ResetDraft()=>Fill(PlayerPreferences.Defaults);
     public bool Apply()
     {
         if (!Visible) return false;
-        if (!_preferences.TryCommit(new PlayerPreferences((int)_volume.Value,_motion.ButtonPressed,_dialogue.ButtonPressed,_contrast.ButtonPressed,(int)_sfx.Value,(int)_ambience.Value,AllowLanguageChange?(_language.Selected==1?"vi":"en"):_preferences.Current.Language,_resolution.Selected+1)))
+        if (!_preferences.TryCommit(new PlayerPreferences((int)_volume.Value,_motion.ButtonPressed,_dialogue.ButtonPressed,_contrast.ButtonPressed,(int)_sfx.Value,(int)_ambience.Value,AllowLanguageChange?(_language.Selected==1?"vi":"en"):_preferences.Current.Language,_resolution.Selected+1,_touch.ButtonPressed)))
         { _status.Text=L.T("Could not save preferences. Please try again.");return false; }
         Cancel();return true;
     }
     public void Cancel(){if(!Visible)return;Hide();Closed?.Invoke();}
     public override void _GuiInput(InputEvent input)
     {
-        if(input is InputEventKey key && key.Pressed && !key.Echo && key.Keycode==Key.Escape){Cancel();AcceptEvent();}
+        if(input.IsActionPressed("ui_cancel")){Cancel();AcceptEvent();}
     }
 
     private void RefreshText()

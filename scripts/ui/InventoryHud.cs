@@ -8,7 +8,7 @@ public partial class InventoryHud : CanvasLayer
 {
     private sealed class Slot
     {
-        public TextureButton Button;
+        public InventorySlotButton Button;
         public TextureRect Icon;
         public Label Count;
         public ColorRect Rarity;
@@ -40,6 +40,8 @@ public partial class InventoryHud : CanvasLayer
     private Label _detail;
     private Label _calendar;
     private AdventureVitals _vitals;
+    private MovementPad _movePad;
+    private TextureRect _wateringCan;
     private Panel _promptFrame, _feedbackFrame;
     private Texture2D _normal,_selected,_hover,_pressed;
     private Slot[] _hotbar;
@@ -48,6 +50,9 @@ public partial class InventoryHud : CanvasLayer
     private const int PageSize=16;
     private int _bagPage,_chestPage;private Label _bagPageLabel,_chestPageLabel;private Button _bagPrev,_bagNext,_chestPrev,_chestNext;
     private int _selectedIndex;
+    private int _nextDragToken,_dragToken,_dragIndex;
+    private bool _dragChest;
+    private ItemStack? _dragStack;
     public int BagPage=>_bagPage;public int ChestPage=>_chestPage;
     private double _feedbackTime;
 
@@ -79,7 +84,7 @@ public partial class InventoryHud : CanvasLayer
         _vitals = new AdventureVitals { Name="Vitals", Position=new Vector2(14,49), Size=new Vector2(199,23) };
         _root.AddChild(_vitals);
         _vitals.Configure(GetNode<CombatSession>("/root/CombatSession").State, GetNode<PreferenceSession>("/root/PreferenceSession"));
-        TextureRect wateringCan = new()
+        TextureRect wateringCan = _wateringCan = new()
         {
             Position = new Vector2(112, 316), Size = new Vector2(28, 28),
             Texture = GD.Load<Texture2D>("res://assets/sprites/ui/inventory/watering_can.png"),
@@ -112,6 +117,7 @@ public partial class InventoryHud : CanvasLayer
             int index = i;
             _hotbar[i] = MakeSlot(_root, new Vector2(160 + i * 40, 316), () => Select(index));
             _hotbar[i].Button.Name = "HotbarSlot" + i;
+            WireDrag(_hotbar[i],false,()=>index);
             MakeLabel(_root, (i + 1).ToString(), new Vector2(162 + i * 40, 306), new Vector2(15, 15), 10);
         }
         _panel = new Panel { Name = "InventoryPanel", Position = new Vector2(56, 65), Size = new Vector2(528, 192), Visible = false };
@@ -146,6 +152,8 @@ public partial class InventoryHud : CanvasLayer
         _inspectDetail=MakeLabel(_inspectPanel,"",new Vector2(13,84),new Vector2(222,52),12);_inspectDetail.Name="ItemDetail";
         _capacity=MakeLabel(_panel,"",new Vector2(172,8),new Vector2(87,22),11,true);_capacity.Name="BagCapacity";
         SmallButton(_panel,"CloseBag",179,130,71,L.T("Close"),()=>QuickAction(PixelFantasy.Core.InputActions.Inventory)).Visible=false;
+        _movePad=new MovementPad{Name="MovementPad",Position=new Vector2(8,250),Size=new Vector2(100,100)};
+        _root.AddChild(_movePad);_movePad.Configure(_player,_prefs);
         Refresh();
     }
 
@@ -232,6 +240,7 @@ public partial class InventoryHud : CanvasLayer
 
     public void Open(bool chest)
     {
+        _dragToken=0;
         IsOpen = true;
         ChestOpen = chest;
         _hovered=null;
@@ -244,6 +253,7 @@ public partial class InventoryHud : CanvasLayer
 
     public void Close()
     {
+        _dragToken=0;
         IsOpen = false;
         ChestOpen = false;
         _hovered=null;
@@ -293,6 +303,7 @@ public partial class InventoryHud : CanvasLayer
             slots[i] = MakeSlot(parent, new Vector2(x + i % 4 * 38, y + i / 4 * 32),
                 () => OnSlotPressed(index+(chest?_chestPage:_bagPage)*PageSize, chest));
             slots[i].Button.Name = (chest ? "ChestSlot" : "BagSlot") + i;
+            WireDrag(slots[i],chest,()=>index+(chest?_chestPage:_bagPage)*PageSize);
         }
         return slots;
     }
@@ -319,7 +330,7 @@ public partial class InventoryHud : CanvasLayer
         if(!IsOpen||(chest&&!ChestOpen)||delta is not (-1 or 1))return false;
         int current=chest?_chestPage:_bagPage,max=((chest?_session.Chest.Capacity:_session.Bag.Capacity)-1)/PageSize;
         int next=Mathf.Clamp(current+delta,0,max);if(next==current)return false;
-        _hovered=null;
+        _hovered=null;_dragToken=0;
         if(chest)_chestPage=next;else _bagPage=next;Refresh();return true;
     }
     public bool MoveSelectedToHotbar(int slot)
@@ -327,9 +338,46 @@ public partial class InventoryHud : CanvasLayer
         if(!IsOpen||ChestOpen||slot<0||slot>=8||_selectedIndex<8||_session.Bag.GetSlot(_selectedIndex)==null)return false;
         if(!_session.Bag.Swap(_selectedIndex,slot))return false;Select(slot);return true;
     }
+    private void WireDrag(Slot slot,bool chest,System.Func<int> index)
+    {
+        slot.Button.BeginDrag=()=>BeginSlotDrag(chest,index());
+        slot.Button.CanDrop=token=>CanDropSlot(token,chest,index());
+        slot.Button.Drop=token=>DropSlot(token,chest,index());
+        slot.Button.DragIcon=()=>slot.Icon.Texture;
+    }
+
+    internal int BeginSlotDrag(bool chest,int index)
+    {
+        _dragToken=0;
+        if(!IsOpen||(chest&&!ChestOpen))return 0;
+        var source=chest?_session.Chest:_session.Bag;
+        if(source.GetSlot(index) is not ItemStack stack)return 0;
+        _dragChest=chest;_dragIndex=index;_dragStack=stack;
+        _nextDragToken=_nextDragToken==int.MaxValue?1:_nextDragToken+1;
+        return _dragToken=_nextDragToken;
+    }
+
+    internal bool CanDropSlot(int token,bool chest,int index)
+    {
+        if(!IsOpen||token==0||token!=_dragToken||((chest||_dragChest)&&!ChestOpen))return false;
+        var source=_dragChest?_session.Chest:_session.Bag;
+        return source.GetSlot(_dragIndex)==_dragStack&&source.CanMoveToSlot(_dragIndex,chest?_session.Chest:_session.Bag,index);
+    }
+
+    internal bool DropSlot(int token,bool chest,int index)
+    {
+        if(!CanDropSlot(token,chest,index))return false;
+        _dragToken=0;
+        var source=_dragChest?_session.Chest:_session.Bag;
+        if(!source.TryMoveToSlot(_dragIndex,chest?_session.Chest:_session.Bag,index))return false;
+        if(!chest)Select(index);
+        Notify("Stack moved.");
+        return true;
+    }
+
     private Slot MakeSlot(Control parent, Vector2 position, System.Action pressed)
     {
-        TextureButton button = new()
+        InventorySlotButton button = new()
         {
             Position = position, Size = new Vector2(32, 32), TextureNormal = _normal,
             TextureHover = _hover, TexturePressed = _pressed, IgnoreTextureSize = true,
@@ -372,8 +420,8 @@ public partial class InventoryHud : CanvasLayer
         _capacity.Text=$"{occupied}/{_session.Bag.Capacity}";
         RefreshInspector();
         UpdateQuickActions();
-        _detail.Text = ChestOpen ? L.T("Click a stack to transfer it. I / Esc: close.")
-            : (selection is ItemStack stack ? L.T(stack.Item.DisplayName) + " x" + stack.Quantity : L.T("Empty slot")) + "   |   "+L.T("I / Esc: close");
+        _detail.Text = ChestOpen ? L.T("Click to transfer · Drag to a slot · I / Esc: close.")
+            : (selection is ItemStack stack ? L.T(stack.Item.DisplayName) + " x" + stack.Quantity : L.T("Empty slot")) + "   |   "+L.T("Drag to move · I / Esc: close");
     }
 
     private void Render(Slot slot, ItemStack? stack, bool selected)
@@ -391,6 +439,19 @@ public partial class InventoryHud : CanvasLayer
     {
         if(_quickEat==null)return;
         bool available=!IsOpen&&(_player==null||!_player.InputLocked)&&!GetTree().Paused;
+        if(_movePad!=null)
+        {
+            _movePad.SetAvailable(available);
+            if(_wateringCan.Visible==_prefs.Current.TouchControls)_wateringCan.Visible=!_prefs.Current.TouchControls;
+            float x=_prefs.Current.TouchControls?114:42;
+            float width=_prefs.Current.TouchControls?376:448;
+            if(_promptFrame.Position.X!=x)
+            {
+                _promptFrame.Position=new Vector2(x,284);_feedbackFrame.Position=new Vector2(x,256);
+                _promptFrame.Size=new Vector2(width,22);_feedbackFrame.Size=new Vector2(width,26);
+                _prompt.Size=new Vector2(width-16,24);_feedback.Size=new Vector2(width-16,24);
+            }
+        }
         var food=CookingModel.Food(SelectedItem?.Id);
         _quickEat.Visible=available;
         _quickAttack.Visible=available&&_combatRegion;

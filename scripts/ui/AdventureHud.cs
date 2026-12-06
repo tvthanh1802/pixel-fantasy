@@ -153,6 +153,8 @@ public partial class AdventureHud : CanvasLayer
     }
     public override void _Input(InputEvent input)
     {
+        if(_ownsPause&&(input.IsActionPressed("ui_cancel")||input.IsActionPressed(InputActions.Journal))){Close();GetViewport().SetInputAsHandled();return;}
+        if(!_ownsPause&&input.IsActionPressed(InputActions.Journal)){if(OpenJournal())GetViewport().SetInputAsHandled();return;}
         if(input is not InputEventKey key || !key.Pressed || key.Echo)return;
         if(_ownsPause && (key.Keycode is Key.Escape or Key.M or Key.F1 or Key.J or Key.C or Key.K or Key.L)){Close();GetViewport().SetInputAsHandled();}
         else if(!_ownsPause && (key.Keycode==Key.M?OpenJournal():key.Keycode==Key.J?OpenMemory():key.Keycode==Key.C?OpenCartography():key.Keycode==Key.K?OpenEquipment():key.Keycode==Key.L?OpenMastery():key.Keycode==Key.F1&&OpenSettings()))GetViewport().SetInputAsHandled();

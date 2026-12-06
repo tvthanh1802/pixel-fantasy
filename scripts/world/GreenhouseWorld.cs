@@ -80,7 +80,7 @@ public partial class GreenhouseWorld : World
     public override void _UnhandledInput(InputEvent input)
     {
         if(!_game.IsPlaying||GetTree().Paused||_scenes.IsTransitioning)return;
-        if(input.IsActionPressed(InputActions.Inventory)||(_hud.IsOpen&&input is InputEventKey esc&&esc.Pressed&&!esc.Echo&&esc.Keycode==Key.Escape))
+        if(input.IsActionPressed(InputActions.Inventory)||(_hud.IsOpen&&input.IsActionPressed("ui_cancel")))
         {if(_hud.IsOpen){_hud.Close();_player.InputLocked=false;}else if(!_player.InputLocked){_hud.Open(false);_player.InputLocked=true;}}
         else if(input.IsActionPressed(InputActions.Interact))TryInteract();
         else if(input.IsActionPressed(InputActions.Eat)&&Active)_hud.TryEatSelected(GetNode<CombatSession>("/root/CombatSession").State);

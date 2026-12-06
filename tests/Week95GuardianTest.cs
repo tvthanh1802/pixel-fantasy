@@ -44,7 +44,7 @@ public partial class Week95GuardianTest : Node
         foreach(string o in new[]{"violet","sunset"})
         {
             var frames=ProfileSession.Frames(o);
-            Check("TC-1668-"+o,frames.GetAnimationNames().Length==8&&frames.GetFrameTexture("walk_right",3).GetSize()==new Vector2(32,32));
+            Check("TC-1668-"+o,frames.GetAnimationNames().Length==16&&frames.GetFrameTexture("walk_right",3).GetSize()==new Vector2(32,32));
         }
         Check("TC-1669",!profile.TrySetOutfit("none")&&profile.Outfit=="classic"&&profile.TrySetOutfit("violet"));
         Check("TC-1670",!profile.TrySetOutfit("violet"));

@@ -313,45 +313,45 @@ public partial class GreenhavenWorld : World
     public override void _UnhandledInput(InputEvent input)
     {
         if (_player is null || _hud is null || !_game.IsPlaying || GetTree().Paused || _scenes.IsTransitioning) return;
-        if(_expansionHud.IsOpen){if(input is InputEventKey e&&e.Pressed&&!e.Echo&&e.Keycode==Key.Escape)_expansionHud.Close();GetViewport().SetInputAsHandled();return;}
-        if(_dispatchHud.IsOpen){if(input is InputEventKey closeDispatch&&closeDispatch.Pressed&&!closeDispatch.Echo&&closeDispatch.Keycode==Key.Escape)_dispatchHud.Close();GetViewport().SetInputAsHandled();return;}
-        if(_teaHud.IsOpen){if(input is InputEventKey closeTea&&closeTea.Pressed&&!closeTea.Echo&&closeTea.Keycode==Key.Escape)_teaHud.Close();GetViewport().SetInputAsHandled();return;}
-        if(_sanctuaryHud.IsOpen){if(input is InputEventKey closeSanctuary&&closeSanctuary.Pressed&&!closeSanctuary.Echo&&closeSanctuary.Keycode==Key.Escape)_sanctuaryHud.Close();GetViewport().SetInputAsHandled();return;}
+        if(_expansionHud.IsOpen){if(input.IsActionPressed("ui_cancel"))_expansionHud.Close();GetViewport().SetInputAsHandled();return;}
+        if(_dispatchHud.IsOpen){if(input.IsActionPressed("ui_cancel"))_dispatchHud.Close();GetViewport().SetInputAsHandled();return;}
+        if(_teaHud.IsOpen){if(input.IsActionPressed("ui_cancel"))_teaHud.Close();GetViewport().SetInputAsHandled();return;}
+        if(_sanctuaryHud.IsOpen){if(input.IsActionPressed("ui_cancel"))_sanctuaryHud.Close();GetViewport().SetInputAsHandled();return;}
         if (_requests.IsOpen)
         {
-            if(input is InputEventKey closeBoard&&closeBoard.Pressed&&!closeBoard.Echo&&closeBoard.Keycode==Key.Escape)_requests.Close();
+            if(input.IsActionPressed("ui_cancel"))_requests.Close();
             GetViewport().SetInputAsHandled();return;
         }
         if (_friendshipHud.IsOpen)
         {
-            if(input.IsActionPressed(InputActions.Friendship)||(input is InputEventKey closeSocial&&closeSocial.Pressed&&!closeSocial.Echo&&closeSocial.Keycode==Key.Escape))_friendshipHud.Close();
+            if(input.IsActionPressed(InputActions.Friendship)||(input.IsActionPressed("ui_cancel")))_friendshipHud.Close();
             GetViewport().SetInputAsHandled();return;
         }
         if (_cooking.IsOpen)
         {
-            if(input is InputEventKey closeCook && closeCook.Pressed && !closeCook.Echo && closeCook.Keycode==Key.Escape)_cooking.Close();
+            if(input.IsActionPressed("ui_cancel"))_cooking.Close();
             GetViewport().SetInputAsHandled();return;
         }
         if (_landHud.IsOpen)
         {
-            if(input is InputEventKey closeLand && closeLand.Pressed && !closeLand.Echo && closeLand.Keycode==Key.Escape)_landHud.Close();
+            if(input.IsActionPressed("ui_cancel"))_landHud.Close();
             GetViewport().SetInputAsHandled();return;
         }
         if (_crafting.IsOpen)
         {
-            if (input is InputEventKey close && close.Pressed && !close.Echo && close.Keycode==Key.Escape) _crafting.Close();
+            if (input.IsActionPressed("ui_cancel")) _crafting.Close();
             GetViewport().SetInputAsHandled();
             return;
         }
         if (_elaraHud.IsOpen)
         {
-            if (input is InputEventKey esc && esc.Pressed && !esc.Echo && esc.Keycode == Key.Escape) _elaraHud.Back();
+            if (input.IsActionPressed("ui_cancel")) _elaraHud.Back();
             else if (input.IsActionPressed(InputActions.Interact)) _elaraHud.Advance();
             GetViewport().SetInputAsHandled();
             return;
         }
         if (input.IsActionPressed(InputActions.Inventory) ||
-            (_hud.IsOpen && input is InputEventKey escape && escape.Pressed && !escape.Echo && escape.Keycode == Key.Escape))
+            (_hud.IsOpen && input.IsActionPressed("ui_cancel")))
         {
             if (_hud.IsOpen) CloseInventory();
             else OpenInventory(false);

@@ -50,7 +50,7 @@ public partial class Week02VisualTest : Node
     private async Task RunCases(SceneTree tree, GameManager game)
     {
         SpriteFrames frames = GD.Load<SpriteFrames>("res://resources/player/wanderer_frames.tres");
-        Check("TC-111", frames is not null && frames.GetAnimationNames().Length == 8);
+        Check("TC-111", frames is not null && frames.GetAnimationNames().Length == 16);
         bool allFramesValid = true;
         foreach (string mode in new[] { "idle", "walk" })
         {
@@ -74,8 +74,8 @@ public partial class Week02VisualTest : Node
         Check("TC-115", PlayerAnimation.ResolveAnimation(Vector2.Right, true) == "walk_right");
         Check("TC-116", PlayerAnimation.ResolveAnimation(Vector2.Up, true) == "walk_up");
         Check("TC-117", PlayerAnimation.ResolveAnimation(Vector2.Down, true) == "walk_down");
-        Check("TC-118", PlayerAnimation.ResolveAnimation(Vector2.One.Normalized(), true) == "walk_down"
-            && PlayerAnimation.ResolveAnimation(new Vector2(-1, -1).Normalized(), false) == "idle_up");
+        Check("TC-118", PlayerAnimation.ResolveAnimation(Vector2.One.Normalized(), true) == "walk_down_right"
+            && PlayerAnimation.ResolveAnimation(new Vector2(-1, -1).Normalized(), false) == "idle_up_left");
 
         SceneManager scenes = GetNode<SceneManager>("/root/SceneManager");
         if (tree.ChangeSceneToFile("res://scenes/main/main.tscn") != Error.Ok)
@@ -105,7 +105,7 @@ public partial class Week02VisualTest : Node
         Input.ActionPress(InputActions.MoveUp);
         Input.ActionPress(InputActions.MoveLeft);
         await PhysicsFrames(tree, 4);
-        Check("TC-125", sprite.Animation == "walk_up");
+        Check("TC-125", sprite.Animation == "walk_up_left");
         Check("TC-126", game.PauseGame());
         int pausedFrame = sprite.Frame;
         float pausedProgress = sprite.FrameProgress;
@@ -117,7 +117,7 @@ public partial class Week02VisualTest : Node
         Input.ActionRelease(InputActions.MoveLeft);
         game.ResumeGame();
         await PhysicsFrames(tree, 4);
-        Check("TC-128", sprite.Animation == "idle_up");
+        Check("TC-128", sprite.Animation == "idle_up_left");
         player.GlobalPosition = new Vector2(10, 10);
         camera.ForceUpdateScroll();
         Vector2 topLeft = camera.GetScreenCenterPosition();

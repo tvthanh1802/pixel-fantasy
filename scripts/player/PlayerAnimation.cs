@@ -28,10 +28,11 @@ public partial class PlayerAnimation : AnimatedSprite2D
 
     public static StringName ResolveAnimation(Vector2 facing, bool moving)
     {
-        // Vertical wins exact diagonal ties, preventing ambiguous direction changes.
-        string direction = Mathf.Abs(facing.X) > Mathf.Abs(facing.Y)
-            ? (facing.X < 0.0f ? "left" : "right")
-            : (facing.Y < 0.0f ? "up" : "down");
+        float x=Mathf.Abs(facing.X), y=Mathf.Abs(facing.Y);
+        string direction;
+        if(x>0.001f&&y>0.001f&&Mathf.Min(x,y)>=Mathf.Max(x,y)*0.41421356f)
+            direction=(facing.Y<0?"up":"down")+"_"+(facing.X<0?"left":"right");
+        else direction=x>y?(facing.X<0?"left":"right"):(facing.Y<0?"up":"down");
         return new StringName($"{(moving ? "walk" : "idle")}_{direction}");
     }
 

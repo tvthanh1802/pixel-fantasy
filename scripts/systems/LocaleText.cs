@@ -812,5 +812,9 @@ public static class LocaleText
         ["Interact with nearby object"]="Tương tác vật thể gần",
         ["Selected landmark: {0}"]="Địa điểm đã chọn: {0}",
         ["Tide elixir"]="Linh dược Thủy Triều",
+        ["On-screen movement pad"]="Bàn điều khiển cảm ứng",
+        ["Stack moved."]="Đã chuyển vật phẩm.",
+        ["Click to transfer · Drag to a slot · I / Esc: close."]="Bấm để chuyển · Kéo thả vào ô · I / Esc: đóng.",
+        ["Drag to move · I / Esc: close"]="Kéo thả để chuyển · I / Esc: đóng",
     };
 }

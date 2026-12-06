@@ -170,16 +170,16 @@ public partial class AncientMineWorld : World
     public override void _UnhandledInput(InputEvent input)
     {
         if(!_game.IsPlaying||GetTree().Paused||_scenes.IsTransitioning)return;
-        if(input.IsActionPressed(InputActions.Inventory)||(_hud.IsOpen&&input is InputEventKey esc&&esc.Pressed&&!esc.Echo&&esc.Keycode==Key.Escape))
+        if(input.IsActionPressed(InputActions.Inventory)||(_hud.IsOpen&&input.IsActionPressed("ui_cancel")))
         {
             if(_hud.IsOpen){_hud.Close();_player.InputLocked=false;}
             else if(!_player.InputLocked){_hud.Open(false);_player.InputLocked=true;}
         }
         else if(input.IsActionPressed(InputActions.Interact))TryInteract();
         else if(input.IsActionPressed(InputActions.Attack))TryAttack();
-        else if(input is InputEventKey pulse&&pulse.Pressed&&!pulse.Echo&&pulse.Keycode==Key.Q)TryAetherPulse();
-        else if(input is InputEventKey dodge&&dodge.Pressed&&!dodge.Echo&&dodge.Keycode==Key.Shift)TryDodge();
-        else if(input is InputEventKey ward&&ward.Pressed&&!ward.Echo&&ward.Keycode==Key.R)TryWard();
+        else if(input.IsActionPressed(InputActions.Pulse))TryAetherPulse();
+        else if(input.IsActionPressed(InputActions.Dodge))TryDodge();
+        else if(input.IsActionPressed(InputActions.Ward))TryWard();
         else if(input.IsActionPressed(InputActions.Eat))TryEat();
         else if(input is InputEventKey key&&key.Pressed&&!key.Echo&&(long)key.PhysicalKeycode>=49&&(long)key.PhysicalKeycode<=56)_hud.Select((int)key.PhysicalKeycode-49);
         else return;

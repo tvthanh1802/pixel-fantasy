@@ -261,3 +261,10 @@ Day 498–504: shared pixel frames, five-segment HP, actual attack recovery, NPC
 - [Week 93: Skill branches](WEEK_93_PLAN.md).
 - [Week 94: Guardian defense](WEEK_94_PLAN.md).
 - [Week 95: Terrain and acceptance](WEEK_95_PLAN.md).
+
+## Weeks 96–100 — First Flow release candidate
+- [Week 96: Eight-direction character](WEEK_96_PLAN.md).
+- [Week 97: Drag-and-drop inventory](WEEK_97_PLAN.md).
+- [Week 98: Seasonal outdoor ambience](WEEK_98_PLAN.md).
+- [Week 99: Multi-input comfort](WEEK_99_PLAN.md).
+- [Week 100: Release candidate and acceptance](WEEK_100_PLAN.md).

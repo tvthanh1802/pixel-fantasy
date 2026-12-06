@@ -9,7 +9,9 @@ namespace PixelFantasy.UI;
 public partial class SaveHud : CanvasLayer
 {
     private Control _root;
-    private Label _status;
+    private Label _status,_slot;
+    private PreferenceSession _prefs;
+    private bool? _touchLayout;
     private Button _menu;
     private Button _saveButton;
     private PlayerController _player;
@@ -27,10 +29,11 @@ public partial class SaveHud : CanvasLayer
         _game=GetNode<GameManager>("/root/GameManager");
         _scenes=GetNode<SceneManager>("/root/SceneManager");
         _save=GetNode<SaveSession>("/root/SaveSession");
+        _prefs=GetNode<PreferenceSession>("/root/PreferenceSession");
         Layer=5;
         _root=new Control{Name="Root",MouseFilter=Control.MouseFilterEnum.Ignore};AddChild(_root);
         _root.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-        var slot = new Label { Name="ActiveSlot", Text=L.F("Slot {0}",_save.ActiveSlot), Position=new Vector2(8,295),
+        var slot = _slot = new Label { Name="ActiveSlot", Text=L.F("Slot {0}",_save.ActiveSlot), Position=new Vector2(8,295),
             Size=new Vector2(100,17), MouseFilter=Control.MouseFilterEnum.Ignore };
         slot.AddThemeFontSizeOverride("font_size",11);
         slot.AddThemeColorOverride("font_color",new Color("fbe3a6"));
@@ -40,14 +43,31 @@ public partial class SaveHud : CanvasLayer
         _status=new Label{Name="Status",Position=new Vector2(8,235),Size=new Vector2(310,42),AutowrapMode=TextServer.AutowrapMode.WordSmart,MouseFilter=Control.MouseFilterEnum.Ignore};
         _status.AddThemeFontSizeOverride("font_size",13);
         _status.AddThemeColorOverride("font_color",new Color("f7dc93"));_root.AddChild(_status);
+        ApplyLayout();
     }
     private Button MakeButton(string name,string value,int x,int y,System.Action action)
     {
         Button b=new(){Name=name,Text=L.T(value),Position=new Vector2(x,y),Size=new Vector2(100,21),FocusMode=Control.FocusModeEnum.None};
         b.AddThemeFontSizeOverride("font_size",11);b.Pressed+=action;_root.AddChild(b);return b;
     }
+    private void ApplyLayout()
+    {
+        bool touch=_prefs.Current.TouchControls;
+        if(_touchLayout==touch)return;
+        _touchLayout=touch;
+        float x=touch?112:8;
+        float width=touch?44:100;
+        _slot.Position=new Vector2(x,295);_slot.Size=new Vector2(width,17);
+        _saveButton.Text=L.T(_confirmSave?(touch?"OK?":"Overwrite?"):"Save");
+        _menu.Text=L.T(_confirm?(touch?"OK?":"Leave?"):"Menu");
+        _saveButton.Position=new Vector2(x,314);_saveButton.Size=new Vector2(width,21);
+        _menu.Position=new Vector2(x,338);_menu.Size=new Vector2(width,21);
+        _status.Position=new Vector2(touch?114:8,235);
+        _saveButton.TooltipText=L.T("Save");_menu.TooltipText=L.T("Menu");
+    }
     public override void _Process(double delta)
     {
+        ApplyLayout();
         _root.Visible=!_player.InputLocked && !_scenes.IsTransitioning;
         if((_confirm||_confirmSave)&&!_root.Visible){_time=0;_status.Text="";_confirm=false;_confirmSave=false;_menu.Text=L.T("Menu");_menu.ThemeTypeVariation=AetherButtonSkin.Secondary;_saveButton.Text=L.T("Save");_saveButton.ThemeTypeVariation=AetherButtonSkin.Primary;}
         if(_time>0 && (_time-=delta)<=0){_status.Text="";_confirm=false;_confirmSave=false;_menu.Text=L.T("Menu");_menu.ThemeTypeVariation=AetherButtonSkin.Secondary;_saveButton.Text=L.T("Save");_saveButton.ThemeTypeVariation=AetherButtonSkin.Primary;}
@@ -59,7 +79,7 @@ public partial class SaveHud : CanvasLayer
         _confirm=false;_menu.Text=L.T("Menu");_menu.ThemeTypeVariation=AetherButtonSkin.Secondary;
         if(!_confirmSave && FileAccess.FileExists(_save.ActivePath))
         {
-            _confirmSave=true;_saveButton.Text=L.T("Overwrite?");_saveButton.ThemeTypeVariation=AetherButtonSkin.Danger;_status.Text=L.T("Click Overwrite again to replace save.");_time=5;return;
+            _confirmSave=true;_saveButton.Text=L.T(_touchLayout==true?"OK?":"Overwrite?");_saveButton.ThemeTypeVariation=AetherButtonSkin.Danger;_status.Text=L.T("Click Overwrite again to replace save.");_time=5;return;
         }
         _save.TrySave(_region,out string message,_save.ActivePath);_status.Text=message;_time=4;
         _confirmSave=false;_saveButton.Text=L.T("Save");_saveButton.ThemeTypeVariation=AetherButtonSkin.Primary;_confirm=false;_menu.Text=L.T("Menu");_menu.ThemeTypeVariation=AetherButtonSkin.Secondary;
@@ -68,7 +88,7 @@ public partial class SaveHud : CanvasLayer
     {
         if(_player.InputLocked || _scenes.IsTransitioning || !_game.IsPlaying || GetTree().Paused)return;
         _confirmSave=false;_saveButton.Text=L.T("Save");_saveButton.ThemeTypeVariation=AetherButtonSkin.Primary;
-        if(!_confirm){_confirm=true;_menu.Text=L.T("Leave?");_menu.ThemeTypeVariation=AetherButtonSkin.Danger;_status.Text=L.T("Unsaved changes will be lost. Click Leave.");_time=5;return;}
+        if(!_confirm){_confirm=true;_menu.Text=L.T(_touchLayout==true?"OK?":"Leave?");_menu.ThemeTypeVariation=AetherButtonSkin.Danger;_status.Text=L.T("Unsaved changes will be lost. Click Leave.");_time=5;return;}
         _scenes.ChangeScene(SaveSession.MenuPath);
     }
 }

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.00.0-dev · Weeks 96–100
+- Five outfits with eight-direction idle/walk animation (16 clips each).
+- Native bag/chest/hotbar drag-and-drop, bounded stack merges and atomic slot swapping.
+- Seasonal outdoor visual accents, capped 8 Hz redraw, night glow and rain/reduced-motion guards.
+- Persisted opt-in movement pad, controller action bindings, compact touch save/menu layout.
+- First Flow technical release candidate; manual Windows/device acceptance pending.
+
 ## 0.70.0-dev · Weeks 61–70
 - High-resolution canvas rendering and four persisted display scales.
 - Shared Aether theme, pointer/touch shortcuts, title keyboard focus, reduced-motion feedback.

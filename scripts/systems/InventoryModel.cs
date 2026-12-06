@@ -151,6 +151,37 @@ public sealed class InventoryModel
         return true;
     }
 
+    // Move to an explicit slot, merge as much as fits, or swap different stacks.
+    // Validate before changing either inventory; observers see the committed pair.
+    public bool CanMoveToSlot(int source, InventoryModel destination, int target)
+    {
+        if(destination==null||!ValidIndex(source)||!destination.ValidIndex(target)||
+            (ReferenceEquals(this,destination)&&source==target)||_slots[source] is not ItemStack from)return false;
+        if(destination._slots[target] is not ItemStack to)return true;
+        return from.Item.Id!=to.Item.Id||
+            (from.Item.MaxStack==to.Item.MaxStack&&to.Quantity<to.Item.MaxStack);
+    }
+
+    public bool TryMoveToSlot(int source,InventoryModel destination,int target)
+    {
+        if(!CanMoveToSlot(source,destination,target))return false;
+        ItemStack from=_slots[source].Value;
+        if(destination._slots[target] is ItemStack to&&from.Item.Id==to.Item.Id)
+        {
+            int moved=Math.Min(from.Quantity,to.Item.MaxStack-to.Quantity);
+            destination._slots[target]=new ItemStack(to.Item,to.Quantity+moved);
+            RemoveUnchecked(source,from,moved);
+        }
+        else
+        {
+            _slots[source]=destination._slots[target];
+            destination._slots[target]=from;
+        }
+        Changed?.Invoke();
+        if(!ReferenceEquals(this,destination))destination.Changed?.Invoke();
+        return true;
+    }
+
     // Compact and sort by stable ID, preserving the first N slots (hotbar).
     public bool Sort(int keepFirst=0)
     {

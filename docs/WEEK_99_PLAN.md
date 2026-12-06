@@ -1,0 +1,2 @@
+# Week 99 — Multi-input comfort (Days 687–693)
+Persist an opt-in on-screen movement pad. Mouse and native screen drag steer an independent normalized direction, released on pause, focus loss, modal or pointer release. Keep action buttons and keyboard shortcuts. Add controller movement (left stick/D-pad), A interact, X attack, Y bag, B close, LB food, RB pulse, L3 dodge, R3 ward, Start journal and Back friends. Remain compatible with older preferences and preserve physics/quest guards. Physical device acceptance is pending.

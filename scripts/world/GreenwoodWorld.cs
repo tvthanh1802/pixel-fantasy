@@ -269,12 +269,12 @@ public partial class GreenwoodWorld : World
         if (!_game.IsPlaying || GetTree().Paused || _scenes.IsTransitioning) return;
         if (_puzzle.IsOpen)
         {
-            if (input is InputEventKey esc && esc.Pressed && !esc.Echo && esc.Keycode == Key.Escape) _puzzle.Close();
+            if (input.IsActionPressed("ui_cancel")) _puzzle.Close();
             GetViewport().SetInputAsHandled();
             return;
         }
         if (input.IsActionPressed(InputActions.Inventory) ||
-            (_hud.IsOpen && input is InputEventKey key && key.Pressed && !key.Echo && key.Keycode == Key.Escape))
+            (_hud.IsOpen && input.IsActionPressed("ui_cancel")))
         {
             if (_hud.IsOpen) { _hud.Close(); _player.InputLocked = false; }
             else if (!_player.InputLocked) { _hud.Open(false); _player.InputLocked = true; }
@@ -283,9 +283,9 @@ public partial class GreenwoodWorld : World
         else if (input is InputEventKey select && select.Pressed && !select.Echo && (long)select.PhysicalKeycode>=49 && (long)select.PhysicalKeycode<=56) _hud.Select((int)select.PhysicalKeycode-49);
         else if (input.IsActionPressed(InputActions.Interact)) TryInteract();
         else if (input.IsActionPressed(InputActions.Attack)) TryAttack();
-        else if(input is InputEventKey pulse&&pulse.Pressed&&!pulse.Echo&&pulse.Keycode==Key.Q)TryAetherPulse();
-        else if(input is InputEventKey dodge&&dodge.Pressed&&!dodge.Echo&&dodge.Keycode==Key.Shift)TryDodge();
-        else if(input is InputEventKey ward&&ward.Pressed&&!ward.Echo&&ward.Keycode==Key.R)TryWard();
+        else if(input.IsActionPressed(InputActions.Pulse))TryAetherPulse();
+        else if(input.IsActionPressed(InputActions.Dodge))TryDodge();
+        else if(input.IsActionPressed(InputActions.Ward))TryWard();
         else return;
         GetViewport().SetInputAsHandled();
     }

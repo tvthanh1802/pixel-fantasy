@@ -1,0 +1,2 @@
+# Week 100 — First Flow release candidate (Days 694–700)
+Technical candidate v1.00.0-dev. Run focused and full regression with cold-save probes, validate old preferences, version, packaging and guard behavior. Review touch layout to avoid blocking save/menu buttons. Build Windows x64 and verify archive integrity. Do not claim public release, real Windows performance or full-game completion until hands-on acceptance.
