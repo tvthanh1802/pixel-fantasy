@@ -6,6 +6,8 @@ namespace PixelFantasy.World;
 public partial class AetherBolt : Node2D
 {
     private Vector2 _from,_to;
+    private Texture2D _orb;
+    public override void _Ready(){TextureFilter=TextureFilterEnum.Nearest;_orb=GD.Load<Texture2D>("res://assets/sprites/combat/aether_orb.svg");}
     private float _progress;
     private Action _hit;
     private Color _color;
@@ -26,6 +28,6 @@ public partial class AetherBolt : Node2D
     {
         var trail=(_from-_to).Normalized()*9;
         DrawLine(trail,Vector2.Zero,_color,2);
-        DrawCircle(Vector2.Zero,4,_color);DrawCircle(Vector2.Zero,2,Colors.White);
+        if(_orb!=null)DrawTextureRect(_orb,new Rect2(-6,-6,12,12),false,_color);
     }
 }

@@ -70,6 +70,8 @@ public partial class InventoryHud : CanvasLayer
     private bool _hotbarDrag;
     private Panel _questFrame;
     private Label _heldName, _arrival, _skillStatus;
+    private TextureRect _chargeFrame;
+    private ColorRect _chargeFill;
     private double _hotbarIdle, _arrivalTime=3, _xpTime;
     private Label _xpToast, _itemToast, _questToast;
     private FirstFlowStage _lastQuestStage;
@@ -183,6 +185,10 @@ public partial class InventoryHud : CanvasLayer
         _heldName=MakeLabel(_root,"",new Vector2(152,279),new Vector2(324,18),11,true);
         _heldName.Name="HeldItem";_heldName.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;
         _arrival=MakeLabel(_root,"",new Vector2(220,70),new Vector2(200,26),16,true);_arrival.Name="RegionArrival";
+        _chargeFrame=new TextureRect{Name="CombatChargeFrame",Position=new Vector2(264,291),Size=new Vector2(112,12),Texture=GD.Load<Texture2D>("res://assets/sprites/combat/charge_frame.svg"),MouseFilter=Control.MouseFilterEnum.Ignore,TextureFilter=CanvasItem.TextureFilterEnum.Nearest,Visible=false};
+        _root.AddChild(_chargeFrame);
+        _chargeFill=new ColorRect{Name="ChargeFill",Position=new Vector2(4,4),Size=new Vector2(0,4),Color=new Color("E8B85D"),MouseFilter=Control.MouseFilterEnum.Ignore};
+        _chargeFrame.AddChild(_chargeFill);
         _skillStatus=MakeLabel(_root,"",new Vector2(8,252),new Vector2(103,25),10,true);_skillStatus.Name="SkillStatus";
         _xpToast=MakeLabel(_root,"",new Vector2(220,100),new Vector2(200,24),12,true);_xpToast.Name="XpToast";_xpToast.Hide();
         _itemToast=MakeLabel(_root,"",new Vector2(180,130),new Vector2(280,24),12,true);
@@ -423,6 +429,14 @@ public partial class InventoryHud : CanvasLayer
         string cd(double remaining)=>remaining>0?System.Math.Ceiling(remaining).ToString():"✓";
         _skillStatus.Text=$"Q {(_quest.IsFlowRestored?cd(_combat.PulseCooldown):"–")}  R {(_quest.IsFlowRestored?cd(_combat.WardCooldown):"–")}  ⇧ {cd(_combat.DodgeCooldown)}";
         _skillStatus.Visible=canPlay&&_combatRegion&&!_prefs.Current.TouchControls;
+        _chargeFrame.Visible=canPlay&&_combatRegion&&_combat.Charging&&!_promptFrame.Visible;
+        if(_chargeFrame.Visible)
+        {
+            float fraction=(float)System.Math.Clamp(_combat.ChargeTime/CombatModel.ChargeDuration,0,1);
+            _chargeFill.Size=new Vector2(Mathf.Round(104*fraction),4);
+            _chargeFill.Color=new Color(fraction>=1?"FFF0D2":"E8B85D");
+            _heldName.Hide();
+        }
         bool showVitals=Mode!=GameplayHudMode.Minimal||_combatRegion||_combat.Health<CombatModel.MaxHealth;
         _vitals.Visible=showVitals;_root.GetNode<Panel>("VitalsFrame").Visible=showVitals;
     }

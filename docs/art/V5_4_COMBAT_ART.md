@@ -1,0 +1,3 @@
+# V5.4 Combat art polish
+Original project-authored pixel SVG assets; no third-party art, locked Bright Cozy 32-color palette, transparent backgrounds, nearest filter. Three 48x48 slash variants, 32x32 impact, 16x16 Aether orb, 112x12 charge frame. Gameplay code consumes the textures directly; HUD charge fill follows actual model state and does not intercept clicks. Reduced motion remains honored by swing and damage text. No character, terrain, menu or collision asset changed. Concept illustration is a visual target, not runtime map artwork.
+Validation: all six SVG parse and use only the approved palette, git diff --check. Godot .NET visual playtest pending.
