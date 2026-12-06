@@ -85,16 +85,18 @@ public static class ItemPresentation
     {
         var panel = new PanelContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
         PFTheme.Apply(panel);
+        panel.TextureFilter=CanvasItem.TextureFilterEnum.Nearest;
+        panel.AddThemeStyleboxOverride("panel",ManagementSkin.Frame("tooltip_frame"));
         var content = new VBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
         panel.AddChild(content);
         var header = new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
         content.AddChild(header);
         header.AddChild(new TextureRect { Texture = Icon(item.Item), CustomMinimumSize = new Vector2(32,32), ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, MouseFilter = Control.MouseFilterEnum.Ignore });
-        var name = new Label { Text = L.T(item.Item.DisplayName), MouseFilter = Control.MouseFilterEnum.Ignore };
+        var name = new Label { Text = L.T(item.Item.DisplayName), CustomMinimumSize=new Vector2(140,0), SizeFlagsHorizontal=Control.SizeFlags.ExpandFill, AutowrapMode=TextServer.AutowrapMode.WordSmart, MouseFilter = Control.MouseFilterEnum.Ignore };
         name.AddThemeColorOverride("font_color", ColorFor(Rarity(item.Item.Id)));
         header.AddChild(name);
         foreach (string line in new[] { Summary(item), Detail(item), ValueLine(item) })
-            content.AddChild(new Label { Text = line, MouseFilter = Control.MouseFilterEnum.Ignore });
+            content.AddChild(new Label { Text = line, CustomMinimumSize=new Vector2(188,0), AutowrapMode=TextServer.AutowrapMode.WordSmart, MouseFilter = Control.MouseFilterEnum.Ignore });
         return panel;
     }
 

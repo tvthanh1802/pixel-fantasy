@@ -198,3 +198,6 @@ Two additional 16×16 original sprites from the same generator: basket (Greenhav
 
 ## V7 integration palette reconciliation
 Meadow sprites and Alden are mapped to the existing locked world palette, without changing canvas, transparency, anchors or collision. Meadow generator applies the same mapping reproducibly. Elara portrait remains illustration art rather than world tiles. All require visual approval in rendered gameplay.
+
+### AI01 V7.2 visual refresh
+16 original pixel UI PNGs (including 25 button states), generated using `docs/art/generate_v72_ui.py`, locked Bright Cozy palette, no external imagery. File-by-file dimensions, usage and rights: [V7.2 asset provenance](../AI01_V72_ACCESSIBILITY.md#asset-provenance).

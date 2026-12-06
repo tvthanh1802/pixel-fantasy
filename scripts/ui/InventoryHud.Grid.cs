@@ -13,7 +13,7 @@ public partial class InventoryHud
             slots[i] = MakeSlot(parent, new Vector2(x + i % 4 * 38, y + i / 4 * 32),
                 () => OnSlotPressed(index+(chest?_chestPage:_bagPage)*PageSize, chest));
             slots[i].Button.FocusMode=Control.FocusModeEnum.All;
-            slots[i].Button.TextureFocused=_selected;
+            slots[i].Button.TextureFocused=_focus;
             slots[i].Button.Name = (chest ? "ChestSlot" : "BagSlot") + i;
             WireDrag(slots[i],chest,()=>index+(chest?_chestPage:_bagPage)*PageSize);
         }
@@ -33,7 +33,7 @@ public partial class InventoryHud
         InventorySlotButton button = new()
         {
             Position = position, Size = new Vector2(32, 32), TextureNormal = _normal,
-            TextureHover = _hover, TexturePressed = _pressed, IgnoreTextureSize = true,
+            TextureHover = _hover, TexturePressed = _pressed, TextureDisabled = _disabled, IgnoreTextureSize = true,
             StretchMode = TextureButton.StretchModeEnum.Scale, FocusMode = Control.FocusModeEnum.None
         };
         parent.AddChild(button);

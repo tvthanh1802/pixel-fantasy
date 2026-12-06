@@ -58,7 +58,10 @@ public partial class MeadowParcel : Node2D
         var heading=new HBoxContainer();rows.AddChild(heading);
         heading.AddChild(new TextureRect{Texture=PFTheme.Icon(PFIcon.Leaf),CustomMinimumSize=new(16,16),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize});
         heading.AddChild(new Label { Text = L.T("Meadow parcel"),ThemeTypeVariation="PFHeading" });
-        _preview=new TextureRect{Texture=_art[1],CustomMinimumSize=new(0,34),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCentered};rows.AddChild(_preview);
+        var previewCard=new PanelContainer{MouseFilter=Control.MouseFilterEnum.Ignore};
+        previewCard.AddThemeStyleboxOverride("panel",ManagementSkin.Frame("meadow_card"));
+        rows.AddChild(previewCard);
+        _preview=new TextureRect{Texture=_art[1],CustomMinimumSize=new(0,22),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCentered};previewCard.AddChild(_preview);
         _status = new Label { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(330,42) }; rows.AddChild(_status);
         _requirements=new Label{AutowrapMode=TextServer.AutowrapMode.WordSmart};_requirements.AddThemeFontSizeOverride("font_size",10);rows.AddChild(_requirements);
         _buy = Button(rows,"Buy meadow (45 coins, 3 planks, 2 fittings)", () => { bool ok = _model.BuyMeadow(_farm.FarmsteadUnlocked,_bag,_npc); Refresh(); if(!ok)_status.Text=L.T("Not enough materials or coins."); });

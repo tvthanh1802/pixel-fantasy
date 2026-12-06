@@ -49,7 +49,7 @@ public partial class InventoryHud : CanvasLayer
     private MovementPad _movePad;
     private TextureRect _wateringCan;
     private Panel _promptFrame, _feedbackFrame, _vitalsFrame;
-    private Texture2D _normal,_selected,_hover,_pressed;
+    private Texture2D _normal,_selected,_hover,_pressed,_focus,_disabled;
     private Slot[] _hotbar;
     private Slot[] _bag;
     private Slot[] _chest;
@@ -115,17 +115,19 @@ public partial class InventoryHud : CanvasLayer
         _hover=GD.Load<Texture2D>("res://assets/sprites/ui/management/slot_hover.png");
         _pressed=GD.Load<Texture2D>("res://assets/sprites/ui/management/slot_pressed.png");
         Layer = 4;
+        _focus=GD.Load<Texture2D>(ManagementSkin.Root+"slot_focus.png");
+        _disabled=GD.Load<Texture2D>(ManagementSkin.Root+"slot_disabled.png");
         _root = new Control { Name = "HUD", MouseFilter = Control.MouseFilterEnum.Ignore, TextureFilter = CanvasItem.TextureFilterEnum.Nearest };
         AddChild(_root);
         _root.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
 
-        HubSkin.Plate(_root,"HeaderBackground",new Vector2(8,7),new Vector2(172,27),"wood");
+        HubSkin.Plate(_root,"HeaderBackground",new Vector2(8,7),new Vector2(160,25),"compact");
         // Keep the legacy region label for scene setup; the visible title is localized independently.
         MakeLabel(_root,"GREENHAVEN  /  "+GetNode<ProfileSession>("/root/ProfileSession").PlayerName,new Vector2(14,8),new Vector2(420,24),15).Hide();
         _hubNpc=_quest;_hubFarm=GetNode<FarmingSession>("/root/FarmingSession").Farm;
-        var icon=new TextureRect{Name="RegionIcon",Position=new Vector2(9,2),Size=new Vector2(31,31),Texture=GD.Load<Texture2D>("res://assets/sprites/environment/homestead/cottage.png"),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCentered,MouseFilter=Control.MouseFilterEnum.Ignore};_root.AddChild(icon);
-        _hubTitle=MakeLabel(_root,"Greenhaven",new Vector2(39,8),new Vector2(136,25),15);_hubTitle.Name="RegionTitle";HubSkin.Caption(_hubTitle,15);_hubTitle.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;
-        _questFrame=HubSkin.Plate(_root,"ObjectiveFrame",new Vector2(8,37),new Vector2(198,38),"moss");
+        var icon=new TextureRect{Name="RegionIcon",Position=new Vector2(9,2),Size=new Vector2(26,26),Texture=GD.Load<Texture2D>("res://assets/sprites/environment/homestead/cottage.png"),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCentered,MouseFilter=Control.MouseFilterEnum.Ignore};_root.AddChild(icon);
+        _hubTitle=MakeLabel(_root,"Greenhaven",new Vector2(35,7),new Vector2(126,25),14);_hubTitle.Name="RegionTitle";HubSkin.Caption(_hubTitle,14);_hubTitle.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;
+        _questFrame=HubSkin.Plate(_root,"ObjectiveFrame",new Vector2(8,37),new Vector2(198,38),"compact");
         AddHubIcon("QuestGem","quest",new Vector2(15,42));
         _hubObjective=MakeLabel(_root,"",new Vector2(31,38),new Vector2(169,19),12);_hubObjective.Name="HubObjective";HubSkin.Caption(_hubObjective,12);_hubObjective.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;
         _hubDetail=MakeLabel(_root,"",new Vector2(15,56),new Vector2(185,16),10);_hubDetail.Name="HubDetail";HubSkin.Caption(_hubDetail,10);_hubDetail.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;
@@ -133,11 +135,11 @@ public partial class InventoryHud : CanvasLayer
         _calendar=MakeLabel(_root,"",new Vector2(458,31),new Vector2(112,17),10);_calendar.HorizontalAlignment=HorizontalAlignment.Left;HubSkin.Caption(_calendar,10);_calendar.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;
         AddHubIcon("CoinIcon","coin",new Vector2(568,34));
         _coins=MakeLabel(_root,"",new Vector2(580,31),new Vector2(44,17),11);_coins.Name="Coins";_coins.HorizontalAlignment=HorizontalAlignment.Right;HubSkin.Caption(_coins,11);_coins.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;
-        _vitalsFrame=HubSkin.Plate(_root,"VitalsFrame",new Vector2(8,307),new Vector2(103,45),"wood");
+        _vitalsFrame=HubSkin.Plate(_root,"VitalsFrame",new Vector2(8,307),new Vector2(103,45),"compact");
         _vitals=new AdventureVitals{Name="Vitals",Position=new Vector2(13,312),Size=new Vector2(94,32)};
         _root.AddChild(_vitals);
         _vitals.Configure(GetNode<CombatSession>("/root/CombatSession").State,GetNode<PreferenceSession>("/root/PreferenceSession"));
-        HubSkin.Plate(_root,"HotbarFrame",new Vector2(152,305),new Vector2(324,49),"moss");
+        HubSkin.Plate(_root,"HotbarFrame",new Vector2(152,305),new Vector2(324,49),"compact");
         TextureRect wateringCan = _wateringCan = new()
         {
             Position = new Vector2(112, 316), Size = new Vector2(28, 28),

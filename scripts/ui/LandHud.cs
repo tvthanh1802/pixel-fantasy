@@ -31,7 +31,9 @@ public partial class LandHud : CanvasLayer
         _panel=new Panel{Name="Panel",Position=new Vector2(40,37),Size=new Vector2(560,286)};
         _panel.AddThemeStyleboxOverride("panel",ManagementSkin.Frame("frame_wood"));_root.AddChild(_panel);
         _title=LabelAt("Title",16,12,525,30,20);
-        _preview=new TextureRect{Name="Preview",Position=new Vector2(16,53),Size=new Vector2(158,164),Texture=GD.Load<Texture2D>("res://assets/sprites/environment/homestead/cottage_tier2.png"),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCentered,TextureFilter=CanvasItem.TextureFilterEnum.Nearest,MouseFilter=Control.MouseFilterEnum.Ignore};_panel.AddChild(_preview);
+        var previewCard=new Panel{Name="PreviewCard",Position=new Vector2(16,53),Size=new Vector2(158,164),MouseFilter=Control.MouseFilterEnum.Ignore};
+        previewCard.AddThemeStyleboxOverride("panel",ManagementSkin.Frame("meadow_card"));_panel.AddChild(previewCard);
+        _preview=new TextureRect{Name="Preview",Position=new Vector2(26,63),Size=new Vector2(138,144),Texture=GD.Load<Texture2D>("res://assets/sprites/environment/homestead/cottage_tier2.png"),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCentered,TextureFilter=CanvasItem.TextureFilterEnum.Nearest,MouseFilter=Control.MouseFilterEnum.Ignore};_panel.AddChild(_preview);
         _tier=LabelAt("Tier",188,53,350,24,16);
         _benefit=LabelAt("Benefit",188,82,350,50,13);_benefit.AutowrapMode=TextServer.AutowrapMode.WordSmart;
         _coins=LabelAt("Coins",188,135,350,23,14);
