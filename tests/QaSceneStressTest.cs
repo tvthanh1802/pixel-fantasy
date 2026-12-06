@@ -1,0 +1,68 @@
+using System;
+using System.Diagnostics;
+using System.Threading.Tasks;
+using Godot;
+using PixelFantasy.Core;
+using PixelFantasy.Systems;
+using PixelFantasy.World;
+
+namespace PixelFantasy.Tests;
+
+public partial class QaSceneStressTest : Node
+{
+    private int _failures;
+
+    public override void _Ready() => CallDeferred(MethodName.Run);
+
+    private void Check(string id, bool pass)
+    {
+        GD.Print($"TC-QAP-{id}: {(pass ? "PASS" : "FAIL")}");
+        if (!pass) _failures++;
+    }
+
+    private async Task Switch(SceneTree tree, string path)
+    {
+        if (tree.ChangeSceneToFile(path) != Error.Ok)
+            throw new InvalidOperationException(path);
+        for (int i=0;i<240;i++)
+        {
+            await ToSignal(tree,SceneTree.SignalName.ProcessFrame);
+            if (tree.CurrentScene?.SceneFilePath==path)
+            {
+                for(int j=0;j<3;j++) await ToSignal(tree,SceneTree.SignalName.ProcessFrame);
+                return;
+            }
+        }
+        throw new TimeoutException(path);
+    }
+
+    private async void Run()
+    {
+        var tree=GetTree();
+        try
+        {
+            if(tree.CurrentScene==this)tree.CurrentScene=null;
+            tree.Root.GetNode<SaveSession>("SaveSession").NewGame();
+            tree.Root.GetNode<GameManager>("GameManager").StartGame();
+            string village=GreenwoodWorld.VillagePath, forest=SaveSession.RegionPath("greenwood");
+            await Switch(tree,village);
+            int baseline=tree.GetNodeCount();
+            var timer=Stopwatch.StartNew();
+            for(int i=0;i<10;i++)
+            {
+                Node previous=tree.CurrentScene;
+                await Switch(tree,forest);
+                Check("forest-release-"+i,!GodotObject.IsInstanceValid(previous));
+                previous=tree.CurrentScene;
+                await Switch(tree,village);
+                Check("village-release-"+i,!GodotObject.IsInstanceValid(previous));
+                Check("node-budget-"+i,tree.GetNodeCount()<=baseline+10);
+            }
+            timer.Stop();
+            GD.Print($"QA_METRIC transitions=20 elapsed_ms={timer.ElapsedMilliseconds} nodes_before={baseline} nodes_after={tree.GetNodeCount()}");
+            GD.Print($"QA_METRIC managed_bytes={GC.GetTotalMemory(false)} static_bytes={Performance.GetMonitor(Performance.Monitor.MemoryStatic)}");
+        }
+        catch(Exception ex){_failures++;GD.PushError(ex.ToString());}
+        finally{tree.Quit(_failures==0?0:1);}
+    }
+}

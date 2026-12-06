@@ -240,9 +240,11 @@ public partial class SaveSession : Node
         try
         {
             string json=JsonSerializer.Serialize(data,JsonOptions);
+            byte[] bytes=System.Text.Encoding.UTF8.GetBytes(json);
+            // Never commit a checkpoint larger than the reader accepts.
+            if(bytes.Length>MaxBytes){message=LocaleText.T("Save file is too large.");return false;}
             using(var stream=new FileStream(temp,FileMode.Create,System.IO.FileAccess.Write,FileShare.None))
             {
-                byte[] bytes=System.Text.Encoding.UTF8.GetBytes(json);
                 stream.Write(bytes);stream.Flush(true);
             }
             // Rotate only a validated primary. An unreadable primary cannot replace the last good backup.
