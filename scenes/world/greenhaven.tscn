@@ -2,34 +2,34 @@
 
 [ext_resource type="Script" path="res://scripts/world/GreenhavenWorld.cs" id="1_world"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
-[ext_resource type="TileSet" path="res://resources/tilesets/greenhaven_terrain.tres" id="3_tiles"]
+[ext_resource type="TileSet" path="res://resources/tilesets/overhaul_village.tres" id="3_tiles"]
 [ext_resource type="Script" path="res://scripts/world/ResourcePickup.cs" id="4_pickup"]
 [ext_resource type="Resource" path="res://resources/items/wood.tres" id="5_wood"]
 [ext_resource type="Resource" path="res://resources/items/stone.tres" id="6_stone"]
 [ext_resource type="Script" path="res://scripts/ui/SceneDebugButton.cs" id="7_button"]
-[ext_resource type="Texture2D" path="res://assets/sprites/environment/greenhaven/aether_flowers.png" id="8_tex"]
-[ext_resource type="Texture2D" path="res://assets/sprites/environment/greenhaven/ancient_oak.png" id="9_tex"]
+[ext_resource type="Texture2D" path="res://assets/sprites/world_overhaul/aether_flowers.png" id="8_tex"]
+[ext_resource type="Texture2D" path="res://assets/sprites/world_overhaul/oak.png" id="9_tex"]
 [ext_resource type="Texture2D" path="res://assets/sprites/environment/greenhaven/fallen_wood.png" id="10_tex"]
-[ext_resource type="Texture2D" path="res://assets/sprites/environment/greenhaven/leafy_bush.png" id="11_tex"]
+[ext_resource type="Texture2D" path="res://assets/sprites/world_overhaul/bush.png" id="11_tex"]
 [ext_resource type="Texture2D" path="res://assets/sprites/environment/greenhaven/loose_stone.png" id="12_tex"]
-[ext_resource type="Texture2D" path="res://assets/sprites/environment/greenhaven/mossy_rock.png" id="13_tex"]
+[ext_resource type="Texture2D" path="res://assets/sprites/world_overhaul/rock.png" id="13_tex"]
 [ext_resource type="Texture2D" path="res://assets/sprites/environment/greenhaven/storage_chest.png" id="14_tex"]
-[ext_resource type="Texture2D" path="res://assets/sprites/environment/greenhaven/village_well.png" id="15_tex"]
-[ext_resource type="Texture2D" path="res://assets/sprites/environment/greenhaven/water_trough_dry.png" id="16_tex"]
-[ext_resource type="Texture2D" path="res://assets/sprites/environment/greenhaven/wildflowers.png" id="17_tex"]
-[ext_resource type="Texture2D" path="res://assets/sprites/environment/greenhaven/young_tree.png" id="18_tex"]
+[ext_resource type="Texture2D" path="res://assets/sprites/world_overhaul/well.png" id="15_tex"]
+[ext_resource type="Texture2D" path="res://assets/sprites/world_overhaul/water_trough_dry.png" id="16_tex"]
+[ext_resource type="Texture2D" path="res://assets/sprites/world_overhaul/flowers.png" id="17_tex"]
+[ext_resource type="Texture2D" path="res://assets/sprites/world_overhaul/sapling.png" id="18_tex"]
 
 [ext_resource type="Script" path="res://scripts/world/FarmPlot.cs" id="20_plot"]
-[ext_resource type="Texture2D" path="res://assets/sprites/environment/homestead/cottage.png" id="21_cottage"]
+[ext_resource type="Texture2D" path="res://assets/sprites/world_overhaul/cottage.png" id="21_cottage"]
 
 [ext_resource type="Script" path="res://scripts/world/Elara.cs" id="22_elara"]
-[ext_resource type="Texture2D" path="res://assets/sprites/npc/elara/front.png" id="23_front"]
-[ext_resource type="Texture2D" path="res://assets/sprites/environment/garden/planter.png" id="24_planter"]
+[ext_resource type="Texture2D" path="res://assets/sprites/world_overhaul/elara_front.png" id="23_front"]
+[ext_resource type="Texture2D" path="res://assets/sprites/world_overhaul/planter.png" id="24_planter"]
 [ext_resource type="Texture2D" path="res://assets/sprites/environment/garden/workbench.png" id="25_bench"]
 
 [ext_resource type="Texture2D" path="res://assets/sprites/aethercraft/seedling_bed.png" id="26_bed"]
 
-[ext_resource type="Texture2D" path="res://assets/sprites/npc/garrick/front.png" id="w16_garrick"]
+[ext_resource type="Texture2D" path="res://assets/sprites/world_overhaul/garrick.png" id="w16_garrick"]
 [ext_resource type="Texture2D" path="res://assets/sprites/environment/greenhaven/crafting_workbench.png" id="w16_bench"]
 
 [ext_resource type="Script" path="res://scripts/world/GatheringSite.cs" id="w17_gather"]
@@ -42,12 +42,12 @@
 
 [ext_resource type="Texture2D" path="res://assets/sprites/environment/mine/entrance.png" id="w23_gate"]
 
-[ext_resource type="Texture2D" path="res://assets/sprites/npc/lyra/front.png" id="w24_lyra"]
+[ext_resource type="Texture2D" path="res://assets/sprites/world_overhaul/lyra.png" id="w24_lyra"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/memory/journal.png" id="w24_book"]
 
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/cartography/chart.png" id="w25_chart"]
 
-[ext_resource type="Texture2D" path="res://assets/sprites/environment/greenhaven/forge.png" id="w26_forge"]
+[ext_resource type="Texture2D" path="res://assets/sprites/world_overhaul/forge.png" id="w26_forge"]
 
 [ext_resource type="Texture2D" path="res://assets/sprites/environment/greenhaven/windmill.png" id="w28_mill"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/inventory/ancient_core.png" id="w27_core"]
@@ -69,6 +69,8 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/environment/island/irrigation_pump.png" id="w35_pump"]
 [ext_resource type="Texture2D" path="res://assets/sprites/environment/island/water_channel.png" id="w35_channel"]
 [ext_resource type="Texture2D" path="res://assets/sprites/environment/island/boat_dock.png" id="w36_boat"]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/world_overhaul/gate.png" id="art_gate"]
 
 [sub_resource type="RectangleShape2D" id="RectTeaGarden"]
 size = Vector2(36,14)
@@ -714,11 +716,15 @@ texture = ExtResource("26_bed")
 [node name="ForestGate" type="Node2D" parent="Entities"]
 position = Vector2(606, 198)
 
+[node name="GateArt" type="Sprite2D" parent="Entities/ForestGate"]
+position = Vector2(0, -15)
+texture = ExtResource("art_gate")
+
 [node name="Label" type="Label" parent="Entities/ForestGate"]
 offset_left = -48
-offset_top = -28
+offset_top = -53
 offset_right = 31
-offset_bottom = -10
+offset_bottom = -35
 theme_override_font_sizes/font_size = 9
 text = "Greenwood >"
 

@@ -153,3 +153,5 @@ Five original female atlases, same palette/grid/16 animation names, drawn with
 `tools/draw_wanderer_v33.py` from the approved Wanderer design. Distinct chestnut
 locks and braid, same clothing options and gameplay collision. Legacy saves
 without Gender default to male; new profiles persist male/female per slot.
+## V3.7–V3.8 World Art Overhaul (AI05)
+30 runtime PNGs: project-original sprite derivatives, two independently authored terrain atlases, moss-pine variation and Slime rise frame. The source artwork remains intact. See [manifest](WORLD_OVERHAUL_MANIFEST.json) for dimensions, provenance and pivot; visual approval remains pending. Reproduce with `python tools/build_world_overhaul.py` (Pillow).

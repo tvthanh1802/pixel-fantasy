@@ -92,7 +92,7 @@ public partial class GreenhavenWorld : World
         _hearth=Entities.GetNode<Node2D>("CookingHearth");
         _houseSprite=_cottage.GetNode<Sprite2D>("Sprite2D");
         _houseStarter=_houseSprite.Texture;
-        _houseUpgraded=GD.Load<Texture2D>("res://assets/sprites/environment/homestead/cottage_tier2.png");
+        _houseUpgraded=GD.Load<Texture2D>("res://assets/sprites/world_overhaul/cottage_tier2.png");
         _farming = GetNode<FarmingSession>("/root/FarmingSession");
         _farming.EnsureStarterSupplies(_session);
         foreach (Node node in Entities.GetChildren())
@@ -113,7 +113,7 @@ public partial class GreenhavenWorld : World
         _quest = GetNode<NpcSession>("/root/NpcSession").State;
         _awakening=GetNode<NpcSession>("/root/NpcSession").Awakening;
         _farmsteadGate=new Node2D{Name="FarmsteadGate",Position=new Vector2(65,305)};Entities.AddChild(_farmsteadGate);
-        _farmsteadGate.AddChild(new Sprite2D{Texture=GD.Load<Texture2D>("res://assets/sprites/environment/mistwood/trail_gate.png"),Position=new Vector2(0,-12)});
+        _farmsteadGate.AddChild(new Sprite2D{Texture=GD.Load<Texture2D>("res://assets/sprites/world_overhaul/gate.png"),Position=new Vector2(0,-12)});
         _guildBoard=new Node2D{Name="GuildBoard",Position=new Vector2(262,101)};Entities.AddChild(_guildBoard);
         _guildBoard.AddChild(new Sprite2D{Name="Sprite",Texture=GD.Load<Texture2D>("res://assets/sprites/environment/awakening/guild_banner.png"),Position=new Vector2(0,-16)});
         for(int i=0;i<3;i++){_guildBoard.AddChild(new Sprite2D{Name="Banner"+i,Texture=GD.Load<Texture2D>("res://assets/sprites/environment/awakening/guild_banner.png"),Position=new Vector2(-28+28*i,-26),Scale=new Vector2(.65f,.65f),Modulate=new[]{new Color("a4e98d"),new Color("85eaff"),new Color("f3c892")}[i]});}
@@ -125,8 +125,8 @@ public partial class GreenhavenWorld : World
         _newBed = Entities.GetNode<Sprite2D>("NewMoonrootBed/Sprite2D");
         _dryTrough = _trough.Texture;
         _dryPlanter = _planter.Texture;
-        _flowTrough = GD.Load<Texture2D>("res://assets/sprites/environment/greenhaven/water_trough_flowing.png");
-        _lushPlanter = GD.Load<Texture2D>("res://assets/sprites/aethercraft/lush_planter.png");
+        _flowTrough = GD.Load<Texture2D>("res://assets/sprites/world_overhaul/water_trough_flowing.png");
+        _lushPlanter = GD.Load<Texture2D>("res://assets/sprites/world_overhaul/lush_planter.png");
         _glints = new WaterGlints { Name = "WaterGlints", Position = new Vector2(0,-13), ZIndex = 1 };
         _trough.GetParent().AddChild(_glints);
         _quest.Changed += RefreshGarden;

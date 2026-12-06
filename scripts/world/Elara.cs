@@ -17,9 +17,9 @@ public partial class Elara : StaticBody2D
     {
         _sprite = GetNode<Sprite2D>("Sprite2D");
         _prefs=GetNode<PreferenceSession>("/root/PreferenceSession");
-        _front = GD.Load<Texture2D>("res://assets/sprites/npc/elara/front.png");
-        _side = GD.Load<Texture2D>("res://assets/sprites/npc/elara/side.png");
-        _back = GD.Load<Texture2D>("res://assets/sprites/npc/elara/back.png");
+        _front = GD.Load<Texture2D>("res://assets/sprites/world_overhaul/elara_front.png");
+        _side = GD.Load<Texture2D>("res://assets/sprites/world_overhaul/elara_side.png");
+        _back = GD.Load<Texture2D>("res://assets/sprites/world_overhaul/elara_back.png");
         Face(Vector2.Down);
     }
 

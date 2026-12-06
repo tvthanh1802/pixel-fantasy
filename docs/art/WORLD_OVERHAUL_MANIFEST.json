@@ -1,0 +1,332 @@
+[
+  {
+    "path": "assets/sprites/world_overhaul/aether_flowers.png",
+    "size": [
+      32,
+      32
+    ],
+    "pivot": "center; original visual center preserved",
+    "source": "environment/greenhaven/aether_flowers",
+    "license": "project original; prior provenance retained",
+    "technical_checks_passed": true
+  },
+  {
+    "path": "assets/sprites/world_overhaul/bush.png",
+    "size": [
+      32,
+      32
+    ],
+    "pivot": "center; original visual center preserved",
+    "source": "environment/greenhaven/leafy_bush",
+    "license": "project original; prior provenance retained",
+    "technical_checks_passed": true
+  },
+  {
+    "path": "assets/sprites/world_overhaul/channel.png",
+    "size": [
+      64,
+      64
+    ],
+    "pivot": "center; original visual center preserved",
+    "source": "greenwood/channel",
+    "license": "project original; prior provenance retained",
+    "technical_checks_passed": true
+  },
+  {
+    "path": "assets/sprites/world_overhaul/channel_flowing.png",
+    "size": [
+      64,
+      64
+    ],
+    "pivot": "center; original visual center preserved",
+    "source": "aethercraft/channel_flowing",
+    "license": "project original; prior provenance retained",
+    "technical_checks_passed": true
+  },
+  {
+    "path": "assets/sprites/world_overhaul/cottage.png",
+    "size": [
+      80,
+      80
+    ],
+    "pivot": "center; original visual center preserved",
+    "source": "environment/homestead/cottage",
+    "license": "project original; prior provenance retained",
+    "technical_checks_passed": true
+  },
+  {
+    "path": "assets/sprites/world_overhaul/cottage_tier2.png",
+    "size": [
+      80,
+      80
+    ],
+    "pivot": "center; original visual center preserved",
+    "source": "environment/homestead/cottage_tier2",
+    "license": "project original; prior provenance retained",
+    "technical_checks_passed": true
+  },
+  {
+    "path": "assets/sprites/world_overhaul/elara_back.png",
+    "size": [
+      32,
+      32
+    ],
+    "pivot": "center; original visual center preserved",
+    "source": "npc/elara/back",
+    "license": "project original; prior provenance retained",
+    "technical_checks_passed": true
+  },
+  {
+    "path": "assets/sprites/world_overhaul/elara_front.png",
+    "size": [
+      32,
+      32
+    ],
+    "pivot": "center; original visual center preserved",
+    "source": "npc/elara/front",
+    "license": "project original; prior provenance retained",
+    "technical_checks_passed": true
+  },
+  {
+    "path": "assets/sprites/world_overhaul/elara_side.png",
+    "size": [
+      32,
+      32
+    ],
+    "pivot": "center; original visual center preserved",
+    "source": "npc/elara/side",
+    "license": "project original; prior provenance retained",
+    "technical_checks_passed": true
+  },
+  {
+    "path": "assets/sprites/world_overhaul/flowers.png",
+    "size": [
+      32,
+      16
+    ],
+    "pivot": "center; original visual center preserved",
+    "source": "environment/greenhaven/wildflowers",
+    "license": "project original; prior provenance retained",
+    "technical_checks_passed": true
+  },
+  {
+    "path": "assets/sprites/world_overhaul/forge.png",
+    "size": [
+      48,
+      48
+    ],
+    "pivot": "center; original visual center preserved",
+    "source": "environment/greenhaven/forge",
+    "license": "project original; prior provenance retained",
+    "technical_checks_passed": true
+  },
+  {
+    "path": "assets/sprites/world_overhaul/garrick.png",
+    "size": [
+      32,
+      32
+    ],
+    "pivot": "center; original visual center preserved",
+    "source": "npc/garrick/front",
+    "license": "project original; prior provenance retained",
+    "technical_checks_passed": true
+  },
+  {
+    "path": "assets/sprites/world_overhaul/gate.png",
+    "size": [
+      48,
+      48
+    ],
+    "pivot": "center; original visual center preserved",
+    "source": "environment/mistwood/trail_gate",
+    "license": "project original; prior provenance retained",
+    "technical_checks_passed": true
+  },
+  {
+    "path": "assets/sprites/world_overhaul/lush_planter.png",
+    "size": [
+      48,
+      48
+    ],
+    "pivot": "center; original visual center preserved",
+    "source": "aethercraft/lush_planter",
+    "license": "project original; prior provenance retained",
+    "technical_checks_passed": true
+  },
+  {
+    "path": "assets/sprites/world_overhaul/lyra.png",
+    "size": [
+      32,
+      32
+    ],
+    "pivot": "center; original visual center preserved",
+    "source": "npc/lyra/front",
+    "license": "project original; prior provenance retained",
+    "technical_checks_passed": true
+  },
+  {
+    "path": "assets/sprites/world_overhaul/mushrooms.png",
+    "size": [
+      32,
+      32
+    ],
+    "pivot": "center; original visual center preserved",
+    "source": "greenwood/mushrooms",
+    "license": "project original; prior provenance retained",
+    "technical_checks_passed": true
+  },
+  {
+    "path": "assets/sprites/world_overhaul/oak.png",
+    "size": [
+      64,
+      64
+    ],
+    "pivot": "center; original visual center preserved",
+    "source": "environment/greenhaven/ancient_oak",
+    "license": "project original; prior provenance retained",
+    "technical_checks_passed": true
+  },
+  {
+    "path": "assets/sprites/world_overhaul/pine.png",
+    "size": [
+      64,
+      80
+    ],
+    "pivot": "center; original visual center preserved",
+    "source": "greenwood/pine",
+    "license": "project original; prior provenance retained",
+    "technical_checks_passed": true
+  },
+  {
+    "path": "assets/sprites/world_overhaul/pine_moss.png",
+    "size": [
+      64,
+      80
+    ],
+    "pivot": "center; original visual center preserved",
+    "source": "project original procedural variant",
+    "license": "project original; prior provenance retained",
+    "technical_checks_passed": true
+  },
+  {
+    "path": "assets/sprites/world_overhaul/planter.png",
+    "size": [
+      48,
+      32
+    ],
+    "pivot": "center; original visual center preserved",
+    "source": "environment/garden/planter",
+    "license": "project original; prior provenance retained",
+    "technical_checks_passed": true
+  },
+  {
+    "path": "assets/sprites/world_overhaul/rock.png",
+    "size": [
+      32,
+      32
+    ],
+    "pivot": "center; original visual center preserved",
+    "source": "environment/greenhaven/mossy_rock",
+    "license": "project original; prior provenance retained",
+    "technical_checks_passed": true
+  },
+  {
+    "path": "assets/sprites/world_overhaul/sapling.png",
+    "size": [
+      32,
+      48
+    ],
+    "pivot": "center; original visual center preserved",
+    "source": "environment/greenhaven/young_tree",
+    "license": "project original; prior provenance retained",
+    "technical_checks_passed": true
+  },
+  {
+    "path": "assets/sprites/world_overhaul/slime_idle.png",
+    "size": [
+      32,
+      32
+    ],
+    "pivot": "center; original visual center preserved",
+    "source": "greenwood/slime_idle",
+    "license": "project original; prior provenance retained",
+    "technical_checks_passed": true
+  },
+  {
+    "path": "assets/sprites/world_overhaul/slime_rise.png",
+    "size": [
+      32,
+      32
+    ],
+    "pivot": "center; original visual center preserved",
+    "source": "project original procedural variant",
+    "license": "project original; prior provenance retained",
+    "technical_checks_passed": true
+  },
+  {
+    "path": "assets/sprites/world_overhaul/slime_squash.png",
+    "size": [
+      32,
+      32
+    ],
+    "pivot": "center; original visual center preserved",
+    "source": "greenwood/slime_squash",
+    "license": "project original; prior provenance retained",
+    "technical_checks_passed": true
+  },
+  {
+    "path": "assets/sprites/world_overhaul/terrain_village.png",
+    "size": [
+      64,
+      64
+    ],
+    "pivot": "center; original visual center preserved",
+    "source": "project original procedural variant",
+    "license": "project original; prior provenance retained",
+    "technical_checks_passed": true
+  },
+  {
+    "path": "assets/sprites/world_overhaul/terrain_woodland.png",
+    "size": [
+      64,
+      64
+    ],
+    "pivot": "center; original visual center preserved",
+    "source": "project original procedural variant",
+    "license": "project original; prior provenance retained",
+    "technical_checks_passed": true
+  },
+  {
+    "path": "assets/sprites/world_overhaul/water_trough_dry.png",
+    "size": [
+      48,
+      32
+    ],
+    "pivot": "center; original visual center preserved",
+    "source": "environment/greenhaven/water_trough_dry",
+    "license": "project original; prior provenance retained",
+    "technical_checks_passed": true
+  },
+  {
+    "path": "assets/sprites/world_overhaul/water_trough_flowing.png",
+    "size": [
+      48,
+      32
+    ],
+    "pivot": "center; original visual center preserved",
+    "source": "environment/greenhaven/water_trough_flowing",
+    "license": "project original; prior provenance retained",
+    "technical_checks_passed": true
+  },
+  {
+    "path": "assets/sprites/world_overhaul/well.png",
+    "size": [
+      48,
+      64
+    ],
+    "pivot": "center; original visual center preserved",
+    "source": "environment/greenhaven/village_well",
+    "license": "project original; prior provenance retained",
+    "technical_checks_passed": true
+  }
+]
