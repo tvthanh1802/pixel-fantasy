@@ -39,13 +39,13 @@ public partial class InventoryHud : CanvasLayer
     private Label _feedback;
     private Label _detail;
     private Label _calendar;
-    private Label _hubTitle,_hubObjective,_hubDetail,_coins;
+    private Label _hubTitle,_hubObjective,_hubDetail,_coins,_clock;
     private Button _interact,_pack,_promptClick;private NpcModel _hubNpc;private FarmingModel _hubFarm;private Vector2? _promptAnchor;private bool? _touchLayout;
     private string _hubRegion,_hubLanguage;private FirstFlowStage? _hubStage;private int _hubDay=-1,_hubCoins=-1;private string _measuredPrompt;private float _promptWidth;
     private AdventureVitals _vitals;
     private MovementPad _movePad;
     private TextureRect _wateringCan;
-    private Panel _promptFrame, _feedbackFrame;
+    private Panel _promptFrame, _feedbackFrame, _vitalsFrame;
     private Texture2D _normal,_selected,_hover,_pressed;
     private Slot[] _hotbar;
     private Slot[] _bag;
@@ -89,9 +89,10 @@ public partial class InventoryHud : CanvasLayer
         _hubObjective=MakeLabel(_root,"",new Vector2(26,37),new Vector2(235,20),14);_hubObjective.Name="HubObjective";HubSkin.Caption(_hubObjective,14);_hubObjective.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;
         _hubDetail=MakeLabel(_root,"",new Vector2(24,56),new Vector2(270,20),11);_hubDetail.Name="HubDetail";HubSkin.Caption(_hubDetail,11);_hubDetail.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;
         HubSkin.Plate(_root,"TimeFrame",new Vector2(450,7),new Vector2(182,48));
+        _clock=MakeLabel(_root,"",new Vector2(458,12),new Vector2(164,20),14);_clock.Name="ClockTime";HubSkin.Caption(_clock,14);
         _calendar=MakeLabel(_root,"",new Vector2(458,35),new Vector2(120,17),10);_calendar.HorizontalAlignment=HorizontalAlignment.Left;HubSkin.Caption(_calendar,10);
         _coins=MakeLabel(_root,"",new Vector2(578,35),new Vector2(46,17),11);_coins.HorizontalAlignment=HorizontalAlignment.Right;HubSkin.Caption(_coins,11);
-        HubSkin.Plate(_root,"VitalsFrame",new Vector2(8,307),new Vector2(103,45));
+        _vitalsFrame=HubSkin.Plate(_root,"VitalsFrame",new Vector2(8,307),new Vector2(103,45));
         _vitals=new AdventureVitals{Name="Vitals",Position=new Vector2(13,314),Size=new Vector2(94,32)};
         _root.AddChild(_vitals);
         _vitals.Configure(GetNode<CombatSession>("/root/CombatSession").State,GetNode<PreferenceSession>("/root/PreferenceSession"));
@@ -192,16 +193,27 @@ public partial class InventoryHud : CanvasLayer
             if(_hubDetail.Text!=detail)_hubDetail.Text=detail;
         }
         if(_hubCoins!=_hubNpc.Coins){_hubCoins=_hubNpc.Coins;_coins.Text="● "+_hubCoins;}
+        string clock = farm.ClockText;
+        if (_clock.Text != clock) _clock.Text = clock;
         _vitals.Position=_prefs.Current.TouchControls?new Vector2(13,211):new Vector2(13,314);
-        var frame=_root.GetNode<Panel>("VitalsFrame");frame.Position=_vitals.Position-new Vector2(5,_combatRegion?30:7);frame.Size=new Vector2(103,_combatRegion?68:45);
+        _vitalsFrame.Position=_vitals.Position-new Vector2(5,_combatRegion?30:7);
+        _vitalsFrame.Size=new Vector2(103,_combatRegion?68:45);
         if(_promptAnchor is Vector2 anchor&&_promptFrame.Visible)
         {
             Vector2 screen=GetParent<CanvasItem>().GetCanvasTransform()*anchor;
             if(_measuredPrompt!=_prompt.Text){_measuredPrompt=_prompt.Text;_promptWidth=Mathf.Clamp(_prompt.GetThemeFont("font").GetStringSize(_prompt.Text,fontSize:12).X+26,100,350);}
             float w=_promptWidth;
-            _promptFrame.Position=new Vector2(Mathf.Clamp(screen.X-w/2,8,632-w),Mathf.Clamp(screen.Y-65,105,278));
+            _promptFrame.Position=PromptPosition(screen,w,_prefs.Current.TouchControls);
             _promptFrame.Size=new Vector2(w,25);_prompt.Size=new Vector2(w-16,24);
         }
+    }
+
+    // Avoid the touch pad/vitals on the left and action/menu buttons on the right.
+    internal static Vector2 PromptPosition(Vector2 screen, float width, bool touch)
+    {
+        float left = touch ? 114 : 8;
+        return new Vector2(Mathf.Clamp(screen.X-width/2,left,490-width),
+            Mathf.Clamp(screen.Y-65,105,278));
     }
 
     // Queue through the same scene input route as the keyboard; no bypass of interaction guards.
