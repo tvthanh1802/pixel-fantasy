@@ -5,21 +5,33 @@ namespace PixelFantasy.UI;
 // Read-only management overview; actual actions remain in their owning gameplay panels.
 public partial class ManagementPanel : Control
 {
-    private Label _body;
+    private VBoxContainer _body;
+    private Label _heading;
+    private ScrollContainer _scroll;
+    private readonly Button[] _navigation=new Button[10];
+    private static readonly string[] Categories={"Calendar","Economy","Land & buildings","Spirit creatures","Aether discoveries","Community requests","NPC schedule","Recipes","Trade prices","Skills"};
+    private static readonly PFIcon[] Icons={PFIcon.Sun,PFIcon.Coin,PFIcon.Home,PFIcon.Heart,PFIcon.Crystal,PFIcon.Book,PFIcon.Person,PFIcon.Hammer,PFIcon.Chest,PFIcon.Star};
     private OptionButton _tab;
     public event System.Action Closed;
     public void Configure()
     {
-        var panel=new Panel{Name="Panel",Position=new(82,30),Size=new(476,300),MouseFilter=MouseFilterEnum.Stop};AddChild(panel);PFTheme.Apply(panel);
-        _tab=new OptionButton{Name="Category",Position=new(14,12),Size=new(260,30)};panel.AddChild(_tab);_tab.ItemSelected+=_=>Refresh();
-        var close=new Button{Name="Close",Position=new(350,12),Size=new(112,30)};panel.AddChild(close);close.Pressed+=()=>Closed?.Invoke();
-        var scroll=new ScrollContainer{Position=new(14,50),Size=new(448,236),HorizontalScrollMode=ScrollContainer.ScrollMode.Disabled};panel.AddChild(scroll);
-        _body=new Label{CustomMinimumSize=new(425,0),AutowrapMode=TextServer.AutowrapMode.WordSmart};scroll.AddChild(_body);Hide();
+        var panel=new Panel{Name="Panel",Position=new(52,23),Size=new(536,314),MouseFilter=MouseFilterEnum.Stop};AddChild(panel);PFTheme.Apply(panel);
+        var nav=new Panel{Name="Navigation",Position=new(12,12),Size=new(166,290),MouseFilter=MouseFilterEnum.Ignore};panel.AddChild(nav);nav.AddThemeStyleboxOverride("panel",HubSkin.Frame("wood"));
+        _tab=new OptionButton{Name="Category",Visible=false};panel.AddChild(_tab);_tab.ItemSelected+=_=>Refresh();
+        for(int i=0;i<Categories.Length;i++)
+        {
+            int index=i;var button=new Button{Name="Nav"+i,Position=new(8,7+i*27),Size=new(150,25),Icon=PFTheme.Icon(Icons[i]),Alignment=HorizontalAlignment.Left,FocusMode=FocusModeEnum.All};
+            button.AddThemeFontSizeOverride("font_size",10);nav.AddChild(button);_navigation[i]=button;button.Pressed+=()=>{_tab.Select(index);Refresh();};
+        }
+        var close=new Button{Name="Close",Position=new(444,12),Size=new(78,28),Icon=PFTheme.Icon(PFIcon.Close)};close.AddThemeFontSizeOverride("font_size",10);panel.AddChild(close);close.Pressed+=()=>Closed?.Invoke();
+        _heading=new Label{Name="Heading",Position=new(192,12),Size=new(248,30),ThemeTypeVariation="PFHeading"};panel.AddChild(_heading);
+        _scroll=new ScrollContainer{Name="Rows",Position=new(190,49),Size=new(332,250),HorizontalScrollMode=ScrollContainer.ScrollMode.Disabled};panel.AddChild(_scroll);
+        _body=new VBoxContainer{SizeFlagsHorizontal=SizeFlags.ExpandFill};_body.AddThemeConstantOverride("separation",6);_scroll.AddChild(_body);Hide();
     }
     public void Open()
     {
-        _tab.Clear();foreach(string title in new[]{"Calendar","Economy","Land & buildings","Spirit creatures","Aether discoveries","Community requests","NPC schedule","Recipes","Trade prices","Skills"})_tab.AddItem(L.T(title));
-        _tab.Select(0);GetNode<Button>("Panel/Close").Text=L.T("Close");Refresh();PFMotion.Reveal(this);_tab.GrabFocus();
+        _tab.Clear();for(int i=0;i<Categories.Length;i++){_tab.AddItem(L.T(Categories[i]));_navigation[i].Text=L.T(Categories[i]);_navigation[i].TooltipText=L.T(Categories[i]);}
+        _tab.Select(0);GetNode<Button>("Panel/Close").Text=L.T("Close");Refresh();PFMotion.Reveal(this);_navigation[0].GrabFocus();
     }
     private void Refresh()
     {
@@ -55,6 +67,17 @@ public partial class ManagementPanel : Control
                 var mastery=GetNode<SaveSession>("/root/SaveSession").Mastery;
                 foreach(MasteryKind kind in System.Enum.GetValues<MasteryKind>())lines.Add(L.F("{0}  |  Lv {1}  |  {2} XP",L.T(kind.ToString()),mastery.Level(kind),mastery.Xp(kind)));break;
         }
-        _body.Text=string.Join("\n\n",lines);
+        int selected=_tab.Selected;
+        _heading.Text=L.T(Categories[selected]);
+        for(int i=0;i<_navigation.Length;i++)_navigation[i].ThemeTypeVariation=i==selected?AetherButtonSkin.Selected:AetherButtonSkin.Secondary;
+        foreach(Node old in _body.GetChildren()){_body.RemoveChild(old);old.QueueFree();}
+        foreach(string line in lines)
+        {
+            var card=new PanelContainer{SizeFlagsHorizontal=SizeFlags.ExpandFill,MouseFilter=MouseFilterEnum.Ignore};card.AddThemeStyleboxOverride("panel",HubSkin.Frame("moss"));
+            var row=new HBoxContainer();card.AddChild(row);row.AddThemeConstantOverride("separation",8);
+            row.AddChild(new TextureRect{Texture=PFTheme.Icon(Icons[selected]),CustomMinimumSize=new(20,20),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCentered,MouseFilter=MouseFilterEnum.Ignore});
+            var label=new Label{Text=line,AutowrapMode=TextServer.AutowrapMode.WordSmart,SizeFlagsHorizontal=SizeFlags.ExpandFill};label.AddThemeFontSizeOverride("font_size",12);row.AddChild(label);_body.AddChild(card);
+        }
+        _scroll.ScrollVertical=0;
     }
 }
