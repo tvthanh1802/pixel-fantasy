@@ -39,9 +39,10 @@ public partial class Week09OnboardingTest : Node
             foreach(var name in frames.GetAnimationNames())valid &= frames.GetFrameCount(name)==4 && frames.GetFrameTexture(name,0).GetSize()==new Vector2(32,32);
             Check("TC-339-"+outfit,valid);
         }
+        foreach(string outfit in ProfileSession.Outfits) { var frames=ProfileSession.Frames(outfit,"female"); Check("V33-female-"+outfit,frames.GetAnimationNames().Length==16 && frames.GetFrameTexture("idle_down",0).GetSize()==new Vector2(32,32)); }
         save.NewGame();profile.Restore("Old", "ember",GuideFlags.Water,true);farm.Farm.AdvanceDay();
         Check("TC-340",save.TrySave("greenhaven",out _,_path));
-        string local=ProjectSettings.GlobalizePath(_path);string original=File.ReadAllText(local);
+        string local=ProjectSettings.GlobalizePath(_path);string original=File.ReadAllText(local);var oldJson=JsonNode.Parse(original).AsObject();oldJson.Remove("Gender");original=oldJson.ToJsonString();File.WriteAllText(local,original);
         tree.ChangeSceneToFile(SaveSession.MenuPath);await Wait(tree,scenes,SaveSession.MenuPath);
         var menu=(TitleMenu)tree.CurrentScene;Check("V32-confirm-new",!menu.StartNew()&&menu.StartNew());await Wait(tree,scenes,CharacterCreation.Path);
         var create=(CharacterCreation)tree.CurrentScene;
@@ -50,18 +51,19 @@ public partial class Week09OnboardingTest : Node
         create.GetNode<LineEdit>("Form/NameInput").Text=" ";Check("TC-343",!create.ConfirmProfile());
         create.GetNode<LineEdit>("Form/NameInput").Text="Neri";create.SelectOutfit(1);
         Check("TC-344",((AtlasTexture)create.GetNode<TextureRect>("Form/Preview").Texture).Atlas.ResourcePath.EndsWith("wanderer_azure.png"));
+        create.SelectGender("female");Check("V33-preview-female",((AtlasTexture)create.GetNode<TextureRect>("Form/Preview").Texture).Atlas.ResourcePath.EndsWith("wanderer_female_azure.png"));create.SelectGender("male");
         Check("TC-345",create.ConfirmProfile()&&create.GetNode<Control>("Prologue").Visible&&create.AdvanceStory());
         create.Back();create.Back();Check("TC-346",create.GetNode<Control>("Form").Visible);
         create.Cancel();await Wait(tree,scenes,SaveSession.MenuPath);
         Check("TC-347",profile.PlayerName=="Old"&&farm.Farm.Day==2&&File.ReadAllText(local)==original);
         menu=(TitleMenu)tree.CurrentScene;Check("V32-confirm-retry",!menu.StartNew()&&menu.StartNew());await Wait(tree,scenes,CharacterCreation.Path);
-        create=(CharacterCreation)tree.CurrentScene;create.GetNode<LineEdit>("Form/NameInput").Text="  Neri  ";create.SelectOutfit(1);
+        create=(CharacterCreation)tree.CurrentScene;create.GetNode<LineEdit>("Form/NameInput").Text="  Neri  ";create.SelectOutfit(1);create.SelectGender("female");
         Check("TC-348",create.ConfirmProfile()&&create.AdvanceStory()&&create.AdvanceStory()&&create.AdvanceStory());
         await Wait(tree,scenes,GreenwoodWorld.VillagePath);
         var village=(GreenhavenWorld)tree.CurrentScene;
         var player=village.GetNode<PlayerController>("Entities/Player");
-        Check("TC-349",profile.PlayerName=="Neri"&&profile.Outfit=="azure"&&profile.Completed==GuideFlags.None&&farm.Farm.Day==1&&File.ReadAllText(local)==original);
-        Check("TC-350",player.GetNode<PlayerAnimation>("AnimatedSprite2D").SpriteFrames.ResourcePath.EndsWith("wanderer_azure_frames.tres"));
+        Check("TC-349",profile.PlayerName=="Neri"&&profile.Gender=="female"&&profile.Outfit=="azure"&&profile.Completed==GuideFlags.None&&farm.Farm.Day==1&&File.ReadAllText(local)==original);
+        Check("TC-350",player.GetNode<PlayerAnimation>("AnimatedSprite2D").SpriteFrames.ResourcePath.EndsWith("wanderer_female_azure_frames.tres"));
         var guide=village.GetNode<GuideHud>("GuideHud");
         Check("TC-351",guide.GetNode<Label>("Root/Hint").Text.Contains("storage chest")&&guide.GetNode<AudioStreamPlayer>("MilestoneChime").Stream!=null&&village.HasNode("AmbientMotes"));
         player.GlobalPosition=village.GetNode<Node2D>("Entities/StorageChest").GlobalPosition;
@@ -79,10 +81,12 @@ public partial class Week09OnboardingTest : Node
         village.GetNode<ElaraHud>("ElaraHud").Close();
         guide.GetNode<Button>("Root/Toggle").EmitSignal(BaseButton.SignalName.Pressed);
         Check("TC-358",profile.GuideHidden&&!guide.GetNode<Label>("Root/Hint").Visible);
-        Check("TC-359",save.TrySave("greenhaven",out _,_path)&&save.TryRead(out SaveData snapshot,out _,_path)&&snapshot.Schema==3&&snapshot.PlayerName=="Neri"&&snapshot.Outfit=="azure"&&snapshot.GuideCompleted==GuideFlags.Complete&&snapshot.GuideHidden);
+        Check("TC-359",save.TrySave("greenhaven",out _,_path)&&save.TryRead(out SaveData snapshot,out _,_path)&&snapshot.Schema==3&&snapshot.PlayerName=="Neri"&&snapshot.Outfit=="azure"&&snapshot.Gender=="female"&&snapshot.GuideCompleted==GuideFlags.Complete&&snapshot.GuideHidden);
+        Check("V33-restore-female",save.TryRead(out var femaleSave,out _,_path)&&save.TryRestore(femaleSave)&&profile.Gender=="female");
         var json=JsonNode.Parse(File.ReadAllText(local)).AsObject();
+        json["Gender"]="invalid";File.WriteAllText(local,json.ToJsonString());Check("V33-invalid-gender",!save.TryRead(out _,out _,_path));json["Gender"]="female";
         json["Outfit"]="bad";File.WriteAllText(local,json.ToJsonString());Check("TC-360",!save.TryRead(out _,out _,_path)&&profile.Outfit=="azure");
-        json["Schema"]=1; foreach(string key in new[]{"PlayerName","Outfit","GuideCompleted","GuideHidden"})json.Remove(key);
+        json["Schema"]=1; foreach(string key in new[]{"PlayerName","Outfit","Gender","GuideCompleted","GuideHidden"})json.Remove(key);
         File.WriteAllText(local,json.ToJsonString());
         Check("TC-361",save.TryRead(out SaveData legacy,out _,_path)&&save.TryRestore(legacy)&&profile.PlayerName=="Wanderer"&&profile.Outfit=="classic"&&profile.GuideHidden&&farm.Farm.Day==2);
         profile.Observe(GuideFlags.Elara);profile.Observe(GuideFlags.Chest);
@@ -90,7 +94,7 @@ public partial class Week09OnboardingTest : Node
         File.WriteAllText(local,original);scenes.ChangeScene(SaveSession.MenuPath);await Wait(tree,scenes,SaveSession.MenuPath);
         Check("TC-363",((TitleMenu)tree.CurrentScene).ContinueGame());await Wait(tree,scenes,GreenwoodWorld.VillagePath);
         village=(GreenhavenWorld)tree.CurrentScene;player=village.GetNode<PlayerController>("Entities/Player");
-        Check("TC-364",profile.PlayerName=="Old"&&profile.GuideHidden&&player.GetNode<PlayerAnimation>("AnimatedSprite2D").SpriteFrames.ResourcePath.EndsWith("wanderer_ember_frames.tres"));
+        Check("TC-364",profile.PlayerName=="Old"&&profile.Gender=="male"&&profile.GuideHidden&&player.GetNode<PlayerAnimation>("AnimatedSprite2D").SpriteFrames.ResourcePath.EndsWith("wanderer_ember_frames.tres"));
         player.GlobalPosition=village.GetNode<Node2D>("Entities/ForestGate").GlobalPosition;village.TryInteract();await Wait(tree,scenes,GreenwoodWorld.Path);
         Check("TC-365",tree.CurrentScene.GetNode<PlayerAnimation>("Entities/Player/AnimatedSprite2D").SpriteFrames.ResourcePath.EndsWith("wanderer_ember_frames.tres")&&tree.CurrentScene.HasNode("AmbientMotes"));
     }

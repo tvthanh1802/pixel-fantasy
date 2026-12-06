@@ -120,7 +120,7 @@ public partial class SaveSession : Node
 
     public SaveData Capture(string region) => new()
     {
-        Schema=Schema, PlayerName=_profile.PlayerName, Outfit=_profile.Outfit, GuideCompleted=_profile.Completed, GuideHidden=_profile.GuideHidden, Region=region, Day=_farming.Farm.Day, MinuteOfDay=_farming.Farm.MinuteOfDay, Tier=_farming.Farm.Tier, Plots=_farming.Farm.CapturePlots(),
+        Schema=Schema, PlayerName=_profile.PlayerName, Outfit=_profile.Outfit, Gender=_profile.Gender, GuideCompleted=_profile.Completed, GuideHidden=_profile.GuideHidden, Region=region, Day=_farming.Farm.Day, MinuteOfDay=_farming.Farm.MinuteOfDay, Tier=_farming.Farm.Tier, Plots=_farming.Farm.CapturePlots(),
         Bag=CaptureSlots(_inventory.Bag), Chest=CaptureSlots(_inventory.Chest),
         Gathered=_inventory.Gathering.Capture(),
         Collected=_inventory.CaptureCollected().OrderBy(id=>id,StringComparer.Ordinal).ToArray(),
@@ -185,7 +185,7 @@ public partial class SaveSession : Node
         if(!MemoryJournal.Valid(data.Memories)||(data.Schema<3&&data.Memories!=default))return false;
         if(!CommunityRequests.Valid(data.Requests,data.ElaraFriendship,data.GarrickFriendship)||(data.Schema<3&&data.Requests!=default))return false;
         if(data.Schema==Schema && (data.MinuteOfDay is not double minute || !FarmingModel.ValidMinute(minute)))return false;
-        if(data.Schema>=2 && (!ProfileSession.ValidName(data.PlayerName) || !ProfileSession.ValidOutfit(data.Outfit) || !ProfileSession.ValidFlags(data.GuideCompleted)))return false;
+        if(data.Schema>=2 && (!ProfileSession.ValidName(data.PlayerName) || !ProfileSession.ValidOutfit(data.Outfit) || !ProfileSession.ValidGender(data.Gender) || !ProfileSession.ValidFlags(data.GuideCompleted)))return false;
         if(data.Plots.Any(p=>!CropCatalog.Valid(p) || (data.Schema<3 && p.Kind!=CropKind.Moonroot)) ||
             data.Runes.Any(r=>!Enum.IsDefined(r)) ||
             data.Collected.Any(id=>id is null || !_pickupIds.Contains(id)) ||
@@ -219,7 +219,7 @@ public partial class SaveSession : Node
         _npc.Restore(data.Coins,data.Quest,data.RestoredDay,data.Runes);
         _combat.Restore(data.Health,data.SlimeHealth);Mastery.Restore(data.Mastery);FieldGuide.Restore(data.FieldGuideClaims);_archive.Restore(data.FrostArchive);_awakening.Restore(data.Awakening);_fair.Restore(data.LanternFair);_mistwood.Restore(data.Mistwood);_home.Restore(data.Home);
         if(data.Schema==1)_profile.Restore(ProfileSession.DefaultName,ProfileSession.DefaultOutfit,GuideFlags.None,true);
-        else _profile.Restore(data.PlayerName,data.Outfit,data.GuideCompleted,data.GuideHidden);
+        else _profile.Restore(data.PlayerName,data.Outfit,data.GuideCompleted,data.GuideHidden,data.Gender);
         return true;
     }
 

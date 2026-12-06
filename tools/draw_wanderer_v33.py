@@ -9,7 +9,7 @@ STYLES={'classic':('#344D32','#506933','#768A43','#A34C32','#D96E41'),
         'ember':('#344D32','#406554','#768A43','#344D32','#B5C66B'),
         'violet':('#492C1F','#77689B','#B9A4DA','#77689B','#B9A4DA'),
         'sunset':('#794B32','#AE794C','#F6D889','#A34C32','#F0A16A')}
-def frame(style,direction,phase,walking):
+def frame(style,direction,phase,walking,female=False):
     im=Image.new('RGBA',(32,32));d=ImageDraw.Draw(im)
     dark,mid,light,scarf,scarf_hi=STYLES[style]
     front=direction in ('down','down_right','down_left')
@@ -76,6 +76,22 @@ def frame(style,direction,phase,walking):
             p([(10,7+y),(20,6+y),(21,8+y),(18,9+y),(18,8+y),(14,9+y),(13,8+y),(10,9+y)],h)
     else:
         d.line([(11,8+y),(12,12+y),(16,14+y),(20,12+y)],fill=l,width=1)
+    if female:
+        # Distinct longer chestnut locks and tied braid; same body/pivot and clothes.
+        if back:
+            p([(18,10+y),(21,11+y),(22,17),(20,20),(17,19),(18,15)],o)
+            p([(19,12+y),(20,13+y),(21,17),(19,18),(19,15)],h)
+            r((19,15,20,15),l);r((18,18,20,18),gold)
+        elif side:
+            p([(19,8+y),(23,10+y),(24,15),(22,18),(19,17)],o)
+            p([(20,10+y),(22,11+y),(23,15),(21,16),(20,15)],h)
+            r((21,15,22,15),l);r((21,17,22,17),gold)
+        else:
+            p([(8,9+y),(10,11+y),(10,16),(8,18),(6,17),(7,13)],o)
+            p([(8,11+y),(9,13+y),(9,16),(7,17),(8,14)],h)
+            p([(21,9+y),(23,10+y),(24,15),(23,18),(21,17),(20,14)],o)
+            p([(22,11+y),(23,14),(23,16),(22,17),(21,14)],h)
+            r((22,16,23,16),gold)
     if style=='ember':
         r((9,5+y,10,6+y),'#B5C66B');r((8,6+y,9,7+y),'#FFF0D2')
     if side and right:im=im.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
@@ -89,4 +105,19 @@ def main():
                 direction=DIRS[(block//2)*4+row];walking=block%2==1
                 for phase in range(4):atlas.paste(frame(style,direction,phase,walking),(phase*32,(block*4+row)*32))
         atlas.save(OUT/('wanderer.png' if style=='classic' else f'wanderer_{style}.png'))
-if __name__=='__main__':main()
+def female_atlases():
+    for style in STYLES:
+        atlas=Image.new('RGBA',(128,512))
+        for block in range(4):
+            for row in range(4):
+                direction=DIRS[(block//2)*4+row]
+                for phase in range(4):atlas.paste(frame(style,direction,phase,block%2==1,True),(phase*32,(block*4+row)*32))
+        suffix='' if style=='classic' else '_'+style
+        atlas.save(OUT/f'wanderer_female{suffix}.png')
+        src=ROOT/'resources/player'/f'wanderer{suffix}_frames.tres'
+        dst=ROOT/'resources/player'/f'wanderer_female{suffix}_frames.tres'
+        dst.write_text(src.read_text().replace(f'wanderer{suffix}.png',f'wanderer_female{suffix}.png'))
+if __name__=='__main__':
+    main()
+    female_atlases()
+

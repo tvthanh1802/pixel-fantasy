@@ -147,3 +147,9 @@ uses C-inspired cream/blue coat. Violet and sunset remain additional variants.
 All save IDs and 16 animation names remain unchanged. 32×32 cells, pivot
 (16,30), four frames per animation, binary alpha, canonical 32-color palette.
 Original project art, manual polygon/pixel layout. Runtime visual approval pending.
+
+## V3.3 — Female Wanderer option
+Five original female atlases, same palette/grid/16 animation names, drawn with
+`tools/draw_wanderer_v33.py` from the approved Wanderer design. Distinct chestnut
+locks and braid, same clothing options and gameplay collision. Legacy saves
+without Gender default to male; new profiles persist male/female per slot.

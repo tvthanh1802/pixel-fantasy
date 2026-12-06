@@ -470,6 +470,8 @@ public static class LocaleText
         ["Azure blue"]="Xanh lam",
         ["Ember red"]="Đỏ than hồng",
         ["Forest cloak"]="Áo choàng rừng",
+        ["Male"]="Nam",
+        ["Female"]="Nữ",
         ["Back"]="Quay lại",
         ["Continue"]="Tiếp tục",
         ["Next"]="Tiếp theo",

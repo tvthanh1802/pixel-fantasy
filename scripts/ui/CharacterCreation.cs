@@ -24,6 +24,7 @@ public partial class CharacterCreation : Control
     private int _outfit, _page=-1, _direction;
     private static readonly string[] Directions = {"idle_down", "idle_left", "idle_up", "idle_right"};
     private bool _starting;
+    private string _gender=ProfileSession.DefaultGender;
 
     public override void _Ready()
     {
@@ -34,7 +35,8 @@ public partial class CharacterCreation : Control
         LabelAt(_form,"CREATE YOUR WANDERER",28,25,276,30,19);
         LabelAt(_form,"Your name",28,65,260,22,14);
         _name=new LineEdit{Name="NameInput",Text=L.T(ProfileSession.DefaultName),MaxLength=20,Position=new Vector2(28,90),Size=new Vector2(260,30)};_form.AddChild(_name);
-        LabelAt(_form,"Choose a travel outfit",28,126,260,24,14);
+        ButtonAt(_form,"Male","Male",28,126,126,24,()=>SelectGender("male"));
+        ButtonAt(_form,"Female","Female",162,126,126,24,()=>SelectGender("female"));
         _preview=new TextureRect{Name="Preview",Position=new Vector2(28,153),Size=new Vector2(82,82),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.Scale};_form.AddChild(_preview);
         for(int i=0;i<Outfits.Length;i++)
         {
@@ -51,9 +53,19 @@ public partial class CharacterCreation : Control
         _story=LabelAt(_prologue,"",30,216,580,83,16);_story.AutowrapMode=TextServer.AutowrapMode.WordSmart;
         _back=ButtonAt(_prologue,"Back","Back",30,305,120,30,()=>Back());
         _next=ButtonAt(_prologue,"Next","Next",460,305,150,30,()=>AdvanceStory());
+        SelectGender(ProfileSession.DefaultGender);
         SelectOutfit(0);
         _name.TextSubmitted+=_=>ConfirmProfile();
         _name.CallDeferred(Control.MethodName.GrabFocus);
+    }
+
+    public void SelectGender(string gender)
+    {
+        if(_page>=0||_starting||!ProfileSession.ValidGender(gender))return;
+        _gender=gender;
+        _form.GetNode<Button>("Male").ThemeTypeVariation=gender=="male"?AetherButtonSkin.Selected:AetherButtonSkin.Secondary;
+        _form.GetNode<Button>("Female").ThemeTypeVariation=gender=="female"?AetherButtonSkin.Selected:AetherButtonSkin.Secondary;
+        UpdatePreview();
     }
 
     public void SelectOutfit(int index)
@@ -74,7 +86,7 @@ public partial class CharacterCreation : Control
     }
     private void UpdatePreview()
     {
-        var frames = ProfileSession.Frames(Outfits[_outfit]);
+        var frames = ProfileSession.Frames(Outfits[_outfit],_gender);
         string direction = Directions[_direction];
         _preview.Texture = frames.GetFrameTexture(frames.HasAnimation(direction) ? direction : "idle_down", 0);
     }
@@ -96,7 +108,7 @@ public partial class CharacterCreation : Control
         if(scenes.ChangeScene(GreenwoodWorld.VillagePath)!=Error.Ok)return false;
         _starting=true;
         GetNode<SaveSession>("/root/SaveSession").NewGame();
-        GetNode<ProfileSession>("/root/ProfileSession").Restore(_name.Text,Outfits[_outfit],GuideFlags.None,false);
+        GetNode<ProfileSession>("/root/ProfileSession").Restore(_name.Text,Outfits[_outfit],GuideFlags.None,false,_gender);
         return true;
     }
 
