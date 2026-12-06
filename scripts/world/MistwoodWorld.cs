@@ -67,8 +67,13 @@ public partial class MistwoodWorld : QuietRegionWorld
             bool found=_mist.Surveyed(i);_glows[i].Enabled=found;
             _stones[i].GetNode<Sprite2D>("Sprite2D").Modulate=found?Colors.White:new Color("a5a6b3");
         }
-        for(int i=0;i<2;i++)_herbs[i].GetNode<Sprite2D>("Sprite2D").Texture=_mist.CanHarvest(i,Farm.Day)?_ripe:_empty;
-        _status.Text=_mist.Delivered?L.T("Mistwood survey delivered"):L.F("Echo stones: {0}/3 · {1}",_mist.SurveyCount,L.T(_mist.Complete?"Return to Greenhaven":"Survey the misty grove"));
+        for(int i=0;i<2;i++)
+        {
+            var sprite=_herbs[i].GetNode<Sprite2D>("Sprite2D");
+            sprite.Texture=_mist.CanHarvest(i,Farm.Day)?_ripe:_empty;
+            sprite.Modulate=_mist.Delivered&&i==0?new Color("c5f8ae"):Colors.White;
+        }
+        _status.Text=_mist.Delivered?L.T("Wood leyline restored · first patch yields two Mistleaf"):L.F("Echo stones: {0}/3 · {1}",_mist.SurveyCount,L.T(_mist.Complete?"Return to Greenhaven":"Survey the misty grove"));
     }
     public override void _Process(double delta)
     {
@@ -98,7 +103,7 @@ public partial class MistwoodWorld : QuietRegionWorld
         for(int i=0;i<2;i++)if(near==_herbs[i])
         {
             bool ready=_mist.CanHarvest(i,Farm.Day),ok=_mist.Harvest(i,Farm.Day,Inventory.Bag);
-            Hud.Notify(ok?"+1 Mistleaf":ready?"Backpack is full":"Mistleaf regrows tomorrow");
+            Hud.Notify(ok?L.F("+{0} Mistleaf",_mist.HarvestYield(i)):ready?"Backpack is full":"Mistleaf regrows tomorrow");
             if(ok){Audio.Emit(WorldCue.Harvest,near.GlobalPosition);Hud.PlayTool(PixelFantasy.Player.ToolPose.Harvest,near.GlobalPosition);}return ok;
         }
         if(near==_shelter)

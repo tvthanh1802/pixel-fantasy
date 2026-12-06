@@ -109,8 +109,11 @@ public partial class Week120ExpansionTest : Node
         At(forest,"VillageExit");Check(forest.TryInteract(),"return village");await Wait(tree,GreenwoodWorld.VillagePath);
         village=(GreenhavenWorld)tree.CurrentScene;At(village,"MistResearch");coins=quest.Coins;
         Check(village.TryInteract()&&npcs.Mistwood.Delivered&&quest.Coins==coins+15&&!village.TryInteract(),"deliver survey once");
+        Check(npcs.Mistwood.HarvestYield(0)==2&&npcs.Mistwood.HarvestYield(1)==1,"wood leyline boosts first patch only");
         farm.AdvanceDay();Check(npcs.Mistwood.CanHarvest(0,farm.Day)&&npcs.Mistwood.CanHarvest(1,farm.Day),"herb regrowth next day");
-        Check(npcs.Mistwood.Harvest(0,farm.Day,bag)&&npcs.Mistwood.Harvest(1,farm.Day,bag)&&npcs.Home.Craft(DecorKind.MistbloomVase,bag,true),"unlock vase");
+        int leavesBefore=bag.Count("mistleaf");
+        Check(npcs.Mistwood.Harvest(0,farm.Day,bag)&&bag.Count("mistleaf")==leavesBefore+2&&!npcs.Mistwood.Harvest(0,farm.Day,bag),"wood restored yield once per day");
+        Check(npcs.Mistwood.Harvest(1,farm.Day,bag)&&npcs.Home.Craft(DecorKind.MistbloomVase,bag,true),"unlock vase");
         Check(save.TryClaimFieldAchievement(5,"greenhaven")&&!save.TryClaimFieldAchievement(5,"greenhaven"),"research achievement");
         SaveData end=null;Check(save.TrySave("greenhaven",out _)&&save.TryRead(out end,out _)&&end.Mistwood.Delivered&&end.FieldGuideClaims==36,"expansion persistence");
         var json=JsonNode.Parse(JsonSerializer.Serialize(end)).AsObject();json["FieldGuideClaims"]=4096;

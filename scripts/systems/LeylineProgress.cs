@@ -8,8 +8,8 @@ public static class LeylineProgress
 {
     public static LeylineInfo Get(NpcSession n,LeylineKind kind) => kind switch
     {
-        LeylineKind.Water => new(kind,n.State.IsFlowRestored,"Flowing trough","Dawn irrigation","Restore the Greenwood channel"),
-        LeylineKind.Wood => new(kind,n.Mistwood.Delivered,"Mistbloom garden","Mistwood herbs and research","Deliver the Mistwood survey"),
+        LeylineKind.Water => new(kind,n.State.IsFlowRestored,"Flowing trough","Rotating dawn irrigation","Restore the Greenwood channel"),
+        LeylineKind.Wood => new(kind,n.Mistwood.Delivered,"Mistbloom garden","First Mistleaf patch yields two after restoration","Deliver the Mistwood survey"),
         LeylineKind.Earth => new(kind,n.GetNode<CombatSession>("/root/CombatSession").Construct.Claimed,"Sentinel core display","Ancient core crafting material","Recover the ancient core"),
         LeylineKind.Wind => new(kind,n.Cartography.Charted,"Route chart","Open the Mistwood trail","Chart both survey sites"),
         LeylineKind.Light => new(kind,n.FrostArchive.Delivered,"Archive display","Unlock Sunscar trade route","Share the Frostlands archive"),
@@ -20,7 +20,7 @@ public static class LeylineProgress
         int count=0;foreach(var kind in System.Enum.GetValues<LeylineKind>())if(Get(n,kind).Restored)count++;return count;
     }
     public static string AldenMessage(NpcSession n,FarmingModel farm)=>GameplayData.Line(
-        !n.State.IsFlowRestored?"alden_welcome":LanternFairModel.IsCelebration(farm)||n.LanternFair.Delivered(farm)?"alden_fair":"alden_water");
+        !n.State.IsFlowRestored?"alden_welcome":LanternFairModel.IsCelebration(farm)||n.LanternFair.Delivered(farm)?"alden_fair":farm.Weather==WeatherKind.Rainy?"alden_rain":farm.SeasonIndex==3?"alden_winter":n.Mistwood.Delivered?"alden_wood":"alden_water");
     public static string StoryLead(NpcSession n)
     {
         if(!n.State.IsFlowRestored)return "The First Flow begins with the dry garden.";

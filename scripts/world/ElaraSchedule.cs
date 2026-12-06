@@ -9,8 +9,8 @@ public static class ElaraSchedule
     public static Vector2 Anchor(Daypart part) => part switch
     {
         Daypart.Morning => new Vector2(408,112),
-        Daypart.Afternoon => new Vector2(448,108),
-        _ => new Vector2(448,144)
+        Daypart.Afternoon => new Vector2(432,108),
+        _ => new Vector2(416,110)
     };
 
     // Rain moves the afternoon seed-sorting shift to the sheltered lantern station.
@@ -42,6 +42,11 @@ public static class ElaraSchedule
     public static Vector2 LyraAnchor(FarmingModel farm) => new Vector2(480,205)+
         (farm.Weather==WeatherKind.Rainy||farm.Part==Daypart.Morning?Vector2.Zero:
          farm.Part==Daypart.Afternoon?new Vector2(-12,0):new Vector2(0,12));
+    public static Vector2 AldenAnchor(FarmingModel farm) =>
+        farm.Weather==WeatherKind.Rainy?new Vector2(338,126):
+        LanternFairModel.IsCelebration(farm)?new Vector2(338,111):
+        farm.Part==Daypart.Morning?new Vector2(346,130):
+        farm.Part==Daypart.Afternoon?new Vector2(358,130):new Vector2(338,126);
     public static string GarrickActivity(FarmingModel farm) =>
         farm.Weather==WeatherKind.Rainy ? "Garrick: repairing tools indoors"
         : farm.SeasonIndex==3 && farm.Part==Daypart.Morning ? "Garrick: preparing winter tools"

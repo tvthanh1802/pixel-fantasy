@@ -188,3 +188,6 @@ Three original 16×16 status glyphs in `assets/sprites/ui/qa_feedback/` (saved, 
 
 ## V6 creator backplate
 - `assets/sprites/ui/character_creator_backplate.png`, 640×360, decorative illustration supplied by AI00; actual buttons, swatches, and animated character remain live controls. Manual rendered visual approval pending.
+
+## V6.5 living story
+- `assets/sprites/world_overhaul/alden_v65.png`: original 32×32 palette-constrained elder sprite, transparent background and local lantern, placed at plaza stations and connected to community request interaction. No changes to existing NPC artwork.

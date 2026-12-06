@@ -213,6 +213,17 @@ public sealed class FarmingModel
         }
         return count;
     }
+    // Rotating source gate: distribute finite dawn flow without extra growth.
+    internal int RouteChannelWater(int capacity,int start)
+    {
+        int count=0;
+        for(int offset=0;offset<PlotCount&&count<capacity;offset++)
+        {
+            int plot=(start+offset)%PlotCount;
+            count+=WaterDryPlots(1,plot,plot+1);
+        }
+        return count;
+    }
     private void HydrateRain()
     {
         if (Weather != WeatherKind.Rainy) return;

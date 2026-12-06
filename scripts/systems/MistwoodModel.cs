@@ -28,13 +28,15 @@ public sealed class MistwoodModel
         _state=_state with{SurveyMask=_state.SurveyMask|(1<<index)};Changed?.Invoke();return true;
     }
     public bool CanHarvest(int index,int day)=>Opened&&day>0&&(index is 0 or 1)&&(index==0?_state.Harvest0:_state.Harvest1)<day;
+    public int HarvestYield(int index)=>Delivered&&index==0?2:1;
     public bool Harvest(int index,int day,InventoryModel bag)
     {
         if(!CanHarvest(index,day)||bag==null)return false;
         var item=GD.Load<ItemDefinition>("res://resources/items/mistleaf.tres");
-        if(!bag.CanAdd(item,1))return false;
+        int yield=HarvestYield(index);
+        if(!bag.CanAdd(item,yield))return false;
         _state=index==0?_state with{Harvest0=day}:_state with{Harvest1=day};
-        bag.TryAdd(item,1);Changed?.Invoke();return true;
+        bag.TryAdd(item,yield);Changed?.Invoke();return true;
     }
     public CraftResult Brew(InventoryModel bag)
     {
