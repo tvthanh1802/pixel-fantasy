@@ -23,8 +23,9 @@ public partial class SettingsPanel : Control
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         AddChild(new ColorRect { Name="ModalShield",Color=new Color(0.08f,0.16f,0.14f,0.68f), Size=new Vector2(640,360), MouseFilter=MouseFilterEnum.Stop });
         var panel = new Panel { Name="Panel", Position=new Vector2(88,8), Size=new Vector2(464,344) };
-        panel.AddThemeStyleboxOverride("panel",HubSkin.Frame("wood"));AddChild(panel);_panel=panel;
+        panel.AddThemeStyleboxOverride("panel",HubSkin.Frame("moss"));AddChild(panel);_panel=panel;
         LabelAt(panel,"SETTINGS  /  Comfort",22,12,420,30,21);
+        HubSkin.Decorate(panel,"SettingsGem",new Vector2(425,20));
         LabelAt(panel,"Language",22,43,116,24,14);
         _language=new OptionButton{Name="Language",Position=new Vector2(140,41),Size=new Vector2(302,27),Disabled=!AllowLanguageChange};
         _language.AddItem("English",0);_language.AddItem("Tiếng Việt",1);panel.AddChild(_language);

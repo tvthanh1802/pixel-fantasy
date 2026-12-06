@@ -39,49 +39,50 @@ public partial class TitleMenu : Control
         AddChild(atmosphere); atmosphere.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         // Keep the scenic backdrop visible through the central gap. Panels use the shared
         // warm fantasy nine-slice frame instead of a dark full-screen overlay.
-        Panel shade=new(){Name="MenuShade",Position=new Vector2(14,14),Size=new Vector2(292,332),SelfModulate=new Color(1,1,1,.86f),MouseFilter=MouseFilterEnum.Ignore};
-        shade.AddThemeStyleboxOverride("panel",HubSkin.Frame("wood"));
+        Panel shade=new(){Name="MenuShade",Position=new Vector2(12,18),Size=new Vector2(236,324),SelfModulate=new Color(1,1,1,.86f),MouseFilter=MouseFilterEnum.Ignore};
+        shade.AddThemeStyleboxOverride("panel",HubSkin.Frame("moss"));
         AddChild(shade);
-        var title=AddLabel("Title","PIXELFANTASY",28,30,268,36,28,new Color("fff0d2"));
+        var title=AddLabel("Title","PIXELFANTASY",24,30,212,36,23,new Color("fff0d2"));
         _logo=title;
         title.AddThemeColorOverride("font_outline_color",new Color("492c1f"));title.AddThemeConstantOverride("outline_size",2);
         if (MenuLogo != null)
         {
             title.Hide();
-            AddChild(new TextureRect{Name="MenuLogo",Texture=MenuLogo,Position=new Vector2(28,26),Size=new Vector2(268,42),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCentered,MouseFilter=MouseFilterEnum.Ignore});
+            AddChild(new TextureRect{Name="MenuLogo",Texture=MenuLogo,Position=new Vector2(24,26),Size=new Vector2(212,42),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCentered,MouseFilter=MouseFilterEnum.Ignore});
         }
         if(MenuLogo!=null)_logo=GetNode<Control>("MenuLogo");
-        HubSkin.Decorate(this,"TitleGem",new Vector2(277,17));
-        AddLabel("Subtitle","Echoes of Aetheria",29,66,268,26,18,new Color("bdedcf"));
-        AddLabel("Chapter","AWAKENING  /  ADVENTURE",29,98,268,20,11,new Color("dcecc9"));
-        _continue=AddButton("Continue","Continue adventure",29,137,260,38,()=>ContinueGame());
-        AddButton("NewGame","New adventure",29,183,260,38,()=>StartNew());
-        AddButton("Settings","Settings",29,229,126,38,()=>_settings.Open());
-        AddButton("Quit","Quit",163,229,126,38,()=>ConfirmQuit());
-        _status=AddLabel("Status","",29,276,260,45,13,new Color("fbe3a6"));
+        HubSkin.Decorate(this,"TitleGem",new Vector2(224,20));
+        AddLabel("Subtitle","Echoes of Aetheria",24,68,212,26,16,new Color("bdedcf"));
+        AddLabel("Chapter","AWAKENING  /  ADVENTURE",24,95,212,20,11,new Color("dcecc9"));
+        _continue=AddButton("Continue","Continue adventure",24,124,212,37,()=>ContinueGame());
+        AddButton("NewGame","New adventure",24,167,212,37,()=>StartNew());
+        AddButton("Settings","Settings",24,210,104,34,()=>_settings.Open());
+        AddButton("Quit","Quit",132,210,104,34,()=>ConfirmQuit());
+        _status=AddLabel("Status","",24,249,212,51,11,new Color("fbe3a6"));
         _status.AutowrapMode=TextServer.AutowrapMode.WordSmart;
-        AddLabel("Version",GameInfo.Version,29,321,150,18,11,new Color("dcecc9"));
-        AddButton("Help","How to play",175,318,114,23,OpenHelp).AddThemeFontSizeOverride("font_size",11);
-        AddButton("LatestSave","Latest save",382,78,232,30,()=>SelectLatestSave());
+        AddLabel("Version",GameInfo.Version,24,319,102,18,10,new Color("dcecc9"));
+        AddButton("Help","How to play",130,312,106,24,OpenHelp).AddThemeFontSizeOverride("font_size",11);
+        AddButton("LatestSave","Latest save",414,112,202,26,()=>SelectLatestSave());
         var slotShade = new Panel { Name="SlotShade",
-            Position=new Vector2(370,116), Size=new Vector2(256,230), SelfModulate=new Color(1,1,1,.90f), MouseFilter=MouseFilterEnum.Ignore };
+            Position=new Vector2(402,142), Size=new Vector2(226,200), SelfModulate=new Color(1,1,1,.90f), MouseFilter=MouseFilterEnum.Ignore };
         slotShade.AddThemeStyleboxOverride("panel",HubSkin.Frame("sky"));AddChild(slotShade);
-        var slotArt = new TextureRect { Name="SlotArt", Position=new Vector2(382,126), Size=new Vector2(232,32),
+        var slotArt = new TextureRect { Name="SlotArt", Position=new Vector2(414,150), Size=new Vector2(202,25),
             Texture=GD.Load<Texture2D>("res://assets/sprites/ui/adventure_profiles.png"), ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,
             StretchMode=TextureRect.StretchModeEnum.KeepAspectCovered, MouseFilter=MouseFilterEnum.Ignore };
         AddChild(slotArt);
-        AddLabel("SlotHeading","Adventure profiles",382,158,232,22,16,new Color("f9e8bc"));
+        AddLabel("SlotHeading","Adventure profiles",414,177,202,20,14,new Color("f9e8bc"));
         for (int i=0; i<_slots.Length; i++)
         {
             int slot=i+1;
-            var button=AddButton("Slot"+slot,"",382,184+i*34,232,32,()=>SelectSlot(slot));
+            var button=AddButton("Slot"+slot,"",414,199+i*32,202,30,()=>SelectSlot(slot));
             button.AddThemeFontSizeOverride("font_size",12);
             button.Alignment=HorizontalAlignment.Left;
             button.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;
             _slots[i]=button;
         }
-        _recover=AddButton("Recover","Recover backup",382,291,232,40,()=>RecoverGame());
-        _automatic=AddButton("AutoRecovery","Rest recovery",498,291,116,40,()=>RecoverRest());
+        _recover=AddButton("Recover","Recover backup",414,300,202,31,()=>RecoverGame());
+        _automatic=AddButton("AutoRecovery","Rest recovery",518,300,98,31,()=>RecoverRest());
+        _recover.AddThemeFontSizeOverride("font_size",11);_automatic.AddThemeFontSizeOverride("font_size",11);
         _settings=new SettingsPanel{Name="SettingsPanel",AllowLanguageChange=true};AddChild(_settings);
         _settings.VisibilityChanged+=UpdateMenuFocus;
         _help=new AcceptDialog{Name="HelpDialog",Exclusive=true};AddChild(_help);
@@ -101,7 +102,7 @@ public partial class TitleMenu : Control
     private Button AddButton(string name,string value,int x,int y,int w,int h,System.Action action)
     {
         Button button=new(){Name=name,Text=L.T(value),Position=new Vector2(x,y),Size=new Vector2(w,h),FocusMode=FocusModeEnum.All};
-        button.SetMeta("locale_key",value);button.AddThemeFontSizeOverride("font_size",16);button.Pressed+=action;AddChild(button);return button;
+        button.SetMeta("locale_key",value);button.AddThemeFontSizeOverride("font_size",16);button.Pressed+=action;AddChild(button);AetherButtonSkin.Apply(button);return button;
     }
     private void Refresh()
     {
@@ -117,7 +118,7 @@ public partial class TitleMenu : Control
             AdventureSlotPreview preview=_save.PreviewSlot(i+1);
             bool selected=i+1==_save.ActiveSlot;
             _slots[i].Text=(selected?"◆ ":"")+L.F("Slot {0}",i+1)+" · "+preview.Summary+"\n"+preview.Milestone;
-            _slots[i].Icon=preview.Data is null ? null : ProfileSession.Frames(preview.Data.Outfit ?? ProfileSession.DefaultOutfit).GetFrameTexture("idle_down",0);
+            _slots[i].Icon=preview.Data is null ? null : ProfileSession.Frames(preview.Data.Outfit ?? ProfileSession.DefaultOutfit,preview.Data.Gender,preview.Data.Appearance).GetFrameTexture("idle_down",0);
             _slots[i].AddThemeConstantOverride("icon_max_width",24);
             _slots[i].TooltipText=preview.Summary+"\n"+preview.Milestone;
             _slots[i].ThemeTypeVariation=selected?AetherButtonSkin.Selected:"";
@@ -125,7 +126,7 @@ public partial class TitleMenu : Control
         _continue.Disabled=!_save.TryRead(out _,out string message,_save.ActivePath);
         _recover.Visible=_continue.Disabled&&_save.TryReadBackup(out _,out _,_save.ActivePath);
         _automatic.Visible=_save.TryReadRecovery(out var auto,out _);_automatic.TooltipText=_automatic.Visible?$"Day {auto.Day} · {SaveSession.RegionName(auto.Region)}":"";
-        _automatic.Position=new Vector2(_recover.Visible?498:382,291);_automatic.Size=new Vector2(_recover.Visible?116:232,40);_recover.Size=new Vector2(_automatic.Visible?112:232,40);
+        _automatic.Position=new Vector2(_recover.Visible?518:414,300);_automatic.Size=new Vector2(_recover.Visible?98:202,31);_recover.Size=new Vector2(_automatic.Visible?100:202,31);
         _status.Text=message+(_recover.Visible?"\n"+L.T("Backup available."):_continue.Disabled?"":"\n"+L.T("New adventure preserves the save until you save again."));
     }
     private void OpenHelp()

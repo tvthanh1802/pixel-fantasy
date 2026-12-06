@@ -73,6 +73,7 @@ public partial class CharacterCreation : Control
         var stage=HubSkin.Plate(_form,"PreviewStage",new Vector2(378,58),new Vector2(230,196),"moss");
         var scenery=GD.Load<Texture2D>("res://assets/sprites/ui/character_preview_glade.png");
         if(scenery!=null)_form.AddChild(new TextureRect{Name="PreviewLandscape",Texture=scenery,Position=new Vector2(386,66),Size=new Vector2(214,180),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.Scale,TextureFilter=TextureFilterEnum.Nearest,MouseFilter=MouseFilterEnum.Ignore});
+        var sceneArt=new TextureRect{Name="PreviewBackdrop",Position=new Vector2(388,68),Size=new Vector2(210,176),Texture=GD.Load<Texture2D>("res://assets/sprites/ui/title_background_v58.png"),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCovered,MouseFilter=MouseFilterEnum.Ignore,SelfModulate=new Color(.65f,.72f,.66f)};_form.AddChild(sceneArt);
         _preview=new TextureRect{Name="Preview",Position=new Vector2(397,60),Size=new Vector2(192,192),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCentered,TextureFilter=TextureFilterEnum.Nearest,MouseFilter=MouseFilterEnum.Ignore};_form.AddChild(_preview);
         _previewSummary=LabelAt(_form,"",374,258,238,24,13);_previewSummary.HorizontalAlignment=HorizontalAlignment.Center;
         ButtonAt(_form,"RotatePrevious","Previous view",374,286,114,30,()=>RotatePreview(-1));
@@ -230,7 +231,7 @@ public partial class CharacterCreation : Control
     private static void Shade(Control parent,int x,int y,int w,int h)
     {
         var panel=new Panel{Position=new Vector2(x,y),Size=new Vector2(w,h),MouseFilter=MouseFilterEnum.Ignore};
-        panel.AddThemeStyleboxOverride("panel",HubSkin.Frame("wood"));parent.AddChild(panel);
+        panel.AddThemeStyleboxOverride("panel",HubSkin.Frame(parent.Name=="Prologue"?"moss":x<350?"wood":"moss"));parent.AddChild(panel);
     }
     private static Label LabelAt(Control parent,string value,int x,int y,int w,int h,int font)
     {
@@ -240,6 +241,6 @@ public partial class CharacterCreation : Control
     private static Button ButtonAt(Control parent,string name,string text,int x,int y,int w,int h,System.Action action)
     {
         var button=new Button{Name=name,Text=L.T(text),Position=new Vector2(x,y),Size=new Vector2(w,h),FocusMode=FocusModeEnum.All};
-        button.AddThemeFontSizeOverride("font_size",13);button.Pressed+=action;parent.AddChild(button);return button;
+        button.AddThemeFontSizeOverride("font_size",13);button.Pressed+=action;parent.AddChild(button);AetherButtonSkin.Apply(button);return button;
     }
 }

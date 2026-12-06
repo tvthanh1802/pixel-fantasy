@@ -1,0 +1,2 @@
+# AI 03 — V6.0 cinematic UI polish
+Title layout now uses compact moss and aether panels, a larger uncovered scenic center, and role-colored action buttons. Save portrait uses the saved appearance, not the default male sprite. Character creation reuses the Greenhaven artwork behind the live portrait; the prologue uses dark moss for readable subtitles. Settings uses the same moss frame and gem ornament. No save or gameplay schema changes.
