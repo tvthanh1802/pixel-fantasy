@@ -61,11 +61,12 @@ public partial class CharacterCreation : Control
         for(int i=0;i<Outfits.Length;i++)
         {
             int index=i;
-            ButtonAt(_form,Outfits[i],ProfileSession.OutfitNames[i],28+(i%2)*158,188+(i/2)*29,150,26,()=>SelectOutfit(index));
+            ButtonAt(_form,Outfits[i],ProfileSession.OutfitNames[i],28+i*62,188,60,58,()=>SelectOutfit(index));
         }
-        ButtonAt(_form,"RandomOutfit","Random outfit",186,246,150,26,()=>SelectOutfit((_outfit+GD.RandRange(1,Outfits.Length-1))%Outfits.Length));
+        ButtonAt(_form,"RandomOutfit","Random outfit",224,249,112,23,()=>SelectOutfit((_outfit+GD.RandRange(1,Outfits.Length-1))%Outfits.Length));
         _appearanceButtons=new Button[3];
-        for(int i=0;i<3;i++){int index=i;_appearanceButtons[i]=ButtonAt(_form,new[]{"HairColor","EyeColor","SkinColor"}[i],"",28+104*i,275,100,27,()=>CycleAppearance(index));_appearanceButtons[i].AddThemeFontSizeOverride("font_size",10);}
+        LabelAt(_form,"Character appearance",28,248,190,22,12);
+        for(int i=0;i<3;i++){int index=i;_appearanceButtons[i]=ButtonAt(_form,new[]{"HairColor","EyeColor","SkinColor"}[i],"",28+104*i,275,100,27,()=>OpenColorPicker(index));_appearanceButtons[i].AddThemeFontSizeOverride("font_size",10);_appearanceButtons[i].TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;}
         RefreshAppearanceLabels();
         ButtonAt(_form,"Cancel","Back",28,308,116,29,()=>Cancel());
         ButtonAt(_form,"Confirm","Continue",158,308,178,29,()=>ConfirmProfile());
@@ -92,6 +93,22 @@ public partial class CharacterCreation : Control
         _name.CallDeferred(Control.MethodName.GrabFocus);
     }
 
+    private void OpenColorPicker(int index)
+    {
+        if(_starting||_page>=0)return;
+        var popup=new PopupMenu{Transient=true};
+        string[] names=index==0?CharacterAppearance.HairNames:index==1?CharacterAppearance.EyeNames:CharacterAppearance.SkinNames;
+        for(int i=0;i<names.Length;i++)popup.AddItem(L.T(names[i]),i);
+        popup.IdPressed+=id=>{
+            int value=(int)id;
+            _appearance=index switch {0=>_appearance with {Hair=value},1=>_appearance with {Eyes=value},_=>_appearance with {Skin=value}};
+            RefreshAppearanceLabels();UpdatePreview();
+        };
+        popup.PopupHide+=()=>popup.QueueFree();
+        _form.AddChild(popup);
+        popup.Position=(Vector2I)_appearanceButtons[index].GetScreenPosition()+new Vector2I(0,(int)_appearanceButtons[index].Size.Y);
+        popup.Popup();
+    }
     public void CycleAppearance(int index)
     {
         if(_starting||_page>=0)return;
@@ -120,8 +137,9 @@ public partial class CharacterCreation : Control
         {
             var button=_form.GetNode<Button>(outfit);
             button.Icon=ProfileSession.Frames(outfit,_gender).GetFrameTexture("idle_down",0);
-            button.ExpandIcon=true;button.AddThemeConstantOverride("icon_max_width",23);
-            button.IconAlignment=HorizontalAlignment.Left;
+            button.ExpandIcon=true;button.AddThemeConstantOverride("icon_max_width",32);
+            button.IconAlignment=HorizontalAlignment.Center;button.VerticalIconAlignment=VerticalAlignment.Top;
+            button.AddThemeFontSizeOverride("font_size",9);button.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;button.TooltipText=L.T(ProfileSession.OutfitNames[System.Array.IndexOf(Outfits,outfit)]);
         }
         UpdatePreview();
     }
