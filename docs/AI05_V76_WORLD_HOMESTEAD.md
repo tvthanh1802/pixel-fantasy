@@ -35,3 +35,18 @@ Build via `dotnet build`; open the project with Godot 4.7.2 .NET, allow asset im
 2. Turn Reduced Motion on/off; investigate normal walking separately from intentional combat hit-kick. Check idle camera stays stable, including after opening and closing menus. Check transitions spawn correctly without one-frame jump from the origin.
 3. Walk into tree/rock/water boundaries; player should still be blocked. Walk around Meadow obstacles, through the reserved corridor, and through the mine passage. Test diagonal movement against collision corners; no changes in speed, physical route, reach or placement checks are intended.
 4. Optional headless suites (owner only): `res://tests/week02_visual_test.tscn`, `res://tests/week06_greenwood_test.tscn`, `res://tests/week23_mine_test.tscn`, `res://tests/week200_awakening_test.tscn`. Each uses `godot --headless --path . <scene>`. Real monitor rendering still requires manual visual approval. No build/test/screenshot performed by AI05 per instruction.
+
+## Owner art direction update — apply to subsequent AI05 assets
+See `docs/art/ART_DIRECTION.md` (V7.6+ Bright Cozy 16-bit world standard).
+Use original top-down life-RPG map art at 16×16 native tile scale with a ~16×32
+visible character silhouette inside existing 32×32 frames. Buildings and props
+may span several tiles; use documented feet/ground pivots and physical footprints.
+Season variants are palette-consistent and do not change terrain occupancy or
+pathing. Existing SeasonalTerrain swaps compatible atlases; existing WaterGlints
+and GreenwoodLivingArt own appropriate procedural motion, respecting Reduced
+Motion. Do not add duplicate animation frames to static architecture. For true
+animated props, specify complete sheet frame count, order and durations in the
+manifest. Character walking/tool sheets and anime portraits stay under AI00/AI04
+ownership. Reference images must be shown directly in the conversation; no
+whole-map concepts imported as gameplay backgrounds. This is a forward art
+standard update; no existing asset is silently reclassified as visually approved.
