@@ -335,3 +335,6 @@ v0.70.0-dev, days 421–490. Native-resolution canvas, integer display scaling, 
 
 ## Week 71 · Aether UI Polish
 v0.71.0-dev, days 491–497. Original nine-slice pixel UI atlas, five action roles, five button states, eleven pixel icons, four hotbar states and quiet click audio. 1,522 automated PASS; visual Windows acceptance and managed-resource diagnostic review pending.
+
+## Week 72 · Adventure HUD
+v0.72.0-dev, days 498–504. Five-segment HP and true attack cooldown, reusable pixel frames, clearer dialogue/shop layout and journal progress. 1,546 automated PASS, including 24 new cases; Debug and ExportRelease compile cleanly. Windows visual acceptance remains pending.

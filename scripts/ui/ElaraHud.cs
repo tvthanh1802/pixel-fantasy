@@ -51,24 +51,24 @@ public partial class ElaraHud : CanvasLayer
         _shield = new ColorRect { Name = "Backdrop", Color = new Color(0, 0, 0, 0.25f), Visible = false, MouseFilter = Control.MouseFilterEnum.Stop };
         _root.AddChild(_shield);
         _shield.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-        _panel = new Panel { Name = "DialoguePanel", Position = new Vector2(40, 64), Size = new Vector2(560, 284), Visible = false, MouseFilter = Control.MouseFilterEnum.Stop };
-        _panel.AddThemeStyleboxOverride("panel", new StyleBoxFlat {
-            BgColor = new Color("1c3029"), BorderColor = new Color("d5b077"),
-            BorderWidthTop = 2, BorderWidthBottom = 2, BorderWidthLeft = 2, BorderWidthRight = 2
-        });
+        _panel = new Panel { Name = "DialoguePanel", Position = new Vector2(40, 44), Size = new Vector2(560, 308), Visible = false, MouseFilter = Control.MouseFilterEnum.Stop };
         _root.AddChild(_panel);
+        _panel.AddChild(new Panel { Name="PortraitFrame", Position=new Vector2(9,10),Size=new Vector2(120,120),MouseFilter=Control.MouseFilterEnum.Ignore });
+        _panel.AddChild(new Panel { Name="SpeechFrame", Position=new Vector2(132,36),Size=new Vector2(416,108),MouseFilter=Control.MouseFilterEnum.Ignore });
         TextureRect portrait = new() { Name = "Portrait", Position = new Vector2(14, 15), Size = new Vector2(110, 110),
             Texture = GD.Load<Texture2D>("res://assets/sprites/npc/elara/portrait.png"),
             ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
             MouseFilter = Control.MouseFilterEnum.Ignore };
         _panel.AddChild(portrait);
         MakeLabel(_panel, "Title", new Vector2(138, 12), new Vector2(300, 25), 19).Text = "ELARA  /  Seed Keeper";
-        _dialogue = MakeLabel(_panel, "Dialogue", new Vector2(138, 42), new Vector2(404, 118), 15);
+        _dialogue = MakeLabel(_panel, "Dialogue", new Vector2(138, 42), new Vector2(404, 100), 15);
         _dialogue.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        _balance = MakeLabel(_panel, "Balance", new Vector2(14, 162), new Vector2(530, 22), 14);
-        _feedback = MakeLabel(_panel, "Feedback", new Vector2(14, 253), new Vector2(530, 24), 13);
+        _dialogue.VerticalAlignment=VerticalAlignment.Top;
+        _balance = MakeLabel(_panel, "Balance", new Vector2(14, 178), new Vector2(530, 22), 14);
+        _feedback = MakeLabel(_panel, "Feedback", new Vector2(14, 278), new Vector2(530, 24), 13);
         _feedback.AddThemeColorOverride("font_color", new Color("f7dc93"));
         _accept = MakeButton("Accept", "Accept The First Flow", 14, 186, 220, () => AcceptQuest());
+        _accept.ThemeTypeVariation=AetherButtonSkin.Primary;
         _trade = MakeButton("Trade", "Trade seeds & goods", 246, 186, 190, ShowShop);
         _back = MakeButton("Close", "Close (Esc)", 444, 186, 104, Back);
         _offers = new[] {
@@ -123,8 +123,8 @@ public partial class ElaraHud : CanvasLayer
             MakeButton("SellTonic","Sell tonic: 38c",14,220,260,()=>Trade(()=>_model.Sell(_bag,"starleaf_tonic"),8)),
             MakeButton("SellJuice","Sell pear juice: 30c",282,220,266,()=>Trade(()=>_model.Sell(_bag,"sunpear_juice"),8))
         };
-        _shopPageButton = MakeButton("ShopPage", "New crops (2/9)", 14, 128, 230, () => { if (IsShopping) { _shopPage=(_shopPage+1)%9; Refresh(); } });
-        _shopPrevButton=MakeButton("ShopPrev","Previous page",252,128,140,()=>{if(IsShopping){_shopPage=(_shopPage+8)%9;Refresh();}});
+        _shopPageButton = MakeButton("ShopPage", "New crops (2/9)", 14, 144, 230, () => { if (IsShopping) { _shopPage=(_shopPage+1)%9; Refresh(); } });
+        _shopPrevButton=MakeButton("ShopPrev","Previous page",252,144,140,()=>{if(IsShopping){_shopPage=(_shopPage+8)%9;Refresh();}});
         // In shop, Escape or Back returns to dialogue; separate bottom button avoids overlap.
         MakeButton("ShopBack", "Back", 448, 12, 99, ShowDialogue).Hide();
         _model.Changed += Refresh;
@@ -151,7 +151,7 @@ public partial class ElaraHud : CanvasLayer
 
     private Button MakeButton(string name, string text, float x, float y, float width, Action action)
     {
-        Button button = new() { Name = name, Text = L.T(text), Position = new Vector2(x,y), Size = new Vector2(width,32), FocusMode = Control.FocusModeEnum.None };
+        Button button = new() { Name = name, Text = L.T(text), Position = new Vector2(x,y>=186?y+18:y), Size = new Vector2(width,32), FocusMode = Control.FocusModeEnum.None };
         button.AddThemeFontSizeOverride("font_size", 13);
         button.Pressed += action;
         _panel.AddChild(button);

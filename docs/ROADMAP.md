@@ -227,3 +227,6 @@ Day 484–490: Validate preference migration, bindings, recipe, journal, UI and 
 
 ## Week 71 — Aether game UI polish
 Day 491–497: custom pixel-art textured buttons, action-role variants, compact icons, feedback and inventory selection. [Plan](WEEK_71_PLAN.md).
+
+## Week 72 — Adventure HUD
+Day 498–504: shared pixel frames, five-segment HP, actual attack recovery, NPC dialogue layout and quest progress. [Plan](WEEK_72_PLAN.md).

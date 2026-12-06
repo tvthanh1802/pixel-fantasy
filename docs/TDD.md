@@ -270,3 +270,6 @@ Storage has fixed 32/48 capacities; deserialize legacy 16-element arrays by padd
 
 ## Week 71 — UI skin
 A single shared Theme references an original button atlas with 5 role columns and 5 state rows, 8px nine-slice margins, a panel frame, and state-specific font colors. AetherButtonSkin chooses variations by stable node name, caches icon regions, and preserves input geometry. ButtonFeedback registers once per control; reduced motion uses immediate states, otherwise a short tint tween. Sound is routed to SFX. Gameplay and save data unchanged.
+
+## Week 72 — Adventure HUD
+AdventureVitals reads CombatSession.State without modifying it. PixelMeter clamps finite normalized values, renders pixel-snapped segmented bars and interpolates health at a bounded rate; processing stops at the target. ReducedMotion snaps health immediately. Attack recovery is computed from AttackCooldown/AttackInterval and is shown only in Greenwood and Ancient Mine; it is not a stamina mechanic. Decorative controls ignore pointer events. Journal progress is a display of FirstFlowStage (0–4), refreshed on opening; local objective and map routing are unchanged. Elara retains stable node IDs and nine pages, with separated speech, page navigation, balance, offer and feedback rows. No save schema or gameplay changes.

@@ -57,11 +57,11 @@ public partial class AncientMineWorld : World
         _sentinelArt=_sentinel.GetNode<Sprite2D>("Sprite2D");_awakeArt=GD.Load<Texture2D>("res://assets/sprites/environment/mine/sentinel_awake.png");_dormantArt=GD.Load<Texture2D>("res://assets/sprites/environment/mine/sentinel_dormant.png");
         _construct.Changed+=RefreshSentinel;RefreshSentinel();
         _sword=new Sprite2D{Name="SentinelSwing",Texture=GD.Load<Texture2D>("res://assets/sprites/greenwood/sword.png"),Visible=false,ZIndex=2};_player.AddChild(_sword);_exit=Entities.GetNode<Node2D>("VillageExit");
-        _hud=new InventoryHud{Name="InventoryHud"};AddChild(_hud);_hud.Configure(_session);
+        _hud=new InventoryHud{Name="InventoryHud"};AddChild(_hud);_hud.Configure(_session);_hud.SetCombatRegion();
         foreach(Node node in _hud.GetNode<Control>("HUD").GetChildren())
             if(node is Label label&&label.Text.StartsWith("GREENHAVEN"))label.Text=L.T("Ancient Mine").ToUpperInvariant()+"  /  "+GetNode<ProfileSession>("/root/ProfileSession").PlayerName;
             else if(node is Label controls&&controls.Text.StartsWith("WASD"))controls.Text=L.T("WASD  Move   E  Interact   Space  Attack   I  Bag   F  Eat");
-        _status=new Label{Name="SentinelStatus",Position=new Vector2(14,51),Size=new Vector2(330,24)};_status.AddThemeFontSizeOverride("font_size",13);_hud.GetNode<Control>("HUD").AddChild(_status);
+        _status=new Label{Name="SentinelStatus",Position=new Vector2(218,51),Size=new Vector2(400,24),MouseFilter=Control.MouseFilterEnum.Ignore};_status.AddThemeFontSizeOverride("font_size",13);_hud.GetNode<Control>("HUD").AddChild(_status);
         var save=new SaveHud{Name="SaveHud"};AddChild(save);save.Configure(_player,"ancientmine");
         var tools=new AdventureHud{Name="AdventureHud"};AddChild(tools);tools.Configure(this,_player,true);
         _audio=new WorldAudio{Name="WorldAudio"};AddChild(_audio);_audio.Configure(_player,GetNode<NpcSession>("/root/NpcSession").State,true,Vector2.Zero,true);
@@ -89,7 +89,7 @@ public partial class AncientMineWorld : World
     {
         if(_hud==null)return;
         _cycle.Tick(delta);
-        _status.Text=L.F("HP: {0}/{1}   Sentinel: {2}/{3}",_combat.Health,CombatModel.MaxHealth,_construct.Health,ConstructModel.MaxHealth)
+        _status.Text=L.F("Sentinel: {0}/{1}",_construct.Health,ConstructModel.MaxHealth)
             +(_construct.Charge>0?"  ·  "+L.T("Pulse charging!"):"");
         _sentinelArt.Modulate=_construct.Charge>0?new Color("ffc785"):Colors.White;
         var near=Nearest();_hud.SetPrompt(near==_exit?"E  Return to Greenhaven":near==_sentinel?(_construct.Claimed?"Sentinel at peace":_construct.Defeated?"E  Claim sentinel core":_construct.Awake?"Space  Strike | Step away from pulse":"E  Awaken sentinel (optional)"):near is SurveyBeacon beacon?beacon.Prompt():near is MemoryTablet tablet?tablet.Prompt():near is GatheringSite site?site.Prompt():"");

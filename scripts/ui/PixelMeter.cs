@@ -1,0 +1,63 @@
+using Godot;
+
+namespace PixelFantasy.UI;
+
+// Read-only presentation of existing model values, snapped to logical pixels.
+public partial class PixelMeter : Control
+{
+    private float _target, _shown;
+    private static readonly Color Shadow = new("15221e"), Edge = new("a17b49"), Empty = new("35453d");
+    public Color Fill { get; set; } = new("72d6b7");
+    public int Segments { get; set; } = 1;
+    public float Fraction => _target;
+    public float DisplayFraction => _shown;
+
+    public override void _Ready()
+    {
+        MouseFilter = MouseFilterEnum.Ignore;
+        TextureFilter = TextureFilterEnum.Nearest;
+        Resized += QueueRedraw;
+        SetProcess(false);
+    }
+
+    public void SetFraction(float value, bool immediate = false)
+    {
+        value = float.IsFinite(value) ? Mathf.Clamp(value, 0, 1) : 0;
+        if (_target == value && (!immediate || _shown == value)) return;
+        _target = value;
+        if (immediate)
+        {
+            _shown = value;
+            SetProcess(false);
+            QueueRedraw();
+        }
+        else SetProcess(true);
+    }
+
+    public override void _Process(double delta)
+    {
+        _shown = Mathf.MoveToward(_shown, _target, (float)delta * 3.5f);
+        QueueRedraw();
+        if (_shown == _target) SetProcess(false);
+    }
+
+    public override void _Draw()
+    {
+        DrawRect(new Rect2(Vector2.Zero, Size), Shadow);
+        DrawRect(new Rect2(1, 1, Size.X - 2, Size.Y - 2), Edge);
+        int segments = Mathf.Max(1, Segments);
+        int totalWidth = Mathf.Max(0, (int)Size.X - 4);
+        int height = Mathf.Max(0, (int)Size.Y - 4);
+        for (int i = 0; i < segments; i++)
+        {
+            int left = 2 + i * totalWidth / segments;
+            int right = 2 + (i + 1) * totalWidth / segments - (i < segments - 1 ? 1 : 0);
+            int width = Mathf.Max(0, right - left);
+            DrawRect(new Rect2(left, 2, width, height), Empty);
+            int filled = Mathf.RoundToInt(width * Mathf.Clamp(_shown * segments - i, 0, 1));
+            if (filled <= 0) continue;
+            DrawRect(new Rect2(left, 2, filled, height), Fill);
+            DrawRect(new Rect2(left, 2, filled, 1), Fill.Lightened(.35f));
+        }
+    }
+}

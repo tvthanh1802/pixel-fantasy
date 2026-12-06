@@ -12,7 +12,7 @@ public partial class GuideHud : CanvasLayer
     private PlayerController _player;
     private Control _root;
     private Label _hint;
-    private ColorRect _back;
+    private Panel _back;
     private Button _toggle;
     private static AudioStream _sharedChime;
     private AudioStreamPlayer _chime;
@@ -26,7 +26,7 @@ public partial class GuideHud : CanvasLayer
         Layer=5;
         _root=new Control{Name="Root",MouseFilter=Control.MouseFilterEnum.Ignore};AddChild(_root);
         _root.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-        _back=new ColorRect{Name="HintBackground",Color=new Color(0.035f,0.10f,0.08f,0.87f),Position=new Vector2(8,77),Size=new Vector2(624,25),MouseFilter=Control.MouseFilterEnum.Ignore};
+        _back=new Panel{Name="HintBackground",Position=new Vector2(8,77),Size=new Vector2(624,25),MouseFilter=Control.MouseFilterEnum.Ignore};
         _root.AddChild(_back);
         _hint=new Label{Name="Hint",Position=new Vector2(15,79),Size=new Vector2(610,23),MouseFilter=Control.MouseFilterEnum.Ignore};
         _hint.AddThemeFontSizeOverride("font_size",12);_hint.AddThemeColorOverride("font_color",new Color("fbe3a6"));_root.AddChild(_hint);

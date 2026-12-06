@@ -20,7 +20,8 @@ public partial class AdventureHud : CanvasLayer
     private Control _buttons, _journal;
     private SettingsPanel _settings;
     private RegionMap _map;
-    private Label _objective, _schedule, _forecast;
+    private Label _objective, _schedule, _forecast, _questStage;
+    private PixelMeter _questProgress;
     private Elara _elara;
     private TextureRect _art;
     private bool _forest, _mine, _island,_indoor, _ownsPause;
@@ -37,7 +38,7 @@ public partial class AdventureHud : CanvasLayer
         ButtonAt(_buttons,"Map","Map (M)",493,303,68,()=>OpenJournal());
         ButtonAt(_buttons,"Settings","Settings",565,303,67,()=>OpenSettings());
         _journal=new Control{Name="Journal",MouseFilter=Control.MouseFilterEnum.Stop};AddChild(_journal);_journal.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-        _journal.AddChild(new ColorRect{Size=new Vector2(640,360),Color=new Color("142820"),MouseFilter=Control.MouseFilterEnum.Stop});
+        _journal.AddChild(new Panel{Name="JournalFrame",Position=new Vector2(4,4),Size=new Vector2(632,352),MouseFilter=Control.MouseFilterEnum.Stop});
         LabelAt(_journal,_indoor?"GREENHOUSE / JOURNAL":_island?"WILLOW ISLE  /  JOURNAL":_mine?"ANCIENT MINE  /  JOURNAL":forest?"GREENWOOD  /  JOURNAL":"GREENHAVEN  /  JOURNAL",20,12,600,29,20);
         _forecast=LabelAt(_journal,"",390,15,230,24,11);
         _forecast.HorizontalAlignment=HorizontalAlignment.Right;
@@ -52,7 +53,10 @@ public partial class AdventureHud : CanvasLayer
         }
         LabelAt(_journal,_indoor||_island?"Blue: you | Gold: exit":_mine?"Blue: you | Gold: exit | 7 Sentinel":forest?"Blue: you | Gold: goal | 3 Wood, 4 Stone, 5 Inscription, 6 Beacon, 7 Hare, 8 Finch":"7 Wood · 8 Stone · 9 Land · 10 Cook · 11 Board · 12 Mine · 13 Lyra · 14 Forge · 15 Mill · 16 Refuge · 17 Tea · 18 Trips · 19 Helper · 20 Pump · 21 Isle",20,260,600,22,9);
         _map.LandmarkSelected+=label=>{if(label!=null)_objective.Text=L.F("Selected landmark: {0}",L.T(label));};
-        _objective=LabelAt(_journal,"",20,285,475,60,15);_objective.AutowrapMode=TextServer.AutowrapMode.WordSmart;
+        _questStage=LabelAt(_journal,"",20,282,260,23,12);
+        _questStage.Name="QuestStage";
+        _questProgress=new PixelMeter{Name="QuestProgress",Position=new Vector2(287,288),Size=new Vector2(202,10),Segments=4,Fill=new Color("83d3ad")};_journal.AddChild(_questProgress);
+        _objective=LabelAt(_journal,"",20,306,475,43,13);_objective.Name="QuestObjective";_objective.AutowrapMode=TextServer.AutowrapMode.WordSmart;
         ButtonAt(_journal,"Close","Close (Esc)",516,306,104,Close);
         _journal.Hide();
         _memory=new MemoryPanel{Name="MemoryPanel"};AddChild(_memory);_memory.Configure(GetNode<NpcSession>("/root/NpcSession").Memory);_memory.Closed+=Close;
@@ -69,6 +73,8 @@ public partial class AdventureHud : CanvasLayer
     public bool OpenJournal()
     {
         if(!Acquire())return false;
+        _questStage.Text=L.F("The First Flow  •  {0}/4",(int)_quest.Quest);
+        _questProgress.SetFraction((int)_quest.Quest/4f,true);
         var objective=QuestJournal.Resolve(_forest,_quest.Quest,_quest.HasNewGarden(_farm.Day));
         _art.Texture=GD.Load<Texture2D>(_quest.Quest==FirstFlowStage.RewardClaimed&&_quest.HasNewGarden(_farm.Day)?"res://assets/sprites/ui/restored_garden_journal.png":"res://assets/sprites/ui/journal_art.png");
         _forecast.Text=_mine?"":L.F("Tomorrow: {0}",_farm.TomorrowWeather is WeatherKind next?L.T(WeatherCalendar.Name(next)):L.T("Calendar limit reached."));

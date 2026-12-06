@@ -1,0 +1,81 @@
+using System;
+using System.IO;
+using System.Threading.Tasks;
+using Godot;
+using PixelFantasy.Core;
+using PixelFantasy.Systems;
+using PixelFantasy.UI;
+using PixelFantasy.World;
+
+namespace PixelFantasy.Tests;
+
+public partial class Week72HudTest : Node
+{
+    private int _failures;
+    private readonly string _prefs="user://week72_"+Guid.NewGuid().ToString("N")+".json";
+    public override void _Ready(){ProcessMode=ProcessModeEnum.Always;CallDeferred(MethodName.Run);}
+    private async void Run()
+    {
+        var tree=GetTree();
+        try{if(tree.CurrentScene==this)tree.CurrentScene=null;await Cases(tree);}
+        catch(Exception ex){_failures++;GD.PushError(ex.ToString());}
+        finally{File.Delete(ProjectSettings.GlobalizePath(_prefs));tree.Quit(_failures==0?0:1);}
+    }
+    private async Task Wait(SceneTree tree, string path)
+    {
+        for(int i=0;i<240;i++){await ToSignal(tree,SceneTree.SignalName.ProcessFrame);if(tree.CurrentScene?.SceneFilePath==path)return;}
+        throw new Exception("Scene transition timed out: "+path);
+    }
+    private async Task Cases(SceneTree tree)
+    {
+        var prefs=tree.Root.GetNode<PreferenceSession>("PreferenceSession");prefs.ActivePath=_prefs;
+        prefs.TryCommit(PlayerPreferences.Defaults with {ReducedMotion=true});
+        tree.Root.GetNode<SaveSession>("SaveSession").NewGame();tree.Root.GetNode<GameManager>("GameManager").StartGame();
+        var combat=tree.Root.GetNode<CombatSession>("CombatSession").State;
+        var quest=tree.Root.GetNode<NpcSession>("NpcSession").State;
+        tree.ChangeSceneToFile(GreenwoodWorld.VillagePath);await Wait(tree,GreenwoodWorld.VillagePath);
+        var village=(GreenhavenWorld)tree.CurrentScene;var hud=village.GetNode<InventoryHud>("InventoryHud");
+        var root=hud.GetNode<Control>("HUD");
+        var vitals=root.GetNode<AdventureVitals>("Vitals");
+        var health=vitals.GetNode<PixelMeter>("Health");var attack=vitals.GetNode<PixelMeter>("AttackRecovery");
+        Check("TC-1518",root.GetNode<Panel>("HeaderBackground").GetThemeStylebox("panel") is StyleBoxTexture);
+        Check("TC-1519",health.Segments==CombatModel.MaxHealth&&health.Fraction==1&&health.DisplayFraction==1);
+        Check("TC-1520",!attack.Visible&&health.MouseFilter==Control.MouseFilterEnum.Ignore);
+        combat.TryDamage();vitals.Refresh(false);
+        Check("TC-1521",health.Fraction==.8f&&health.DisplayFraction==.8f&&vitals.GetNode<Label>("HealthLabel").Text=="HP 4/5");
+        combat.Rest();vitals.Refresh(false);
+        Check("TC-1522",health.DisplayFraction==1);
+        prefs.TryCommit(PlayerPreferences.Defaults with{Language="vi",ReducedMotion=false});combat.TryDamage();vitals.Refresh(false);
+        Check("TC-1523",health.Fraction==.8f&&health.DisplayFraction==1&&vitals.GetNode<Label>("HealthLabel").Text=="Máu 4/5");
+        health._Process(1);
+        Check("TC-1524",health.DisplayFraction==health.Fraction&&!health.IsProcessing());
+        health.SetFraction(float.NaN,true);Check("TC-1525",health.Fraction==0);
+        health.SetFraction(2,true);Check("TC-1526",health.Fraction==1);
+        prefs.TryCommit(PlayerPreferences.Defaults with{ReducedMotion=true});
+        hud.SetPrompt("Interact");Check("TC-1527",root.GetNode<Panel>("PromptFrame").Visible&&root.GetNode<Panel>("PromptFrame").MouseFilter==Control.MouseFilterEnum.Ignore);
+        hud.Open(false);Check("TC-1528",!root.GetNode<Panel>("PromptFrame").Visible);hud.Close();
+        hud.Notify("Test");Check("TC-1529",root.GetNode<Panel>("FeedbackFrame").Visible);hud._Process(3);
+        Check("TC-1530",!root.GetNode<Panel>("FeedbackFrame").Visible);
+        var elara=village.GetNode<ElaraHud>("ElaraHud");var panel=elara.GetNode<Panel>("Root/DialoguePanel");
+        Check("TC-1531",panel.GetThemeStylebox("panel") is StyleBoxTexture&&panel.GetNode<Panel>("PortraitFrame").MouseFilter==Control.MouseFilterEnum.Ignore);
+        Check("TC-1532",panel.GetNode<Panel>("SpeechFrame").GetRect().End.Y<=panel.GetNode<Button>("ShopPage").Position.Y);
+        Check("TC-1533",panel.GetNode<Button>("ShopPage").GetRect().End.Y<=panel.GetNode<Label>("Balance").Position.Y&&panel.GetNode<Label>("Balance").GetRect().End.Y<=panel.GetNode<Button>("BuySeed").Position.Y);
+        var journal=village.GetNode<AdventureHud>("AdventureHud");
+        Check("TC-1534",journal.OpenJournal());
+        var progress=journal.GetNode<PixelMeter>("Journal/QuestProgress");
+        Check("TC-1535",progress.Segments==4&&progress.Fraction==0&&journal.GetNode<Label>("Journal/QuestStage").Text.EndsWith("0/4"));
+        journal.Close();quest.AcceptFirstFlow();journal.OpenJournal();
+        Check("TC-1536",progress.Fraction==.25f&&journal.GetNode<Label>("Journal/QuestStage").Text.EndsWith("1/4"));journal.Close();
+        combat.Rest();tree.ChangeSceneToFile(GreenwoodWorld.Path);await Wait(tree,GreenwoodWorld.Path);
+        vitals=tree.CurrentScene.GetNode<AdventureVitals>("InventoryHud/HUD/Vitals");attack=vitals.GetNode<PixelMeter>("AttackRecovery");health=vitals.GetNode<PixelMeter>("Health");
+        Check("TC-1537",attack.Visible&&attack.Fraction==1);
+        combat.TryAttackAction();vitals.Refresh(false);
+        Check("TC-1538",attack.Fraction==0&&vitals.GetNode<Label>("AttackLabel").Text=="Recovering");
+        combat.Tick(CombatModel.AttackInterval/2);vitals.Refresh(false);
+        Check("TC-1539",Math.Abs(attack.Fraction-.5f)<.001f);
+        combat.Tick(CombatModel.AttackInterval);vitals.Refresh(false);
+        Check("TC-1540",attack.Fraction==1&&vitals.GetNode<Label>("AttackLabel").Text=="Attack ready");
+        Check("TC-1541",!tree.CurrentScene.GetNode<Label>("InventoryHud/HUD/CombatStatus").Text.Contains("HP"));
+    }
+    private void Check(string id,bool pass){GD.Print(id+(pass?" PASS":" FAIL"));if(!pass)_failures++;}
+}

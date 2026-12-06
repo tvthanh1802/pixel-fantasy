@@ -260,3 +260,10 @@
 - Hover, press, disabled, focus and selected states; stable button input geometry and reduced-motion response.
 - Original 12px action icons and quiet Effects-bus click cue.
 - Inventory and hotbar four-state pixel frames, title and settings panel frames, save/leave confirmation warning roles.
+
+## 0.72.0-dev · Week 72 — Adventure HUD
+- Framed HUD, guide, interaction prompts and feedback; actual segmented HP meter throughout the playable regions.
+- Combat-only cyan attack recovery meter, numeric HP, EN/VI labels and reduced-motion behavior.
+- Framed Elara portrait and speech area; separate shop rows to prevent navigation covering dialogue.
+- Four-segment First Flow progress in the existing map journal.
+- No changes to combat rules, input bindings or save format.

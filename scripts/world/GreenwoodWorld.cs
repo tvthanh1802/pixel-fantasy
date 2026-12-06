@@ -72,6 +72,7 @@ public partial class GreenwoodWorld : World
         AddChild(_hud);
         _hud.Configure(_bag);
         SetupLabels();
+        _hud.SetCombatRegion();
         _puzzle = new AetherHud { Name = "AetherHud" };
         AddChild(_puzzle);
         _puzzle.Configure(_quest, GetNode<FarmingSession>("/root/FarmingSession").Farm);
@@ -104,11 +105,11 @@ public partial class GreenwoodWorld : World
                 label.Text = "GREENWOOD  /  "+GetNode<ProfileSession>("/root/ProfileSession").PlayerName;
             else if (child is Label instructions && instructions.Text.StartsWith("WASD"))
                 instructions.Text = L.T("WASD Move   E Interact   Space Swing   I Bag   F Eat");
-        _status = new Label { Name = "CombatStatus", Position = new Vector2(14, 51), Size = new Vector2(270, 24), MouseFilter = Control.MouseFilterEnum.Ignore };
-        _status.AddThemeFontSizeOverride("font_size", 13);
+        _status = new Label { Name = "CombatStatus", Position = new Vector2(218, 51), Size = new Vector2(105, 24), MouseFilter = Control.MouseFilterEnum.Ignore };
+        _status.AddThemeFontSizeOverride("font_size", 11);
         _status.AddThemeColorOverride("font_color", new Color("ffd78f"));
         root.AddChild(_status);
-        _objective = new Label { Name = "ForestObjective", Position = new Vector2(299, 51), Size = new Vector2(327, 24), HorizontalAlignment = HorizontalAlignment.Right, MouseFilter = Control.MouseFilterEnum.Ignore };
+        _objective = new Label { Name = "ForestObjective", Position = new Vector2(325, 51), Size = new Vector2(300, 24), HorizontalAlignment = HorizontalAlignment.Right, MouseFilter = Control.MouseFilterEnum.Ignore };
         _objective.AddThemeFontSizeOverride("font_size", 12);
         root.AddChild(_objective);
     }
@@ -149,7 +150,7 @@ public partial class GreenwoodWorld : World
         if (_hud is null) return;
         _cycle.Tick(delta);
         if (_status is null) SetupLabels();
-        _status.Text = L.F("HP: {0}/{1}   Slime: {2}/{3}",_combat.Health,CombatModel.MaxHealth,_combat.SlimeHealth,CombatModel.SlimeMaxHealth);
+        _status.Text = L.F("Slime: {0}/{1}",_combat.SlimeHealth,CombatModel.SlimeMaxHealth);
         _objective.Text = L.T(_quest.IsFlowRestored ? "Water flows - return to Elara" : _quest.Quest == FirstFlowStage.ChannelDiscovered ? "Align the ancient runes" : "Explore: find the ancient channel");
         Node2D near = Nearest();
         _hud.SetPrompt(near == _exit ? "E  Return to Greenhaven" : near == _ruin ? (_quest.IsFlowRestored ? "E  Inspect flowing channel" : _quest.Quest == FirstFlowStage.ChannelDiscovered ? "E  Align ancient runes" : "E  Inspect ancient channel") :

@@ -21,6 +21,8 @@ public partial class InventoryHud : CanvasLayer
     private Label _feedback;
     private Label _detail;
     private Label _calendar;
+    private AdventureVitals _vitals;
+    private Panel _promptFrame, _feedbackFrame;
     private Texture2D _normal,_selected,_hover,_pressed;
     private Slot[] _hotbar;
     private Slot[] _bag;
@@ -47,11 +49,14 @@ public partial class InventoryHud : CanvasLayer
         AddChild(_root);
         _root.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
 
-        _root.AddChild(new ColorRect { Name="HeaderBackground",Position=new Vector2(8,5),Size=new Vector2(624,70),Color=new Color(0.035f,0.10f,0.08f,0.82f),MouseFilter=Control.MouseFilterEnum.Ignore });
+        _root.AddChild(new Panel { Name="HeaderBackground",Position=new Vector2(8,5),Size=new Vector2(624,70),MouseFilter=Control.MouseFilterEnum.Ignore });
         MakeLabel(_root, "GREENHAVEN  /  "+GetNode<ProfileSession>("/root/ProfileSession").PlayerName, new Vector2(14, 8), new Vector2(420, 24), 15);
-        MakeLabel(_root, "WASD Move   E Interact   I Bag   G Friends   1-8 Select   F Eat", new Vector2(14, 29), new Vector2(610, 24), 13);
-        _calendar = MakeLabel(_root, "", new Vector2(14, 51), new Vector2(440, 24), 13);
+        MakeLabel(_root, "WASD Move   E Interact   I Bag   G Friends   1-8 Select   F Eat", new Vector2(14, 29), new Vector2(425, 24), 11).TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;
+        _calendar = MakeLabel(_root, "", new Vector2(131, 51), new Vector2(200, 24), 12);
         _calendar.AddThemeColorOverride("font_color", new Color(0.95f, 0.83f, 0.45f));
+        _vitals = new AdventureVitals { Name="Vitals", Position=new Vector2(14,49), Size=new Vector2(199,23) };
+        _root.AddChild(_vitals);
+        _vitals.Configure(GetNode<CombatSession>("/root/CombatSession").State, GetNode<PreferenceSession>("/root/PreferenceSession"));
         TextureRect wateringCan = new()
         {
             Position = new Vector2(112, 316), Size = new Vector2(28, 28),
@@ -66,8 +71,14 @@ public partial class InventoryHud : CanvasLayer
         var pack=new Button{Name="QuickBag",Text="I",Position=new Vector2(576,108),Size=new Vector2(32,24),FocusMode=Control.FocusModeEnum.None,TooltipText=L.T("Backpack")};
         pack.AddThemeFontSizeOverride("font_size",11);
         _root.AddChild(pack);pack.Pressed+=()=>QuickAction(PixelFantasy.Core.InputActions.Inventory);
-        _prompt = MakeLabel(_root, "", new Vector2(40, 285), new Vector2(560, 24), 14, true);
-        _feedback = MakeLabel(_root, "", new Vector2(40, 260), new Vector2(560, 24), 14, true);
+        _promptFrame = new Panel { Name="PromptFrame",Position=new Vector2(42,284),Size=new Vector2(448,22),Visible=false,MouseFilter=Control.MouseFilterEnum.Ignore };
+        _root.AddChild(_promptFrame);
+        _prompt = MakeLabel(_promptFrame, "", new Vector2(8,0), new Vector2(432,24), 12, true);
+        _prompt.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;
+        _feedbackFrame = new Panel { Name="FeedbackFrame",Position=new Vector2(42,256),Size=new Vector2(448,26),Visible=false,MouseFilter=Control.MouseFilterEnum.Ignore };
+        _root.AddChild(_feedbackFrame);
+        _feedback = MakeLabel(_feedbackFrame, "", new Vector2(8,0), new Vector2(432,24), 12, true);
+        _feedback.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;
         _feedback.AddThemeColorOverride("font_color", new Color(0.95f, 0.83f, 0.45f));
         _hotbar = new Slot[8];
         for (int i = 0; i < _hotbar.Length; i++)
@@ -120,13 +131,24 @@ public partial class InventoryHud : CanvasLayer
     {
         if (_feedbackTime <= 0) return;
         _feedbackTime -= delta;
-        if (_feedbackTime <= 0) _feedback.Text = "";
+        if (_feedbackTime <= 0) { _feedback.Text = ""; _feedbackFrame.Hide(); }
     }
 
     public void SetCalendar(FarmingModel farm) =>
         _calendar.Text = L.F("Year {0} | {1} {2}",farm.Year,L.T(farm.SeasonName),farm.DayOfSeason);
 
-    public void SetPrompt(string text) => _prompt.Text = IsOpen ? "" : L.T(text);
+    public void SetCombatRegion()
+    {
+        _calendar.Hide();
+        _vitals.SetCombatRegion(true);
+    }
+
+    public void SetPrompt(string text)
+    {
+        string next = IsOpen ? "" : L.T(text);
+        if (_prompt.Text != next) _prompt.Text = next;
+        _promptFrame.Visible = next.Length > 0;
+    }
 
     public bool TryEatSelected(CombatModel combat)
     {
@@ -144,6 +166,7 @@ public partial class InventoryHud : CanvasLayer
     public void Notify(string text)
     {
         _feedback.Text = L.T(text);
+        _feedbackFrame.Visible = _feedback.Text.Length > 0;
         _feedbackTime = 2.5;
     }
 
@@ -154,7 +177,7 @@ public partial class InventoryHud : CanvasLayer
         _bagPage=_selectedIndex/PageSize;_chestPage=0;
         _panel.Show();
         _chestArea.Visible = chest;
-        _prompt.Text = "";
+        SetPrompt("");
         Refresh();
     }
 

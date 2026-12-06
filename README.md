@@ -1,6 +1,6 @@
 # PixelFantasy
 
-Game nhập vai sinh tồn đời sống fantasy 2D, góc nhìn top-down, đồ họa pixel art. **v0.71.0-dev** là Aether UI Polish candidate của The First Flow, có tạo nhân vật, prologue, guide, Save/Load, Settings, Journey Journal và âm thanh môi trường. Chưa phải public demo; Windows standalone và playtest còn chờ nghiệm thu.
+Game nhập vai sinh tồn đời sống fantasy 2D, góc nhìn top-down, đồ họa pixel art. **v0.72.0-dev** là Adventure HUD candidate của The First Flow, có tạo nhân vật, prologue, guide, Save/Load, Settings, Journey Journal và âm thanh môi trường. Chưa phải public demo; Windows standalone và playtest còn chờ nghiệm thu.
 
 Prototype hiện có bản đồ cỏ, đường và hồ 40×22 ô, Player di chuyển tám hướng, idle/walk bốn hướng, camera 2× có giới hạn, collision môi trường và nút debug đổi World/TestWorld/Art Playground. GameManager, SceneManager, SessionInventory, FarmingSession, NpcSession, CombatSession, ProfileSession, PreferenceSession và SaveSession là chín Autoload. World sở hữu Player, TileMapLayer và vật thể. Player đọc Input Map và di chuyển bằng physics.
 
