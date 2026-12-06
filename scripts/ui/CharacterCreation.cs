@@ -32,6 +32,10 @@ public partial class CharacterCreation : Control
     private CharacterAppearance _appearance;
     private Button[] _appearanceButtons;
     private Button _wardrobe;
+    private readonly Button[,] _swatches=new Button[3,4];
+    private readonly Button[] _seasons=new Button[4];
+    private readonly TextureRect[] _walkFrames=new TextureRect[4];
+    private static readonly string[][] Shades={new[]{"794B32","434650","E8B85D","A34C32"},new[]{"492C1F","337378","506933","77689B"},new[]{"FFF0D2","F6D889","D9B47C","AE794C"}};
     private string _gender=ProfileSession.DefaultGender;
 
     public override void _Ready()
@@ -40,46 +44,50 @@ public partial class CharacterCreation : Control
         var background=new TextureRect {Name="TravellingSeason",Texture=GD.Load<Texture2D>("res://assets/sprites/ui/travelling_season_v58.png"),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.Scale,Size=new Vector2(640,360),MouseFilter=MouseFilterEnum.Ignore};
         AddChild(background);
         _form=new Control {Name="Form",Size=new Vector2(640,360)};AddChild(_form);
-        Shade(_form,14,14,336,332);
-        Shade(_form,360,14,266,332);
-        // Parchment inset keeps the controls readable while retaining the carved outer frame.
-        var paper=new Panel{Name="AppearancePaper",Position=new Vector2(22,22),Size=new Vector2(320,316),MouseFilter=MouseFilterEnum.Ignore};
-        var paperStyle=new StyleBoxFlat{BgColor=new Color("F3E2BD"),BorderColor=new Color("C99A59")};
-        paperStyle.SetBorderWidthAll(1);paperStyle.SetCornerRadiusAll(4);
-        paper.AddThemeStyleboxOverride("panel",paperStyle);_form.AddChild(paper);
-        HubSkin.Decorate(_form,"TitleGem",new Vector2(330,30));
-        HubSkin.Decorate(_form,"PreviewGem",new Vector2(600,30));
-        LabelAt(_form,"CREATE YOUR WANDERER",28,24,308,30,19);
-        LabelAt(_form,"Your name",28,57,308,19,14);
-        _name=new LineEdit{Name="NameInput",Text=L.T(ProfileSession.DefaultName),MaxLength=20,Position=new Vector2(28,78),Size=new Vector2(308,30)};_form.AddChild(_name);
-        _status=LabelAt(_form,"Character appearance",28,110,308,20,12);
-        ButtonAt(_form,"Male","Male",28,132,150,27,()=>SelectGender("male"));
-        ButtonAt(_form,"Female","Female",186,132,150,27,()=>SelectGender("female"));
-        LabelAt(_form,"Choose a travel outfit",28,164,190,20,14);
-        _wardrobe=ButtonAt(_form,"Wardrobe","",224,162,112,24,()=>CycleAppearance(3));
-        _wardrobe.AddThemeFontSizeOverride("font_size",11);
+        var plate=GD.Load<Texture2D>("res://assets/sprites/ui/character_creator_backplate.png");
+        _form.AddChild(new TextureRect{Name="CreatorBackplate",Texture=plate,Size=new Vector2(640,360),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.Scale,MouseFilter=MouseFilterEnum.Ignore});
+        var title=LabelAt(_form,"CREATE YOUR WANDERER",190,29,260,24,16);title.HorizontalAlignment=HorizontalAlignment.Center;title.AddThemeColorOverride("font_color",new Color("492C1F"));
+        LabelAt(_form,"Your name",35,65,90,22,12);
+        _name=new LineEdit{Name="NameInput",Text=L.T(ProfileSession.DefaultName),MaxLength=20,Position=new Vector2(132,64),Size=new Vector2(164,25)};_form.AddChild(_name);
+        _status=LabelAt(_form,"Character appearance",35,90,261,17,10);
+        ButtonAt(_form,"Male","Male",35,108,127,25,()=>SelectGender("male"));
+        ButtonAt(_form,"Female","Female",169,108,127,25,()=>SelectGender("female"));
+        LabelAt(_form,"Choose a travel outfit",35,135,155,20,11);
+        _wardrobe=ButtonAt(_form,"Wardrobe","",193,135,103,21,()=>CycleAppearance(3));_wardrobe.AddThemeFontSizeOverride("font_size",10);
         for(int i=0;i<Outfits.Length;i++)
         {
-            int index=i;
-            ButtonAt(_form,Outfits[i],ProfileSession.OutfitNames[i],28+i*62,188,60,58,()=>SelectOutfit(index));
+            int index=i;var card=ButtonAt(_form,Outfits[i],"",35+i*53,158,50,54,()=>SelectOutfit(index));
+            var art=new TextureRect{Name="OutfitArt",Position=new Vector2(5,2),Size=new Vector2(40,36),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCentered,TextureFilter=TextureFilterEnum.Nearest,MouseFilter=MouseFilterEnum.Ignore};card.AddChild(art);
+            var caption=LabelAt(card,ProfileSession.OutfitNames[i],2,37,46,15,8);caption.HorizontalAlignment=HorizontalAlignment.Center;caption.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;
+            card.TooltipText=L.T(ProfileSession.OutfitNames[i]);
         }
-        ButtonAt(_form,"RandomOutfit","Random outfit",224,249,112,23,()=>SelectOutfit((_outfit+GD.RandRange(1,Outfits.Length-1))%Outfits.Length));
+        ButtonAt(_form,"RandomOutfit","Random outfit",194,214,102,20,()=>SelectOutfit((_outfit+GD.RandRange(1,Outfits.Length-1))%Outfits.Length)).AddThemeFontSizeOverride("font_size",10);
         _appearanceButtons=new Button[3];
-        LabelAt(_form,"Character appearance",28,248,190,22,12);
-        for(int i=0;i<3;i++){int index=i;_appearanceButtons[i]=ButtonAt(_form,new[]{"HairColor","EyeColor","SkinColor"}[i],"",28+104*i,275,100,27,()=>OpenColorPicker(index));_appearanceButtons[i].AddThemeFontSizeOverride("font_size",10);_appearanceButtons[i].TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;}
+        for(int i=0;i<3;i++)
+        {
+            int index=i;int y=214+i*22;
+            _appearanceButtons[i]=ButtonAt(_form,new[]{"HairColor","EyeColor","SkinColor"}[i],"",35,y,55,20,()=>CycleAppearance(index));_appearanceButtons[i].AddThemeFontSizeOverride("font_size",10);
+            for(int j=0;j<4;j++)
+            {
+                int choice=j;var swatch=ButtonAt(_form,$"Swatch{i}_{j}","",93+j*24,y,22,20,()=>SelectColor(index,choice));
+                swatch.Icon=ColorSwatch(Shades[i][j]);swatch.IconAlignment=HorizontalAlignment.Center;_swatches[i,j]=swatch;
+            }
+        }
+        for(int i=0;i<4;i++)
+        {
+            int season=i+4;_seasons[i]=ButtonAt(_form,$"Season{i}",CharacterAppearance.WardrobeNames[season],35+i*66,282,63,25,()=>{_appearance=_appearance with {Wardrobe=season};RefreshAppearanceLabels();UpdatePreview();});
+            _seasons[i].AddThemeFontSizeOverride("font_size",10);
+        }
+        ButtonAt(_form,"Cancel","Back",35,311,100,27,()=>Cancel());
+        ButtonAt(_form,"Confirm","Continue",142,311,154,27,()=>ConfirmProfile());
+        _preview=new TextureRect{Name="Preview",Position=new Vector2(370,25),Size=new Vector2(192,192),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCentered,TextureFilter=TextureFilterEnum.Nearest,MouseFilter=MouseFilterEnum.Ignore};_form.AddChild(_preview);
+        _previewSummary=LabelAt(_form,"",380,230,200,18,11);_previewSummary.HorizontalAlignment=HorizontalAlignment.Center;
+        for(int i=0;i<4;i++){_walkFrames[i]=new TextureRect{Name=$"WalkFrame{i}",Position=new Vector2(367+i*49,257),Size=new Vector2(32,32),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCentered,TextureFilter=TextureFilterEnum.Nearest,MouseFilter=MouseFilterEnum.Ignore};_form.AddChild(_walkFrames[i]);}
+        ButtonAt(_form,"RotatePrevious","Previous view",337,306,114,25,()=>RotatePreview(-1));
+        ButtonAt(_form,"Rotate","Next view",492,306,114,25,RotatePreview);
+        _directionLabel=LabelAt(_form,"",337,333,110,18,10);_directionLabel.HorizontalAlignment=HorizontalAlignment.Center;
+        _walk=ButtonAt(_form,"WalkPreview","Walk preview",492,333,114,20,ToggleWalkPreview);
         RefreshAppearanceLabels();
-        ButtonAt(_form,"Cancel","Back",28,308,116,29,()=>Cancel());
-        ButtonAt(_form,"Confirm","Continue",158,308,178,29,()=>ConfirmProfile());
-        var heading=LabelAt(_form,"Character preview",374,27,238,25,17);heading.HorizontalAlignment=HorizontalAlignment.Center;
-        var stage=HubSkin.Plate(_form,"PreviewStage",new Vector2(378,58),new Vector2(230,196),"moss");
-        var scenery=GD.Load<Texture2D>("res://assets/sprites/ui/character_preview_glade.png");
-        if(scenery!=null)_form.AddChild(new TextureRect{Name="PreviewLandscape",Texture=scenery,Position=new Vector2(386,66),Size=new Vector2(214,180),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.Scale,TextureFilter=TextureFilterEnum.Nearest,MouseFilter=MouseFilterEnum.Ignore});
-        _preview=new TextureRect{Name="Preview",Position=new Vector2(397,60),Size=new Vector2(192,192),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCentered,TextureFilter=TextureFilterEnum.Nearest,MouseFilter=MouseFilterEnum.Ignore};_form.AddChild(_preview);
-        _previewSummary=LabelAt(_form,"",374,258,238,24,13);_previewSummary.HorizontalAlignment=HorizontalAlignment.Center;
-        ButtonAt(_form,"RotatePrevious","Previous view",374,286,114,30,()=>RotatePreview(-1));
-        ButtonAt(_form,"Rotate","Next view",498,286,114,30,RotatePreview);
-        _directionLabel=LabelAt(_form,"",374,317,110,20,11);_directionLabel.HorizontalAlignment=HorizontalAlignment.Center;
-        _walk=ButtonAt(_form,"WalkPreview","Walk preview",490,317,122,25,ToggleWalkPreview);
         _prologue=new Control{Name="Prologue",Size=new Vector2(640,360),Visible=false};AddChild(_prologue);
         Shade(_prologue,14,207,612,139);
         _chapter=LabelAt(_prologue,"",30,214,580,24,15);
@@ -93,21 +101,11 @@ public partial class CharacterCreation : Control
         _name.CallDeferred(Control.MethodName.GrabFocus);
     }
 
-    private void OpenColorPicker(int index)
+    private void SelectColor(int index,int value)
     {
         if(_starting||_page>=0)return;
-        var popup=new PopupMenu{Transient=true};
-        string[] names=index==0?CharacterAppearance.HairNames:index==1?CharacterAppearance.EyeNames:CharacterAppearance.SkinNames;
-        for(int i=0;i<names.Length;i++)popup.AddItem(L.T(names[i]),i);
-        popup.IdPressed+=id=>{
-            int value=(int)id;
-            _appearance=index switch {0=>_appearance with {Hair=value},1=>_appearance with {Eyes=value},_=>_appearance with {Skin=value}};
-            RefreshAppearanceLabels();UpdatePreview();
-        };
-        popup.PopupHide+=()=>popup.QueueFree();
-        _form.AddChild(popup);
-        popup.Position=(Vector2I)_appearanceButtons[index].GetScreenPosition()+new Vector2I(0,(int)_appearanceButtons[index].Size.Y);
-        popup.Popup();
+        _appearance=index switch {0=>_appearance with {Hair=value},1=>_appearance with {Eyes=value},_=>_appearance with {Skin=value}};
+        RefreshAppearanceLabels();UpdatePreview();
     }
     public void CycleAppearance(int index)
     {
@@ -120,12 +118,13 @@ public partial class CharacterCreation : Control
         _wardrobe.Text=L.T(CharacterAppearance.WardrobeNames[_appearance.Wardrobe]);
         _wardrobe.TooltipText=_wardrobe.Text;
         string[] labels={"Hair","Eyes","Skin"};string[] names={CharacterAppearance.HairNames[_appearance.Hair],CharacterAppearance.EyeNames[_appearance.Eyes],CharacterAppearance.SkinNames[_appearance.Skin]};
-        string[][] shades={new[]{"794B32","434650","E8B85D","A34C32"},new[]{"492C1F","337378","506933","77689B"},new[]{"FFF0D2","F6D889","D9B47C","AE794C"}};
         int[] choices={_appearance.Hair,_appearance.Eyes,_appearance.Skin};
-        for(int i=0;i<3;i++){
-            _appearanceButtons[i].Text=L.T(labels[i])+": "+L.T(names[i]);_appearanceButtons[i].TooltipText=_appearanceButtons[i].Text;
-            _appearanceButtons[i].Icon=ColorSwatch(shades[i][choices[i]]);_appearanceButtons[i].IconAlignment=HorizontalAlignment.Left;
+        for(int i=0;i<3;i++)
+        {
+            _appearanceButtons[i].Text=L.T(labels[i]);_appearanceButtons[i].TooltipText=L.T(names[i]);
+            for(int j=0;j<4;j++)_swatches[i,j].ThemeTypeVariation=choices[i]==j?AetherButtonSkin.Selected:AetherButtonSkin.Secondary;
         }
+        for(int i=0;i<4;i++)_seasons[i].ThemeTypeVariation=_appearance.Wardrobe==i+4?AetherButtonSkin.Selected:AetherButtonSkin.Secondary;
     }
     public void SelectGender(string gender)
     {
@@ -136,10 +135,7 @@ public partial class CharacterCreation : Control
         foreach(string outfit in Outfits)
         {
             var button=_form.GetNode<Button>(outfit);
-            button.Icon=ProfileSession.Frames(outfit,_gender).GetFrameTexture("idle_down",0);
-            button.ExpandIcon=true;button.AddThemeConstantOverride("icon_max_width",32);
-            button.IconAlignment=HorizontalAlignment.Center;button.VerticalIconAlignment=VerticalAlignment.Top;
-            button.AddThemeFontSizeOverride("font_size",9);button.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;button.TooltipText=L.T(ProfileSession.OutfitNames[System.Array.IndexOf(Outfits,outfit)]);
+            button.GetNode<TextureRect>("OutfitArt").Texture=ProfileSession.Frames(outfit,_gender).GetFrameTexture("idle_down",0);
         }
         UpdatePreview();
     }
@@ -172,6 +168,7 @@ public partial class CharacterCreation : Control
         _directionLabel.Text=L.T(new[]{"Front view","Left view","Back view","Right view"}[_direction]);
         _previewTime=0;
         _preview.Texture=frames.GetFrameTexture(_previewClip,0);
+        for(int i=0;i<4;i++)_walkFrames[i].Texture=frames.GetFrameTexture(direction.Replace("idle_","walk_"),i);
         SetProcess(_walking&&!_preferences.Current.ReducedMotion&&_page<0);
     }
     private void ToggleWalkPreview()
