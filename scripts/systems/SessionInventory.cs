@@ -11,6 +11,7 @@ public partial class SessionInventory : Node
     public InventoryModel Chest { get; } = new(ChestCapacity);
     public GatheringModel Gathering {get;}
     public SessionInventory()=>Gathering=new GatheringModel(Bag);
+    public ManagementProgress Management { get; } = new();
     private readonly HashSet<string> _collected = new();
 
     internal string[] CaptureCollected() => new List<string>(_collected).ToArray();

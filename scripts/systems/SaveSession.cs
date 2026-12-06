@@ -121,6 +121,8 @@ public partial class SaveSession : Node
     public SaveData Capture(string region) => new()
     {
         Schema=Schema, PlayerName=_profile.PlayerName, Outfit=_profile.Outfit, Gender=_profile.Gender, Appearance=_profile.Appearance, GuideCompleted=_profile.Completed, GuideHidden=_profile.GuideHidden, Region=region, Day=_farming.Farm.Day, MinuteOfDay=_farming.Farm.MinuteOfDay, Tier=_farming.Farm.Tier, Plots=_farming.Farm.CapturePlots(),
+        RecordedIncome=_npc.Income,RecordedExpenses=_npc.Expenses,
+        FavoriteItems=_inventory.Management.Favorites(),VisitedRegions=_inventory.Management.Visited(region),
         Bag=CaptureSlots(_inventory.Bag), Chest=CaptureSlots(_inventory.Chest),
         Gathered=_inventory.Gathering.Capture(),
         Collected=_inventory.CaptureCollected().OrderBy(id=>id,StringComparer.Ordinal).ToArray(),
@@ -207,6 +209,7 @@ public partial class SaveSession : Node
     public bool TryRestore(SaveData data)
     {
         if(!Validate(data,out ItemStack?[] bag,out ItemStack?[] chest))return false;
+        _inventory.Management.Restore(data.FavoriteItems,data.VisitedRegions,data.Region);
         _inventory.RestoreCollected(data.Collected);
         _inventory.Gathering.Restore(data.Gathered);
         _inventory.Bag.RestoreSlots(bag);
@@ -216,6 +219,7 @@ public partial class SaveSession : Node
         _orders.Restore(data.IslandOrders);_fishing.Restore(data.Fishing);_livestock.Restore(data.Livestock);_orchard.Restore(data.Orchard);_expeditions.Restore(data.Expeditions);_helper.Restore(data.FarmHelper);_teaGarden.Restore(data.TeaGarden);_sanctuary.Restore(data.Sanctuary);_construct.Restore(data.Construct);_memory.Restore(data.Memories);_cartography.Restore(data.Cartography);
         _requests.Restore(data.Requests);
         _friendship.Restore(data.ElaraFriendship,data.GarrickFriendship);
+        _npc.RestoreLedger(data.RecordedIncome,data.RecordedExpenses);
         _npc.Restore(data.Coins,data.Quest,data.RestoredDay,data.Runes);
         _combat.Restore(data.Health,data.SlimeHealth);Mastery.Restore(data.Mastery);FieldGuide.Restore(data.FieldGuideClaims);_archive.Restore(data.FrostArchive);_awakening.Restore(data.Awakening);_fair.Restore(data.LanternFair);_mistwood.Restore(data.Mistwood);_home.Restore(data.Home);
         if(data.Schema==1)_profile.Restore(ProfileSession.DefaultName,ProfileSession.DefaultOutfit,GuideFlags.None,true);

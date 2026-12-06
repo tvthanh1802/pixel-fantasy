@@ -159,13 +159,13 @@ public sealed class InventoryModel
         return true;
     }
 
-    public int TransferMatchingTo(InventoryModel destination, int keepFirst = 0)
+    public int TransferMatchingTo(InventoryModel destination, int keepFirst = 0, Func<string,bool> allow=null)
     {
         if (destination == null || ReferenceEquals(this,destination) || keepFirst < 0 || keepFirst > Capacity) return 0;
         int moved = 0;
         for (int i = keepFirst; i < Capacity; i++)
         {
-            if (_slots[i] is not ItemStack stack || destination.Count(stack.Item.Id) == 0) continue;
+            if (_slots[i] is not ItemStack stack || destination.Count(stack.Item.Id) == 0 || allow?.Invoke(stack.Item.Id)==false) continue;
             int amount = stack.Quantity;
             while (amount > 0 && !destination.CanAdd(stack.Item,amount)) amount--;
             if (amount == 0) continue;
@@ -209,7 +209,7 @@ public sealed class InventoryModel
     }
 
     // Compact and sort by stable ID, preserving the first N slots (hotbar).
-    public bool Sort(int keepFirst=0)
+    public bool Sort(int keepFirst=0, Func<ItemDefinition,int> category=null)
     {
         if(keepFirst<0||keepFirst>Capacity)return false;
         var groups=new System.Collections.Generic.SortedDictionary<string,(ItemDefinition Item,int Quantity)>(StringComparer.Ordinal);
@@ -224,12 +224,26 @@ public sealed class InventoryModel
         }
         int index=keepFirst;
         var next=(ItemStack?[])_slots.Clone();Array.Clear(next,keepFirst,Capacity-keepFirst);
-        foreach(var entry in groups.Values)
+        foreach(var entry in System.Linq.Enumerable.OrderBy(groups.Values,e=>category?.Invoke(e.Item)??0))
         {
             int remain=entry.Quantity;
             while(remain>0){if(index>=Capacity)return false;int n=Math.Min(remain,entry.Item.MaxStack);next[index++]=new(entry.Item,n);remain-=n;}
         }
         Array.Copy(next,_slots,Capacity);Changed?.Invoke();return true;
+    }
+    // Explicit split, never swaps or overfills the target.
+    public bool TrySplit(int source, InventoryModel destination, int target, int quantity)
+    {
+        if(destination==null||!ValidIndex(source)||!destination.ValidIndex(target)||(ReferenceEquals(this,destination)&&source==target)||
+           _slots[source] is not ItemStack from||quantity<=0||quantity>=from.Quantity)return false;
+        if(destination._slots[target] is ItemStack to)
+        {
+            if(to.Item.Id!=from.Item.Id||to.Item.MaxStack!=from.Item.MaxStack||quantity>to.Item.MaxStack-to.Quantity)return false;
+            destination._slots[target]=new(to.Item,to.Quantity+quantity);
+        }
+        else destination._slots[target]=new(from.Item,quantity);
+        RemoveUnchecked(source,from,quantity);
+        Changed?.Invoke();if(!ReferenceEquals(this,destination))destination.Changed?.Invoke();return true;
     }
     public bool Swap(int a,int b)
     {

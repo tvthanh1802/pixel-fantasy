@@ -10,6 +10,10 @@ public sealed class SaveData
     public string Outfit { get; init; } = ProfileSession.DefaultOutfit;
     public GuideFlags GuideCompleted { get; init; }
     public bool GuideHidden { get; init; }
+    public long RecordedIncome {get;init;}
+    public long RecordedExpenses {get;init;}
+    public string[] FavoriteItems {get;init;}=System.Array.Empty<string>();
+    public string[] VisitedRegions {get;init;}=System.Array.Empty<string>();
     public required int Schema { get; init; }
     public required string Region { get; init; }
     public required int Day { get; init; }

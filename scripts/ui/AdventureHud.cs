@@ -26,6 +26,7 @@ public partial class AdventureHud : CanvasLayer
     private EquipmentPanel _equipment;
     private MasteryPanel _mastery;
     private FieldGuidePanel _guide;
+    private ManagementPanel _management;
     private RegionMap _map;private WorldAtlas _atlas;private string _region;
     private OptionButton _journalFilter;
     private string _localStage,_localObjective;
@@ -47,8 +48,9 @@ public partial class AdventureHud : CanvasLayer
         _game=GetNode<GameManager>("/root/GameManager");_scenes=GetNode<SceneManager>("/root/SceneManager");
         _quest=GetNode<NpcSession>("/root/NpcSession").State;_farm=GetNode<FarmingSession>("/root/FarmingSession").Farm;
         _region=world is FrontierWorld frontier?frontier.RegionId:_frostlands?"frostlands":_cottage?"cottage":_mistwood?"mistwood":_indoor?"greenhouse":_island?"farmisland":_mine?"ancientmine":_forest?"greenwood":"greenhaven";
+        GetNode<SessionInventory>("/root/SessionInventory").Management.Visit(_region);
         _buttons=new Control{Name="Buttons",MouseFilter=Control.MouseFilterEnum.Ignore};AddChild(_buttons);_buttons.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-        _hubMenuFrame=HubSkin.Plate(_buttons,"ToolMenuFrame",new Vector2(489,60),new Vector2(147,158),"sky");
+        _hubMenuFrame=HubSkin.Plate(_buttons,"ToolMenuFrame",new Vector2(489,60),new Vector2(147,184),"sky");
         _hubMenuFrame.Hide();
         ButtonAt(_buttons,"Equipment","Gear (K)",493,63,139,()=>OpenEquipment());
         ButtonAt(_buttons,"Mastery","Skills (L)",493,89,139,()=>OpenMastery());
@@ -56,6 +58,7 @@ public partial class AdventureHud : CanvasLayer
         ButtonAt(_buttons,"Compass","Compass (C)",493,141,139,()=>OpenCartography());
         ButtonAt(_buttons,"Memory","Memory (J)",493,167,139,()=>OpenMemory());
         ButtonAt(_buttons,"Settings","Settings (F1)",493,193,139,()=>OpenSettings());
+        ButtonAt(_buttons,"Management","Management",493,219,139,()=>OpenManagement());
         foreach(Node n in _buttons.GetChildren())if(n is Button b){_menuItems.Add(b);b.Hide();}
         ButtonAt(_buttons,"Map","M",531,325,42,()=>OpenJournal());
         ButtonAt(_buttons,"HubMenu","≡",579,325,53,()=>SetHubMenu(!_menuExpanded));
@@ -68,7 +71,7 @@ public partial class AdventureHud : CanvasLayer
         LabelAt(_journal,world is FrontierWorld?SaveSession.RegionName(_region).ToUpperInvariant()+" / JOURNAL":_frostlands?"FROSTLANDS / JOURNAL":_cottage?"COTTAGE / JOURNAL":_mistwood?"MISTWOOD / JOURNAL":_indoor?"GREENHOUSE / JOURNAL":_island?"WILLOW ISLE  /  JOURNAL":_mine?"ANCIENT MINE  /  JOURNAL":forest?"GREENWOOD  /  JOURNAL":"GREENHAVEN  /  JOURNAL",20,12,600,29,20);
         _forecast=LabelAt(_journal,"",390,15,230,24,11);
         _forecast.HorizontalAlignment=HorizontalAlignment.Right;
-        _map=new RegionMap{Name="RegionMap",Position=new Vector2(20,50),Size=new Vector2(372,207)};_journal.AddChild(_map);_map.Configure(world,player,forest);
+        _map=new RegionMap{Name="RegionMap",Position=new Vector2(20,50),Size=new Vector2(372,207)};_journal.AddChild(_map);_map.Configure(world,player,forest);_map.TooltipText=L.T("Right click: place or clear a custom pin");
         _art=new TextureRect{Name="JournalArt",Position=new Vector2(412,50),Size=new Vector2(208,80),Texture=GD.Load<Texture2D>("res://assets/sprites/ui/journal_art.png"),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCovered,MouseFilter=Control.MouseFilterEnum.Ignore};_journal.AddChild(_art);
         LabelAt(_journal,world is FrontierWorld fw?string.Join("\n",System.Linq.Enumerable.Select(fw.Landmarks,(m,i)=>(i+1)+" "+m.Item2)):_frostlands?"1 Mistwood exit\n2 Moon page\n3 Sun page\n4 River page\n5 Archive core":_cottage?"1 Village exit\n2 Bed\n3 Design desk\n4 Chest\n5 Hearth":_mistwood?"1 Greenwood exit\n2–4 Echo stones\n5–6 Mistleaf\n7 Tea shelter":_indoor?"1 Island exit\n2 Planters\n3 Emitter\n4 Chest":_island?"1 Village exit | 2 Hut\n3 Chest | 4 Farm\n5 Helper | 6 Orchard\n7 Hive | 8 Coop\n9 Barn | 10 Dock\n11 Pond | 12 Duck\n13 Glasshouse | 14 Orders\n15 Mooncap | 16 Crystal\n17 Lighthouse | 18 Shrine\n19 Tideflower":_mine?"1 Village exit\n2 Copper vein\n3 Copper vein\n4 Aether crystal vein\n5 Inscription\n6 Survey beacon":forest?"1 Village exit\n2 Ancient channel":"1 Cottage\n2 Chest\n3 Farm\n4 Elara\n5 Forest gate\n6 Workshop",412,133,208,124,_island?10:12);
         if(world.Entities.GetNodeOrNull<Elara>("Elara") is Elara elara)
@@ -98,6 +101,7 @@ public partial class AdventureHud : CanvasLayer
         _guide=new FieldGuidePanel{Name="FieldGuidePanel"};AddChild(_guide);_guide.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         _guide.Configure(GetNode<SaveSession>("/root/SaveSession"),_region);_guide.Closed+=Close;
         _atlas=new WorldAtlas{Name="WorldAtlas"};AddChild(_atlas);_atlas.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);_atlas.Configure();_atlas.Closed+=Close;_atlas.Travel+=Travel;
+        _management=new ManagementPanel{Name="ManagementPanel"};AddChild(_management);_management.Configure();_management.Closed+=Close;
         _settings=new SettingsPanel{Name="SettingsPanel"};AddChild(_settings);_settings.Closed+=OnSettingsClosed;ConfigurePausePanel();
     }
 
@@ -245,12 +249,13 @@ public partial class AdventureHud : CanvasLayer
     public bool OpenEquipment(){if(!Acquire())return false;_equipment.Open();return true;}
     public bool OpenMastery(){if(!Acquire())return false;_mastery.Open();return true;}
     public bool OpenGuide(){if(!Acquire())return false;_guide.Open();return true;}
+    public bool OpenManagement(){if(!Acquire())return false;_management.Open();return true;}
     public bool OpenSettings(){if(!Acquire())return false;_settings.Open();return true;}
     public void Close()
     {
         if(!_ownsPause)return;
         _ownsPause=false;_pauseFromSettings=false;_pause?.Close();
-        _journal.Hide();_atlas.Hide();_memory.Dismiss();_cartography.Dismiss();_settings.Hide();_equipment.Hide();_mastery.Hide();_guide.Hide();_player.InputLocked=false;
+        _journal.Hide();_atlas.Hide();_memory.Dismiss();_cartography.Dismiss();_settings.Hide();_equipment.Hide();_mastery.Hide();_guide.Hide();_management.Hide();_player.InputLocked=false;
         _game.ResumeGame();_buttons.Show();UpdateWaypoint();
     }
     public override void _Process(double delta)
