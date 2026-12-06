@@ -17,6 +17,7 @@ def verify_package(path):
         checks["crc"]=z.testzip() is None
         checks["safe_paths"]=all(not PurePosixPath(n).is_absolute() and ".." not in PurePosixPath(n).parts and "\\" not in n and ":" not in n for n in names)
         checks["unique_names"]=len(names)==len({n.casefold() for n in names})
+        checks["font_license_notice"]="licenses/Noto-LICENSE.txt" in files and z.read("licenses/Noto-LICENSE.txt")== (ROOT/"assets/fonts/NotoSans-LICENSE.txt").read_bytes()
         checks["required_files"]={"PixelFantasy.exe","PixelFantasy.pck"}.issubset(files)
         prefix="data_PixelFantasy_windows_x86_64/"
         checks["managed_runtime"]=all(prefix+n in files for n in ("PixelFantasy.dll","PixelFantasy.deps.json","PixelFantasy.runtimeconfig.json","GodotSharp.dll","coreclr.dll","hostfxr.dll","hostpolicy.dll"))

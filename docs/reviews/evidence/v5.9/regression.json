@@ -1,0 +1,732 @@
+[
+  {
+    "scene": "advanced_inventory_test",
+    "exit_code": 0,
+    "passed": 1,
+    "failed": 0,
+    "minimum": 1,
+    "engine_errors": 0,
+    "seconds": 0.78,
+    "ok": true
+  },
+  {
+    "scene": "game_manager_test",
+    "exit_code": 0,
+    "passed": 15,
+    "failed": 0,
+    "minimum": 15,
+    "engine_errors": 0,
+    "seconds": 1.08,
+    "ok": true
+  },
+  {
+    "scene": "living_world_art_test",
+    "exit_code": 0,
+    "passed": 33,
+    "failed": 0,
+    "minimum": 21,
+    "engine_errors": 0,
+    "seconds": 2.81,
+    "ok": true
+  },
+  {
+    "scene": "player_controller_test",
+    "exit_code": 0,
+    "passed": 25,
+    "failed": 0,
+    "minimum": 25,
+    "engine_errors": 0,
+    "seconds": 2.46,
+    "ok": true
+  },
+  {
+    "scene": "prototype_world_test",
+    "exit_code": 0,
+    "passed": 30,
+    "failed": 0,
+    "minimum": 30,
+    "engine_errors": 0,
+    "seconds": 7.95,
+    "ok": true
+  },
+  {
+    "scene": "qa_layout_test",
+    "exit_code": 0,
+    "passed": 25,
+    "failed": 0,
+    "minimum": 25,
+    "engine_errors": 0,
+    "seconds": 6.79,
+    "ok": true
+  },
+  {
+    "scene": "qa_legacy_migration_test",
+    "exit_code": 0,
+    "passed": 21,
+    "failed": 0,
+    "minimum": 21,
+    "engine_errors": 0,
+    "seconds": 2.42,
+    "ok": true
+  },
+  {
+    "scene": "qa_save_recovery_test",
+    "exit_code": 0,
+    "passed": 20,
+    "failed": 0,
+    "minimum": 20,
+    "engine_errors": 0,
+    "seconds": 1.83,
+    "ok": true
+  },
+  {
+    "scene": "qa_scene_stress_test",
+    "exit_code": 0,
+    "passed": 151,
+    "failed": 0,
+    "minimum": 151,
+    "engine_errors": 0,
+    "seconds": 57.25,
+    "ok": true
+  },
+  {
+    "scene": "qa_v4_save_soak_test",
+    "exit_code": 0,
+    "passed": 206,
+    "failed": 0,
+    "minimum": 206,
+    "engine_errors": 0,
+    "seconds": 3.81,
+    "ok": true
+  },
+  {
+    "scene": "scene_manager_test",
+    "exit_code": 0,
+    "passed": 20,
+    "failed": 0,
+    "minimum": 20,
+    "engine_errors": 0,
+    "seconds": 2.83,
+    "ok": true
+  },
+  {
+    "scene": "ui_design_system_test",
+    "exit_code": 0,
+    "passed": 1,
+    "failed": 0,
+    "minimum": 1,
+    "engine_errors": 0,
+    "seconds": 2.69,
+    "ok": true
+  },
+  {
+    "scene": "ui_framework_test",
+    "exit_code": 0,
+    "passed": 1,
+    "failed": 0,
+    "minimum": 1,
+    "engine_errors": 0,
+    "seconds": 2.76,
+    "ok": true
+  },
+  {
+    "scene": "ui_polish_test",
+    "exit_code": 0,
+    "passed": 1,
+    "failed": 0,
+    "minimum": 1,
+    "engine_errors": 0,
+    "seconds": 2.62,
+    "ok": true
+  },
+  {
+    "scene": "week01_integration_test",
+    "exit_code": 0,
+    "passed": 20,
+    "failed": 0,
+    "minimum": 20,
+    "engine_errors": 0,
+    "seconds": 7.44,
+    "ok": true
+  },
+  {
+    "scene": "week02_visual_test",
+    "exit_code": 0,
+    "passed": 21,
+    "failed": 0,
+    "minimum": 21,
+    "engine_errors": 0,
+    "seconds": 4.08,
+    "ok": true
+  },
+  {
+    "scene": "week03_living_world_test",
+    "exit_code": 0,
+    "passed": 27,
+    "failed": 0,
+    "minimum": 27,
+    "engine_errors": 0,
+    "seconds": 4.12,
+    "ok": true
+  },
+  {
+    "scene": "week04_farming_test",
+    "exit_code": 0,
+    "passed": 32,
+    "failed": 0,
+    "minimum": 32,
+    "engine_errors": 0,
+    "seconds": 6.92,
+    "ok": true
+  },
+  {
+    "scene": "week05_npc_test",
+    "exit_code": 0,
+    "passed": 32,
+    "failed": 0,
+    "minimum": 32,
+    "engine_errors": 0,
+    "seconds": 2.82,
+    "ok": true
+  },
+  {
+    "scene": "week06_greenwood_test",
+    "exit_code": 0,
+    "passed": 34,
+    "failed": 0,
+    "minimum": 34,
+    "engine_errors": 0,
+    "seconds": 6.97,
+    "ok": true
+  },
+  {
+    "scene": "week07_aethercraft_test",
+    "exit_code": 0,
+    "passed": 36,
+    "failed": 0,
+    "minimum": 36,
+    "engine_errors": 0,
+    "seconds": 3.82,
+    "ok": true
+  },
+  {
+    "scene": "week08_save_test",
+    "exit_code": 0,
+    "passed": 38,
+    "failed": 0,
+    "minimum": 38,
+    "engine_errors": 0,
+    "seconds": 4.43,
+    "ok": true
+  },
+  {
+    "scene": "week09_onboarding_test",
+    "exit_code": 0,
+    "passed": 39,
+    "failed": 0,
+    "minimum": 39,
+    "engine_errors": 0,
+    "seconds": 3.66,
+    "ok": true
+  },
+  {
+    "scene": "week100_release_test",
+    "exit_code": 0,
+    "passed": 53,
+    "failed": 0,
+    "minimum": 53,
+    "engine_errors": 0,
+    "seconds": 1.77,
+    "ok": true
+  },
+  {
+    "scene": "week10_ux_test",
+    "exit_code": 0,
+    "passed": 34,
+    "failed": 0,
+    "minimum": 31,
+    "engine_errors": 0,
+    "seconds": 2.91,
+    "ok": true
+  },
+  {
+    "scene": "week11_audio_test",
+    "exit_code": 0,
+    "passed": 32,
+    "failed": 0,
+    "minimum": 32,
+    "engine_errors": 0,
+    "seconds": 2.93,
+    "ok": true
+  },
+  {
+    "scene": "week120_expansion_test",
+    "exit_code": 0,
+    "passed": 54,
+    "failed": 0,
+    "minimum": 54,
+    "engine_errors": 0,
+    "seconds": 4.33,
+    "ok": true
+  },
+  {
+    "scene": "week12_bilingual_test",
+    "exit_code": 0,
+    "passed": 44,
+    "failed": 0,
+    "minimum": 44,
+    "engine_errors": 0,
+    "seconds": 6.84,
+    "ok": true
+  },
+  {
+    "scene": "week130_frostlands_test",
+    "exit_code": 0,
+    "passed": 61,
+    "failed": 0,
+    "minimum": 61,
+    "engine_errors": 0,
+    "seconds": 5.5,
+    "ok": true
+  },
+  {
+    "scene": "week13_profiles_test",
+    "exit_code": 0,
+    "passed": 32,
+    "failed": 0,
+    "minimum": 32,
+    "engine_errors": 0,
+    "seconds": 4.18,
+    "ok": true
+  },
+  {
+    "scene": "week14_day_night_test",
+    "exit_code": 0,
+    "passed": 37,
+    "failed": 0,
+    "minimum": 37,
+    "engine_errors": 0,
+    "seconds": 2.85,
+    "ok": true
+  },
+  {
+    "scene": "week15_weather_test",
+    "exit_code": 0,
+    "passed": 36,
+    "failed": 0,
+    "minimum": 36,
+    "engine_errors": 0,
+    "seconds": 2.85,
+    "ok": true
+  },
+  {
+    "scene": "week16_crafting_test",
+    "exit_code": 0,
+    "passed": 37,
+    "failed": 0,
+    "minimum": 37,
+    "engine_errors": 0,
+    "seconds": 2.81,
+    "ok": true
+  },
+  {
+    "scene": "week17_gathering_test",
+    "exit_code": 0,
+    "passed": 52,
+    "failed": 0,
+    "minimum": 52,
+    "engine_errors": 0,
+    "seconds": 2.44,
+    "ok": true
+  },
+  {
+    "scene": "week18_land_test",
+    "exit_code": 0,
+    "passed": 50,
+    "failed": 0,
+    "minimum": 50,
+    "engine_errors": 0,
+    "seconds": 2.68,
+    "ok": true
+  },
+  {
+    "scene": "week19_crop_test",
+    "exit_code": 0,
+    "passed": 39,
+    "failed": 0,
+    "minimum": 39,
+    "engine_errors": 0,
+    "seconds": 1.78,
+    "ok": true
+  },
+  {
+    "scene": "week200_awakening_test",
+    "exit_code": 0,
+    "passed": 92,
+    "failed": 0,
+    "minimum": 92,
+    "engine_errors": 0,
+    "seconds": 5.11,
+    "ok": true
+  },
+  {
+    "scene": "week20_cooking_test",
+    "exit_code": 0,
+    "passed": 40,
+    "failed": 0,
+    "minimum": 40,
+    "engine_errors": 0,
+    "seconds": 2.83,
+    "ok": true
+  },
+  {
+    "scene": "week21_friendship_test",
+    "exit_code": 0,
+    "passed": 44,
+    "failed": 0,
+    "minimum": 44,
+    "engine_errors": 0,
+    "seconds": 2.16,
+    "ok": true
+  },
+  {
+    "scene": "week22_requests_test",
+    "exit_code": 0,
+    "passed": 39,
+    "failed": 0,
+    "minimum": 39,
+    "engine_errors": 0,
+    "seconds": 2.67,
+    "ok": true
+  },
+  {
+    "scene": "week23_mine_test",
+    "exit_code": 0,
+    "passed": 42,
+    "failed": 0,
+    "minimum": 42,
+    "engine_errors": 0,
+    "seconds": 2.71,
+    "ok": true
+  },
+  {
+    "scene": "week24_memory_test",
+    "exit_code": 0,
+    "passed": 39,
+    "failed": 0,
+    "minimum": 39,
+    "engine_errors": 0,
+    "seconds": 3.97,
+    "ok": true
+  },
+  {
+    "scene": "week25_cartography_test",
+    "exit_code": 0,
+    "passed": 26,
+    "failed": 0,
+    "minimum": 26,
+    "engine_errors": 0,
+    "seconds": 2.62,
+    "ok": true
+  },
+  {
+    "scene": "week26_forge_test",
+    "exit_code": 0,
+    "passed": 24,
+    "failed": 0,
+    "minimum": 24,
+    "engine_errors": 0,
+    "seconds": 2.0,
+    "ok": true
+  },
+  {
+    "scene": "week27_construct_test",
+    "exit_code": 0,
+    "passed": 26,
+    "failed": 0,
+    "minimum": 26,
+    "engine_errors": 0,
+    "seconds": 2.75,
+    "ok": true
+  },
+  {
+    "scene": "week280_menu_test",
+    "exit_code": 0,
+    "passed": 39,
+    "failed": 0,
+    "minimum": 21,
+    "engine_errors": 0,
+    "seconds": 3.9,
+    "ok": true
+  },
+  {
+    "scene": "week28_mill_test",
+    "exit_code": 0,
+    "passed": 24,
+    "failed": 0,
+    "minimum": 24,
+    "engine_errors": 0,
+    "seconds": 2.93,
+    "ok": true
+  },
+  {
+    "scene": "week29_sanctuary_test",
+    "exit_code": 0,
+    "passed": 25,
+    "failed": 0,
+    "minimum": 25,
+    "engine_errors": 0,
+    "seconds": 3.06,
+    "ok": true
+  },
+  {
+    "scene": "week300_bright_cozy_test",
+    "exit_code": 0,
+    "passed": 60,
+    "failed": 0,
+    "minimum": 60,
+    "engine_errors": 0,
+    "seconds": 3.89,
+    "ok": true
+  },
+  {
+    "scene": "week30_care_test",
+    "exit_code": 0,
+    "passed": 24,
+    "failed": 0,
+    "minimum": 24,
+    "engine_errors": 0,
+    "seconds": 2.66,
+    "ok": true
+  },
+  {
+    "scene": "week31_tea_garden_test",
+    "exit_code": 0,
+    "passed": 21,
+    "failed": 0,
+    "minimum": 21,
+    "engine_errors": 0,
+    "seconds": 2.46,
+    "ok": true
+  },
+  {
+    "scene": "week32_tea_friendship_test",
+    "exit_code": 0,
+    "passed": 16,
+    "failed": 0,
+    "minimum": 16,
+    "engine_errors": 0,
+    "seconds": 2.65,
+    "ok": true
+  },
+  {
+    "scene": "week33_expedition_test",
+    "exit_code": 0,
+    "passed": 20,
+    "failed": 0,
+    "minimum": 20,
+    "engine_errors": 0,
+    "seconds": 2.25,
+    "ok": true
+  },
+  {
+    "scene": "week34_farm_helper_test",
+    "exit_code": 0,
+    "passed": 18,
+    "failed": 0,
+    "minimum": 18,
+    "engine_errors": 0,
+    "seconds": 2.88,
+    "ok": true
+  },
+  {
+    "scene": "week35_irrigation_test",
+    "exit_code": 0,
+    "passed": 14,
+    "failed": 0,
+    "minimum": 14,
+    "engine_errors": 0,
+    "seconds": 2.17,
+    "ok": true
+  },
+  {
+    "scene": "week36_farm_island_test",
+    "exit_code": 0,
+    "passed": 22,
+    "failed": 0,
+    "minimum": 22,
+    "engine_errors": 0,
+    "seconds": 3.31,
+    "ok": true
+  },
+  {
+    "scene": "week37_orchard_test",
+    "exit_code": 0,
+    "passed": 18,
+    "failed": 0,
+    "minimum": 18,
+    "engine_errors": 0,
+    "seconds": 3.21,
+    "ok": true
+  },
+  {
+    "scene": "week38_apiary_test",
+    "exit_code": 0,
+    "passed": 24,
+    "failed": 0,
+    "minimum": 24,
+    "engine_errors": 0,
+    "seconds": 3.35,
+    "ok": true
+  },
+  {
+    "scene": "week39_livestock_test",
+    "exit_code": 0,
+    "passed": 27,
+    "failed": 0,
+    "minimum": 27,
+    "engine_errors": 0,
+    "seconds": 2.92,
+    "ok": true
+  },
+  {
+    "scene": "week42_fishing_test",
+    "exit_code": 0,
+    "passed": 29,
+    "failed": 0,
+    "minimum": 29,
+    "engine_errors": 0,
+    "seconds": 2.77,
+    "ok": true
+  },
+  {
+    "scene": "week44_duck_greenhouse_test",
+    "exit_code": 0,
+    "passed": 25,
+    "failed": 0,
+    "minimum": 25,
+    "engine_errors": 0,
+    "seconds": 2.19,
+    "ok": true
+  },
+  {
+    "scene": "week48_artisan_orders_test",
+    "exit_code": 0,
+    "passed": 26,
+    "failed": 0,
+    "minimum": 26,
+    "engine_errors": 0,
+    "seconds": 2.25,
+    "ok": true
+  },
+  {
+    "scene": "week52_lighthouse_test",
+    "exit_code": 0,
+    "passed": 23,
+    "failed": 0,
+    "minimum": 23,
+    "engine_errors": 0,
+    "seconds": 2.2,
+    "ok": true
+  },
+  {
+    "scene": "week60_quality_test",
+    "exit_code": 0,
+    "passed": 42,
+    "failed": 0,
+    "minimum": 42,
+    "engine_errors": 0,
+    "seconds": 1.86,
+    "ok": true
+  },
+  {
+    "scene": "week70_polish_test",
+    "exit_code": 0,
+    "passed": 14,
+    "failed": 0,
+    "minimum": 14,
+    "engine_errors": 0,
+    "seconds": 1.9,
+    "ok": true
+  },
+  {
+    "scene": "week71_ui_test",
+    "exit_code": 0,
+    "passed": 22,
+    "failed": 0,
+    "minimum": 22,
+    "engine_errors": 0,
+    "seconds": 2.01,
+    "ok": true
+  },
+  {
+    "scene": "week72_hud_test",
+    "exit_code": 0,
+    "passed": 52,
+    "failed": 0,
+    "minimum": 36,
+    "engine_errors": 0,
+    "seconds": 1.78,
+    "ok": true
+  },
+  {
+    "scene": "week80_polish_test",
+    "exit_code": 0,
+    "passed": 49,
+    "failed": 0,
+    "minimum": 49,
+    "engine_errors": 0,
+    "seconds": 1.97,
+    "ok": true
+  },
+  {
+    "scene": "week85_adventure_test",
+    "exit_code": 0,
+    "passed": 31,
+    "failed": 0,
+    "minimum": 31,
+    "engine_errors": 0,
+    "seconds": 1.96,
+    "ok": true
+  },
+  {
+    "scene": "week90_mastery_test",
+    "exit_code": 0,
+    "passed": 48,
+    "failed": 0,
+    "minimum": 48,
+    "engine_errors": 0,
+    "seconds": 2.91,
+    "ok": true
+  },
+  {
+    "scene": "week95_guardian_test",
+    "exit_code": 0,
+    "passed": 48,
+    "failed": 0,
+    "minimum": 48,
+    "engine_errors": 0,
+    "seconds": 3.09,
+    "ok": true
+  },
+  {
+    "scene": "week08_cold_save_probe_write",
+    "exit_code": 0,
+    "passed": 26,
+    "failed": 0,
+    "minimum": 26,
+    "engine_errors": 0,
+    "seconds": 1.13,
+    "ok": true
+  },
+  {
+    "scene": "week08_cold_save_probe_read",
+    "exit_code": 0,
+    "passed": 31,
+    "failed": 0,
+    "minimum": 31,
+    "engine_errors": 0,
+    "seconds": 0.85,
+    "ok": true
+  }
+]

@@ -1,0 +1,28 @@
+{
+  "technical_gate": "FAIL",
+  "release_certified": false,
+  "release_decision": "BLOCKED",
+  "checks": {
+    "unique_suites": true,
+    "all_baseline_suites": true,
+    "all_suites_pass": true,
+    "architecture_audit": true,
+    "asset_audit": true,
+    "package_readable": false
+  },
+  "suites": 73,
+  "passed": 2580,
+  "package": {
+    "error": "[Errno 2] No such file or directory: '/tmp/absent-v59.zip'"
+  },
+  "manual_pending": [
+    "Rendered 720p/1080p/1440p/4K",
+    "Windows launch and play",
+    "Physical touch",
+    "GPU FPS/RAM/VRAM profiling",
+    "Visual art approval",
+    "Asset license approval",
+    "Physical gamepad",
+    "Real V4/V5 player save migration"
+  ]
+}
