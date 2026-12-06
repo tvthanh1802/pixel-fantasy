@@ -19,7 +19,7 @@ public partial class MasteryPanel : Control
     {
         _model=model;_quest=quest;MouseFilter=MouseFilterEnum.Stop;
         AddChild(new ColorRect{Size=new Vector2(640,360),Color=new Color(0,0,0,.55f),MouseFilter=MouseFilterEnum.Stop});
-        var panel=new Panel{Name="Panel",Position=new Vector2(60,35),Size=new Vector2(520,290)};AddChild(panel);
+        var panel=new Panel{Name="Panel",Position=new Vector2(60,35),Size=new Vector2(520,290)};AddChild(panel);panel.AddThemeStyleboxOverride("panel",HubSkin.Frame());
         _title=Make(panel,"Title",18,12,484,25,20);
         _note=Make(panel,"Note",18,40,484,22,11);
         for(int i=0;i<3;i++)
@@ -49,6 +49,9 @@ public partial class MasteryPanel : Control
             int rank=_model.Rank(k);
             _perks[i].Text=L.F(i==0?"Seedkeeper: +{0} seeds":i==1?"Prospector: +{0} resources":"Guardian: +{0}s ward",i==2?rank*.5:rank);
             _upgrade[i].Text=rank==2?L.T("Max rank"):L.F("Rank {0}/2 · + ({1})",rank,_model.Points(k));_upgrade[i].Disabled=!_model.CanUpgrade(k);
+            _upgrade[i].ThemeTypeVariation=AetherButtonSkin.Primary;
+            _upgrade[i].TooltipText=_perks[i].Text;
+            _levels[i].AddThemeColorOverride("font_color",new Color("f9e8bc"));
         }
         _spell.Text=L.T(_quest.IsFlowRestored?"Aether Pulse (Q): ranged strike, 3s recovery.":"Aether Pulse: restore the ancient channel to unlock.");
         _close.Text=L.T("Close (Esc)");

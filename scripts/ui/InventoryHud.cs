@@ -53,6 +53,10 @@ public partial class InventoryHud : CanvasLayer
     private const int PageSize=16;
     private int _bagPage,_chestPage;private Label _bagPageLabel,_chestPageLabel;private Button _bagPrev,_bagNext,_chestPrev,_chestNext;
     private int _selectedIndex;
+    private OptionButton _categoryFilter;
+    private int _category;
+    internal static bool MatchesCategory(ItemStack? stack,int category) =>
+        category == 0 || !stack.HasValue || (int)ItemPresentation.Category(stack.Value.Item.Id) == category-1;
     private int _nextDragToken,_dragToken,_dragIndex;
     private bool _dragChest;
     private ItemStack? _dragStack;
@@ -135,9 +139,14 @@ public partial class InventoryHud : CanvasLayer
             WireDrag(_hotbar[i],false,()=>index);
             MakeLabel(_root, (i + 1).ToString(), new Vector2(162 + i * 40, 306), new Vector2(15, 15), 10);
         }
-        _panel = new Panel { Name = "InventoryPanel", Position = new Vector2(56, 65), Size = new Vector2(528, 192), Visible = false };
+        _panel = new Panel { Name = "InventoryPanel", Position = new Vector2(56, 65), Size = new Vector2(528, 210), Visible = false };
         _root.AddChild(_panel);
+        _panel.AddThemeStyleboxOverride("panel",HubSkin.Frame());
         MakeLabel(_panel, "Backpack", new Vector2(20, 7), new Vector2(480, 25), 16);
+        _categoryFilter=new OptionButton{Name="CategoryFilter",Position=new Vector2(179,122),Size=new Vector2(71,25)};
+        _categoryFilter.AddThemeFontSizeOverride("font_size",10);
+        _panel.AddChild(_categoryFilter);
+        _categoryFilter.ItemSelected+=index=>{_category=(int)index;_dragToken=0;_hovered=null;Refresh();};
         _bag = MakeGrid(_panel, 20, 35, false);
         _chestArea = new Control { Name = "Chest", Position = new Vector2(260, 0), Size = new Vector2(250, 192) };
         _panel.AddChild(_chestArea);
@@ -151,9 +160,9 @@ public partial class InventoryHud : CanvasLayer
         _chestPrev=SmallButton(_chestArea,"ChestPrev",175,60,34,"<",()=>TurnPage(true,-1));
         _chestNext=SmallButton(_chestArea,"ChestNext",212,60,34,">",()=>TurnPage(true,1));
         SmallButton(_chestArea,"SortChest",175,95,71,L.T("Sort"),()=>{if(IsOpen&&ChestOpen)_session.Chest.Sort();});
-        SmallButton(_panel,"ToHotbar",179,130,71,L.T("To hotbar"),()=>{if(IsOpen&&!ChestOpen&&_selectedIndex>=8){int index=0;for(int i=0;i<8;i++)if(_session.Bag.GetSlot(i)==null){index=i;break;}MoveSelectedToHotbar(index);}});
+        SmallButton(_panel,"ToHotbar",179,151,71,L.T("To hotbar"),()=>{if(IsOpen&&!ChestOpen&&_selectedIndex>=8){int index=0;for(int i=0;i<8;i++)if(_session.Bag.GetSlot(i)==null){index=i;break;}MoveSelectedToHotbar(index);}});
         _panel.GetNode<Button>("ToHotbar").TooltipText=L.T("Move to first empty hotbar slot, or swap slot 1.");
-        _detail = MakeLabel(_panel, "", new Vector2(20, 165), new Vector2(492, 24), 12);
+        _detail = MakeLabel(_panel, "", new Vector2(20, 184), new Vector2(492, 22), 12);
         _session.Bag.Changed += Refresh;
         _session.Chest.Changed += Refresh;
         _prefs.Changed += Refresh;
@@ -166,7 +175,7 @@ public partial class InventoryHud : CanvasLayer
         _inspectType=MakeLabel(_inspectPanel,"",new Vector2(13,60),new Vector2(222,23),12);_inspectType.Name="ItemType";
         _inspectDetail=MakeLabel(_inspectPanel,"",new Vector2(13,84),new Vector2(222,52),12);_inspectDetail.Name="ItemDetail";
         _capacity=MakeLabel(_panel,"",new Vector2(172,8),new Vector2(87,22),11,true);_capacity.Name="BagCapacity";
-        SmallButton(_panel,"CloseBag",179,130,71,L.T("Close"),()=>QuickAction(PixelFantasy.Core.InputActions.Inventory)).Visible=false;
+        SmallButton(_panel,"CloseBag",179,151,71,L.T("Close"),()=>QuickAction(PixelFantasy.Core.InputActions.Inventory)).Visible=false;
         _movePad=new MovementPad{Name="MovementPad",Position=new Vector2(8,250),Size=new Vector2(100,100)};
         _root.AddChild(_movePad);_movePad.Configure(_player,_prefs);
         Refresh();UpdateHub();
@@ -290,6 +299,7 @@ public partial class InventoryHud : CanvasLayer
     public void Open(bool chest)
     {
         _dragToken=0;
+        _category=0;
         IsOpen = true;
         ChestOpen = chest;
         _hovered=null;
@@ -453,11 +463,17 @@ public partial class InventoryHud : CanvasLayer
 
     private void Refresh()
     {
+        _categoryFilter.Clear();
+        _categoryFilter.AddItem(L.T("All items"));
+        foreach (ItemCategory category in System.Enum.GetValues<ItemCategory>()) _categoryFilter.AddItem(L.T(category.ToString()));
+        _categoryFilter.Select(_category);
         for (int i = 0; i < _hotbar.Length; i++) Render(_hotbar[i], _session.Bag.GetSlot(i), i == _selectedIndex);
         for (int i = 0; i < _bag.Length; i++)
         {
             Render(_bag[i], _session.Bag.GetSlot(i+_bagPage*PageSize), i+_bagPage*PageSize == _selectedIndex);
             Render(_chest[i], _session.Chest.GetSlot(i+_chestPage*PageSize), false);
+            FilterSlot(_bag[i],_session.Bag.GetSlot(i+_bagPage*PageSize));
+            FilterSlot(_chest[i],_session.Chest.GetSlot(i+_chestPage*PageSize));
         }
         _bagPageLabel.Text=$"{_bagPage+1}/{_session.Bag.Capacity/PageSize}";_chestPageLabel.Text=$"{_chestPage+1}/{_session.Chest.Capacity/PageSize}";
         _bagPrev.Disabled=_bagPage==0;_bagNext.Disabled=(_bagPage+1)*PageSize>=_session.Bag.Capacity;_chestPrev.Disabled=_chestPage==0;_chestNext.Disabled=(_chestPage+1)*PageSize>=_session.Chest.Capacity;
@@ -471,6 +487,13 @@ public partial class InventoryHud : CanvasLayer
         UpdateQuickActions();
         _detail.Text = ChestOpen ? L.T("Click to transfer · Drag to a slot · I / Esc: close.")
             : (selection is ItemStack stack ? L.T(stack.Item.DisplayName) + " x" + stack.Quantity : L.T("Empty slot")) + "   |   "+L.T("Drag to move · I / Esc: close");
+    }
+
+    private void FilterSlot(Slot slot,ItemStack? stack)
+    {
+        bool match=MatchesCategory(stack,_category);
+        slot.Button.Modulate=match?Colors.White:new Color(1,1,1,.25f);
+        // Retain actual slot positions and drag targets; filtering never rearranges inventory.
     }
 
     private void Render(Slot slot, ItemStack? stack, bool selected)

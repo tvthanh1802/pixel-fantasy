@@ -58,6 +58,7 @@ public partial class AdventureHud : CanvasLayer
         _waypointLabel=LabelAt(_waypoint,"",7,6,125,42,11);_waypointLabel.Name="Direction";_waypointLabel.AutowrapMode=TextServer.AutowrapMode.WordSmart;
         _journal=new Control{Name="Journal",MouseFilter=Control.MouseFilterEnum.Stop};AddChild(_journal);_journal.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         _journal.AddChild(new Panel{Name="JournalFrame",Position=new Vector2(4,4),Size=new Vector2(632,352),MouseFilter=Control.MouseFilterEnum.Stop});
+        _journal.GetNode<Panel>("JournalFrame").AddThemeStyleboxOverride("panel",HubSkin.Frame());
         LabelAt(_journal,world is FrontierWorld?SaveSession.RegionName(_region).ToUpperInvariant()+" / JOURNAL":_frostlands?"FROSTLANDS / JOURNAL":_cottage?"COTTAGE / JOURNAL":_mistwood?"MISTWOOD / JOURNAL":_indoor?"GREENHOUSE / JOURNAL":_island?"WILLOW ISLE  /  JOURNAL":_mine?"ANCIENT MINE  /  JOURNAL":forest?"GREENWOOD  /  JOURNAL":"GREENHAVEN  /  JOURNAL",20,12,600,29,20);
         _forecast=LabelAt(_journal,"",390,15,230,24,11);
         _forecast.HorizontalAlignment=HorizontalAlignment.Right;

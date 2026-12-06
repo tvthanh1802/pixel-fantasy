@@ -27,6 +27,42 @@ public partial class ElaraHud : CanvasLayer
     private ItemDefinition _seed;
     private FarmingModel _farm;
     private bool _shopping;
+    private string _lastLine;
+    private double _letterBudget;
+    private Label _continueHint;
+
+    public override void _Process(double delta)
+    {
+        if (!IsOpen || _dialogue.VisibleCharacters < 0) return;
+        _letterBudget += delta * 45;
+        int count = (int)_letterBudget;
+        _letterBudget -= count;
+        _dialogue.VisibleCharacters += count;
+        if (_dialogue.VisibleCharacters >= _dialogue.GetTotalCharacterCount())
+            RevealLine();
+    }
+
+    private void RevealLine()
+    {
+        _dialogue.VisibleCharacters = -1;
+        _continueHint.Hide();
+    }
+
+    private void UpdateReveal()
+    {
+        if (_shopping || !IsOpen || _preferences.Current.ReducedMotion)
+        {
+            RevealLine();
+            _lastLine = _dialogue.Text;
+            return;
+        }
+        if (_lastLine == _dialogue.Text) return;
+        _lastLine = _dialogue.Text;
+        _letterBudget = 0;
+        _dialogue.VisibleCharacters = 0;
+        _continueHint.Text = L.T("Click to reveal");
+        _continueHint.Show();
+    }
     private PreferenceSession _preferences;
     public bool IsOpen => _panel is not null && _panel.Visible;
     public bool IsShopping => IsOpen && _shopping;
@@ -53,6 +89,7 @@ public partial class ElaraHud : CanvasLayer
         _shield.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         _panel = new Panel { Name = "DialoguePanel", Position = new Vector2(40, 44), Size = new Vector2(560, 308), Visible = false, MouseFilter = Control.MouseFilterEnum.Stop };
         _root.AddChild(_panel);
+        _panel.AddThemeStyleboxOverride("panel", HubSkin.Frame());
         _panel.AddChild(new Panel { Name="PortraitFrame", Position=new Vector2(9,10),Size=new Vector2(120,120),MouseFilter=Control.MouseFilterEnum.Ignore });
         _panel.AddChild(new Panel { Name="SpeechFrame", Position=new Vector2(132,36),Size=new Vector2(416,108),MouseFilter=Control.MouseFilterEnum.Ignore });
         TextureRect portrait = new() { Name = "Portrait", Position = new Vector2(14, 15), Size = new Vector2(110, 110),
@@ -64,6 +101,11 @@ public partial class ElaraHud : CanvasLayer
         _dialogue = MakeLabel(_panel, "Dialogue", new Vector2(138, 42), new Vector2(404, 100), 15);
         _dialogue.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         _dialogue.VerticalAlignment=VerticalAlignment.Top;
+        _continueHint = MakeLabel(_panel, "RevealHint", new Vector2(138,145), new Vector2(404,20), 11);
+        _continueHint.Hide();
+        var reveal = new Button { Name = "RevealSpeech", Flat = true, Position = new Vector2(132,36), Size = new Vector2(416,108), FocusMode = Control.FocusModeEnum.None };
+        _panel.AddChild(reveal);
+        reveal.Pressed += RevealLine;
         _balance = MakeLabel(_panel, "Balance", new Vector2(14, 178), new Vector2(530, 22), 14);
         _feedback = MakeLabel(_panel, "Feedback", new Vector2(14, 278), new Vector2(530, 24), 13);
         _feedback.AddThemeColorOverride("font_color", new Color("f7dc93"));
@@ -162,6 +204,7 @@ public partial class ElaraHud : CanvasLayer
     {
         _shield.Show();
         _panel.Show();
+        _lastLine = null;
         ShowDialogue();
     }
 
@@ -181,6 +224,8 @@ public partial class ElaraHud : CanvasLayer
 
     public void Advance()
     {
+        if (!IsOpen) return;
+        if (!_shopping && _dialogue.VisibleCharacters >= 0) { RevealLine(); return; }
         if (!_shopping && (_model.Quest == FirstFlowStage.NotStarted || _model.Quest == FirstFlowStage.FlowRestored)) AcceptQuest();
         else if (!_shopping) Close();
     }
@@ -206,6 +251,7 @@ public partial class ElaraHud : CanvasLayer
     private void ShowDialogue()
     {
         _shopping = false;
+        _lastLine = null;
         _feedback.Text = "";
         Refresh();
     }
@@ -233,6 +279,37 @@ public partial class ElaraHud : CanvasLayer
         Refresh();
     }
 
+    private void UpdateOffers()
+    {
+        string[][] ids = {
+            new[]{"moonroot_seed","moonroot","wood","stone","wooden_plank","stone_fitting"},
+            new[]{"sunberry_seed","sunberry","frostbloom_seed","frostbloom"},
+            new[]{"goldenwheat_seed","goldenwheat","wheat_flour","aether_thread"},
+            new[]{"jadeleaf_seed","jadeleaf","jade_tea"},
+            new[]{"sunpear","sunhoney"},
+            new[]{"farm_egg","meadow_milk","meadow_cheese","golden_omelet"},
+            new[]{"silverfin","amberfin","herb_fish","mooncap"},
+            new[]{"duck_egg","duck_pastry","mooncap_soup","tideflower"},
+            new[]{"starleaf_seed","starleaf","starleaf_tonic","sunpear_juice"}
+        };
+        Button[][] pages = {_offers,_cropOffers,_grainOffers,_teaOffers,_orchardOffers,_livestockOffers,_fishOffers,_duckOffers,_artisanOffers};
+        for (int i=0;i<pages[_shopPage].Length;i++)
+        {
+            Button button=pages[_shopPage][i];
+            string id=ids[_shopPage][i];
+            var item=GD.Load<ItemDefinition>($"res://resources/items/{id}.tres");
+            if (item == null) continue;
+            var seed=CropCatalog.BySeed(id);
+            int owned=_bag.Count(id);
+            button.Icon=item.Icon;
+            button.ExpandIcon=true;
+            button.AddThemeConstantOverride("icon_max_width",20);
+            button.TooltipText=L.F("Owned: {0}",owned);
+            button.Disabled=seed.HasValue ? _model.Coins<seed.Value.SeedPrice || !_bag.CanAdd(item,1) : owned==0;
+            button.ThemeTypeVariation=seed.HasValue?AetherButtonSkin.Primary:AetherButtonSkin.Secondary;
+        }
+    }
+
     private void Refresh()
     {
         _dialogue.AddThemeFontSizeOverride("font_size",_preferences.Current.LargeDialogue?18:15);
@@ -255,6 +332,7 @@ public partial class ElaraHud : CanvasLayer
             : _model.Quest == FirstFlowStage.RewardClaimed
             ? (_model.HasNewGarden(_farm.Day) ? "Look at the new Moonroot seedlings! The garden is recovering." : "Thank you! Come back tomorrow to see what grows.")
             : "The source is in Greenwood. Look for the old water channel; the rare plants need its flow. Come back when you know more.");
+        UpdateReveal();
         _accept.Visible = !_shopping && (_model.Quest == FirstFlowStage.NotStarted || _model.Quest == FirstFlowStage.FlowRestored);
         _accept.Text = L.T(_model.Quest == FirstFlowStage.FlowRestored ? "Claim 3 Moonroot seeds" : "Accept The First Flow");
         _trade.Visible = !_shopping;
@@ -280,6 +358,8 @@ public partial class ElaraHud : CanvasLayer
         string[] newLabels = {"Buy Sunberry: 4c","Sell Sunberry: 10c","Buy Frostbloom: 5c","Sell Frostbloom: 14c"};
         for (int i=0;i<_cropOffers.Length;i++) _cropOffers[i].Text=L.T(newLabels[i]);
         _panel.GetNode<Button>("ShopBack").Visible = _shopping;
+        _balance.Position = new Vector2(14, 175);
+        UpdateOffers();
         _panel.GetNode<Label>("Title").Text = L.T(_shopping ? "ELARA  /  Trade" : "ELARA  /  Seed Keeper");
     }
 }
