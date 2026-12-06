@@ -577,7 +577,11 @@ public partial class GreenhavenWorld : World
                     feedback = success ? L.F("Watered: {0}", L.T(CropCatalog.Get(state.Kind).Name)) : "Already watered today";
                 }
             }
-            if(success && state.Stage==CropStage.Empty)_profile.Observe(GuideFlags.Plant);
+            if(success && state.Stage==CropStage.Empty)
+            {
+                _profile.Observe(GuideFlags.Plant);
+                if (_farming.Farm.GetPlot(plot.PlotIndex).Watered) _profile.Observe(GuideFlags.Water);
+            }
             else if(success && state.Stage!=CropStage.Mature)_profile.Observe(GuideFlags.Water);
             if(success)_hud.PlayTool(state.Stage==CropStage.Empty?PixelFantasy.Player.ToolPose.Plant:state.Stage==CropStage.Mature?PixelFantasy.Player.ToolPose.Harvest:PixelFantasy.Player.ToolPose.Water,plot.GlobalPosition);
         if(success)_audio.Emit(state.Stage==CropStage.Empty?WorldCue.Plant:state.Stage==CropStage.Mature?WorldCue.Harvest:WorldCue.Water,plot.GlobalPosition);
@@ -590,8 +594,9 @@ public partial class GreenhavenWorld : World
             _farming.Farm.AdvanceDay();_combat.Rest();
             _cycle.Tick(0);RefreshSchedule();
             _audio.Emit(WorldCue.Rest,_cottage.GlobalPosition);
-            _profile.Observe(GuideFlags.Rest);GetNode<SaveSession>("/root/SaveSession").TrySaveRecovery("greenhaven",out _);
-            _hud.Notify(L.F("Good morning! {0} {1}",L.T(_farming.Farm.SeasonName),_farming.Farm.DayOfSeason));
+            _profile.Observe(GuideFlags.Rest);
+            bool saved=GetNode<SaveSession>("/root/SaveSession").TrySaveRecovery("greenhaven",out _);
+            _hud.Notify(QuestJournal.MorningMessage(_farming.Farm,_quest,saved));
             return true;
         }
         if (nearest == _chest)

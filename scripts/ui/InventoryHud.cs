@@ -249,7 +249,7 @@ public partial class InventoryHud : CanvasLayer
         {
             _questIdle=0;_hubRegion=region;_hubLanguage=L.Language;_hubStage=_quest.Quest;_hubDay=farm.Day;
             _hubTitle.Text=L.T(SaveSession.RegionName(region));
-            var (a,b)=region=="greenhaven"?_quest.Quest switch{FirstFlowStage.NotStarted=>("Meet Elara","Dry water trough"),FirstFlowStage.InvestigateGreenwood or FirstFlowStage.ChannelDiscovered=>("Ancient channel","Explore Greenwood"),FirstFlowStage.FlowRestored=>("Return to Elara","Claim Moonroot seeds"),_=>("Greenhaven","First Flow restored")}:region=="greenwood"?("First Flow","Explore the ancient channel"):("Explore "+SaveSession.RegionName(region),"Open the journal for objectives");
+            var (a,b)=region=="greenhaven"?_quest.Quest switch{FirstFlowStage.NotStarted=>("Meet Elara","Dry water trough"),FirstFlowStage.InvestigateGreenwood or FirstFlowStage.ChannelDiscovered=>("Ancient channel","Explore Greenwood"),FirstFlowStage.FlowRestored=>("Return to Elara","Claim Moonroot seeds"),FirstFlowStage.RewardClaimed when !_quest.HasNewGarden(farm.Day)=>("Visit tomorrow","Rest at the cottage"),_=>("Greenhaven","First Flow restored")}:region=="greenwood"?(_quest.Quest switch{FirstFlowStage.NotStarted=>("Meet Elara","Return to Greenhaven"),FirstFlowStage.InvestigateGreenwood=>("First Flow","Explore the ancient channel"),FirstFlowStage.ChannelDiscovered=>("Ancient channel","Align the three runes"),_=>("Return to Elara","Water flows again")}):("Explore "+SaveSession.RegionName(region),"Open the journal for objectives");
             _hubObjective.Text=L.T(a);_hubDetail.Text=L.T(b);
             if(region!="greenhaven")_calendar.Hide();else SetCalendar(farm);
         }

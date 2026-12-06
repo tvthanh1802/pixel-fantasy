@@ -14,6 +14,18 @@ public static class LocaleText
     public static int TranslationCount => Vietnamese.Count;
     private static readonly Dictionary<string,string> Vietnamese = new()
     {
+        ["Visit tomorrow"]="Thăm vào ngày mai",
+        ["Rest at the cottage"]="Nghỉ tại nhà",
+        ["Align the three runes"]="Xếp đúng ba cổ tự",
+        ["Water flows again"]="Nước đã chảy trở lại",
+        ["Return to Elara for three Moonroot seeds."]="Về gặp Elara nhận ba hạt Nguyệt Căn.",
+        ["Explore Greenwood; follow the First Flow journal."]="Khám phá Greenwood theo nhật ký Dòng chảy đầu tiên.",
+        ["E: Harvest your mature crops."]="E: Thu hoạch cây đã chín.",
+        ["Visit Elara's garden; water your crops again."]="Thăm vườn Elara và tưới cây của bạn.",
+        ["Visit the restored garden or explore at your own pace."]="Thăm vườn hồi sinh hoặc tự do khám phá.",
+        ["Morning arrived. Recovery save failed; save manually."]="Trời đã sáng. Lưu khôi phục thất bại; hãy lưu thủ công.",
+        ["Good morning! Visit Elara's recovering garden."]="Chào buổi sáng! Hãy thăm khu vườn hồi sinh của Elara.",
+
         ["In backpack: {0}"]="Trong túi: {0}",
         ["Search items"]="Tìm vật phẩm",
         ["Transfer: half stack"]="Chuyển: nửa chồng",
