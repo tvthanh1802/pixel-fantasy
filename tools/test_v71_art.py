@@ -29,8 +29,8 @@ class ArtTest(unittest.TestCase):
     self.assertEqual(count,4352)
  def test_production_manifest(self):
     manifest=json.loads((ROOT/'docs/art/V71_PRODUCTION_ASSET_MANIFEST.json').read_text())
-    self.assertEqual(manifest['count'],105)
-    self.assertEqual(len({row['path'] for row in manifest['assets']}),105)
+    self.assertEqual(manifest['count'],113)
+    self.assertEqual(len({row['path'] for row in manifest['assets']}),113)
     world=set(json.loads((ROOT/'docs/art/PALETTE_BRIGHT_COZY.json').read_text()))
     ui=set(json.loads((ROOT/'docs/art/bright_cozy_palette.json').read_text()))
     counters={'icon':0,'environment':0,'mask':0}
@@ -100,7 +100,31 @@ class ArtTest(unittest.TestCase):
       self.assertTrue(row['source'] and row['license'])
 
  def test_portraits(self):
-    for npc in ('elara','garrick','lyra','alden'):
-     a,b=[Image.open(ROOT/f'assets/sprites/npc/{npc}/production_{m}.png') for m in ('neutral','happy')]
-     self.assertGreaterEqual(a.width,64);self.assertEqual(b.size,a.size);self.assertNotEqual(a.tobytes(),b.tobytes())
+    from draw_v71_npc_expressions import paint
+    dimensions={'elara':96,'garrick':96,'lyra':64,'alden':64}
+    facial_bounds={'elara':(41,21,68,53),'garrick':(35,15,71,53),'lyra':(20,15,38,37),'alden':(26,14,43,34)}
+    manifest=json.loads((ROOT/'docs/art/V71_PRODUCTION_ASSET_MANIFEST.json').read_text())
+    rows={row['path']:row for row in manifest['assets']}
+    for npc,size in dimensions.items():
+      prefix=f'assets/sprites/npc/{npc}'
+      portraits={m:Image.open(ROOT/f'{prefix}/production_{m}.png').convert('RGBA')
+                 for m in ('neutral','happy','concerned','curious')}
+      self.assertTrue(all(im.size==(size,size) for im in portraits.values()))
+      self.assertEqual(len({im.tobytes() for im in portraits.values()}),4)
+      neutral=portraits['neutral']
+      x0,y0,x1,y1=facial_bounds[npc]
+      for mood in ('concerned','curious'):
+        with self.subTest(npc=npc,mood=mood):
+          actual=portraits[mood]
+          self.assertEqual(actual.getchannel('A').tobytes(),neutral.getchannel('A').tobytes())
+          self.assertTrue(set(actual.getdata()).issubset(set(neutral.getdata())))
+          self.assertEqual(actual.tobytes(),paint(neutral,npc,mood).tobytes())
+          changed={(x,y) for y in range(size) for x in range(size)
+                   if actual.getpixel((x,y))!=neutral.getpixel((x,y))}
+          self.assertTrue(changed)
+          self.assertTrue(all(x0<=x<x1 and y0<=y<y1 for x,y in changed))
+          row=rows[f'{prefix}/production_{mood}.png']
+          self.assertEqual(row['pivot'],[size//2,size//2])
+          self.assertEqual(row['derivedFrom']['path'],f'{prefix}/production_neutral.png')
+          self.assertEqual(row['derivedFrom']['sha256'],hashlib.sha256((ROOT/f'{prefix}/production_neutral.png').read_bytes()).hexdigest())
 if __name__=='__main__':unittest.main()

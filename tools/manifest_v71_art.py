@@ -22,6 +22,10 @@ for path in sorted(changed):
         original='Original AI-generated artwork for PixelFantasy; cropped from equal halves of 1774×887 RGBA source, nearest resized to 64×64, binary alpha'
         license='Project repository terms for output; no third-party artwork introduced; no SPDX license declared'
     else:original='Derived from project baseline portrait artwork; inherited provenance and rights; see ASSET_REGISTRY and Elara provenance'
+    if path.endswith(('production_concerned.png','production_curious.png')):
+        source='tools/draw_v71_npc_expressions.py; native-pixel character facial brush strokes from the canonical production_neutral.png at bbec622'
+        original='Derived from the same project NPC neutral illustration; sampled existing opaque RGBA colors, retained alpha and silhouette, no external artwork'
+        license='Inherited project repository terms and original portrait provenance; no independent third-party license; no SPDX license declared'
     pivot=[im.width//2,im.height//2];cell=list(im.size);palette='illustration scope, nearest-filtered'
  elif '/ui/inventory/' in path:
     source='tools/refine_v71_icons.py; preserve original icon silhouettes and normalize UI palette; dedicated crystal/lantern drawn from scratch'
@@ -33,6 +37,9 @@ for path in sorted(changed):
     pivot=[im.width//2,im.height];cell=list(im.size);palette='PALETTE_BRIGHT_COZY.json'
     # Environment scene transforms are not changed; bottom anchor is semantic metadata only.
  rows.append(dict(path=path,width=im.width,height=im.height,cell=cell,pivot=pivot,pivot_note='cell-local feet' if '/player/production/' in path else 'UI center' if '/ui/' in path or '/npc/' in path else 'visual bottom anchor; existing scene transform retained',palette=palette,source=source,origin=original,license=license,sha256=hashlib.sha256(p.read_bytes()).hexdigest()))
+ if path.endswith(('production_concerned.png','production_curious.png')):
+    parent=p.with_name('production_neutral.png')
+    rows[-1]['derivedFrom']={'path':str(parent.relative_to(ROOT)), 'commit':'bbec6227081cb1d7be7fdcae33d9d026ab70dd7b','sha256':hashlib.sha256(parent.read_bytes()).hexdigest()}
 out=ROOT/'docs/art/V71_PRODUCTION_ASSET_MANIFEST.json'
 out.write_text(json.dumps(dict(baseline=base,branch='feature/v7.1-7.8-production-character-art',count=len(rows),assets=rows),indent=2,ensure_ascii=False)+'\n')
 print(len(rows))

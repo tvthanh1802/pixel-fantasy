@@ -1,7 +1,7 @@
 {
   "baseline": "6ff0a81cb88d5ce9265db2f6e9f722109c46c41a",
   "branch": "feature/v7.1-7.8-production-character-art",
-  "count": 105,
+  "count": 113,
   "assets": [
     {
       "path": "assets/sprites/environment/meadow/basket.png",
@@ -118,6 +118,54 @@
       "sha256": "7ed059d590b4e5764566b0350f3fbcedfac04219dece42c9b937be32a201f090"
     },
     {
+      "path": "assets/sprites/npc/alden/production_concerned.png",
+      "width": 64,
+      "height": 64,
+      "cell": [
+        64,
+        64
+      ],
+      "pivot": [
+        32,
+        32
+      ],
+      "pivot_note": "UI center",
+      "palette": "illustration scope, nearest-filtered",
+      "source": "tools/draw_v71_npc_expressions.py; native-pixel character facial brush strokes from the canonical production_neutral.png at bbec622",
+      "origin": "Derived from the same project NPC neutral illustration; sampled existing opaque RGBA colors, retained alpha and silhouette, no external artwork",
+      "license": "Inherited project repository terms and original portrait provenance; no independent third-party license; no SPDX license declared",
+      "sha256": "ddc0e9c87231869a30e237cc7e9d9f7263b1478f6a02b95c2e290363b127d8f9",
+      "derivedFrom": {
+        "path": "assets/sprites/npc/alden/production_neutral.png",
+        "commit": "bbec6227081cb1d7be7fdcae33d9d026ab70dd7b",
+        "sha256": "004f51b118893a77541e68454f613153b9694f16e9ad3e42ac632c3edd957e10"
+      }
+    },
+    {
+      "path": "assets/sprites/npc/alden/production_curious.png",
+      "width": 64,
+      "height": 64,
+      "cell": [
+        64,
+        64
+      ],
+      "pivot": [
+        32,
+        32
+      ],
+      "pivot_note": "UI center",
+      "palette": "illustration scope, nearest-filtered",
+      "source": "tools/draw_v71_npc_expressions.py; native-pixel character facial brush strokes from the canonical production_neutral.png at bbec622",
+      "origin": "Derived from the same project NPC neutral illustration; sampled existing opaque RGBA colors, retained alpha and silhouette, no external artwork",
+      "license": "Inherited project repository terms and original portrait provenance; no independent third-party license; no SPDX license declared",
+      "sha256": "99a8e00d135ba756db8c1e1b5f4ff6ad673c4b71ebd173419691bd55a09bd747",
+      "derivedFrom": {
+        "path": "assets/sprites/npc/alden/production_neutral.png",
+        "commit": "bbec6227081cb1d7be7fdcae33d9d026ab70dd7b",
+        "sha256": "004f51b118893a77541e68454f613153b9694f16e9ad3e42ac632c3edd957e10"
+      }
+    },
+    {
       "path": "assets/sprites/npc/alden/production_happy.png",
       "width": 64,
       "height": 64,
@@ -154,6 +202,54 @@
       "origin": "Original AI-generated artwork for PixelFantasy; cropped from equal halves of 1774×887 RGBA source, nearest resized to 64×64, binary alpha",
       "license": "Project repository terms for output; no third-party artwork introduced; no SPDX license declared",
       "sha256": "004f51b118893a77541e68454f613153b9694f16e9ad3e42ac632c3edd957e10"
+    },
+    {
+      "path": "assets/sprites/npc/elara/production_concerned.png",
+      "width": 96,
+      "height": 96,
+      "cell": [
+        96,
+        96
+      ],
+      "pivot": [
+        48,
+        48
+      ],
+      "pivot_note": "UI center",
+      "palette": "illustration scope, nearest-filtered",
+      "source": "tools/draw_v71_npc_expressions.py; native-pixel character facial brush strokes from the canonical production_neutral.png at bbec622",
+      "origin": "Derived from the same project NPC neutral illustration; sampled existing opaque RGBA colors, retained alpha and silhouette, no external artwork",
+      "license": "Inherited project repository terms and original portrait provenance; no independent third-party license; no SPDX license declared",
+      "sha256": "00421a2e7594f31f98aeb319d8692cc80921b77c1ae9c52bfab03dd1178fe0ac",
+      "derivedFrom": {
+        "path": "assets/sprites/npc/elara/production_neutral.png",
+        "commit": "bbec6227081cb1d7be7fdcae33d9d026ab70dd7b",
+        "sha256": "560d1db2bf42d8f1f0d10cec503cff898864e4c136571f7942285c63f2a270e1"
+      }
+    },
+    {
+      "path": "assets/sprites/npc/elara/production_curious.png",
+      "width": 96,
+      "height": 96,
+      "cell": [
+        96,
+        96
+      ],
+      "pivot": [
+        48,
+        48
+      ],
+      "pivot_note": "UI center",
+      "palette": "illustration scope, nearest-filtered",
+      "source": "tools/draw_v71_npc_expressions.py; native-pixel character facial brush strokes from the canonical production_neutral.png at bbec622",
+      "origin": "Derived from the same project NPC neutral illustration; sampled existing opaque RGBA colors, retained alpha and silhouette, no external artwork",
+      "license": "Inherited project repository terms and original portrait provenance; no independent third-party license; no SPDX license declared",
+      "sha256": "bd889efcc4a03ae54226ab5479b573646e5d51cb1c4ff2e62c3f26714f4d0a0e",
+      "derivedFrom": {
+        "path": "assets/sprites/npc/elara/production_neutral.png",
+        "commit": "bbec6227081cb1d7be7fdcae33d9d026ab70dd7b",
+        "sha256": "560d1db2bf42d8f1f0d10cec503cff898864e4c136571f7942285c63f2a270e1"
+      }
     },
     {
       "path": "assets/sprites/npc/elara/production_happy.png",
@@ -194,6 +290,54 @@
       "sha256": "560d1db2bf42d8f1f0d10cec503cff898864e4c136571f7942285c63f2a270e1"
     },
     {
+      "path": "assets/sprites/npc/garrick/production_concerned.png",
+      "width": 96,
+      "height": 96,
+      "cell": [
+        96,
+        96
+      ],
+      "pivot": [
+        48,
+        48
+      ],
+      "pivot_note": "UI center",
+      "palette": "illustration scope, nearest-filtered",
+      "source": "tools/draw_v71_npc_expressions.py; native-pixel character facial brush strokes from the canonical production_neutral.png at bbec622",
+      "origin": "Derived from the same project NPC neutral illustration; sampled existing opaque RGBA colors, retained alpha and silhouette, no external artwork",
+      "license": "Inherited project repository terms and original portrait provenance; no independent third-party license; no SPDX license declared",
+      "sha256": "f20901f0635a9c7f7fcc53bf253b49cd4720f1dffcf1bf1c335450f6a5de0727",
+      "derivedFrom": {
+        "path": "assets/sprites/npc/garrick/production_neutral.png",
+        "commit": "bbec6227081cb1d7be7fdcae33d9d026ab70dd7b",
+        "sha256": "bbbe4871a23164928d167d57f74d271840ab6b456095d04ac07895e2d00dd2f8"
+      }
+    },
+    {
+      "path": "assets/sprites/npc/garrick/production_curious.png",
+      "width": 96,
+      "height": 96,
+      "cell": [
+        96,
+        96
+      ],
+      "pivot": [
+        48,
+        48
+      ],
+      "pivot_note": "UI center",
+      "palette": "illustration scope, nearest-filtered",
+      "source": "tools/draw_v71_npc_expressions.py; native-pixel character facial brush strokes from the canonical production_neutral.png at bbec622",
+      "origin": "Derived from the same project NPC neutral illustration; sampled existing opaque RGBA colors, retained alpha and silhouette, no external artwork",
+      "license": "Inherited project repository terms and original portrait provenance; no independent third-party license; no SPDX license declared",
+      "sha256": "e5c1f482bc08431b18af5e0126c63c1a7d5a4aa2b0e9e3a7ee72c398db688334",
+      "derivedFrom": {
+        "path": "assets/sprites/npc/garrick/production_neutral.png",
+        "commit": "bbec6227081cb1d7be7fdcae33d9d026ab70dd7b",
+        "sha256": "bbbe4871a23164928d167d57f74d271840ab6b456095d04ac07895e2d00dd2f8"
+      }
+    },
+    {
       "path": "assets/sprites/npc/garrick/production_happy.png",
       "width": 96,
       "height": 96,
@@ -230,6 +374,54 @@
       "origin": "Derived from project baseline portrait artwork; inherited provenance and rights; see ASSET_REGISTRY and Elara provenance",
       "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
       "sha256": "bbbe4871a23164928d167d57f74d271840ab6b456095d04ac07895e2d00dd2f8"
+    },
+    {
+      "path": "assets/sprites/npc/lyra/production_concerned.png",
+      "width": 64,
+      "height": 64,
+      "cell": [
+        64,
+        64
+      ],
+      "pivot": [
+        32,
+        32
+      ],
+      "pivot_note": "UI center",
+      "palette": "illustration scope, nearest-filtered",
+      "source": "tools/draw_v71_npc_expressions.py; native-pixel character facial brush strokes from the canonical production_neutral.png at bbec622",
+      "origin": "Derived from the same project NPC neutral illustration; sampled existing opaque RGBA colors, retained alpha and silhouette, no external artwork",
+      "license": "Inherited project repository terms and original portrait provenance; no independent third-party license; no SPDX license declared",
+      "sha256": "7152c4142a150beee2f70e9dd863a6fb56ede30953c66bb9597da64cace1fffa",
+      "derivedFrom": {
+        "path": "assets/sprites/npc/lyra/production_neutral.png",
+        "commit": "bbec6227081cb1d7be7fdcae33d9d026ab70dd7b",
+        "sha256": "88da61a05dac0e99d1d4ff8b6e17a0d7182f9ec0ad9494d9f854a629f8b82fc0"
+      }
+    },
+    {
+      "path": "assets/sprites/npc/lyra/production_curious.png",
+      "width": 64,
+      "height": 64,
+      "cell": [
+        64,
+        64
+      ],
+      "pivot": [
+        32,
+        32
+      ],
+      "pivot_note": "UI center",
+      "palette": "illustration scope, nearest-filtered",
+      "source": "tools/draw_v71_npc_expressions.py; native-pixel character facial brush strokes from the canonical production_neutral.png at bbec622",
+      "origin": "Derived from the same project NPC neutral illustration; sampled existing opaque RGBA colors, retained alpha and silhouette, no external artwork",
+      "license": "Inherited project repository terms and original portrait provenance; no independent third-party license; no SPDX license declared",
+      "sha256": "f9600b470cefca94b8615765c3be2a40fe8e0f1551cba8e1ac497453b3432baa",
+      "derivedFrom": {
+        "path": "assets/sprites/npc/lyra/production_neutral.png",
+        "commit": "bbec6227081cb1d7be7fdcae33d9d026ab70dd7b",
+        "sha256": "88da61a05dac0e99d1d4ff8b6e17a0d7182f9ec0ad9494d9f854a629f8b82fc0"
+      }
     },
     {
       "path": "assets/sprites/npc/lyra/production_happy.png",
