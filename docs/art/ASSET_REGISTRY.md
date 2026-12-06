@@ -201,3 +201,6 @@ Meadow sprites and Alden are mapped to the existing locked world palette, withou
 
 ## V7.6 world detail assets
 See V76_WORLD_MANIFEST.json for 15 original 16×16 transparent, palette-locked decals and their provenance, source and pivots. Existing cottage and workshop props retain their original registry entries.
+
+### V7.6 AI05 continuation — environment originals
+Nine additional authored PNGs (forge anvil, grindstone, shelf, hearth, wheat crate, stone arch, wildflower border, Aether vein and gravel tile) are registered in `V76_WORLD_MANIFEST.json`. The first five are workshop furniture; the last four are separately layered world art. No third-party source. Regenerate the original 15 with `python tools/draw_v76_world.py`, then the continuation with `python tools/draw_v76_expansion.py` (in that order). Concept illustrations shown in chat are directional references only, not game maps or runtime assets.

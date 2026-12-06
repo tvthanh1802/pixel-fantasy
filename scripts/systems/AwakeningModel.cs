@@ -51,7 +51,7 @@ public sealed class AwakeningModel
     {
         if(!State.MeadowOwned||_meadowUndo is not { } old||clear==null)return false;
         for(int i=0;i<MeadowCells;i++)
-            if(((old.Layout>>(2*i))&3)!=0 && !clear(i))return false;
+            if(((old.Layout>>(2*i))&3)!=0 && (((old.Layout>>(2*i))&3)!=MeadowAt(i)||((old.Rotation>>i)&1)!=MeadowFacing(i)) && !clear(i))return false;
         _meadowUndo=null;
         Update(State with {MeadowLayout=old.Layout,MeadowRotation=old.Rotation});
         return true;

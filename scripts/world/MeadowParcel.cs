@@ -24,6 +24,13 @@ public partial class MeadowParcel : Node2D
     private Label _status;
     private Button _buy, _place, _rotate, _remove, _move, _undo;
     private Sprite2D _ghost;
+    private readonly Button[] _cells=new Button[AwakeningModel.MeadowCells];
+    private readonly Godot.Collections.Array<Rid> _padRids=new();
+    private PanelContainer _gridPanel;
+    public bool GridPreviewVisible=>_gridPanel?.Visible==true;
+    private OptionButton _mode;
+    private Label _previewStatus;
+    private bool _dirty;
     private OptionButton _slot, _kind, _destination;
     private Sprite2D _bird;
     private readonly Sprite2D[] _pollinators = new Sprite2D[AwakeningModel.MeadowCells];
@@ -41,6 +48,7 @@ public partial class MeadowParcel : Node2D
         {
             var body = new StaticBody2D { Name = "MeadowPad" + i, Position = Pads[i], CollisionMask = 0 };
             entities.AddChild(body);
+            _padRids.Add(body.GetRid());
             _sprites[i] = new Sprite2D { Position = new Vector2(0,-8) }; body.AddChild(_sprites[i]);
             _shapes[i] = new CollisionShape2D { Shape = new RectangleShape2D { Size = new Vector2(30,14) }, Disabled = true };
             body.AddChild(_shapes[i]);
@@ -55,25 +63,36 @@ public partial class MeadowParcel : Node2D
         layer.AddChild(_panel); PFTheme.Apply(_panel);
         var rows = new VBoxContainer(); _panel.AddChild(rows);
         rows.AddChild(new Label { Text = L.T("Meadow parcel") });
-        _status = new Label { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(330,42) }; rows.AddChild(_status);
+        _status = new Label { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(310,38) }; rows.AddChild(_status);
         _buy = Button(rows,"Buy meadow (45 coins, 3 planks, 2 fittings)", () => { bool ok = _model.BuyMeadow(_farm.FarmsteadUnlocked,_bag,_npc); Action(ok); if(!ok)_status.Text=L.T("Not enough materials or coins."); });
         var select = new HBoxContainer(); rows.AddChild(select);
         _slot = Options(select, System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Select(System.Linq.Enumerable.Range(1,Pads.Length),i=>"Pad "+i)));
         _kind = Options(select, new[]{"Bench","Flower bed","Herb bed"});
-        _place = Button(rows,"Place",()=>Action(_model.SetMeadow(_slot.Selected,_kind.Selected+1,Clear(_slot.Selected))));
-        _rotate = Button(rows,"Rotate bench",()=>Action(_model.RotateMeadow(_slot.Selected,Clear(_slot.Selected))));
+        _place = Button(rows,"Place",()=>Action(_model.SetMeadow(_slot.Selected,_kind.Selected+1,PlacementClear(_slot.Selected))));
+        _rotate = Button(rows,"Rotate bench",()=>Action(_model.RotateMeadow(_slot.Selected,PlacementClear(_slot.Selected))));
         var move = new HBoxContainer(); rows.AddChild(move);
         _destination = Options(move,System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Select(System.Linq.Enumerable.Range(1,Pads.Length),i=>"To "+i)));
-        _move = Button(move,"Move",()=>Action(_model.MoveMeadow(_slot.Selected,_destination.Selected,Clear(_destination.Selected))));
+        _move = Button(move,"Move",()=>Action(_model.MoveMeadow(_slot.Selected,_destination.Selected,PlacementClear(_destination.Selected))));
         _remove = Button(rows,"Store",()=>Action(_model.SetMeadow(_slot.Selected,0,true)));
         Button(rows,"Gather",()=>Action(_model.GatherMeadow(_farm,_bag,
             GD.Load<ItemDefinition>("res://resources/items/sunhoney.tres"),GD.Load<ItemDefinition>("res://resources/items/mistleaf.tres"))));
-        _undo=Button(rows,"Undo / Hoàn tác",()=>Action(_model.UndoMeadow(Clear)));
+        _undo=Button(rows,"Undo / Hoàn tác",()=>Action(_model.UndoMeadow(PlacementClear)));
         Button(rows,"Save & close / Lưu và đóng",()=>{
-            if(GetNode<SaveSession>("/root/SaveSession").TrySave("farmstead",out string message))Close();
+            if(GetNode<SaveSession>("/root/SaveSession").TrySave("farmstead",out string message)){_dirty=false;Close();}
             else _status.Text=message;
         });
         Button(rows,"Close",Close);
+        _gridPanel=new PanelContainer{Position=new Vector2(365,90),Size=new Vector2(262,160),Name="PlacementGrid",Visible=false};layer.AddChild(_gridPanel);PFTheme.Apply(_gridPanel);
+        var previewRows=new VBoxContainer();_gridPanel.AddChild(previewRows);
+        _mode=Options(previewRows,new[]{"Place","Move","Rotate bench"});
+        var grid=new GridContainer{Columns=4};previewRows.AddChild(grid);
+        for(int i=0;i<Pads.Length;i++)
+        {
+            int index=i;var cell=new Button{CustomMinimumSize=new Vector2(57,38),ExpandIcon=true};grid.AddChild(cell);_cells[i]=cell;
+            cell.Pressed+=()=>{if(_mode.Selected==1)_destination.Select(index);else _slot.Select(index);Preview();};
+        }
+        _previewStatus=new Label{AutowrapMode=TextServer.AutowrapMode.WordSmart,CustomMinimumSize=new Vector2(240,28)};previewRows.AddChild(_previewStatus);
+        _mode.ItemSelected+=_=>Preview();
         _ghost=new Sprite2D{Name="PlacementPreview",ZIndex=6,Visible=false};AddChild(_ghost);
         _slot.ItemSelected+=_=>Preview();_kind.ItemSelected+=_=>Preview();_destination.ItemSelected+=_=>Preview();
         _model.Changed += Refresh;
@@ -87,26 +106,57 @@ public partial class MeadowParcel : Node2D
     {
         var b = new OptionButton(); parent.AddChild(b); foreach(string label in labels)b.AddItem(L.T(label)); return b;
     }
-    private bool Clear(int i) => i >= 0 && i < Pads.Length && !_player.GlobalPosition.IsEqualApprox(Pads[i]) &&
-        (_player.GlobalPosition - Pads[i]).Length() > 26;
+    public bool PlacementClear(int i)
+    {
+        if(i<0||i>=Pads.Length||_player.GlobalPosition.DistanceTo(Pads[i])<=26)return false;
+        var query=new PhysicsShapeQueryParameters2D{Shape=new RectangleShape2D{Size=new Vector2(32,32)},
+            Transform=new Transform2D(0,Pads[i]),CollisionMask=1,Exclude=_padRids,CollideWithAreas=false,CollideWithBodies=true};
+        return GetWorld2D().DirectSpaceState.IntersectShape(query,1).Count==0;
+    }
     private void Action(bool ok)
     {
         Refresh();
         if(!ok){_status.Text=L.T("Blocked, unavailable or destination occupied.");return;}
+        _dirty=true;
         if(!GetNode<SaveSession>("/root/SaveSession").TrySaveRecovery("farmstead",out string message))
             _status.Text=message;
     }
     private void Preview()
     {
         if(_ghost==null)return;
-        int slot=_slot.Selected,kind=_kind.Selected+1;
-        _ghost.Visible=IsOpen && slot>=0 && slot<Pads.Length;
-        if(!_ghost.Visible)return;
-        _ghost.Texture=_art[kind]; _ghost.Position=Pads[slot]+new Vector2(0,-8);
-        _ghost.Modulate=_model.CanPlaceMeadow(slot,kind,Clear(slot))?new Color(0.7f,1f,0.7f,.65f):new Color(1f,.45f,.35f,.6f);
+        if(!IsOpen){_ghost.Hide();return;}
+        int from=_slot.Selected, mode=_mode.Selected, slot=mode==1?_destination.Selected:from;
+        int kind=mode==0?_kind.Selected+1:_model.MeadowAt(from);
+        int rotation=mode==0?0:mode==2?1-_model.MeadowFacing(from):_model.MeadowFacing(from);
+        bool valid=mode==0?_model.CanPlaceMeadow(slot,kind,PlacementClear(slot)):
+            mode==1?_model.State.MeadowOwned&&from!=slot&&kind!=0&&_model.MeadowAt(slot)==0&&PlacementClear(slot):
+            _model.State.MeadowOwned&&kind==1&&PlacementClear(slot);
+        _ghost.Visible=IsOpen&&slot>=0&&slot<Pads.Length&&kind!=0;
+        if(_ghost.Visible)
+        {
+            _ghost.Texture=_art[kind];_ghost.Position=Pads[slot]+new Vector2(0,-8);
+            _ghost.Rotation=rotation*Mathf.Pi/2;
+            _ghost.Modulate=valid?new Color(.7f,1f,.7f,.65f):new Color(1f,.45f,.35f,.6f);
+        }
+        for(int i=0;i<_cells.Length;i++)
+        {
+            var cell=_cells[i];int occupied=_model.MeadowAt(i);
+            cell.Icon=i==slot&&kind!=0?_art[kind]:_art[occupied];
+            cell.Text=(i+1).ToString()+(i==slot?(valid?" +":" ×"):"");
+            cell.Modulate=i==slot?(valid?new Color("B5C66B"):new Color("F0A16A")):Colors.White;
+        }
+        _previewStatus.Text=valid?L.T("Place")+" ✓":L.T("Blocked, unavailable or destination occupied.");
     }
-    public void Open() { _player.InputLocked = true; _panel.Show(); Refresh(); }
-    public void Close() { _panel.Hide(); _player.InputLocked = false; Preview(); }
+    public void Open() { _player.InputLocked = true; _panel.Show();_gridPanel.Show();Refresh(); }
+    public void Close()
+    {
+        if(_dirty)
+        {
+            if(!GetNode<SaveSession>("/root/SaveSession").TrySave("farmstead",out string message)){_status.Text=message;return;}
+            _dirty=false;
+        }
+        _panel.Hide();_gridPanel.Hide();_player.InputLocked=false;Preview();
+    }
     private void Refresh()
     {
         bool owned = _model.State.MeadowOwned;

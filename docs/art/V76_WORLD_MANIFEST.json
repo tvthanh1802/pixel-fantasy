@@ -223,5 +223,140 @@
     ],
     "collision": "none; decorative sprite",
     "palette": "PALETTE_BRIGHT_COZY.json"
+  },
+  {
+    "path": "assets/sprites/environment/v76/forge_anvil.png",
+    "source": "Original authored pixel art; tools/draw_v76_expansion.py",
+    "license": "Project-owned original; no third-party inputs",
+    "size": [
+      48,
+      32
+    ],
+    "pivot": [
+      24,
+      29
+    ],
+    "collision": "solid furniture: 40 x 12",
+    "palette": "PALETTE_BRIGHT_COZY.json"
+  },
+  {
+    "path": "assets/sprites/environment/v76/mill_grindstone.png",
+    "source": "Original authored pixel art; tools/draw_v76_expansion.py",
+    "license": "Project-owned original; no third-party inputs",
+    "size": [
+      48,
+      32
+    ],
+    "pivot": [
+      24,
+      29
+    ],
+    "collision": "solid furniture: 40 x 12",
+    "palette": "PALETTE_BRIGHT_COZY.json"
+  },
+  {
+    "path": "assets/sprites/environment/v76/workshop_shelf.png",
+    "source": "Original authored pixel art; tools/draw_v76_expansion.py",
+    "license": "Project-owned original; no third-party inputs",
+    "size": [
+      32,
+      32
+    ],
+    "pivot": [
+      16,
+      29
+    ],
+    "collision": "solid furniture: 26 x 10",
+    "palette": "PALETTE_BRIGHT_COZY.json"
+  },
+  {
+    "path": "assets/sprites/environment/v76/forge_hearth.png",
+    "source": "Original authored pixel art; tools/draw_v76_expansion.py",
+    "license": "Project-owned original; no third-party inputs",
+    "size": [
+      48,
+      32
+    ],
+    "pivot": [
+      24,
+      29
+    ],
+    "collision": "solid furniture: 40 x 12",
+    "palette": "PALETTE_BRIGHT_COZY.json"
+  },
+  {
+    "path": "assets/sprites/environment/v76/wheat_crate.png",
+    "source": "Original authored pixel art; tools/draw_v76_expansion.py",
+    "license": "Project-owned original; no third-party inputs",
+    "size": [
+      32,
+      32
+    ],
+    "pivot": [
+      16,
+      29
+    ],
+    "collision": "solid furniture: 26 x 10",
+    "palette": "PALETTE_BRIGHT_COZY.json"
+  },
+  {
+    "path": "assets/sprites/environment/v76/stone_arch.png",
+    "source": "Original authored pixel art; tools/draw_v76_expansion.py",
+    "license": "Project-owned original; no third-party inputs",
+    "size": [
+      32,
+      32
+    ],
+    "pivot": [
+      16,
+      29
+    ],
+    "collision": "none (decoration)",
+    "palette": "PALETTE_BRIGHT_COZY.json"
+  },
+  {
+    "path": "assets/sprites/environment/v76/wildflower_border.png",
+    "source": "Original authored pixel art; tools/draw_v76_expansion.py",
+    "license": "Project-owned original; no third-party inputs",
+    "size": [
+      32,
+      32
+    ],
+    "pivot": [
+      16,
+      16
+    ],
+    "collision": "none (decoration)",
+    "palette": "PALETTE_BRIGHT_COZY.json"
+  },
+  {
+    "path": "assets/sprites/environment/v76/aether_vein.png",
+    "source": "Original authored pixel art; tools/draw_v76_expansion.py",
+    "license": "Project-owned original; no third-party inputs",
+    "size": [
+      32,
+      32
+    ],
+    "pivot": [
+      16,
+      16
+    ],
+    "collision": "none (decoration)",
+    "palette": "PALETTE_BRIGHT_COZY.json"
+  },
+  {
+    "path": "assets/sprites/environment/v76/path_gravel.png",
+    "source": "Original authored pixel art; tools/draw_v76_expansion.py",
+    "license": "Project-owned original; no third-party inputs",
+    "size": [
+      16,
+      16
+    ],
+    "pivot": [
+      8,
+      8
+    ],
+    "collision": "none (decoration)",
+    "palette": "PALETTE_BRIGHT_COZY.json"
   }
 ]
