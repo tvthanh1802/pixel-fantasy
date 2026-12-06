@@ -2,12 +2,16 @@ using Godot;
 
 namespace PixelFantasy.Player;
 
+public enum CharacterAction { Attack, Chop, Mine, Water, Plant, Fish, Harvest, Craft, Sit, Sleep, Interact }
+
 // Presentation only: physics retains ownership of movement and facing.
 public partial class PlayerAnimation : AnimatedSprite2D
 {
     private PixelFantasy.Systems.PreferenceSession _prefs;
     private Vector2 _anchor;
-    private float _actionTime;
+    private float _actionTime,_actionDuration;
+    public CharacterAction CurrentAction {get;private set;}
+    public bool ActionActive=>_actionTime>0;
     private Sprite2D _held;
     private PixelFantasy.Systems.CombatModel _combat;
     private int _lastHealth;
@@ -41,9 +45,11 @@ public partial class PlayerAnimation : AnimatedSprite2D
         _held.Position=GearAnchor(_facing);_held.ZIndex=_facing.Y<-.4f?-1:1;
     }
     public static Vector2 GearAnchor(Vector2 facing)=>new((facing.X<-.4f?-1:1)*10, facing.Y<-.4f?-3:5);
-    public void PlayAction(Vector2 direction)
+    public void PlayAction(Vector2 direction, CharacterAction action=CharacterAction.Attack, float duration=.16f)
     {
-        _actionTime=.16f;
+        _actionTime=_actionDuration=Mathf.Max(.05f,duration);CurrentAction=action;
+        Play(ResolveAnimation(direction,false));
+        if(action!=CharacterAction.Attack){Pause();Frame=0;}
         if(_held!=null)_held.Hide();
         _actionDirection=direction;
         Position=_prefs?.Current.ReducedMotion==true?_anchor:_anchor+direction.Round();
@@ -56,7 +62,19 @@ public partial class PlayerAnimation : AnimatedSprite2D
         _actionTime=Mathf.Max(0,_actionTime-(float)delta);
         if(_actionTime<=0&&_held!=null)_held.Visible=_held.Texture!=null;
         if(_actionTime<=0||_prefs?.Current.ReducedMotion==true)Position=_anchor;
-        else Position=_anchor+(_actionDirection*2*Mathf.Sin(Mathf.Pi*_actionTime/.16f)).Round();
+        else
+        {
+            float t=1-_actionTime/_actionDuration;
+            float arc=Mathf.Sin(Mathf.Pi*t);
+            if(CurrentAction!=CharacterAction.Attack)Frame=Mathf.Min(3,(int)(t*4));
+            Vector2 offset=CurrentAction switch {
+                CharacterAction.Chop or CharacterAction.Mine=>_actionDirection*2*arc,
+                CharacterAction.Plant or CharacterAction.Harvest or CharacterAction.Sit=>Vector2.Down*arc,
+                CharacterAction.Sleep=>Vector2.Zero,
+                CharacterAction.Water or CharacterAction.Fish=>_actionDirection*arc,
+                _=>_actionDirection*2*arc};
+            Position=_anchor+offset.Round();
+        }
     }
 
     public static StringName ResolveAnimation(Vector2 facing, bool moving)
@@ -75,6 +93,7 @@ public partial class PlayerAnimation : AnimatedSprite2D
         _facing=facing;
         if(_held!=null){_held.Position=GearAnchor(facing);_held.ZIndex=facing.Y<-.4f?-1:1;}
         SpeedScale=GetParentOrNull<PlayerController>()?.IsDodging==true?1.7f:1f;
+        if(ActionActive)return;
         StringName next = ResolveAnimation(facing, moving);
         if (Animation != next || !IsPlaying())
         {

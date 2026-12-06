@@ -35,7 +35,7 @@ public partial class ToolAction : Node2D
     {
         _pose=pose;_activeIcon=pose==ToolPose.Water&&_bag.Count(CraftingModel.WandId)>0?_wand:pose==ToolPose.Mine&&_bag.Count(GatheringModel.CopperPickaxeId)>0?_copper:_icons[(int)pose];_direction=(target-_player.GlobalPosition).Normalized();
         if(_direction.IsZeroApprox())_direction=_player.FacingDirection;
-        _remaining=Duration;PlayCount++;_player.GetNode<PlayerAnimation>("AnimatedSprite2D").PlayAction(_direction);
+        _remaining=Duration;PlayCount++;_player.GetNode<PlayerAnimation>("AnimatedSprite2D").PlayAction(_direction,pose switch {ToolPose.Plant=>CharacterAction.Plant,ToolPose.Harvest=>CharacterAction.Harvest,ToolPose.Water=>CharacterAction.Water,ToolPose.Chop=>CharacterAction.Chop,_=>CharacterAction.Mine},(float)Duration);
         SetProcess(true);QueueRedraw();
     }
     public override void _Process(double delta)

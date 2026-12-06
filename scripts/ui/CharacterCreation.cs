@@ -31,6 +31,7 @@ public partial class CharacterCreation : Control
     private PreferenceSession _preferences;
     private CharacterAppearance _appearance;
     private Button[] _appearanceButtons;
+    private Button _wardrobe;
     private string _gender=ProfileSession.DefaultGender;
 
     public override void _Ready()
@@ -47,7 +48,9 @@ public partial class CharacterCreation : Control
         _status=LabelAt(_form,"Character appearance",28,110,308,20,12);
         ButtonAt(_form,"Male","Male",28,132,150,27,()=>SelectGender("male"));
         ButtonAt(_form,"Female","Female",186,132,150,27,()=>SelectGender("female"));
-        LabelAt(_form,"Choose a travel outfit",28,164,308,20,14);
+        LabelAt(_form,"Choose a travel outfit",28,164,190,20,14);
+        _wardrobe=ButtonAt(_form,"Wardrobe","",224,162,112,24,()=>CycleAppearance(3));
+        _wardrobe.AddThemeFontSizeOverride("font_size",11);
         for(int i=0;i<Outfits.Length;i++)
         {
             int index=i;
@@ -83,11 +86,13 @@ public partial class CharacterCreation : Control
     public void CycleAppearance(int index)
     {
         if(_starting||_page>=0)return;
-        _appearance=index switch {0=>_appearance with {Hair=(_appearance.Hair+1)%4},1=>_appearance with {Eyes=(_appearance.Eyes+1)%4},2=>_appearance with {Skin=(_appearance.Skin+1)%4},_=>_appearance};
+        _appearance=index switch {0=>_appearance with {Hair=(_appearance.Hair+1)%4},1=>_appearance with {Eyes=(_appearance.Eyes+1)%4},2=>_appearance with {Skin=(_appearance.Skin+1)%4},3=>_appearance with {Wardrobe=(_appearance.Wardrobe+1)%8},_=>_appearance};
         RefreshAppearanceLabels();UpdatePreview();
     }
     private void RefreshAppearanceLabels()
     {
+        _wardrobe.Text=L.T(CharacterAppearance.WardrobeNames[_appearance.Wardrobe]);
+        _wardrobe.TooltipText=_wardrobe.Text;
         string[] labels={"Hair","Eyes","Skin"};string[] names={CharacterAppearance.HairNames[_appearance.Hair],CharacterAppearance.EyeNames[_appearance.Eyes],CharacterAppearance.SkinNames[_appearance.Skin]};
         for(int i=0;i<3;i++){_appearanceButtons[i].Text=L.T(labels[i])+": "+L.T(names[i]);_appearanceButtons[i].TooltipText=_appearanceButtons[i].Text;}
     }

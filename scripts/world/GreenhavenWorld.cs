@@ -145,7 +145,7 @@ public partial class GreenhavenWorld : World
         _workbench=Entities.GetNode<Node2D>("CraftingWorkbench");
         _crafting=new CraftingHud{Name="CraftingHud"};AddChild(_crafting);_crafting.Configure(_session.Bag,_session.Chest);
         _crafting.Closed+=()=>_player.InputLocked=false;
-        _crafting.Crafted+=()=>_audio.Emit(WorldCue.Pickup,_workbench.GlobalPosition);
+        _crafting.Crafted+=()=>{_audio.Emit(WorldCue.Pickup,_workbench.GlobalPosition);_player.GetNode<PlayerAnimation>("AnimatedSprite2D").PlayAction(_player.FacingDirection,CharacterAction.Craft,.30f);};
         _landHud=new LandHud{Name="LandHud"};AddChild(_landHud);_landHud.Configure(_farming.Farm,_session.Bag,_quest);
         _landHud.Closed+=()=>_player.InputLocked=false;
         _landHud.Upgraded+=()=>_audio.Emit(WorldCue.Restore,_cottage.GlobalPosition);
@@ -595,7 +595,7 @@ public partial class GreenhavenWorld : World
         if (nearest == _cottage)
         {
             if (_farming.Farm.Day == int.MaxValue) { _hud.Notify("Calendar limit reached."); return false; }
-            _farming.Farm.AdvanceDay();_combat.Rest();
+            _player.GetNode<PlayerAnimation>("AnimatedSprite2D").PlayAction(_player.FacingDirection,CharacterAction.Sleep,.45f);_farming.Farm.AdvanceDay();_combat.Rest();
             _cycle.Tick(0);RefreshSchedule();
             _audio.Emit(WorldCue.Rest,_cottage.GlobalPosition);
             _profile.Observe(GuideFlags.Rest);

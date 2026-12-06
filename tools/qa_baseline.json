@@ -1,4 +1,6 @@
 {
+  "advanced_inventory_test": 1,
+  "character_layers_test": 24,
   "game_manager_test": 15,
   "living_world_art_test": 21,
   "player_controller_test": 25,
@@ -7,6 +9,7 @@
   "qa_legacy_migration_test": 21,
   "qa_save_recovery_test": 20,
   "qa_scene_stress_test": 90,
+  "qa_v4_save_soak_test": 116,
   "scene_manager_test": 20,
   "ui_design_system_test": 1,
   "ui_framework_test": 1,
@@ -68,7 +71,5 @@
   "week80_polish_test": 49,
   "week85_adventure_test": 31,
   "week90_mastery_test": 48,
-  "week95_guardian_test": 48,
-  "qa_v4_save_soak_test": 116,
-  "advanced_inventory_test": 1
+  "week95_guardian_test": 48
 }
