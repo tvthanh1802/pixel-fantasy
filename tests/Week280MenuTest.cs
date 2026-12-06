@@ -58,11 +58,18 @@ public partial class Week280MenuTest:Node
         prefs.TryCommit(PlayerPreferences.Defaults);
         settings.Open(); settings.Cancel();
         Check("MENU-004",newGame.FocusMode==Control.FocusModeEnum.All&&!settings.Visible,"restore menu focus after cancel");
+        title.GetNode<Button>("Help").EmitSignal(BaseButton.SignalName.Pressed);
+        var help=title.GetNode<AcceptDialog>("HelpDialog");
+        Check("MENU-022",help.Visible&&!title.StartNew(),"help blocks adventure start");
+        help.Hide();
+        Check("MENU-023",title.SelectSlot(2)&&save.ActiveSlot==2&&title.SelectSlot(1),"three slot selection");
         Check("MENU-005",title.StartNew(),"new adventure");
         await Wait(tree,scenes,CharacterCreation.Path);
         var creation=(CharacterCreation)tree.CurrentScene;
         creation.SelectOutfit(1);
         creation.RotatePreview();
+        creation.GetNode<Button>("Form/RandomOutfit").EmitSignal(BaseButton.SignalName.Pressed);
+        creation.SelectOutfit(1);
         Check("MENU-021",creation.GetNode<TextureRect>("Form/Preview").Texture!=null,"direction preview");
         Check("MENU-006",creation.GetNode<Button>("Form/"+ProfileSession.Outfits[1]).ThemeTypeVariation==AetherButtonSkin.Selected,"selected outfit remains visually distinct");
         creation.GetNode<LineEdit>("Form/NameInput").Text="Linh";
@@ -96,6 +103,12 @@ public partial class Week280MenuTest:Node
         Check("MENU-016",leave.Text==LocaleText.T("Leave?")&&tree.CurrentScene==world,"leave requires confirmation");
         pause.GetNode<Button>("Panel/Continue").EmitSignal(BaseButton.SignalName.Pressed);
         Check("MENU-017",!pause.Visible&&!tree.Paused&&!player.InputLocked&&game.IsPlaying,"resume resets confirmation");
+        Check("MENU-024",scenes.ChangeScene(SaveSession.MenuPath)==Error.Ok,"return to title");
+        await Wait(tree,scenes,SaveSession.MenuPath);
+        title=(TitleMenu)tree.CurrentScene;
+        Check("MENU-025",!title.StartNew()&&!scenes.IsTransitioning,"occupied slot requires confirmation");
+        Check("MENU-026",title.ContinueGame(),"continue saved adventure");
+        await Wait(tree,scenes,GreenwoodWorld.VillagePath);
     }
     private static async Task Wait(SceneTree tree,SceneManager scenes,string path)
     {
