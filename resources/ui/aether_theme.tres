@@ -1,132 +1,408 @@
-[gd_resource type="Theme" load_steps=7 format=3]
+[gd_resource type="Theme" load_steps=29 format=3]
 
-[sub_resource type="StyleBoxFlat" id="normal"]
-bg_color = Color(0.16078, 0.28235, 0.24314, 1.00000)
-border_color = Color(0.72549, 0.60392, 0.39216, 1.00000)
-border_width_left = 2
-content_margin_left = 3.0
-border_width_top = 2
-content_margin_top = 3.0
-border_width_right = 2
-content_margin_right = 3.0
-border_width_bottom = 2
-content_margin_bottom = 3.0
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_left = 4
-corner_radius_bottom_right = 4
-anti_aliasing = false
-shadow_color = Color(0.03, 0.08, 0.06, 0.65)
-shadow_size = 2
-shadow_offset = Vector2(0, 2)
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/aether/button_atlas.png" id="1_atlas"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/aether/panel_frame.png" id="2_panel"]
 
-[sub_resource type="StyleBoxFlat" id="hover"]
-bg_color = Color(0.25882, 0.41961, 0.32941, 1.00000)
-border_color = Color(0.94118, 0.82745, 0.59608, 1.00000)
-border_width_left = 2
-content_margin_left = 3.0
-border_width_top = 2
+[sub_resource type="StyleBoxTexture" id="default_normal"]
+texture = ExtResource("1_atlas")
+region_rect = Rect2(0, 0, 32, 24)
+texture_margin_left = 8.0
+content_margin_left = 4.0
+texture_margin_top = 8.0
 content_margin_top = 3.0
-border_width_right = 2
-content_margin_right = 3.0
-border_width_bottom = 2
+texture_margin_right = 8.0
+content_margin_right = 4.0
+texture_margin_bottom = 8.0
 content_margin_bottom = 3.0
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_left = 4
-corner_radius_bottom_right = 4
-anti_aliasing = false
 
-[sub_resource type="StyleBoxFlat" id="pressed"]
-bg_color = Color(0.10196, 0.18824, 0.16471, 1.00000)
-border_color = Color(0.88235, 0.72549, 0.42353, 1.00000)
-border_width_left = 2
-content_margin_left = 3.0
-border_width_top = 2
+[sub_resource type="StyleBoxTexture" id="default_hover"]
+texture = ExtResource("1_atlas")
+region_rect = Rect2(0, 24, 32, 24)
+texture_margin_left = 8.0
+content_margin_left = 4.0
+texture_margin_top = 8.0
 content_margin_top = 3.0
-border_width_right = 2
-content_margin_right = 3.0
-border_width_bottom = 2
+texture_margin_right = 8.0
+content_margin_right = 4.0
+texture_margin_bottom = 8.0
 content_margin_bottom = 3.0
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_left = 4
-corner_radius_bottom_right = 4
-anti_aliasing = false
 
-[sub_resource type="StyleBoxFlat" id="disabled"]
-bg_color = Color(0.14902, 0.20392, 0.18431, 1.00000)
-border_color = Color(0.32549, 0.40000, 0.35686, 1.00000)
-border_width_left = 1
-content_margin_left = 3.0
-border_width_top = 1
-content_margin_top = 3.0
-border_width_right = 1
-content_margin_right = 3.0
-border_width_bottom = 1
-content_margin_bottom = 3.0
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_left = 4
-corner_radius_bottom_right = 4
-anti_aliasing = false
+[sub_resource type="StyleBoxTexture" id="default_pressed"]
+texture = ExtResource("1_atlas")
+region_rect = Rect2(0, 48, 32, 24)
+texture_margin_left = 8.0
+content_margin_left = 4.0
+texture_margin_top = 8.0
+content_margin_top = 4.0
+texture_margin_right = 8.0
+content_margin_right = 4.0
+texture_margin_bottom = 8.0
+content_margin_bottom = 2.0
 
-[sub_resource type="StyleBoxFlat" id="focus"]
-bg_color = Color(0.00000, 0.00000, 0.00000, 0.00000)
-border_color = Color(1.00000, 0.94118, 0.70196, 1.00000)
-border_width_left = 2
-content_margin_left = 3.0
-border_width_top = 2
+[sub_resource type="StyleBoxTexture" id="default_disabled"]
+texture = ExtResource("1_atlas")
+region_rect = Rect2(0, 72, 32, 24)
+texture_margin_left = 8.0
+content_margin_left = 4.0
+texture_margin_top = 8.0
 content_margin_top = 3.0
-border_width_right = 2
-content_margin_right = 3.0
-border_width_bottom = 2
+texture_margin_right = 8.0
+content_margin_right = 4.0
+texture_margin_bottom = 8.0
 content_margin_bottom = 3.0
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_left = 4
-corner_radius_bottom_right = 4
-anti_aliasing = false
-draw_center = false
 
-[sub_resource type="StyleBoxFlat" id="panel"]
-bg_color = Color(0.11373, 0.19608, 0.17647, 1.00000)
-border_color = Color(0.72549, 0.60392, 0.39216, 1.00000)
-border_width_left = 2
-content_margin_left = 3.0
-border_width_top = 2
+[sub_resource type="StyleBoxTexture" id="default_focus"]
+texture = ExtResource("1_atlas")
+region_rect = Rect2(0, 96, 32, 24)
+texture_margin_left = 8.0
+content_margin_left = 4.0
+texture_margin_top = 8.0
 content_margin_top = 3.0
-border_width_right = 2
-content_margin_right = 3.0
-border_width_bottom = 2
+texture_margin_right = 8.0
+content_margin_right = 4.0
+texture_margin_bottom = 8.0
 content_margin_bottom = 3.0
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_left = 4
-corner_radius_bottom_right = 4
-anti_aliasing = false
+
+[sub_resource type="StyleBoxTexture" id="primary_normal"]
+texture = ExtResource("1_atlas")
+region_rect = Rect2(32, 0, 32, 24)
+texture_margin_left = 8.0
+content_margin_left = 4.0
+texture_margin_top = 8.0
+content_margin_top = 3.0
+texture_margin_right = 8.0
+content_margin_right = 4.0
+texture_margin_bottom = 8.0
+content_margin_bottom = 3.0
+
+[sub_resource type="StyleBoxTexture" id="primary_hover"]
+texture = ExtResource("1_atlas")
+region_rect = Rect2(32, 24, 32, 24)
+texture_margin_left = 8.0
+content_margin_left = 4.0
+texture_margin_top = 8.0
+content_margin_top = 3.0
+texture_margin_right = 8.0
+content_margin_right = 4.0
+texture_margin_bottom = 8.0
+content_margin_bottom = 3.0
+
+[sub_resource type="StyleBoxTexture" id="primary_pressed"]
+texture = ExtResource("1_atlas")
+region_rect = Rect2(32, 48, 32, 24)
+texture_margin_left = 8.0
+content_margin_left = 4.0
+texture_margin_top = 8.0
+content_margin_top = 4.0
+texture_margin_right = 8.0
+content_margin_right = 4.0
+texture_margin_bottom = 8.0
+content_margin_bottom = 2.0
+
+[sub_resource type="StyleBoxTexture" id="primary_disabled"]
+texture = ExtResource("1_atlas")
+region_rect = Rect2(32, 72, 32, 24)
+texture_margin_left = 8.0
+content_margin_left = 4.0
+texture_margin_top = 8.0
+content_margin_top = 3.0
+texture_margin_right = 8.0
+content_margin_right = 4.0
+texture_margin_bottom = 8.0
+content_margin_bottom = 3.0
+
+[sub_resource type="StyleBoxTexture" id="primary_focus"]
+texture = ExtResource("1_atlas")
+region_rect = Rect2(32, 96, 32, 24)
+texture_margin_left = 8.0
+content_margin_left = 4.0
+texture_margin_top = 8.0
+content_margin_top = 3.0
+texture_margin_right = 8.0
+content_margin_right = 4.0
+texture_margin_bottom = 8.0
+content_margin_bottom = 3.0
+
+[sub_resource type="StyleBoxTexture" id="secondary_normal"]
+texture = ExtResource("1_atlas")
+region_rect = Rect2(64, 0, 32, 24)
+texture_margin_left = 8.0
+content_margin_left = 4.0
+texture_margin_top = 8.0
+content_margin_top = 3.0
+texture_margin_right = 8.0
+content_margin_right = 4.0
+texture_margin_bottom = 8.0
+content_margin_bottom = 3.0
+
+[sub_resource type="StyleBoxTexture" id="secondary_hover"]
+texture = ExtResource("1_atlas")
+region_rect = Rect2(64, 24, 32, 24)
+texture_margin_left = 8.0
+content_margin_left = 4.0
+texture_margin_top = 8.0
+content_margin_top = 3.0
+texture_margin_right = 8.0
+content_margin_right = 4.0
+texture_margin_bottom = 8.0
+content_margin_bottom = 3.0
+
+[sub_resource type="StyleBoxTexture" id="secondary_pressed"]
+texture = ExtResource("1_atlas")
+region_rect = Rect2(64, 48, 32, 24)
+texture_margin_left = 8.0
+content_margin_left = 4.0
+texture_margin_top = 8.0
+content_margin_top = 4.0
+texture_margin_right = 8.0
+content_margin_right = 4.0
+texture_margin_bottom = 8.0
+content_margin_bottom = 2.0
+
+[sub_resource type="StyleBoxTexture" id="secondary_disabled"]
+texture = ExtResource("1_atlas")
+region_rect = Rect2(64, 72, 32, 24)
+texture_margin_left = 8.0
+content_margin_left = 4.0
+texture_margin_top = 8.0
+content_margin_top = 3.0
+texture_margin_right = 8.0
+content_margin_right = 4.0
+texture_margin_bottom = 8.0
+content_margin_bottom = 3.0
+
+[sub_resource type="StyleBoxTexture" id="secondary_focus"]
+texture = ExtResource("1_atlas")
+region_rect = Rect2(64, 96, 32, 24)
+texture_margin_left = 8.0
+content_margin_left = 4.0
+texture_margin_top = 8.0
+content_margin_top = 3.0
+texture_margin_right = 8.0
+content_margin_right = 4.0
+texture_margin_bottom = 8.0
+content_margin_bottom = 3.0
+
+[sub_resource type="StyleBoxTexture" id="danger_normal"]
+texture = ExtResource("1_atlas")
+region_rect = Rect2(96, 0, 32, 24)
+texture_margin_left = 8.0
+content_margin_left = 4.0
+texture_margin_top = 8.0
+content_margin_top = 3.0
+texture_margin_right = 8.0
+content_margin_right = 4.0
+texture_margin_bottom = 8.0
+content_margin_bottom = 3.0
+
+[sub_resource type="StyleBoxTexture" id="danger_hover"]
+texture = ExtResource("1_atlas")
+region_rect = Rect2(96, 24, 32, 24)
+texture_margin_left = 8.0
+content_margin_left = 4.0
+texture_margin_top = 8.0
+content_margin_top = 3.0
+texture_margin_right = 8.0
+content_margin_right = 4.0
+texture_margin_bottom = 8.0
+content_margin_bottom = 3.0
+
+[sub_resource type="StyleBoxTexture" id="danger_pressed"]
+texture = ExtResource("1_atlas")
+region_rect = Rect2(96, 48, 32, 24)
+texture_margin_left = 8.0
+content_margin_left = 4.0
+texture_margin_top = 8.0
+content_margin_top = 4.0
+texture_margin_right = 8.0
+content_margin_right = 4.0
+texture_margin_bottom = 8.0
+content_margin_bottom = 2.0
+
+[sub_resource type="StyleBoxTexture" id="danger_disabled"]
+texture = ExtResource("1_atlas")
+region_rect = Rect2(96, 72, 32, 24)
+texture_margin_left = 8.0
+content_margin_left = 4.0
+texture_margin_top = 8.0
+content_margin_top = 3.0
+texture_margin_right = 8.0
+content_margin_right = 4.0
+texture_margin_bottom = 8.0
+content_margin_bottom = 3.0
+
+[sub_resource type="StyleBoxTexture" id="danger_focus"]
+texture = ExtResource("1_atlas")
+region_rect = Rect2(96, 96, 32, 24)
+texture_margin_left = 8.0
+content_margin_left = 4.0
+texture_margin_top = 8.0
+content_margin_top = 3.0
+texture_margin_right = 8.0
+content_margin_right = 4.0
+texture_margin_bottom = 8.0
+content_margin_bottom = 3.0
+
+[sub_resource type="StyleBoxTexture" id="selected_normal"]
+texture = ExtResource("1_atlas")
+region_rect = Rect2(128, 0, 32, 24)
+texture_margin_left = 8.0
+content_margin_left = 4.0
+texture_margin_top = 8.0
+content_margin_top = 3.0
+texture_margin_right = 8.0
+content_margin_right = 4.0
+texture_margin_bottom = 8.0
+content_margin_bottom = 3.0
+
+[sub_resource type="StyleBoxTexture" id="selected_hover"]
+texture = ExtResource("1_atlas")
+region_rect = Rect2(128, 24, 32, 24)
+texture_margin_left = 8.0
+content_margin_left = 4.0
+texture_margin_top = 8.0
+content_margin_top = 3.0
+texture_margin_right = 8.0
+content_margin_right = 4.0
+texture_margin_bottom = 8.0
+content_margin_bottom = 3.0
+
+[sub_resource type="StyleBoxTexture" id="selected_pressed"]
+texture = ExtResource("1_atlas")
+region_rect = Rect2(128, 48, 32, 24)
+texture_margin_left = 8.0
+content_margin_left = 4.0
+texture_margin_top = 8.0
+content_margin_top = 4.0
+texture_margin_right = 8.0
+content_margin_right = 4.0
+texture_margin_bottom = 8.0
+content_margin_bottom = 2.0
+
+[sub_resource type="StyleBoxTexture" id="selected_disabled"]
+texture = ExtResource("1_atlas")
+region_rect = Rect2(128, 72, 32, 24)
+texture_margin_left = 8.0
+content_margin_left = 4.0
+texture_margin_top = 8.0
+content_margin_top = 3.0
+texture_margin_right = 8.0
+content_margin_right = 4.0
+texture_margin_bottom = 8.0
+content_margin_bottom = 3.0
+
+[sub_resource type="StyleBoxTexture" id="selected_focus"]
+texture = ExtResource("1_atlas")
+region_rect = Rect2(128, 96, 32, 24)
+texture_margin_left = 8.0
+content_margin_left = 4.0
+texture_margin_top = 8.0
+content_margin_top = 3.0
+texture_margin_right = 8.0
+content_margin_right = 4.0
+texture_margin_bottom = 8.0
+content_margin_bottom = 3.0
+
+[sub_resource type="StyleBoxTexture" id="panel"]
+texture = ExtResource("2_panel")
+texture_margin_left = 8.0
+content_margin_left = 6.0
+texture_margin_top = 8.0
+content_margin_top = 6.0
+texture_margin_right = 8.0
+content_margin_right = 6.0
+texture_margin_bottom = 8.0
+content_margin_bottom = 6.0
 
 [resource]
 default_font_size = 14
-Button/styles/normal = SubResource("normal")
-Button/styles/hover = SubResource("hover")
-Button/styles/pressed = SubResource("pressed")
-Button/styles/disabled = SubResource("disabled")
-Button/styles/focus = SubResource("focus")
-Button/colors/font_color = Color(0.97255, 0.90980, 0.78039, 1.00000)
-Button/colors/font_hover_color = Color(1.00000, 1.00000, 1.00000, 1.00000)
-Button/colors/font_pressed_color = Color(1.00000, 0.85490, 0.54902, 1.00000)
-Button/colors/font_disabled_color = Color(0.63137, 0.66667, 0.63137, 1.00000)
-Button/colors/font_focus_color = Color(1.00000, 0.94118, 0.70196, 1.00000)
-OptionButton/styles/normal = SubResource("normal")
-OptionButton/styles/hover = SubResource("hover")
-OptionButton/styles/pressed = SubResource("pressed")
-OptionButton/styles/disabled = SubResource("disabled")
-OptionButton/styles/focus = SubResource("focus")
-OptionButton/colors/font_color = Color(0.97255, 0.90980, 0.78039, 1.00000)
-OptionButton/colors/font_hover_color = Color(1.00000, 1.00000, 1.00000, 1.00000)
-OptionButton/colors/font_pressed_color = Color(1.00000, 0.85490, 0.54902, 1.00000)
-OptionButton/colors/font_disabled_color = Color(0.63137, 0.66667, 0.63137, 1.00000)
-OptionButton/colors/font_focus_color = Color(1.00000, 0.94118, 0.70196, 1.00000)
+Button/styles/normal = SubResource("default_normal")
+Button/styles/hover = SubResource("default_hover")
+Button/styles/pressed = SubResource("default_pressed")
+Button/styles/disabled = SubResource("default_disabled")
+Button/styles/focus = SubResource("default_focus")
+Button/styles/hover_pressed = SubResource("default_pressed")
+Button/colors/font_color = Color(0.97255, 0.90980, 0.78039, 1)
+Button/colors/font_hover_color = Color(1.00000, 1.00000, 1.00000, 1)
+Button/colors/font_pressed_color = Color(1.00000, 0.85490, 0.54902, 1)
+Button/colors/font_disabled_color = Color(0.63137, 0.66667, 0.63137, 1)
+Button/colors/font_focus_color = Color(1.00000, 0.94118, 0.70196, 1)
+Button/colors/font_outline_color = Color(0.09020, 0.13725, 0.11373, 1)
+Button/constants/outline_size = 1
+Button/constants/h_separation = 4
+OptionButton/styles/normal = SubResource("default_normal")
+OptionButton/styles/hover = SubResource("default_hover")
+OptionButton/styles/pressed = SubResource("default_pressed")
+OptionButton/styles/disabled = SubResource("default_disabled")
+OptionButton/styles/focus = SubResource("default_focus")
+OptionButton/styles/hover_pressed = SubResource("default_pressed")
+OptionButton/colors/font_color = Color(0.97255, 0.90980, 0.78039, 1)
+OptionButton/colors/font_hover_color = Color(1.00000, 1.00000, 1.00000, 1)
+OptionButton/colors/font_pressed_color = Color(1.00000, 0.85490, 0.54902, 1)
+OptionButton/colors/font_disabled_color = Color(0.63137, 0.66667, 0.63137, 1)
+OptionButton/colors/font_focus_color = Color(1.00000, 0.94118, 0.70196, 1)
+OptionButton/colors/font_outline_color = Color(0.09020, 0.13725, 0.11373, 1)
+OptionButton/constants/outline_size = 1
+OptionButton/constants/h_separation = 4
+AetherPrimary/base_type = &"Button"
+AetherPrimary/styles/normal = SubResource("primary_normal")
+AetherPrimary/styles/hover = SubResource("primary_hover")
+AetherPrimary/styles/pressed = SubResource("primary_pressed")
+AetherPrimary/styles/disabled = SubResource("primary_disabled")
+AetherPrimary/styles/focus = SubResource("primary_focus")
+AetherPrimary/styles/hover_pressed = SubResource("primary_pressed")
+AetherPrimary/colors/font_color = Color(0.97255, 0.90980, 0.78039, 1)
+AetherPrimary/colors/font_hover_color = Color(1.00000, 1.00000, 1.00000, 1)
+AetherPrimary/colors/font_pressed_color = Color(1.00000, 0.85490, 0.54902, 1)
+AetherPrimary/colors/font_disabled_color = Color(0.63137, 0.66667, 0.63137, 1)
+AetherPrimary/colors/font_focus_color = Color(1.00000, 0.94118, 0.70196, 1)
+AetherPrimary/colors/font_outline_color = Color(0.09020, 0.13725, 0.11373, 1)
+AetherPrimary/constants/outline_size = 1
+AetherPrimary/constants/h_separation = 4
+AetherSecondary/base_type = &"Button"
+AetherSecondary/styles/normal = SubResource("secondary_normal")
+AetherSecondary/styles/hover = SubResource("secondary_hover")
+AetherSecondary/styles/pressed = SubResource("secondary_pressed")
+AetherSecondary/styles/disabled = SubResource("secondary_disabled")
+AetherSecondary/styles/focus = SubResource("secondary_focus")
+AetherSecondary/styles/hover_pressed = SubResource("secondary_pressed")
+AetherSecondary/colors/font_color = Color(0.97255, 0.90980, 0.78039, 1)
+AetherSecondary/colors/font_hover_color = Color(1.00000, 1.00000, 1.00000, 1)
+AetherSecondary/colors/font_pressed_color = Color(1.00000, 0.85490, 0.54902, 1)
+AetherSecondary/colors/font_disabled_color = Color(0.63137, 0.66667, 0.63137, 1)
+AetherSecondary/colors/font_focus_color = Color(1.00000, 0.94118, 0.70196, 1)
+AetherSecondary/colors/font_outline_color = Color(0.09020, 0.13725, 0.11373, 1)
+AetherSecondary/constants/outline_size = 1
+AetherSecondary/constants/h_separation = 4
+AetherDanger/base_type = &"Button"
+AetherDanger/styles/normal = SubResource("danger_normal")
+AetherDanger/styles/hover = SubResource("danger_hover")
+AetherDanger/styles/pressed = SubResource("danger_pressed")
+AetherDanger/styles/disabled = SubResource("danger_disabled")
+AetherDanger/styles/focus = SubResource("danger_focus")
+AetherDanger/styles/hover_pressed = SubResource("danger_pressed")
+AetherDanger/colors/font_color = Color(0.97255, 0.90980, 0.78039, 1)
+AetherDanger/colors/font_hover_color = Color(1.00000, 1.00000, 1.00000, 1)
+AetherDanger/colors/font_pressed_color = Color(1.00000, 0.85490, 0.54902, 1)
+AetherDanger/colors/font_disabled_color = Color(0.63137, 0.66667, 0.63137, 1)
+AetherDanger/colors/font_focus_color = Color(1.00000, 0.94118, 0.70196, 1)
+AetherDanger/colors/font_outline_color = Color(0.09020, 0.13725, 0.11373, 1)
+AetherDanger/constants/outline_size = 1
+AetherDanger/constants/h_separation = 4
+AetherSelected/base_type = &"Button"
+AetherSelected/styles/normal = SubResource("selected_normal")
+AetherSelected/styles/hover = SubResource("selected_hover")
+AetherSelected/styles/pressed = SubResource("selected_pressed")
+AetherSelected/styles/disabled = SubResource("selected_disabled")
+AetherSelected/styles/focus = SubResource("selected_focus")
+AetherSelected/styles/hover_pressed = SubResource("selected_pressed")
+AetherSelected/colors/font_color = Color(0.97255, 0.90980, 0.78039, 1)
+AetherSelected/colors/font_hover_color = Color(1.00000, 1.00000, 1.00000, 1)
+AetherSelected/colors/font_pressed_color = Color(1.00000, 0.85490, 0.54902, 1)
+AetherSelected/colors/font_disabled_color = Color(0.63137, 0.66667, 0.63137, 1)
+AetherSelected/colors/font_focus_color = Color(1.00000, 0.94118, 0.70196, 1)
+AetherSelected/colors/font_outline_color = Color(0.09020, 0.13725, 0.11373, 1)
+AetherSelected/constants/outline_size = 1
+AetherSelected/constants/h_separation = 4
 Panel/styles/panel = SubResource("panel")
 PopupMenu/styles/panel = SubResource("panel")

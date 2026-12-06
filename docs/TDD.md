@@ -267,3 +267,6 @@ LivestockProgress adds optional Duck record (pond prerequisite). FarmingModel ex
 
 ## Week 60 — Quality and Tide Cove
 Storage has fixed 32/48 capacities; deserialize legacy 16-element arrays by padding null slots. Sort preserves first eight bag slots. Indoor region maps to GreenhouseWorld and validates greenhouse built. Shrine requires lighthouse; gathering stamp requires shrine. Orders persist catalog set for that week. Fishing uses a deferred atomic exchange, and cosmetic elements do not alter simulation.
+
+## Week 71 — UI skin
+A single shared Theme references an original button atlas with 5 role columns and 5 state rows, 8px nine-slice margins, a panel frame, and state-specific font colors. AetherButtonSkin chooses variations by stable node name, caches icon regions, and preserves input geometry. ButtonFeedback registers once per control; reduced motion uses immediate states, otherwise a short tint tween. Sound is routed to SFX. Gameplay and save data unchanged.

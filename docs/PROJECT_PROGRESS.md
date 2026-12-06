@@ -332,3 +332,6 @@ v0.60.0-dev — weeks 53–60 implement storage, dedicated greenhouse, optional 
 
 ## Week 70 · Visual and Input Polish
 v0.70.0-dev, days 421–490. Native-resolution canvas, integer display scaling, shared button theme, mouse shortcuts, touch-emulated HUD, landmark selection, impact effects and Tide elixir. 1,500 automated PASS; Windows visual acceptance pending.
+
+## Week 71 · Aether UI Polish
+v0.71.0-dev, days 491–497. Original nine-slice pixel UI atlas, five action roles, five button states, eleven pixel icons, four hotbar states and quiet click audio. 1,522 automated PASS; visual Windows acceptance and managed-resource diagnostic review pending.

@@ -28,7 +28,7 @@ public partial class TitleMenu : Control
         if(!game.IsPlaying)game.StartGame();
         TextureRect background=new() { Name="Background",Texture=GD.Load<Texture2D>("res://assets/sprites/ui/title_background.png"),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCovered,MouseFilter=MouseFilterEnum.Ignore };
         AddChild(background);background.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        ColorRect shade=new(){Color=new Color(0.025f,0.07f,0.06f,0.83f),Position=new Vector2(14,14),Size=new Vector2(292,332),MouseFilter=MouseFilterEnum.Ignore};
+        Panel shade=new(){Position=new Vector2(14,14),Size=new Vector2(292,332),MouseFilter=MouseFilterEnum.Ignore};
         AddChild(shade);
         AddLabel("Title","PIXELFANTASY",28,30,268,36,28,new Color("fbe3a6"));
         AddLabel("Subtitle","Echoes of Aetheria",29,66,268,26,18,new Color("bdedcf"));
@@ -40,7 +40,7 @@ public partial class TitleMenu : Control
         _status=AddLabel("Status","",29,276,260,45,13,new Color("fbe3a6"));
         _status.AutowrapMode=TextServer.AutowrapMode.WordSmart;
         AddLabel("Version",GameInfo.Version,29,321,260,18,11,new Color("b9cebd"));
-        var slotShade = new ColorRect { Name="SlotShade", Color=new Color(0.025f,0.07f,0.06f,0.9f),
+        var slotShade = new Panel { Name="SlotShade",
             Position=new Vector2(320,14), Size=new Vector2(306,332), MouseFilter=MouseFilterEnum.Ignore };
         AddChild(slotShade);
         var slotArt = new TextureRect { Name="SlotArt", Position=new Vector2(332,24), Size=new Vector2(282,72),
@@ -88,7 +88,7 @@ public partial class TitleMenu : Control
             bool selected=i+1==_save.ActiveSlot;
             _slots[i].Text=(selected?"◆ ":"")+L.F("Slot {0}",i+1)+" · "+preview.Summary+"\n"+preview.Milestone;
             _slots[i].TooltipText=preview.Summary+"\n"+preview.Milestone;
-            _slots[i].Modulate=selected?new Color("fbe3a6"):Colors.White;
+            _slots[i].ThemeTypeVariation=selected?AetherButtonSkin.Selected:"";
         }
         _continue.Disabled=!_save.TryRead(out _,out string message,_save.ActivePath);
         _recover.Visible=_continue.Disabled&&_save.TryReadBackup(out _,out _,_save.ActivePath);

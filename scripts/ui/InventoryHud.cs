@@ -21,8 +21,7 @@ public partial class InventoryHud : CanvasLayer
     private Label _feedback;
     private Label _detail;
     private Label _calendar;
-    private Texture2D _normal;
-    private Texture2D _selected;
+    private Texture2D _normal,_selected,_hover,_pressed;
     private Slot[] _hotbar;
     private Slot[] _bag;
     private Slot[] _chest;
@@ -39,8 +38,10 @@ public partial class InventoryHud : CanvasLayer
     public void Configure(SessionInventory session)
     {
         _session = session;
-        _normal = GD.Load<Texture2D>("res://assets/sprites/ui/inventory/slot.png");
-        _selected = GD.Load<Texture2D>("res://assets/sprites/ui/inventory/slot_selected.png");
+        _normal = GD.Load<Texture2D>("res://assets/sprites/ui/aether/slot_normal.png");
+        _selected = GD.Load<Texture2D>("res://assets/sprites/ui/aether/slot_selected.png");
+        _hover=GD.Load<Texture2D>("res://assets/sprites/ui/aether/slot_hover.png");
+        _pressed=GD.Load<Texture2D>("res://assets/sprites/ui/aether/slot_pressed.png");
         Layer = 4;
         _root = new Control { Name = "HUD", MouseFilter = Control.MouseFilterEnum.Ignore, TextureFilter = CanvasItem.TextureFilterEnum.Nearest };
         AddChild(_root);
@@ -60,8 +61,10 @@ public partial class InventoryHud : CanvasLayer
         };
         _root.AddChild(wateringCan);
         var interact=new Button{Name="QuickInteract",Text="E / RMB",Position=new Vector2(493,108),Size=new Vector2(78,24),FocusMode=Control.FocusModeEnum.None,TooltipText=L.T("Interact with nearby object")};
+        interact.AddThemeFontSizeOverride("font_size",11);
         _root.AddChild(interact);interact.Pressed+=()=>QuickAction(PixelFantasy.Core.InputActions.Interact);
         var pack=new Button{Name="QuickBag",Text="I",Position=new Vector2(576,108),Size=new Vector2(32,24),FocusMode=Control.FocusModeEnum.None,TooltipText=L.T("Backpack")};
+        pack.AddThemeFontSizeOverride("font_size",11);
         _root.AddChild(pack);pack.Pressed+=()=>QuickAction(PixelFantasy.Core.InputActions.Inventory);
         _prompt = MakeLabel(_root, "", new Vector2(40, 285), new Vector2(560, 24), 14, true);
         _feedback = MakeLabel(_root, "", new Vector2(40, 260), new Vector2(560, 24), 14, true);
@@ -75,13 +78,6 @@ public partial class InventoryHud : CanvasLayer
             MakeLabel(_root, (i + 1).ToString(), new Vector2(162 + i * 40, 306), new Vector2(15, 15), 10);
         }
         _panel = new Panel { Name = "InventoryPanel", Position = new Vector2(56, 65), Size = new Vector2(528, 192), Visible = false };
-        StyleBoxFlat bg = new()
-        {
-            BgColor = new Color(0.11f, 0.16f, 0.13f, 0.97f),
-            BorderColor = new Color(0.62f, 0.43f, 0.23f),
-            BorderWidthLeft = 2, BorderWidthRight = 2, BorderWidthTop = 2, BorderWidthBottom = 2
-        };
-        _panel.AddThemeStyleboxOverride("panel", bg);
         _root.AddChild(_panel);
         MakeLabel(_panel, "Backpack", new Vector2(20, 7), new Vector2(480, 25), 16);
         _bag = MakeGrid(_panel, 20, 35, false);
@@ -224,7 +220,7 @@ public partial class InventoryHud : CanvasLayer
         TextureButton button = new()
         {
             Position = position, Size = new Vector2(32, 32), TextureNormal = _normal,
-            TextureHover = _selected, TexturePressed = _selected, IgnoreTextureSize = true,
+            TextureHover = _hover, TexturePressed = _pressed, IgnoreTextureSize = true,
             StretchMode = TextureButton.StretchModeEnum.Scale, FocusMode = Control.FocusModeEnum.None
         };
         parent.AddChild(button);
@@ -260,6 +256,7 @@ public partial class InventoryHud : CanvasLayer
     private void Render(Slot slot, ItemStack? stack, bool selected)
     {
         slot.Button.TextureNormal = selected ? _selected : _normal;
+        slot.Button.TextureHover = selected ? _selected : _hover;
         slot.Icon.Texture = stack?.Item.Icon;
         slot.Count.Text = stack?.Quantity.ToString() ?? "";
         slot.Button.TooltipText = L.T(stack?.Item.DisplayName ?? "Empty");

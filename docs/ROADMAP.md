@@ -224,3 +224,6 @@ Day 477–483: Avoid repeated clock label string formatting within same minute; 
 
 ## Week 70 — Regression and acceptance
 Day 484–490: Validate preference migration, bindings, recipe, journal, UI and full regression; Windows export if toolchain available. [Plan](WEEK_70_PLAN.md).
+
+## Week 71 — Aether game UI polish
+Day 491–497: custom pixel-art textured buttons, action-role variants, compact icons, feedback and inventory selection. [Plan](WEEK_71_PLAN.md).

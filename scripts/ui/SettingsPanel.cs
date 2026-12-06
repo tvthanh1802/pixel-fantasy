@@ -23,7 +23,6 @@ public partial class SettingsPanel : Control
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         AddChild(new ColorRect { Color=new Color(0.02f,0.05f,0.04f,0.92f), Size=new Vector2(640,360), MouseFilter=MouseFilterEnum.Stop });
         var panel = new Panel { Name="Panel", Position=new Vector2(88,19), Size=new Vector2(464,322) };
-        panel.AddThemeStyleboxOverride("panel",new StyleBoxFlat { BgColor=new Color("20372f"), BorderColor=new Color("d5b077"), BorderWidthLeft=2, BorderWidthRight=2, BorderWidthTop=2, BorderWidthBottom=2 });
         AddChild(panel);_panel=panel;
         LabelAt(panel,"SETTINGS  /  Comfort",22,12,420,30,21);
         LabelAt(panel,"Language",22,43,116,24,14);

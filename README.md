@@ -1,6 +1,6 @@
 # PixelFantasy
 
-Game nhập vai sinh tồn đời sống fantasy 2D, góc nhìn top-down, đồ họa pixel art. **v0.70.0-dev** là Visual and Input Polish candidate của The First Flow, có tạo nhân vật, prologue, guide, Save/Load, Settings, Journey Journal và âm thanh môi trường. Chưa phải public demo; Windows standalone và playtest còn chờ nghiệm thu.
+Game nhập vai sinh tồn đời sống fantasy 2D, góc nhìn top-down, đồ họa pixel art. **v0.71.0-dev** là Aether UI Polish candidate của The First Flow, có tạo nhân vật, prologue, guide, Save/Load, Settings, Journey Journal và âm thanh môi trường. Chưa phải public demo; Windows standalone và playtest còn chờ nghiệm thu.
 
 Prototype hiện có bản đồ cỏ, đường và hồ 40×22 ô, Player di chuyển tám hướng, idle/walk bốn hướng, camera 2× có giới hạn, collision môi trường và nút debug đổi World/TestWorld/Art Playground. GameManager, SceneManager, SessionInventory, FarmingSession, NpcSession, CombatSession, ProfileSession, PreferenceSession và SaveSession là chín Autoload. World sở hữu Player, TileMapLayer và vật thể. Player đọc Input Map và di chuyển bằng physics.
 
@@ -9,14 +9,14 @@ Prototype hiện có bản đồ cỏ, đường và hồ 40×22 ô, Player di c
 | `scenes/` | Main, Player, World và vật thể môi trường |
 | `scripts/` | Core, Player, World và UI |
 | `assets/`, `resources/` | Sprite, atlas và TileSet |
-| `tests/`, `docs/` | 49 suite và cold-save probe và tài liệu |
+| `tests/`, `docs/` | 50 suite và cold-save probe và tài liệu |
 | `builds/` | Đầu ra export cục bộ, được Git ignore |
 
 ## Chạy và kiểm thử
 
 Dùng Godot 4.7.2 .NET, SDK 10.0.401 và target desktop `net8.0`. Chạy `dotnet build`, mở `project.godot` và nhấn F5. Di chuyển với WASD hoặc phím mũi tên. Chọn một trong ba ô lưu ở **Adventure profiles / Hồ sơ hành trình**, rồi chọn **New adventure** để đặt tên, chọn trang phục, đọc mở đầu rồi bắt đầu Greenhaven hoặc **Continue adventure** để nạp bản lưu. WASD/mũi tên để di chuyển, E tương tác, I mở/đóng túi đồ, Esc đóng túi, 1–8 chọn hotbar. Đến rương, E mở rương rồi click vào stack để chuyển giữa túi và rương. Lấy 6 hạt Moonroot từ rương, dùng E trồng và tưới ở mỗi ô đất, E ở cottage để sang ngày, tưới và ngủ lần nữa để thu hoạch. Nhấn Save ở góc trái dưới để ghi tiến trình. Nhấn lại Overwrite nếu đã có bản lưu. Menu → Leave? để trở về menu. M mở Journal theo khu vực, F1 mở Settings, Esc đóng; cả hai tạm dừng gameplay. Settings lưu độc lập với save game; chỉnh riêng Master, Effects và Ambience. Tại menu chính, chọn **Settings → Language → Tiếng Việt → Apply** để dịch giao diện, nhiệm vụ, hội thoại và hướng dẫn. Đổi lại English cùng cách. Bản lưu hợp lệ trước đó được giữ làm dự phòng; nếu bản chính lỗi, dùng Recover backup. Thời tiết Nắng/Nhiều mây/Mưa theo mùa, xem dự báo ngày mai trong Nhật ký; mưa tự tưới cây và có hiệu ứng, âm thanh riêng. Clock chạy từ 06:00 tới 24:00 trong khoảng 16 phút chơi hoạt động, tự sang sáng hôm sau; nghỉ ở nhà bỏ qua phần ngày còn lại. Elara đổi vị trí trong vườn, đồng hồ và vị trí được hiển thị trong HUD/Journal. Bản lưu ghi giờ chính xác. Các ô lưu độc lập; ô 1 giữ đường dẫn cũ, ô 2 và 3 dùng tệp riêng. Khi mở lại trò chơi sẽ chọn ô 1, khi trở lại menu trong cùng phiên sẽ giữ ô đang chơi.
 
-- Build, import, chạy đủ 1500 test và Windows export. [Build & Export Guide](docs/BUILD_AND_EXPORT.md)
+- Build, import, chạy đủ 1522 test và Windows export. [Build & Export Guide](docs/BUILD_AND_EXPORT.md)
 - Kiến trúc, quy chuẩn và lịch sử. [TDD](docs/TDD.md) · [Coding Standards](docs/CODING_STANDARDS.md) · [Changelog](docs/CHANGELOG.md)
 - Audit Week 01 và chi tiết từng test. [Weekly Review](docs/reviews/WEEK_01_REVIEW.md) · [Test Report](docs/reviews/WEEK_01_TEST_REPORT.md) · [Tiến độ](docs/PROJECT_PROGRESS.md)
 
@@ -27,6 +27,8 @@ Dùng Godot 4.7.2 .NET, SDK 10.0.401 và target desktop `net8.0`. Chạy `dotnet
 **Tuần 53–60:** túi 32 ô/rương 48 ô, phân trang và sắp xếp, đưa đồ vào hotbar; nhà kính có nội thất riêng, hiệu ứng tưới và chuyển động vật nuôi; E câu cá thường, R câu canh nhịp; giao đơn luân phiên mỗi tuần. Bờ đông có đền Thủy Triều (sau hải đăng, 2 tinh thể + 2 mật ong), Hoa Thủy Triều hồi sau 3 ngày, bán 32 xu.
 
 **Tuần 61–70:** Settings có độ phân giải 640×360 đến 2560×1440 (tự giới hạn theo màn hình), mặc định 1920×1080; theme Aether xanh rừng/vàng, trạng thái nút tương tác, chuột phải thay E, chuột trái đánh trong khu phiêu lưu, chuột giữa mở túi. Nút HUD hỗ trợ bấm/chạm, nhật ký chọn địa điểm, hiệu ứng đánh trúng, linh dược Thủy Triều.
+
+**Tuần 71:** nút pixel 9-slice khung đồng, màu phân loại thao tác, icon nhỏ, trạng thái hover/nhấn/khóa/focus, tiếng click theo Effects, ô vật phẩm viền chọn xanh ngọc, cảnh báo ghi đè/thoát màu đỏ. Bản lưu không đổi.
 
 ## Checklist F5
 

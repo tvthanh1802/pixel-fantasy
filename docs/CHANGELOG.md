@@ -254,3 +254,9 @@
 - Chuyển Main Scene và script bootstrap vào module tương ứng, giữ UID.
 - Chuẩn hóa namespace Core, cấu hình C# và log bootstrap.
 - Bổ sung thiết kế kiến trúc, quy chuẩn lập trình và tiến độ Day 002.
+
+## 0.71.0-dev · Week 71 — Aether UI
+- Original procedural pixel-art nine-slice buttons: brass bevels, forest, olive, wood, red and teal action roles.
+- Hover, press, disabled, focus and selected states; stable button input geometry and reduced-motion response.
+- Original 12px action icons and quiet Effects-bus click cue.
+- Inventory and hotbar four-state pixel frames, title and settings panel frames, save/leave confirmation warning roles.

@@ -49,26 +49,26 @@ public partial class SaveHud : CanvasLayer
     public override void _Process(double delta)
     {
         _root.Visible=!_player.InputLocked && !_scenes.IsTransitioning;
-        if((_confirm||_confirmSave)&&!_root.Visible){_time=0;_status.Text="";_confirm=false;_confirmSave=false;_menu.Text=L.T("Menu");_saveButton.Text=L.T("Save");}
-        if(_time>0 && (_time-=delta)<=0){_status.Text="";_confirm=false;_confirmSave=false;_menu.Text=L.T("Menu");_saveButton.Text=L.T("Save");}
+        if((_confirm||_confirmSave)&&!_root.Visible){_time=0;_status.Text="";_confirm=false;_confirmSave=false;_menu.Text=L.T("Menu");_menu.ThemeTypeVariation=AetherButtonSkin.Secondary;_saveButton.Text=L.T("Save");_saveButton.ThemeTypeVariation=AetherButtonSkin.Primary;}
+        if(_time>0 && (_time-=delta)<=0){_status.Text="";_confirm=false;_confirmSave=false;_menu.Text=L.T("Menu");_menu.ThemeTypeVariation=AetherButtonSkin.Secondary;_saveButton.Text=L.T("Save");_saveButton.ThemeTypeVariation=AetherButtonSkin.Primary;}
     }
     private void Save()
     {
         if(_player.InputLocked || _scenes.IsTransitioning || !_game.IsPlaying || GetTree().Paused)return;
         // Explicit second click before overwriting any existing disk save.
-        _confirm=false;_menu.Text=L.T("Menu");
+        _confirm=false;_menu.Text=L.T("Menu");_menu.ThemeTypeVariation=AetherButtonSkin.Secondary;
         if(!_confirmSave && FileAccess.FileExists(_save.ActivePath))
         {
-            _confirmSave=true;_saveButton.Text=L.T("Overwrite?");_status.Text=L.T("Click Overwrite again to replace save.");_time=5;return;
+            _confirmSave=true;_saveButton.Text=L.T("Overwrite?");_saveButton.ThemeTypeVariation=AetherButtonSkin.Danger;_status.Text=L.T("Click Overwrite again to replace save.");_time=5;return;
         }
         _save.TrySave(_region,out string message,_save.ActivePath);_status.Text=message;_time=4;
-        _confirmSave=false;_saveButton.Text=L.T("Save");_confirm=false;_menu.Text=L.T("Menu");
+        _confirmSave=false;_saveButton.Text=L.T("Save");_saveButton.ThemeTypeVariation=AetherButtonSkin.Primary;_confirm=false;_menu.Text=L.T("Menu");_menu.ThemeTypeVariation=AetherButtonSkin.Secondary;
     }
     private void Menu()
     {
         if(_player.InputLocked || _scenes.IsTransitioning || !_game.IsPlaying || GetTree().Paused)return;
-        _confirmSave=false;_saveButton.Text=L.T("Save");
-        if(!_confirm){_confirm=true;_menu.Text=L.T("Leave?");_status.Text=L.T("Unsaved changes will be lost. Click Leave.");_time=5;return;}
+        _confirmSave=false;_saveButton.Text=L.T("Save");_saveButton.ThemeTypeVariation=AetherButtonSkin.Primary;
+        if(!_confirm){_confirm=true;_menu.Text=L.T("Leave?");_menu.ThemeTypeVariation=AetherButtonSkin.Danger;_status.Text=L.T("Unsaved changes will be lost. Click Leave.");_time=5;return;}
         _scenes.ChangeScene(SaveSession.MenuPath);
     }
 }
