@@ -45,7 +45,7 @@ public partial class World : Node2D
         Entities.AddChild(player);
         var profile=GetNode<ProfileSession>("/root/ProfileSession");
         var animation=player.GetNode<PlayerAnimation>("AnimatedSprite2D");
-        animation.SpriteFrames=ProfileSession.Frames(profile.Outfit);
+        animation.SpriteFrames=ProfileSession.Frames(profile.Outfit,profile.Gender);
         animation.UpdatePose(Vector2.Down,false);
 
         // Each World owns its own camera limits; the camera dies with the Player.

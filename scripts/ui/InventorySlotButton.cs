@@ -6,6 +6,9 @@ namespace PixelFantasy.UI;
 // Godot owns pointer capture and preview lifetime. Only the HUD may commit a drop.
 public partial class InventorySlotButton : TextureButton
 {
+    public PixelFantasy.Systems.ItemStack? TooltipItem { get; set; }
+    public override GodotObject _MakeCustomTooltip(string forText) =>
+        TooltipItem is PixelFantasy.Systems.ItemStack item ? ItemPresentation.TooltipCard(item) : new Label { Text = forText };
     public Func<int> BeginDrag;
     public Func<int,bool> CanDrop;
     public Action<int> Drop;

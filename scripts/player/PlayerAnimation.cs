@@ -8,6 +8,7 @@ public partial class PlayerAnimation : AnimatedSprite2D
     private PixelFantasy.Systems.PreferenceSession _prefs;
     private Vector2 _anchor;
     private float _actionTime;
+    private Vector2 _actionDirection;
     // Intern the sixteen animation names once, not on every physics tick.
     private static readonly StringName[] IdleNames = CreateNames("idle");
     private static readonly StringName[] WalkNames = CreateNames("walk");
@@ -28,6 +29,7 @@ public partial class PlayerAnimation : AnimatedSprite2D
     public void PlayAction(Vector2 direction)
     {
         _actionTime=.16f;
+        _actionDirection=direction;
         Position=_prefs?.Current.ReducedMotion==true?_anchor:_anchor+direction.Round();
     }
     public override void _Process(double delta)
@@ -35,6 +37,7 @@ public partial class PlayerAnimation : AnimatedSprite2D
         if(_actionTime<=0)return;
         _actionTime=Mathf.Max(0,_actionTime-(float)delta);
         if(_actionTime<=0||_prefs?.Current.ReducedMotion==true)Position=_anchor;
+        else Position=_anchor+(_actionDirection*2*Mathf.Sin(Mathf.Pi*_actionTime/.16f)).Round();
     }
 
     public static StringName ResolveAnimation(Vector2 facing, bool moving)

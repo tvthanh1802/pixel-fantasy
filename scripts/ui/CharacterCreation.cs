@@ -17,43 +17,71 @@ public partial class CharacterCreation : Control
         "Six garden plots await you. Take supplies from your chest, grow Moonroot, and meet Elara. Something ancient stirs in Greenwood."
     };
     private LineEdit _name;
-    private Label _status, _story;
+    private Label _status, _story, _previewSummary, _directionLabel, _chapter;
     private TextureRect _preview;
     private Control _form, _prologue;
     private Button _next, _back;
     private int _outfit, _page=-1, _direction;
     private static readonly string[] Directions = {"idle_down", "idle_left", "idle_up", "idle_right"};
-    private bool _starting;
+    private bool _starting, _walking;
+    private SpriteFrames _previewFrames;
+    private string _previewClip="idle_down";
+    private double _previewTime;
+    private Button _walk;
+    private PreferenceSession _preferences;
+    private string _gender=ProfileSession.DefaultGender;
 
     public override void _Ready()
     {
+        _preferences=GetNode<PreferenceSession>("/root/PreferenceSession");
         var background=new TextureRect {Name="TravellingSeason",Texture=GD.Load<Texture2D>("res://assets/sprites/ui/travelling_season.png"),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.Scale,Size=new Vector2(640,360),MouseFilter=MouseFilterEnum.Ignore};
         AddChild(background);
         _form=new Control {Name="Form",Size=new Vector2(640,360)};AddChild(_form);
-        Shade(_form,14,14,300,332);
-        LabelAt(_form,"CREATE YOUR WANDERER",28,25,276,30,19);
-        LabelAt(_form,"Your name",28,65,260,22,14);
-        _name=new LineEdit{Name="NameInput",Text=L.T(ProfileSession.DefaultName),MaxLength=20,Position=new Vector2(28,90),Size=new Vector2(260,30)};_form.AddChild(_name);
-        LabelAt(_form,"Choose a travel outfit",28,126,260,24,14);
-        _preview=new TextureRect{Name="Preview",Position=new Vector2(28,153),Size=new Vector2(82,82),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.Scale};_form.AddChild(_preview);
+        Shade(_form,14,14,336,332);
+        Shade(_form,360,14,266,332);
+        LabelAt(_form,"CREATE YOUR WANDERER",28,24,308,30,19);
+        LabelAt(_form,"Your name",28,57,308,19,14);
+        _name=new LineEdit{Name="NameInput",Text=L.T(ProfileSession.DefaultName),MaxLength=20,Position=new Vector2(28,78),Size=new Vector2(308,30)};_form.AddChild(_name);
+        LabelAt(_form,"Character appearance",28,111,308,18,12);
+        ButtonAt(_form,"Male","Male",28,132,150,27,()=>SelectGender("male"));
+        ButtonAt(_form,"Female","Female",186,132,150,27,()=>SelectGender("female"));
+        LabelAt(_form,"Choose a travel outfit",28,164,308,20,14);
         for(int i=0;i<Outfits.Length;i++)
         {
             int index=i;
-            ButtonAt(_form,Outfits[i],ProfileSession.OutfitNames[i],136,151+i*26,152,24,()=>SelectOutfit(index));
+            ButtonAt(_form,Outfits[i],ProfileSession.OutfitNames[i],28+(i%2)*158,188+(i/2)*29,150,26,()=>SelectOutfit(index));
         }
-        ButtonAt(_form,"Rotate","Rotate",28,236,96,23,RotatePreview);
-        ButtonAt(_form,"RandomOutfit","Random outfit",28,260,96,23,()=>SelectOutfit((_outfit+GD.RandRange(1,Outfits.Length-1))%Outfits.Length));
-        _status=LabelAt(_form,"",28,283,260,19,12);_status.AutowrapMode=TextServer.AutowrapMode.WordSmart;
-        ButtonAt(_form,"Cancel","Back",28,304,110,29,()=>Cancel());
-        ButtonAt(_form,"Confirm","Continue",150,304,138,29,()=>ConfirmProfile());
+        ButtonAt(_form,"RandomOutfit","Random outfit",186,246,150,26,()=>SelectOutfit((_outfit+GD.RandRange(1,Outfits.Length-1))%Outfits.Length));
+        _status=LabelAt(_form,"",28,275,308,29,12);_status.AutowrapMode=TextServer.AutowrapMode.WordSmart;
+        ButtonAt(_form,"Cancel","Back",28,308,116,29,()=>Cancel());
+        ButtonAt(_form,"Confirm","Continue",158,308,178,29,()=>ConfirmProfile());
+        var heading=LabelAt(_form,"Character preview",374,27,238,25,17);heading.HorizontalAlignment=HorizontalAlignment.Center;
+        var stage=HubSkin.Plate(_form,"PreviewStage",new Vector2(378,58),new Vector2(230,196),"moss");
+        _preview=new TextureRect{Name="Preview",Position=new Vector2(397,60),Size=new Vector2(192,192),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCentered,TextureFilter=TextureFilterEnum.Nearest,MouseFilter=MouseFilterEnum.Ignore};_form.AddChild(_preview);
+        _previewSummary=LabelAt(_form,"",374,258,238,24,13);_previewSummary.HorizontalAlignment=HorizontalAlignment.Center;
+        ButtonAt(_form,"RotatePrevious","Previous view",374,286,114,30,()=>RotatePreview(-1));
+        ButtonAt(_form,"Rotate","Next view",498,286,114,30,RotatePreview);
+        _directionLabel=LabelAt(_form,"",374,317,110,20,11);_directionLabel.HorizontalAlignment=HorizontalAlignment.Center;
+        _walk=ButtonAt(_form,"WalkPreview","Walk preview",490,317,122,25,ToggleWalkPreview);
         _prologue=new Control{Name="Prologue",Size=new Vector2(640,360),Visible=false};AddChild(_prologue);
         Shade(_prologue,14,207,612,139);
-        _story=LabelAt(_prologue,"",30,216,580,83,16);_story.AutowrapMode=TextServer.AutowrapMode.WordSmart;
+        _chapter=LabelAt(_prologue,"",30,214,580,24,15);
+        _story=LabelAt(_prologue,"",30,241,580,61,14);_story.AutowrapMode=TextServer.AutowrapMode.WordSmart;
         _back=ButtonAt(_prologue,"Back","Back",30,305,120,30,()=>Back());
         _next=ButtonAt(_prologue,"Next","Next",460,305,150,30,()=>AdvanceStory());
+        SelectGender(ProfileSession.DefaultGender);
         SelectOutfit(0);
         _name.TextSubmitted+=_=>ConfirmProfile();
         _name.CallDeferred(Control.MethodName.GrabFocus);
+    }
+
+    public void SelectGender(string gender)
+    {
+        if(_page>=0||_starting||!ProfileSession.ValidGender(gender))return;
+        _gender=gender;
+        _form.GetNode<Button>("Male").ThemeTypeVariation=gender=="male"?AetherButtonSkin.Selected:AetherButtonSkin.Secondary;
+        _form.GetNode<Button>("Female").ThemeTypeVariation=gender=="female"?AetherButtonSkin.Selected:AetherButtonSkin.Secondary;
+        UpdatePreview();
     }
 
     public void SelectOutfit(int index)
@@ -66,17 +94,39 @@ public partial class CharacterCreation : Control
         _status.Text=L.F("Selected: {0}",L.T(ProfileSession.OutfitNames[index]));
     }
 
-    public void RotatePreview()
+    public void RotatePreview()=>RotatePreview(1);
+    private void RotatePreview(int step)
     {
         if (_page >= 0 || _starting) return;
-        _direction = (_direction + 1) % Directions.Length;
+        _direction = (_direction + step + Directions.Length) % Directions.Length;
         UpdatePreview();
     }
     private void UpdatePreview()
     {
-        var frames = ProfileSession.Frames(Outfits[_outfit]);
+        var frames = _previewFrames = ProfileSession.Frames(Outfits[_outfit],_gender);
         string direction = Directions[_direction];
-        _preview.Texture = frames.GetFrameTexture(frames.HasAnimation(direction) ? direction : "idle_down", 0);
+        _preview.TooltipText=L.T(new[]{"Front","Left","Back view","Right"}[_direction]);
+        string clip=_walking && !_preferences.Current.ReducedMotion ? direction.Replace("idle_", "walk_") : direction;
+        _previewClip=frames.HasAnimation(clip)?clip:"idle_down";
+        _previewSummary.Text=L.T(_gender=="female"?"Female":"Male")+" · "+L.T(ProfileSession.OutfitNames[_outfit]);
+        _directionLabel.Text=L.T(new[]{"Front view","Left view","Back view","Right view"}[_direction]);
+        _previewTime=0;
+        _preview.Texture=frames.GetFrameTexture(_previewClip,0);
+        SetProcess(_walking&&!_preferences.Current.ReducedMotion&&_page<0);
+    }
+    private void ToggleWalkPreview()
+    {
+        _walking=!_walking;
+        _walk.Text=L.T(_walking?"Idle preview":"Walk preview");
+        UpdatePreview();
+    }
+    public override void _Process(double delta)
+    {
+        if(_page>=0||_preferences.Current.ReducedMotion){SetProcess(false);return;}
+        _previewTime+=delta;
+        int count=_previewFrames.GetFrameCount(_previewClip);
+        if(count>0)_preview.Texture=_previewFrames.GetFrameTexture(_previewClip,(int)(_previewTime*6)%count);
+
     }
 
     public bool ConfirmProfile()
@@ -96,7 +146,7 @@ public partial class CharacterCreation : Control
         if(scenes.ChangeScene(GreenwoodWorld.VillagePath)!=Error.Ok)return false;
         _starting=true;
         GetNode<SaveSession>("/root/SaveSession").NewGame();
-        GetNode<ProfileSession>("/root/ProfileSession").Restore(_name.Text,Outfits[_outfit],GuideFlags.None,false);
+        GetNode<ProfileSession>("/root/ProfileSession").Restore(_name.Text,Outfits[_outfit],GuideFlags.None,false,_gender);
         return true;
     }
 
@@ -113,7 +163,8 @@ public partial class CharacterCreation : Control
     private void RenderStory()
     {
         _form.Visible=_page<0;_prologue.Visible=_page>=0;
-        if(_page>=0){_story.Text=$"{_page+1} / {Story.Length}  —  {L.T(Story[_page])}";_next.Text=L.T(_page==Story.Length-1?"Begin adventure":"Next");_next.GrabFocus();MenuMotion.Enter(_prologue);}
+        SetProcess(_page<0&&_walking&&!_preferences.Current.ReducedMotion);
+        if(_page>=0){_chapter.Text=L.T("The Travelling Season")+"  ·  "+$"{_page+1} / {Story.Length}";_story.Text=L.T(Story[_page]);_next.Text=L.T(_page==Story.Length-1?"Begin adventure":"Next");_next.GrabFocus();MenuMotion.Enter(_prologue);}
     }
     private static void Shade(Control parent,int x,int y,int w,int h)
     {

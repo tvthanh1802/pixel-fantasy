@@ -1,0 +1,726 @@
+{
+  "base": "a7e9b82354623cd5a9f6a1b911d148771bca1b3b",
+  "head": "dddd816f8c3dfb2bae3aad42607fc1980262567a",
+  "assets": 24,
+  "flagged": 11,
+  "details": [
+    {
+      "path": "assets/sprites/environment/living_world/butterfly_0.png",
+      "width": 16,
+      "height": 16,
+      "visible_colors": 3,
+      "partial_alpha_pixels": 0,
+      "outside_palette": [],
+      "grid_aligned": true,
+      "scope": "world",
+      "bounds": [
+        2,
+        4,
+        14,
+        11
+      ],
+      "prior_size": [
+        12,
+        9
+      ],
+      "prior_bounds": [
+        0,
+        1,
+        12,
+        8
+      ],
+      "geometry_changed": true,
+      "lossless_no_mipmaps": true,
+      "flags": [
+        "geometry-review"
+      ]
+    },
+    {
+      "path": "assets/sprites/environment/living_world/butterfly_1.png",
+      "width": 16,
+      "height": 16,
+      "visible_colors": 2,
+      "partial_alpha_pixels": 0,
+      "outside_palette": [],
+      "grid_aligned": true,
+      "scope": "world",
+      "bounds": [
+        5,
+        3,
+        11,
+        11
+      ],
+      "prior_size": [
+        12,
+        9
+      ],
+      "prior_bounds": [
+        3,
+        0,
+        9,
+        8
+      ],
+      "geometry_changed": true,
+      "lossless_no_mipmaps": true,
+      "flags": [
+        "geometry-review"
+      ]
+    },
+    {
+      "path": "assets/sprites/environment/living_world/chimney_smoke.png",
+      "width": 16,
+      "height": 16,
+      "visible_colors": 3,
+      "partial_alpha_pixels": 0,
+      "outside_palette": [],
+      "grid_aligned": true,
+      "scope": "world",
+      "bounds": [
+        4,
+        5,
+        13,
+        12
+      ],
+      "prior_size": [
+        12,
+        10
+      ],
+      "prior_bounds": [
+        2,
+        2,
+        11,
+        9
+      ],
+      "geometry_changed": true,
+      "lossless_no_mipmaps": true,
+      "flags": [
+        "geometry-review"
+      ]
+    },
+    {
+      "path": "assets/sprites/environment/living_world/fallen_leaf.png",
+      "width": 16,
+      "height": 16,
+      "visible_colors": 2,
+      "partial_alpha_pixels": 0,
+      "outside_palette": [],
+      "grid_aligned": true,
+      "scope": "world",
+      "bounds": [
+        5,
+        4,
+        12,
+        11
+      ],
+      "prior_size": [
+        8,
+        7
+      ],
+      "prior_bounds": [
+        1,
+        0,
+        8,
+        7
+      ],
+      "geometry_changed": true,
+      "lossless_no_mipmaps": true,
+      "flags": [
+        "geometry-review"
+      ]
+    },
+    {
+      "path": "assets/sprites/environment/living_world/fence.png",
+      "width": 32,
+      "height": 16,
+      "visible_colors": 5,
+      "partial_alpha_pixels": 0,
+      "outside_palette": [],
+      "grid_aligned": true,
+      "scope": "world",
+      "bounds": [
+        4,
+        1,
+        28,
+        16
+      ],
+      "prior_size": [
+        24,
+        16
+      ],
+      "prior_bounds": [
+        0,
+        1,
+        24,
+        16
+      ],
+      "geometry_changed": true,
+      "lossless_no_mipmaps": true,
+      "flags": [
+        "geometry-review"
+      ]
+    },
+    {
+      "path": "assets/sprites/environment/living_world/grass_tuft.png",
+      "width": 16,
+      "height": 16,
+      "visible_colors": 3,
+      "partial_alpha_pixels": 0,
+      "outside_palette": [],
+      "grid_aligned": true,
+      "scope": "world",
+      "bounds": [
+        3,
+        5,
+        13,
+        13
+      ],
+      "prior_size": [
+        12,
+        10
+      ],
+      "prior_bounds": [
+        1,
+        2,
+        11,
+        10
+      ],
+      "geometry_changed": true,
+      "lossless_no_mipmaps": true,
+      "flags": [
+        "geometry-review"
+      ]
+    },
+    {
+      "path": "assets/sprites/environment/living_world/meadow_bloom.png",
+      "width": 16,
+      "height": 16,
+      "visible_colors": 6,
+      "partial_alpha_pixels": 0,
+      "outside_palette": [],
+      "grid_aligned": true,
+      "scope": "world",
+      "bounds": [
+        2,
+        5,
+        13,
+        13
+      ],
+      "prior_size": [
+        12,
+        10
+      ],
+      "prior_bounds": [
+        0,
+        2,
+        11,
+        10
+      ],
+      "geometry_changed": true,
+      "lossless_no_mipmaps": true,
+      "flags": [
+        "geometry-review"
+      ]
+    },
+    {
+      "path": "assets/sprites/environment/living_world/path_gravel.png",
+      "width": 16,
+      "height": 16,
+      "visible_colors": 3,
+      "partial_alpha_pixels": 0,
+      "outside_palette": [],
+      "grid_aligned": true,
+      "scope": "world",
+      "bounds": [
+        3,
+        5,
+        13,
+        12
+      ],
+      "prior_size": [
+        12,
+        10
+      ],
+      "prior_bounds": [
+        1,
+        2,
+        11,
+        9
+      ],
+      "geometry_changed": true,
+      "lossless_no_mipmaps": true,
+      "flags": [
+        "geometry-review"
+      ]
+    },
+    {
+      "path": "assets/sprites/environment/living_world/pond_ripple.png",
+      "width": 16,
+      "height": 16,
+      "visible_colors": 2,
+      "partial_alpha_pixels": 0,
+      "outside_palette": [],
+      "grid_aligned": true,
+      "scope": "world",
+      "bounds": [
+        2,
+        6,
+        14,
+        10
+      ],
+      "prior_size": [
+        12,
+        7
+      ],
+      "prior_bounds": [
+        0,
+        2,
+        12,
+        6
+      ],
+      "geometry_changed": true,
+      "lossless_no_mipmaps": true,
+      "flags": [
+        "geometry-review"
+      ]
+    },
+    {
+      "path": "assets/sprites/environment/living_world/snow_patch.png",
+      "width": 16,
+      "height": 16,
+      "visible_colors": 2,
+      "partial_alpha_pixels": 0,
+      "outside_palette": [],
+      "grid_aligned": true,
+      "scope": "world",
+      "bounds": [
+        1,
+        4,
+        15,
+        12
+      ],
+      "prior_size": [
+        14,
+        8
+      ],
+      "prior_bounds": [
+        0,
+        0,
+        14,
+        8
+      ],
+      "geometry_changed": true,
+      "lossless_no_mipmaps": true,
+      "flags": [
+        "geometry-review"
+      ]
+    },
+    {
+      "path": "assets/sprites/ui/aether/button_atlas.png",
+      "width": 160,
+      "height": 120,
+      "visible_colors": 13,
+      "partial_alpha_pixels": 0,
+      "outside_palette": [],
+      "grid_aligned": null,
+      "scope": "ui",
+      "bounds": [
+        0,
+        0,
+        160,
+        119
+      ],
+      "prior_size": [
+        160,
+        120
+      ],
+      "prior_bounds": [
+        0,
+        0,
+        160,
+        120
+      ],
+      "geometry_changed": true,
+      "lossless_no_mipmaps": true,
+      "flags": [
+        "geometry-review"
+      ]
+    },
+    {
+      "path": "assets/sprites/ui/aether/icon_atlas.png",
+      "width": 180,
+      "height": 12,
+      "visible_colors": 2,
+      "partial_alpha_pixels": 0,
+      "outside_palette": [],
+      "grid_aligned": null,
+      "scope": "ui",
+      "bounds": [
+        2,
+        0,
+        179,
+        12
+      ],
+      "prior_size": [
+        180,
+        12
+      ],
+      "prior_bounds": [
+        2,
+        0,
+        179,
+        12
+      ],
+      "geometry_changed": false,
+      "lossless_no_mipmaps": true,
+      "flags": []
+    },
+    {
+      "path": "assets/sprites/ui/aether/panel_frame.png",
+      "width": 32,
+      "height": 32,
+      "visible_colors": 9,
+      "partial_alpha_pixels": 0,
+      "outside_palette": [],
+      "grid_aligned": null,
+      "scope": "ui",
+      "bounds": [
+        0,
+        0,
+        32,
+        32
+      ],
+      "prior_size": [
+        32,
+        32
+      ],
+      "prior_bounds": [
+        0,
+        0,
+        32,
+        32
+      ],
+      "geometry_changed": false,
+      "lossless_no_mipmaps": true,
+      "flags": []
+    },
+    {
+      "path": "assets/sprites/ui/aether/slot_hover.png",
+      "width": 32,
+      "height": 32,
+      "visible_colors": 6,
+      "partial_alpha_pixels": 0,
+      "outside_palette": [],
+      "grid_aligned": null,
+      "scope": "ui",
+      "bounds": [
+        0,
+        0,
+        32,
+        32
+      ],
+      "prior_size": [
+        32,
+        32
+      ],
+      "prior_bounds": [
+        0,
+        0,
+        32,
+        32
+      ],
+      "geometry_changed": false,
+      "lossless_no_mipmaps": true,
+      "flags": []
+    },
+    {
+      "path": "assets/sprites/ui/aether/slot_normal.png",
+      "width": 32,
+      "height": 32,
+      "visible_colors": 6,
+      "partial_alpha_pixels": 0,
+      "outside_palette": [],
+      "grid_aligned": null,
+      "scope": "ui",
+      "bounds": [
+        0,
+        0,
+        32,
+        32
+      ],
+      "prior_size": [
+        32,
+        32
+      ],
+      "prior_bounds": [
+        0,
+        0,
+        32,
+        32
+      ],
+      "geometry_changed": false,
+      "lossless_no_mipmaps": true,
+      "flags": []
+    },
+    {
+      "path": "assets/sprites/ui/aether/slot_pressed.png",
+      "width": 32,
+      "height": 32,
+      "visible_colors": 6,
+      "partial_alpha_pixels": 0,
+      "outside_palette": [],
+      "grid_aligned": null,
+      "scope": "ui",
+      "bounds": [
+        0,
+        0,
+        32,
+        32
+      ],
+      "prior_size": [
+        32,
+        32
+      ],
+      "prior_bounds": [
+        0,
+        0,
+        32,
+        32
+      ],
+      "geometry_changed": false,
+      "lossless_no_mipmaps": true,
+      "flags": []
+    },
+    {
+      "path": "assets/sprites/ui/aether/slot_selected.png",
+      "width": 32,
+      "height": 32,
+      "visible_colors": 7,
+      "partial_alpha_pixels": 0,
+      "outside_palette": [],
+      "grid_aligned": null,
+      "scope": "ui",
+      "bounds": [
+        0,
+        0,
+        32,
+        32
+      ],
+      "prior_size": [
+        32,
+        32
+      ],
+      "prior_bounds": [
+        0,
+        0,
+        32,
+        32
+      ],
+      "geometry_changed": false,
+      "lossless_no_mipmaps": true,
+      "flags": []
+    },
+    {
+      "path": "assets/sprites/ui/design_system/frame_aether.png",
+      "width": 40,
+      "height": 40,
+      "visible_colors": 9,
+      "partial_alpha_pixels": 0,
+      "outside_palette": [],
+      "grid_aligned": null,
+      "scope": "ui",
+      "bounds": [
+        0,
+        0,
+        40,
+        40
+      ],
+      "prior_size": [
+        40,
+        40
+      ],
+      "prior_bounds": [
+        0,
+        0,
+        40,
+        40
+      ],
+      "geometry_changed": false,
+      "lossless_no_mipmaps": true,
+      "flags": []
+    },
+    {
+      "path": "assets/sprites/ui/design_system/frame_frostlands.png",
+      "width": 40,
+      "height": 40,
+      "visible_colors": 9,
+      "partial_alpha_pixels": 0,
+      "outside_palette": [],
+      "grid_aligned": null,
+      "scope": "ui",
+      "bounds": [
+        0,
+        0,
+        40,
+        40
+      ],
+      "prior_size": [
+        40,
+        40
+      ],
+      "prior_bounds": [
+        0,
+        0,
+        40,
+        40
+      ],
+      "geometry_changed": false,
+      "lossless_no_mipmaps": true,
+      "flags": []
+    },
+    {
+      "path": "assets/sprites/ui/design_system/frame_greenhaven.png",
+      "width": 40,
+      "height": 40,
+      "visible_colors": 8,
+      "partial_alpha_pixels": 0,
+      "outside_palette": [],
+      "grid_aligned": null,
+      "scope": "ui",
+      "bounds": [
+        0,
+        0,
+        40,
+        40
+      ],
+      "prior_size": [
+        40,
+        40
+      ],
+      "prior_bounds": [
+        0,
+        0,
+        40,
+        40
+      ],
+      "geometry_changed": false,
+      "lossless_no_mipmaps": true,
+      "flags": []
+    },
+    {
+      "path": "assets/sprites/ui/design_system/frame_moonlight.png",
+      "width": 40,
+      "height": 40,
+      "visible_colors": 9,
+      "partial_alpha_pixels": 0,
+      "outside_palette": [],
+      "grid_aligned": null,
+      "scope": "ui",
+      "bounds": [
+        0,
+        0,
+        40,
+        40
+      ],
+      "prior_size": [
+        40,
+        40
+      ],
+      "prior_bounds": [
+        0,
+        0,
+        40,
+        40
+      ],
+      "geometry_changed": false,
+      "lossless_no_mipmaps": true,
+      "flags": []
+    },
+    {
+      "path": "assets/sprites/ui/design_system/frame_parchment.png",
+      "width": 40,
+      "height": 40,
+      "visible_colors": 9,
+      "partial_alpha_pixels": 0,
+      "outside_palette": [],
+      "grid_aligned": null,
+      "scope": "ui",
+      "bounds": [
+        0,
+        0,
+        40,
+        40
+      ],
+      "prior_size": [
+        40,
+        40
+      ],
+      "prior_bounds": [
+        0,
+        0,
+        40,
+        40
+      ],
+      "geometry_changed": false,
+      "lossless_no_mipmaps": true,
+      "flags": []
+    },
+    {
+      "path": "assets/sprites/ui/design_system/icons_16.png",
+      "width": 1600,
+      "height": 64,
+      "visible_colors": 7,
+      "partial_alpha_pixels": 0,
+      "outside_palette": [],
+      "grid_aligned": null,
+      "scope": "ui",
+      "bounds": [
+        2,
+        0,
+        1600,
+        64
+      ],
+      "prior_size": [
+        1600,
+        64
+      ],
+      "prior_bounds": [
+        2,
+        0,
+        1600,
+        64
+      ],
+      "geometry_changed": false,
+      "lossless_no_mipmaps": true,
+      "flags": []
+    },
+    {
+      "path": "assets/sprites/ui/design_system/icons_32.png",
+      "width": 3200,
+      "height": 128,
+      "visible_colors": 7,
+      "partial_alpha_pixels": 0,
+      "outside_palette": [],
+      "grid_aligned": null,
+      "scope": "ui",
+      "bounds": [
+        4,
+        0,
+        3200,
+        128
+      ],
+      "prior_size": [
+        3200,
+        128
+      ],
+      "prior_bounds": [
+        4,
+        0,
+        3200,
+        128
+      ],
+      "geometry_changed": false,
+      "lossless_no_mipmaps": true,
+      "flags": []
+    }
+  ]
+}

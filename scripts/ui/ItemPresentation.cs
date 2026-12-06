@@ -48,7 +48,43 @@ public static class ItemPresentation
         return text;
     }
 
+    public static int UnitSellValue(string id) => NpcModel.SellPrice(id);
+
+    public static string ValueLine(ItemStack stack)
+    {
+        int price = UnitSellValue(stack.Item.Id);
+        return price > 0
+            ? L.F("Sell value: {0}c each / {1}c stack", price, (long)price * stack.Quantity)
+            : L.T("No shop sell price");
+    }
+
+    public static Texture2D Icon(ItemDefinition item) => item.Icon ?? PFTheme.Icon(Category(item.Id) switch
+    {
+        ItemCategory.Seed or ItemCategory.Produce => PFIcon.Leaf,
+        ItemCategory.Food => PFIcon.Pot,
+        ItemCategory.Equipment => PFIcon.Hammer,
+        ItemCategory.Collectible => PFIcon.Star,
+        _ => PFIcon.Chest
+    });
+
+    public static Control TooltipCard(ItemStack item)
+    {
+        var panel = new PanelContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
+        PFTheme.Apply(panel);
+        var content = new VBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
+        panel.AddChild(content);
+        var header = new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
+        content.AddChild(header);
+        header.AddChild(new TextureRect { Texture = Icon(item.Item), CustomMinimumSize = new Vector2(32,32), ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, MouseFilter = Control.MouseFilterEnum.Ignore });
+        var name = new Label { Text = L.T(item.Item.DisplayName), MouseFilter = Control.MouseFilterEnum.Ignore };
+        name.AddThemeColorOverride("font_color", ColorFor(Rarity(item.Item.Id)));
+        header.AddChild(name);
+        foreach (string line in new[] { Summary(item), Detail(item), ValueLine(item) })
+            content.AddChild(new Label { Text = line, MouseFilter = Control.MouseFilterEnum.Ignore });
+        return panel;
+    }
+
     public static string Tooltip(ItemStack? stack) => stack is ItemStack item
-        ? L.T(item.Item.DisplayName) + "\n" + Summary(item) + "\n" + Detail(item)
+        ? L.T(item.Item.DisplayName) + "\n" + Summary(item) + "\n" + Detail(item) + "\n" + ValueLine(item)
         : L.T("Empty slot");
 }

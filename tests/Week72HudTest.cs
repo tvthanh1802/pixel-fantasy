@@ -48,6 +48,12 @@ public partial class Week72HudTest : Node
         hud.Open(false);Check("V27-11",root.Visible&&!hud.CycleHotbar(1));hud.Close();
         hud.SetHudMode(GameplayHudMode.Standard);
         Check("V27-12",root.Visible&&!hud.HotbarLocked);
+        var lead30=Vector2.Zero;var lead144=Vector2.Zero;
+        for(int i=0;i<60;i++)lead30=PixelFantasy.Player.CameraLookAhead.EaseLead(lead30,new Vector2(8,0),1.0/30);
+        for(int i=0;i<288;i++)lead144=PixelFantasy.Player.CameraLookAhead.EaseLead(lead144,new Vector2(8,0),1.0/144);
+        Check("V34-FEEL-01",lead30.DistanceTo(lead144)<.01f);
+        Check("V34-FEEL-02",MovementPad.Resolve(new Vector2(7,0),Vector2.Zero,34).Length()<.05f);
+        Check("V34-FEEL-03",MovementPad.Resolve(new Vector2(68,0),Vector2.Zero,34)==Vector2.Right);
         hud.Select(0);
         Vector2 screen(Vector2 p)=>root.GetGlobalTransformWithCanvas()*p;
         Check("V28-HUD-01",hud.IsPointerOverHud(screen(new Vector2(10,10))));

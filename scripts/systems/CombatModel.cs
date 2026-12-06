@@ -8,6 +8,7 @@ public sealed class CombatModel
     public const int MaxHealth = 5;
     public const int SlimeMaxHealth = 3;
     public const double AttackInterval = 0.45;
+    public const double WardBlockInterval = 0.5;
     public const double HitInterval = 1.0;
     public const double PulseInterval=3.0;
     public double PulseCooldown {get;private set;}
@@ -78,7 +79,7 @@ public sealed class CombatModel
     public bool TryDamage()
     {
         if (NeedsRetreat || HitCooldown > 0 || DodgeRemaining>0) return false;
-        if(WardRemaining>0){WardRemaining=0;HitCooldown=.35;return false;}
+        if(WardRemaining>0){WardRemaining=0;HitCooldown=WardBlockInterval;return false;}
         Health--;
         HitCooldown = HitInterval;
         return true;

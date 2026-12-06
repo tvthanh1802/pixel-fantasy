@@ -18,7 +18,7 @@ public partial class NpcSession : Node
     public FarmHelperModel FarmHelper {get;}=new();
     private FarmingModel _farm;
     public override void _Ready(){_farm=GetNode<FarmingSession>("/root/FarmingSession").Farm;_farm.DayAdvanced+=OnDawn;}
-    private void OnDawn(){FarmHelper.Dawn(_farm);Orchard.Dawn(_farm);}
+    private void OnDawn(){State.WaterFromRestoredChannel(_farm);FarmHelper.Dawn(_farm);Orchard.Dawn(_farm);}
     public override void _ExitTree(){if(_farm!=null)_farm.DayAdvanced-=OnDawn;}
     public TeaGardenModel TeaGarden {get;}=new();
     public SanctuaryModel Sanctuary {get;}=new();

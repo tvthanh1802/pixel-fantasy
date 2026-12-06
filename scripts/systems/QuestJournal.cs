@@ -44,6 +44,6 @@ public static class QuestJournal
         (true,_) => new("VillageExit","The channel flows. Return to Greenhaven."),
         (false,FirstFlowStage.FlowRestored) => new("Elara","Talk to Elara to claim your Moonroot seeds."),
         (false,FirstFlowStage.RewardClaimed) when !gardenGrown => new("Cottage","Rest at the cottage, then revisit the garden tomorrow."),
-        _ => new("Elara","The First Flow is complete. Visit the recovering garden.")
+        _ => new("Elara","The First Flow is complete. The channel waters one dry farm plot each morning.")
     };
 }

@@ -11,6 +11,8 @@ public partial class CameraLookAhead : Node
     private PreferenceSession _prefs;
     private Vector2 _lead;
     public const float MaxLead=8;
+    public static Vector2 EaseLead(Vector2 current, Vector2 target, double delta) =>
+        current.Lerp(target, 1f-Mathf.Exp(-9f*(float)System.Math.Max(0,delta)));
     public Vector2 Lead => _camera?.Position??Vector2.Zero;
     public override void _Ready()
     {
@@ -23,7 +25,8 @@ public partial class CameraLookAhead : Node
         if(_prefs.Current.ReducedMotion){_lead=Vector2.Zero;_camera.Position=Vector2.Zero;return;}
         Vector2 velocity=_player.GetRealVelocity();
         Vector2 target=!_player.InputLocked&&velocity.LengthSquared()>4?velocity.Normalized()*MaxLead:Vector2.Zero;
-        _lead=_lead.MoveToward(target,(float)delta*40);
+        _lead=EaseLead(_lead,target,delta);
+        if(target.IsZeroApprox()&&_lead.LengthSquared()<.25f)_lead=Vector2.Zero;
         _camera.Position=_lead.Round();
     }
 }

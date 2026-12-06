@@ -74,7 +74,7 @@ public partial class EquipmentPanel : Control
     {
         _title.Text=L.T("Character / Equipment");
         _outfit.Text=L.F("Outfit: {0}",L.T(ProfileSession.OutfitNames[Math.Max(0,Array.IndexOf(ProfileSession.Outfits,_profile.Outfit))]));
-        _portrait.Texture=ProfileSession.Frames(_profile.Outfit).GetFrameTexture("idle_down",0);
+        _portrait.Texture=ProfileSession.Frames(_profile.Outfit,_profile.Gender).GetFrameTexture("idle_down",0);
         _summary.Text=_profile.PlayerName+"  |  "+L.F("HP {0}/{1}",_combat.Health,CombatModel.MaxHealth)+"\n"+L.T("Carry tools in your bag to activate their effects.");
         for(int i=0;i<Gear.Length;i++)
         {
