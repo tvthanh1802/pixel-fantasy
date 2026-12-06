@@ -46,6 +46,23 @@ public partial class Week09OnboardingTest : Node
         tree.ChangeSceneToFile(SaveSession.MenuPath);await Wait(tree,scenes,SaveSession.MenuPath);
         var menu=(TitleMenu)tree.CurrentScene;Check("V32-confirm-new",!menu.StartNew()&&menu.StartNew());await Wait(tree,scenes,CharacterCreation.Path);
         var create=(CharacterCreation)tree.CurrentScene;
+        var form=create.GetNode<Control>("Form");
+        var preview=form.GetNode<TextureRect>("Preview");
+        Check("TC-V33-creation-preview",preview.Size==new Vector2(192,192)&&preview.TextureFilter==CanvasItem.TextureFilterEnum.Nearest);
+        var controls=new[]{"NameInput","Male","Female","classic","azure","ember","violet","sunset","RandomOutfit","Cancel","Confirm","RotatePrevious","Rotate"};
+        bool layout=true;
+        for(int i=0;i<controls.Length;i++)
+        {
+            var bounds=form.GetNode<Control>(controls[i]).GetRect();
+            layout &= new Rect2(0,0,640,360).Encloses(bounds) && !bounds.Intersects(preview.GetRect());
+            for(int j=0;j<i;j++)layout &= !bounds.Intersects(form.GetNode<Control>(controls[j]).GetRect());
+        }
+        Check("TC-V33-creation-layout",layout);
+        form.GetNode<Button>("RotatePrevious").EmitSignal(BaseButton.SignalName.Pressed);
+        var rotated=(AtlasTexture)preview.Texture;
+        form.GetNode<Button>("Rotate").EmitSignal(BaseButton.SignalName.Pressed);
+        Check("TC-V33-creation-rotation",rotated.Region!=((AtlasTexture)preview.Texture).Region);
+
         Check("TC-341",create.GetNode<TextureRect>("TravellingSeason").Texture.GetSize()==new Vector2(320,180));
         Check("TC-342",profile.PlayerName=="Old" && farm.Farm.Day==2);
         create.GetNode<LineEdit>("Form/NameInput").Text=" ";Check("TC-343",!create.ConfirmProfile());
