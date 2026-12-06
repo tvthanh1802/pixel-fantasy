@@ -13,7 +13,7 @@ public partial class SettingsPanel : Control
     private OptionButton _language,_resolution;
     private Panel _panel;
     public bool AllowLanguageChange { get; set; }
-    private CheckButton _motion, _dialogue, _contrast, _touch;
+    private CheckButton _motion, _dialogue, _contrast, _touch, _fullscreen, _vsync;
     public event Action Closed;
 
     public override void _Ready()
@@ -40,16 +40,20 @@ public partial class SettingsPanel : Control
         _dialogue=CheckAt(panel,"LargeDialogue","Larger NPC dialogue text",22,195);
         _contrast=CheckAt(panel,"HighContrastMap","High-contrast map markers",22,220);
         _touch=CheckAt(panel,"TouchControls","On-screen movement pad",22,245);
-        _status=LabelAt(panel,"",22,273,420,22,12);
+        _fullscreen=CheckAt(panel,"Fullscreen","Fullscreen",22,267);
+        _fullscreen.Size=new Vector2(200,24);
+        _vsync=CheckAt(panel,"Vsync","VSync",250,267);
+        _vsync.Size=new Vector2(192,24);
+        _status=LabelAt(panel,"",22,290,420,14,10);
         _status.AddThemeColorOverride("font_color",new Color("ffb8a8"));
-        ButtonAt(panel,"Defaults","Defaults",22,301,120,ResetDraft);
-        ButtonAt(panel,"Cancel","Cancel",154,301,120,Cancel);
-        ButtonAt(panel,"Apply","Apply",288,301,154,()=>Apply());
+        ButtonAt(panel,"Defaults","Defaults",22,310,120,ResetDraft);
+        ButtonAt(panel,"Cancel","Cancel",154,310,120,Cancel);
+        ButtonAt(panel,"Apply","Apply",288,310,154,()=>Apply());
         // Explicit focus loop keeps Tab navigation inside the modal instead of reaching
         // Title actions or another UI underneath the overlay.
         var focus=new System.Collections.Generic.List<Control>();
         if(AllowLanguageChange)focus.Add(_language);
-        focus.AddRange(new Control[]{_resolution,_volume,_sfx,_ambience,_motion,_dialogue,_contrast,_touch,
+        focus.AddRange(new Control[]{_resolution,_volume,_sfx,_ambience,_motion,_dialogue,_contrast,_touch,_fullscreen,_vsync,
             panel.GetNode<Button>("Defaults"),panel.GetNode<Button>("Cancel"),panel.GetNode<Button>("Apply")});
         for(int i=0;i<focus.Count;i++){
             focus[i].FocusNext=focus[i].GetPathTo(focus[(i+1)%focus.Count]);
@@ -60,7 +64,7 @@ public partial class SettingsPanel : Control
 
     public void Open()
     {
-        RefreshText();Fill(_preferences.Current);_status.Text="";Show();_volume.GrabFocus();
+        RefreshText();Fill(_preferences.Current);_status.Text="";Show();MenuMotion.Enter(_panel);_volume.GrabFocus();
     }
 
     private void Fill(PlayerPreferences values)
@@ -68,14 +72,14 @@ public partial class SettingsPanel : Control
         _volume.Value=values.MasterVolume;_sfx.Value=values.SfxVolume;_ambience.Value=values.AmbienceVolume;
         _language.Select((AllowLanguageChange?values.Language:_preferences.Current.Language)=="vi"?1:0);
         _resolution.Select(values.DisplayScale-1);
-        _motion.ButtonPressed=values.ReducedMotion;_dialogue.ButtonPressed=values.LargeDialogue;_contrast.ButtonPressed=values.HighContrastMap;_touch.ButtonPressed=values.TouchControls;
+        _motion.ButtonPressed=values.ReducedMotion;_dialogue.ButtonPressed=values.LargeDialogue;_contrast.ButtonPressed=values.HighContrastMap;_touch.ButtonPressed=values.TouchControls;_fullscreen.ButtonPressed=values.Fullscreen;_vsync.ButtonPressed=values.Vsync;
     }
 
     public void ResetDraft()=>Fill(PlayerPreferences.Defaults);
     public bool Apply()
     {
         if (!Visible) return false;
-        if (!_preferences.TryCommit(new PlayerPreferences((int)_volume.Value,_motion.ButtonPressed,_dialogue.ButtonPressed,_contrast.ButtonPressed,(int)_sfx.Value,(int)_ambience.Value,AllowLanguageChange?(_language.Selected==1?"vi":"en"):_preferences.Current.Language,_resolution.Selected+1,_touch.ButtonPressed)))
+        if (!_preferences.TryCommit(new PlayerPreferences((int)_volume.Value,_motion.ButtonPressed,_dialogue.ButtonPressed,_contrast.ButtonPressed,(int)_sfx.Value,(int)_ambience.Value,AllowLanguageChange?(_language.Selected==1?"vi":"en"):_preferences.Current.Language,_resolution.Selected+1,_touch.ButtonPressed,_fullscreen.ButtonPressed,_vsync.ButtonPressed)))
         { _status.Text=L.T("Could not save preferences. Please try again.");return false; }
         Cancel();return true;
     }
@@ -109,7 +113,7 @@ public partial class SettingsPanel : Control
     }
     private static CheckButton CheckAt(Control parent,string name,string text,int x,int y)
     {
-        var b=new CheckButton{Name=name,Text=L.T(text),Position=new Vector2(x,y),Size=new Vector2(420,32)};b.AddThemeFontSizeOverride("font_size",15);b.SetMeta("locale_key",text);parent.AddChild(b);return b;
+        var b=new CheckButton{Name=name,Text=L.T(text),Position=new Vector2(x,y),Size=new Vector2(420,24)};b.AddThemeFontSizeOverride("font_size",15);b.SetMeta("locale_key",text);parent.AddChild(b);return b;
     }
     private static void ButtonAt(Control parent,string name,string text,int x,int y,int w,Action action)
     {

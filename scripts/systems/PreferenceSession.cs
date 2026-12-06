@@ -5,7 +5,7 @@ using Godot;
 
 namespace PixelFantasy.Systems;
 
-public sealed record PlayerPreferences(int MasterVolume, bool ReducedMotion, bool LargeDialogue, bool HighContrastMap, int SfxVolume=70, int AmbienceVolume=45, string Language="en", int DisplayScale=3, bool TouchControls=false)
+public sealed record PlayerPreferences(int MasterVolume, bool ReducedMotion, bool LargeDialogue, bool HighContrastMap, int SfxVolume=70, int AmbienceVolume=45, string Language="en", int DisplayScale=3, bool TouchControls=false, bool Fullscreen=false, bool Vsync=true)
 {
     public static PlayerPreferences Defaults => new(80, false, false, false);
     public bool IsValid => MasterVolume is >= 0 and <= 100 && SfxVolume is >= 0 and <= 100 && AmbienceVolume is >= 0 and <= 100 && LocaleText.ValidLanguage(Language) && DisplayScale is >= 1 and <= 6;
@@ -36,7 +36,7 @@ public partial class PreferenceSession : Node
                 using JsonDocument document = JsonDocument.Parse(File.ReadAllText(local));
                 var root = document.RootElement;
                 int schema=root.GetProperty("Schema").GetInt32();
-                if (schema is 1 or 2 or 3 or 4 or 5)
+                if (schema is 1 or 2 or 3 or 4 or 5 or 6)
                 {
                     var candidate = new PlayerPreferences(root.GetProperty("MasterVolume").GetInt32(),
                         root.GetProperty("ReducedMotion").GetBoolean(), root.GetProperty("LargeDialogue").GetBoolean(),
@@ -45,7 +45,9 @@ public partial class PreferenceSession : Node
                         schema>=2?root.GetProperty("AmbienceVolume").GetInt32():45,
                         schema>=3?root.GetProperty("Language").GetString():"en",
                         schema>=4?root.GetProperty("DisplayScale").GetInt32():3,
-                        schema>=5&&root.GetProperty("TouchControls").GetBoolean());
+                        schema>=5&&root.GetProperty("TouchControls").GetBoolean(),
+                        schema>=6&&root.GetProperty("Fullscreen").GetBoolean(),
+                        schema<6||root.GetProperty("Vsync").GetBoolean());
                     if (candidate.IsValid) { next = candidate; loaded = true; }
                 }
             }
@@ -61,7 +63,7 @@ public partial class PreferenceSession : Node
         string file = ProjectSettings.GlobalizePath(ActivePath), temp = file + ".tmp";
         try
         {
-            string json = JsonSerializer.Serialize(new {Schema=5, value.MasterVolume, value.ReducedMotion, value.LargeDialogue, value.HighContrastMap,value.SfxVolume,value.AmbienceVolume,value.Language,value.DisplayScale,value.TouchControls});
+            string json = JsonSerializer.Serialize(new {Schema=6, value.MasterVolume, value.ReducedMotion, value.LargeDialogue, value.HighContrastMap,value.SfxVolume,value.AmbienceVolume,value.Language,value.DisplayScale,value.TouchControls,value.Fullscreen,value.Vsync});
             using (var stream = new FileStream(temp, FileMode.Create, System.IO.FileAccess.Write, FileShare.None))
             {
                 stream.Write(System.Text.Encoding.UTF8.GetBytes(json));
@@ -101,6 +103,8 @@ public partial class PreferenceSession : Node
             int fit=Math.Max(1,Math.Min(screen.Size.X/640,screen.Size.Y/360));
             int scale=Math.Min(value.DisplayScale,fit);
             var window=GetWindow();
+            window.Mode=value.Fullscreen?Window.ModeEnum.Fullscreen:Window.ModeEnum.Windowed;
+            DisplayServer.WindowSetVsyncMode(value.Vsync?DisplayServer.VSyncMode.Enabled:DisplayServer.VSyncMode.Disabled);
             if(window.Mode==Window.ModeEnum.Windowed)
             {
                 window.Size=new Vector2I(640*scale,360*scale);
