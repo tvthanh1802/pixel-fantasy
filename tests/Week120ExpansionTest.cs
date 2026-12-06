@@ -111,6 +111,6 @@ public partial class Week120ExpansionTest : Node
         save.NewGame();Check(npcs.Home.Capture()==default&&npcs.Mistwood.Capture()==default&&save.FieldGuide.Capture()==0,"new game resets expansion");
         json=JsonNode.Parse(JsonSerializer.Serialize(save.Capture("greenhaven"))).AsObject();json.Remove("Home");json.Remove("Mistwood");json.Remove("FieldGuideClaims");
         Check(save.TryRestore(JsonSerializer.Deserialize<SaveData>(json.ToJsonString())),"v1.00 save compatible");
-        Check(GameInfo.Version=="2.00.0-dev","version 1.20");
+        Check(GameInfo.Version=="2.60.0-dev","version 1.20");
     }
 }

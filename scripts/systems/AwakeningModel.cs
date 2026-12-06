@@ -3,7 +3,7 @@ using System.Numerics;
 namespace PixelFantasy.Systems;
 
 public enum AetherStyle { Blade, Bow, Staff }
-public readonly record struct AwakeningProgress(bool SunscarOpen, int Trades, int Guilds, bool CityOpen, int Fragments, int GuardianHits, bool Restored, bool Delivered, AetherStyle Style, int GardenLayout=0);
+public readonly record struct AwakeningProgress(bool SunscarOpen, int Trades, int Guilds, bool CityOpen, int Fragments, int GuardianHits, bool Restored, bool Delivered, AetherStyle Style, int GardenLayout=0, int BladeRank=0, int BowRank=0, int StaffRank=0, bool VaultOpen=false, int VaultHits=0, bool VaultLoot=false, bool SkyOpen=false, bool SkyRestored=false);
 public sealed class AwakeningModel
 {
     public AwakeningProgress State {get;private set;}
@@ -76,11 +76,56 @@ public sealed class AwakeningModel
         if(!State.Restored||State.Delivered||!npc.CanCredit(40))return false;
         npc.Credit(40);Update(State with{Delivered=true});npc.PublishChanged();return true;
     }
+    public int Rank(AetherStyle style)=>style switch{AetherStyle.Blade=>State.BladeRank,AetherStyle.Bow=>State.BowRank,AetherStyle.Staff=>State.StaffRank,_=>0};
+    public int UpgradeCost(AetherStyle style)=>Rank(style)+1;
+    public bool Forge(AetherStyle style,InventoryModel bag)
+    {
+        if(!State.Delivered||!Enum.IsDefined(style)||Rank(style)>=3)return false;
+        int cost=UpgradeCost(style);
+        if(!bag.TryConsumePair("aether_crystal",cost,"stone_fitting",cost))return false;
+        Update(style switch{AetherStyle.Blade=>State with{BladeRank=cost},AetherStyle.Bow=>State with{BowRank=cost},_=>State with{StaffRank=cost}});
+        bag.PublishChanged();return true;
+    }
+    public bool OpenVault()=>State.VaultOpen||(State.Delivered&&SetVaultOpen());
+    private bool SetVaultOpen(){Update(State with{VaultOpen=true});return true;}
+    public const int VaultMaxHits=12;
+    public float VaultReach=>Reach+Rank(State.Style)*8;
+    public bool CanVaultAttack=>State.VaultOpen&&State.VaultHits<VaultMaxHits;
+    public bool BeginVaultAttack(float range,CombatModel combat,bool skill=false)
+    {
+        return CanVaultAttack&&float.IsFinite(range)&&range>=0&&range<=VaultReach&&(!skill||Rank(State.Style)>0)&&combat.TryAttackAction(skill||State.Style==AetherStyle.Staff);
+    }
+    public bool ResolveVaultHit(AetherStyle style,bool skill)
+    {
+        if(!CanVaultAttack||!Enum.IsDefined(style))return false;
+        int damage=1+(Rank(style)>=2?1:0)+(skill?1:0);
+        Update(State with{VaultHits=Math.Min(VaultMaxHits,State.VaultHits+damage)});return true;
+    }
+    public bool ClaimVault(InventoryModel bag,ItemDefinition crystal,ItemDefinition fitting)
+    {
+        if(!State.VaultOpen||State.VaultHits<VaultMaxHits||State.VaultLoot||!bag.TryAddBatch(new ItemStack(crystal,4),new ItemStack(fitting,3)))return false;
+        Update(State with{VaultLoot=true});return true;
+    }
+    public bool OpenSky(InventoryModel bag)
+    {
+        if(State.SkyOpen)return true;
+        if(!State.VaultLoot||!bag.TryConsumePair("wooden_plank",3,"aether_crystal",2))return false;
+        Update(State with{SkyOpen=true});bag.PublishChanged();return true;
+    }
+    public bool RestoreSky(NpcModel npc)
+    {
+        if(!State.SkyOpen||State.SkyRestored||!npc.CanCredit(65))return false;
+        npc.Credit(65);Update(State with{SkyRestored=true});npc.PublishChanged();return true;
+    }
     internal void Restore(AwakeningProgress state)=>Update(state);
     private void Update(AwakeningProgress state){State=state;Changed?.Invoke();}
     public static bool Valid(AwakeningProgress s,bool flow,bool archive)=>
         s.GardenLayout is >=0 and <=4095&&s.Trades is >=0 and <=7&&s.Guilds is >=0 and <=7&&s.Fragments is >=0 and <=7&&s.GuardianHits is >=0 and <=6&&Enum.IsDefined(s.Style)&&
         (s.Guilds==0||flow)&&(!s.SunscarOpen? s.Trades==0&&!s.CityOpen:archive)&&
         (!s.CityOpen?s.Fragments==0&&s.GuardianHits==0&&!s.Restored&&s.Style==AetherStyle.Blade:BitOperations.PopCount((uint)s.Trades)>=2)&&
-        (!s.Restored||s.Fragments==7)&&(!s.Delivered||s.Restored);
+        (!s.Restored||s.Fragments==7)&&(!s.Delivered||s.Restored)&&
+        s.BladeRank is >=0 and <=3&&s.BowRank is >=0 and <=3&&s.StaffRank is >=0 and <=3&&
+        (s.Delivered||(s.BladeRank==0&&s.BowRank==0&&s.StaffRank==0&&!s.VaultOpen))&&
+        s.VaultHits is >=0 and <=VaultMaxHits&&(s.VaultOpen||s.VaultHits==0)&&
+        (!s.VaultLoot||s.VaultOpen&&s.VaultHits==VaultMaxHits)&&(!s.SkyOpen||s.VaultLoot)&&(!s.SkyRestored||s.SkyOpen);
 }

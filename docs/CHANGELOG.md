@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.60.0-dev · Weeks 201–260
+- Optional Aether Vault challenge, style rank upgrades, Q skills and pooled projectile.
+- Skylands skiff transit, beacon, cache, return waystone and save-compatible progression.
+- Compact wooden/green hub HUD, contextual clickable prompts, corner time and currency, hearts and folded menus.
+- Original terrain and art; no free-flight mechanic yet.
+
 ## 1.30.0-dev · Weeks 121–130
 - Spirit Lantern Fair after First Flow, four seasonal offerings, permanent colored lanterns and annual renewal.
 - New Frostlands region, northern pass, original snow art and ambient wind.

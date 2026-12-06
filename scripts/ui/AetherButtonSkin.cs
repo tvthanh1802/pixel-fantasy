@@ -22,7 +22,7 @@ public static class AetherButtonSkin
     {
         "Continue" or "Next" => 0,
         "NewGame" => 1,
-        "Settings" => 2,
+        "Settings" or "HubMenu" => 2,
         "Quit" => 3,
         "Save" => 4,
         "QuickBag" => 5,
@@ -45,7 +45,7 @@ public static class AetherButtonSkin
         int index = IconIndex(name);
         // Small page buttons retain their full text space. The bag explicitly has a one-letter label.
         if (index < 0 || button.Icon != null ||
-            (button.Size.X < 100 && name is not ("QuickBag" or "QuickInteract"))) return;
+            (button.Size.X < 100 && name is not ("QuickBag" or "QuickInteract" or "Map" or "HubMenu"))) return;
         _iconAtlas ??= GD.Load<Texture2D>("res://assets/sprites/ui/aether/icon_atlas.png");
         if (!Icons.TryGetValue(index, out AtlasTexture icon))
         {

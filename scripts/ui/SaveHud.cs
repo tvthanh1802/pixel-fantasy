@@ -19,6 +19,7 @@ public partial class SaveHud : CanvasLayer
     private GameManager _game;
     private SaveSession _save;
     private string _region;
+    private bool _hubExpanded;
     private bool _confirm;
     private bool _confirmSave;
     private double _time;
@@ -43,7 +44,7 @@ public partial class SaveHud : CanvasLayer
         _status=new Label{Name="Status",Position=new Vector2(8,235),Size=new Vector2(310,42),AutowrapMode=TextServer.AutowrapMode.WordSmart,MouseFilter=Control.MouseFilterEnum.Ignore};
         _status.AddThemeFontSizeOverride("font_size",13);
         _status.AddThemeColorOverride("font_color",new Color("f7dc93"));_root.AddChild(_status);
-        ApplyLayout();
+        ApplyLayout();SetHubExpanded(false);
     }
     private Button MakeButton(string name,string value,int x,int y,System.Action action)
     {
@@ -55,15 +56,17 @@ public partial class SaveHud : CanvasLayer
         bool touch=_prefs.Current.TouchControls;
         if(_touchLayout==touch)return;
         _touchLayout=touch;
-        float x=touch?112:8;
-        float width=touch?44:100;
-        _slot.Position=new Vector2(x,295);_slot.Size=new Vector2(width,17);
-        _saveButton.Text=L.T(_confirmSave?(touch?"OK?":"Overwrite?"):"Save");
-        _menu.Text=L.T(_confirm?(touch?"OK?":"Leave?"):"Menu");
-        _saveButton.Position=new Vector2(x,314);_saveButton.Size=new Vector2(width,21);
-        _menu.Position=new Vector2(x,338);_menu.Size=new Vector2(width,21);
-        _status.Position=new Vector2(touch?114:8,235);
+        _slot.Position=new Vector2(344,116);_slot.Size=new Vector2(139,17);
+        _saveButton.Text=L.T(_confirmSave?"Overwrite?":"Save");_menu.Text=L.T(_confirm?"Leave?":"Menu");
+        _saveButton.Position=new Vector2(344,63);_saveButton.Size=new Vector2(139,21);
+        _menu.Position=new Vector2(344,89);_menu.Size=new Vector2(139,21);
+        _status.Position=new Vector2(344,137);_status.Size=new Vector2(139,68);
         _saveButton.TooltipText=L.T("Save");_menu.TooltipText=L.T("Menu");
+    }
+    public void SetHubExpanded(bool expanded)
+    {
+        _hubExpanded=expanded;_slot.Visible=_saveButton.Visible=_menu.Visible=expanded;
+        if(!expanded){_confirm=_confirmSave=false;_saveButton.Text=L.T("Save");_menu.Text=L.T("Menu");_saveButton.ThemeTypeVariation=AetherButtonSkin.Primary;_menu.ThemeTypeVariation=AetherButtonSkin.Secondary;_status.Text="";_time=0;}
     }
     public override void _Process(double delta)
     {
@@ -79,7 +82,7 @@ public partial class SaveHud : CanvasLayer
         _confirm=false;_menu.Text=L.T("Menu");_menu.ThemeTypeVariation=AetherButtonSkin.Secondary;
         if(!_confirmSave && FileAccess.FileExists(_save.ActivePath))
         {
-            _confirmSave=true;_saveButton.Text=L.T(_touchLayout==true?"OK?":"Overwrite?");_saveButton.ThemeTypeVariation=AetherButtonSkin.Danger;_status.Text=L.T("Click Overwrite again to replace save.");_time=5;return;
+            _confirmSave=true;_saveButton.Text=L.T("Overwrite?");_saveButton.ThemeTypeVariation=AetherButtonSkin.Danger;_status.Text=L.T("Click Overwrite again to replace save.");_time=5;return;
         }
         _save.TrySave(_region,out string message,_save.ActivePath);_status.Text=message;_time=4;
         _confirmSave=false;_saveButton.Text=L.T("Save");_saveButton.ThemeTypeVariation=AetherButtonSkin.Primary;_confirm=false;_menu.Text=L.T("Menu");_menu.ThemeTypeVariation=AetherButtonSkin.Secondary;
@@ -88,7 +91,7 @@ public partial class SaveHud : CanvasLayer
     {
         if(_player.InputLocked || _scenes.IsTransitioning || !_game.IsPlaying || GetTree().Paused)return;
         _confirmSave=false;_saveButton.Text=L.T("Save");_saveButton.ThemeTypeVariation=AetherButtonSkin.Primary;
-        if(!_confirm){_confirm=true;_menu.Text=L.T(_touchLayout==true?"OK?":"Leave?");_menu.ThemeTypeVariation=AetherButtonSkin.Danger;_status.Text=L.T("Unsaved changes will be lost. Click Leave.");_time=5;return;}
+        if(!_confirm){_confirm=true;_menu.Text=L.T("Leave?");_menu.ThemeTypeVariation=AetherButtonSkin.Danger;_status.Text=L.T("Unsaved changes will be lost. Click Leave.");_time=5;return;}
         _scenes.ChangeScene(SaveSession.MenuPath);
     }
 }

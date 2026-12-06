@@ -9,6 +9,7 @@ public partial class PixelMeter : Control
     private static readonly Color Shadow = new("15221e"), Edge = new("a17b49"), Empty = new("35453d");
     public Color Fill { get; set; } = new("72d6b7");
     public int Segments { get; set; } = 1;
+    public bool Hearts {get;set;}
     public float Fraction => _target;
     public float DisplayFraction => _shown;
 
@@ -43,6 +44,20 @@ public partial class PixelMeter : Control
 
     public override void _Draw()
     {
+        if(Hearts)
+        {
+            for(int i=0;i<Segments;i++)
+            {
+                float x=2+i*18,y=0;
+                var c=_shown*Segments>i?new Color("dc6353"):new Color("55423a");
+                DrawRect(new Rect2(x+1,y+1,6,5),Shadow);DrawRect(new Rect2(x+8,y+1,6,5),Shadow);
+                DrawRect(new Rect2(x,y+3,15,5),Shadow);DrawRect(new Rect2(x+2,y+8,11,3),Shadow);DrawRect(new Rect2(x+5,y+11,5,2),Shadow);
+                DrawRect(new Rect2(x+2,y+2,4,4),c);DrawRect(new Rect2(x+9,y+2,4,4),c);
+                DrawRect(new Rect2(x+1,y+4,13,3),c);DrawRect(new Rect2(x+3,y+7,9,3),c);DrawRect(new Rect2(x+6,y+10,3,1),c);
+                if(_shown*Segments>i)DrawRect(new Rect2(x+3,y+3,2,2),new Color("ffd39b"));
+            }
+            return;
+        }
         DrawRect(new Rect2(Vector2.Zero, Size), Shadow);
         DrawRect(new Rect2(1, 1, Size.X - 2, Size.Y - 2), Edge);
         int segments = Mathf.Max(1, Segments);

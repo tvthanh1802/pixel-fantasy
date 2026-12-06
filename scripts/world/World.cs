@@ -37,7 +37,7 @@ public partial class World : Node2D
         string from=GetNode<PixelFantasy.Core.SceneManager>("/root/SceneManager").ArrivalFrom;
         if(this is GreenhavenWorld&&from==FrontierWorld.FarmsteadPath)spawn=new Vector2(65,280);
         if(this is FrostlandsWorld&&from==FrontierWorld.SunscarPath)spawn=new Vector2(680,224);
-        if(this is FrontierWorld fw){if(fw.RegionId=="sunscar"&&from==FrontierWorld.LostCityPath)spawn=new Vector2(662,224);else spawn=new Vector2(80,224);}
+        if(this is FrontierWorld fw){if(fw.RegionId=="sunscar"&&from==FrontierWorld.LostCityPath)spawn=new Vector2(662,224);else if(fw.RegionId=="lostcity"&&from==FrontierWorld.VaultPath)spawn=new Vector2(659,224);else if(fw.RegionId=="aethervault"&&from==FrontierWorld.SkyPath)spawn=new Vector2(640,304);else spawn=new Vector2(80,224);}
         if(this is GreenhavenWorld&&from==CottageWorld.Path)spawn=new Vector2(196,260);
         if(this is GreenwoodWorld&&from==MistwoodWorld.Path)spawn=new Vector2(670,369);
         if(this is MistwoodWorld&&from==FrostlandsWorld.Path)spawn=new Vector2(682,345);

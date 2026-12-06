@@ -16,7 +16,7 @@ public partial class DayNightCycle : Node2D
     private PlayerController _player;
     private InventoryHud _hud;
     private CanvasModulate _tint;
-    private Label _clock;
+    private Label _clock,_clockTime;
     private readonly System.Collections.Generic.List<PointLight2D> _lights = new();
     private int _lastDay;
     private int _displayMinute=-1,_displayDay=-1;
@@ -38,14 +38,16 @@ public partial class DayNightCycle : Node2D
         _farm=GetNode<FarmingSession>("/root/FarmingSession").Farm;
         _lastDay=_farm.Day;
         _tint=new CanvasModulate{Name="WorldTint"};AddChild(_tint);
-        _clock=new Label{Name="Clock",Position=new Vector2(449,29),Size=new Vector2(176,24),
+        _clock=new Label{Name="Clock",Position=new Vector2(518,10),Size=new Vector2(106,23),
             HorizontalAlignment=HorizontalAlignment.Right,MouseFilter=Control.MouseFilterEnum.Ignore};
         if(forest)
         {
-            _forestDate=new Label{Name="ForestDate",Position=new Vector2(449,8),Size=new Vector2(176,22),HorizontalAlignment=HorizontalAlignment.Right,MouseFilter=Control.MouseFilterEnum.Ignore};
+            _forestDate=new Label{Name="ForestDate",Position=new Vector2(458,35),Size=new Vector2(120,17),HorizontalAlignment=HorizontalAlignment.Left,MouseFilter=Control.MouseFilterEnum.Ignore};
             _forestDate.AddThemeFontSizeOverride("font_size",11);hud.GetNode<Control>("HUD").AddChild(_forestDate);
         }
-        _clock.AddThemeFontSizeOverride("font_size",12);
+        _clock.AutowrapMode=TextServer.AutowrapMode.WordSmart;HubSkin.Caption(_clock,10);
+        _clockTime=new Label{Name="ClockTime",Position=new Vector2(459,9),Size=new Vector2(59,25),MouseFilter=Control.MouseFilterEnum.Ignore};
+        HubSkin.Caption(_clockTime,17);hud.GetNode<Control>("HUD").AddChild(_clockTime);
         _clock.AddThemeColorOverride("font_color",new Color("fbe3a6"));
         hud.GetNode<Control>("HUD").AddChild(_clock);
         if(!forest)
@@ -102,7 +104,8 @@ public partial class DayNightCycle : Node2D
         int minute=(int)_farm.MinuteOfDay;
         if(minute==_displayMinute&&_farm.Day==_displayDay&&_displayLanguage==L.Language)return;
         _displayMinute=minute;_displayDay=_farm.Day;_displayLanguage=L.Language;
-        string text=$"{_farm.ClockText} · {L.T(FarmingModel.PartName(_farm.Part))} · {L.T(_indoor?"Indoors":_mine?"Underground":WeatherCalendar.Name(_farm.Weather))}";
+        string text=$"{L.T(FarmingModel.PartName(_farm.Part))} · {L.T(_indoor?"Indoors":_mine?"Underground":WeatherCalendar.Name(_farm.Weather))}";
+        _clockTime.Text=_farm.ClockText;
         if(_clock.Text!=text)_clock.Text=text;
         if(_forest) { string date=L.F("Year {0} | {1} {2}",_farm.Year,L.T(_farm.SeasonName),_farm.DayOfSeason); if(_forestDate.Text!=date)_forestDate.Text=date; }
     }

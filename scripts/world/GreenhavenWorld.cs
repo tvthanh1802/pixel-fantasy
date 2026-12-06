@@ -366,7 +366,7 @@ public partial class GreenhavenWorld : World
             : nearest == _homeDoor ? "E  Enter your cottage"
             : nearest == _mistResearch ? (_mist.Delivered?"Mistbloom garden restored":_mist.Complete?"E  Deliver Mistwood survey":"Survey three echo stones")
             : nearest == _cottage ? "E  Rest until tomorrow"
-            : nearest is FarmPlot plot ? PlotPrompt(plot) : "");
+            : nearest is FarmPlot plot ? PlotPrompt(plot) : "",nearest?.GlobalPosition);
     }
 
     public override void _UnhandledInput(InputEvent input)

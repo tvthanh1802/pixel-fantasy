@@ -19,10 +19,10 @@ public partial class AdventureVitals : Control
         _combat = combat;
         _prefs = prefs;
         MouseFilter = MouseFilterEnum.Ignore;
-        _healthLabel = Caption("HealthLabel", 0, 0, 100);
-        _health = Meter("Health", 0, 14, 100, new Color("e78a76"), CombatModel.MaxHealth);
-        _attackLabel = Caption("AttackLabel", 111, 0, 88);
-        _recovery = Meter("AttackRecovery", 111, 14, 88, new Color("78d8ca"), 1);
+        _healthLabel = Caption("HealthLabel", 0, 0, 94);
+        _health = Meter("Health", 0, 0, 94, new Color("e78a76"), CombatModel.MaxHealth);_health.Hearts=true;_health.Size=new Vector2(94,13);_healthLabel.Position=new Vector2(0,15);
+        _attackLabel = Caption("AttackLabel", 0, -23, 94);
+        _recovery = Meter("AttackRecovery", 0, -9, 94, new Color("78d8ca"), 1);
         SetCombatRegion(false);
         Refresh(true);
     }

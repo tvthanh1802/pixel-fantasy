@@ -18,6 +18,7 @@ public partial class AdventureHud : CanvasLayer
     private NpcModel _quest;
     private FarmingModel _farm;
     private Control _buttons, _journal;
+    private bool _menuExpanded;private Button _hubMenu;private readonly System.Collections.Generic.List<Button> _menuItems=new();
     private SettingsPanel _settings;
     private EquipmentPanel _equipment;
     private MasteryPanel _mastery;
@@ -42,14 +43,18 @@ public partial class AdventureHud : CanvasLayer
         _quest=GetNode<NpcSession>("/root/NpcSession").State;_farm=GetNode<FarmingSession>("/root/FarmingSession").Farm;
         _region=world is FrontierWorld frontier?frontier.RegionId:_frostlands?"frostlands":_cottage?"cottage":_mistwood?"mistwood":_indoor?"greenhouse":_island?"farmisland":_mine?"ancientmine":_forest?"greenwood":"greenhaven";
         _buttons=new Control{Name="Buttons",MouseFilter=Control.MouseFilterEnum.Ignore};AddChild(_buttons);_buttons.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-        ButtonAt(_buttons,"Equipment","Gear (K)",8,106,139,()=>OpenEquipment());
-        ButtonAt(_buttons,"Mastery","Skills (L)",8,134,139,()=>OpenMastery());
-        ButtonAt(_buttons,"FieldGuide","Guide (H)",8,162,139,()=>OpenGuide());
-        ButtonAt(_buttons,"Compass","Compass (C)",493,251,139,()=>OpenCartography());
-        ButtonAt(_buttons,"Memory","Memory (J)",493,277,139,()=>OpenMemory());
-        ButtonAt(_buttons,"Map","Map (M)",493,303,68,()=>OpenJournal());
-        ButtonAt(_buttons,"Settings","Settings",565,303,67,()=>OpenSettings());
-        _waypoint=new Panel{Name="Waypoint",Position=new Vector2(493,191),Size=new Vector2(139,54),Visible=false,MouseFilter=Control.MouseFilterEnum.Ignore};_buttons.AddChild(_waypoint);
+        ButtonAt(_buttons,"Equipment","Gear (K)",493,63,139,()=>OpenEquipment());
+        ButtonAt(_buttons,"Mastery","Skills (L)",493,89,139,()=>OpenMastery());
+        ButtonAt(_buttons,"FieldGuide","Guide (H)",493,115,139,()=>OpenGuide());
+        ButtonAt(_buttons,"Compass","Compass (C)",493,141,139,()=>OpenCartography());
+        ButtonAt(_buttons,"Memory","Memory (J)",493,167,139,()=>OpenMemory());
+        ButtonAt(_buttons,"Settings","Settings (F1)",493,193,139,()=>OpenSettings());
+        foreach(Node n in _buttons.GetChildren())if(n is Button b){_menuItems.Add(b);b.Hide();}
+        ButtonAt(_buttons,"Map","M",531,325,42,()=>OpenJournal());
+        ButtonAt(_buttons,"HubMenu","≡",579,325,53,()=>SetHubMenu(!_menuExpanded));
+        _hubMenu=_buttons.GetNode<Button>("HubMenu");_hubMenu.TooltipText="Menu / Gear / Skills / Settings";
+        foreach(var name in new[]{"Map","HubMenu"}){var b=_buttons.GetNode<Button>(name);b.Size=new Vector2(b.Size.X,29);b.AddThemeStyleboxOverride("normal",HubSkin.Frame());}
+        _waypoint=new Panel{Name="Waypoint",Position=new Vector2(493,60),Size=new Vector2(139,54),Visible=false,MouseFilter=Control.MouseFilterEnum.Ignore};_buttons.AddChild(_waypoint);
         _waypointLabel=LabelAt(_waypoint,"",7,6,125,42,11);_waypointLabel.Name="Direction";_waypointLabel.AutowrapMode=TextServer.AutowrapMode.WordSmart;
         _journal=new Control{Name="Journal",MouseFilter=Control.MouseFilterEnum.Stop};AddChild(_journal);_journal.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         _journal.AddChild(new Panel{Name="JournalFrame",Position=new Vector2(4,4),Size=new Vector2(632,352),MouseFilter=Control.MouseFilterEnum.Stop});
@@ -87,11 +92,13 @@ public partial class AdventureHud : CanvasLayer
         _settings=new SettingsPanel{Name="SettingsPanel"};AddChild(_settings);_settings.Closed+=Close;
     }
 
+    private void SetHubMenu(bool open){_menuExpanded=open;foreach(var b in _menuItems)b.Visible=open;_hubMenu.Text=open?"×":"≡";_world.GetNodeOrNull<SaveHud>("SaveHud")?.SetHubExpanded(open);_world.GetNodeOrNull<GuideHud>("GuideHud")?.SetHubExpanded(open);if(open)_waypoint?.Hide();else UpdateWaypoint();}
+
     private bool Acquire()
     {
         if(_ownsPause || _player.InputLocked || _scenes.IsTransitioning || !_game.IsPlaying)return false;
         if(!_game.PauseGame())return false;
-        _ownsPause=true;_player.InputLocked=true;_buttons.Hide();return true;
+        SetHubMenu(false);_ownsPause=true;_player.InputLocked=true;_buttons.Hide();return true;
     }
     public bool OpenJournal()
     {
@@ -127,6 +134,7 @@ public partial class AdventureHud : CanvasLayer
     }
     public void UpdateWaypoint()
     {
+        if(_menuExpanded){_waypoint.Hide();return;}
         if(!_map.TryLandmark(_map.TrackedLandmark,out Node2D node,out string label))
         {
             if(_map.TrackedLandmark!=null)_map.SetTracked(null);
@@ -164,10 +172,11 @@ public partial class AdventureHud : CanvasLayer
     }
     public override void _Process(double delta)
     {
-        if(_buttons is not null){_buttons.Visible=!_ownsPause&&!_player.InputLocked&&!_scenes.IsTransitioning&&_game.IsPlaying;_waypointTime+=delta;if(_buttons.Visible&&_waypointTime>=.2){_waypointTime=0;UpdateWaypoint();}}
+        if(_buttons is not null){_buttons.Visible=!_ownsPause&&!_player.InputLocked&&!_scenes.IsTransitioning&&_game.IsPlaying;_waypointTime+=delta;if(!_buttons.Visible&&_menuExpanded)SetHubMenu(false);if(_buttons.Visible&&_waypointTime>=.2){_waypointTime=0;UpdateWaypoint();}}
     }
     public override void _Input(InputEvent input)
     {
+        if(!_ownsPause&&_menuExpanded&&input.IsActionPressed("ui_cancel")){SetHubMenu(false);GetViewport().SetInputAsHandled();return;}
         if(_ownsPause&&(input.IsActionPressed("ui_cancel")||input.IsActionPressed(InputActions.Journal))){Close();GetViewport().SetInputAsHandled();return;}
         if(!_ownsPause&&input.IsActionPressed(InputActions.Journal)){if(OpenJournal())GetViewport().SetInputAsHandled();return;}
         if(input is not InputEventKey key || !key.Pressed || key.Echo)return;

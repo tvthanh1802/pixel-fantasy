@@ -39,6 +39,9 @@ public partial class InventoryHud : CanvasLayer
     private Label _feedback;
     private Label _detail;
     private Label _calendar;
+    private Label _hubTitle,_hubObjective,_hubDetail,_coins;
+    private Button _interact,_pack,_promptClick;private NpcModel _hubNpc;private FarmingModel _hubFarm;private Vector2? _promptAnchor;private bool? _touchLayout;
+    private string _hubRegion,_hubLanguage;private FirstFlowStage? _hubStage;private int _hubDay=-1,_hubCoins=-1;private string _measuredPrompt;private float _promptWidth;
     private AdventureVitals _vitals;
     private MovementPad _movePad;
     private TextureRect _wateringCan;
@@ -76,14 +79,24 @@ public partial class InventoryHud : CanvasLayer
         AddChild(_root);
         _root.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
 
-        _root.AddChild(new Panel { Name="HeaderBackground",Position=new Vector2(8,5),Size=new Vector2(624,70),MouseFilter=Control.MouseFilterEnum.Ignore });
-        MakeLabel(_root, "GREENHAVEN  /  "+GetNode<ProfileSession>("/root/ProfileSession").PlayerName, new Vector2(14, 8), new Vector2(420, 24), 15);
-        MakeLabel(_root, "WASD Move   E Interact   I Bag   G Friends   1-8 Select   F Eat", new Vector2(14, 29), new Vector2(425, 24), 11).TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;
-        _calendar = MakeLabel(_root, "", new Vector2(131, 51), new Vector2(200, 24), 12);
-        _calendar.AddThemeColorOverride("font_color", new Color(0.95f, 0.83f, 0.45f));
-        _vitals = new AdventureVitals { Name="Vitals", Position=new Vector2(14,49), Size=new Vector2(199,23) };
+        HubSkin.Plate(_root,"HeaderBackground",new Vector2(8,7),new Vector2(172,27));
+        // Keep the legacy region label for scene setup; the visible title is localized independently.
+        MakeLabel(_root,"GREENHAVEN  /  "+GetNode<ProfileSession>("/root/ProfileSession").PlayerName,new Vector2(14,8),new Vector2(420,24),15).Hide();
+        _hubNpc=_quest;_hubFarm=GetNode<FarmingSession>("/root/FarmingSession").Farm;
+        var icon=new TextureRect{Name="RegionIcon",Position=new Vector2(9,2),Size=new Vector2(31,31),Texture=GD.Load<Texture2D>("res://assets/sprites/environment/homestead/cottage.png"),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCentered,MouseFilter=Control.MouseFilterEnum.Ignore};_root.AddChild(icon);
+        _hubTitle=MakeLabel(_root,"Greenhaven",new Vector2(39,8),new Vector2(136,25),15);_hubTitle.Name="RegionTitle";HubSkin.Caption(_hubTitle,15);_hubTitle.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;
+        HubSkin.Decorate(_root,"QuestGem",new Vector2(10,40));
+        _hubObjective=MakeLabel(_root,"",new Vector2(26,37),new Vector2(235,20),14);_hubObjective.Name="HubObjective";HubSkin.Caption(_hubObjective,14);_hubObjective.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;
+        _hubDetail=MakeLabel(_root,"",new Vector2(24,56),new Vector2(270,20),11);_hubDetail.Name="HubDetail";HubSkin.Caption(_hubDetail,11);_hubDetail.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;
+        HubSkin.Plate(_root,"TimeFrame",new Vector2(450,7),new Vector2(182,48));
+        _calendar=MakeLabel(_root,"",new Vector2(458,35),new Vector2(120,17),10);_calendar.HorizontalAlignment=HorizontalAlignment.Left;HubSkin.Caption(_calendar,10);
+        _coins=MakeLabel(_root,"",new Vector2(578,35),new Vector2(46,17),11);_coins.HorizontalAlignment=HorizontalAlignment.Right;HubSkin.Caption(_coins,11);
+        HubSkin.Plate(_root,"VitalsFrame",new Vector2(8,307),new Vector2(103,45));
+        _vitals=new AdventureVitals{Name="Vitals",Position=new Vector2(13,314),Size=new Vector2(94,32)};
         _root.AddChild(_vitals);
-        _vitals.Configure(GetNode<CombatSession>("/root/CombatSession").State, GetNode<PreferenceSession>("/root/PreferenceSession"));
+        _vitals.Configure(GetNode<CombatSession>("/root/CombatSession").State,GetNode<PreferenceSession>("/root/PreferenceSession"));
+        HubSkin.Plate(_root,"HotbarFrame",new Vector2(152,305),new Vector2(324,49));
+        HubSkin.Decorate(_root,"HotbarGem",new Vector2(309,296));
         TextureRect wateringCan = _wateringCan = new()
         {
             Position = new Vector2(112, 316), Size = new Vector2(28, 28),
@@ -92,20 +105,22 @@ public partial class InventoryHud : CanvasLayer
             StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered
         };
         _root.AddChild(wateringCan);
-        var interact=new Button{Name="QuickInteract",Text="E / RMB",Position=new Vector2(493,108),Size=new Vector2(78,24),FocusMode=Control.FocusModeEnum.None,TooltipText=L.T("Interact with nearby object")};
+        var interact=_interact=new Button{Name="QuickInteract",Text="E / RMB",Position=new Vector2(493,286),Size=new Vector2(78,24),FocusMode=Control.FocusModeEnum.None,TooltipText=L.T("Interact with nearby object")};
         interact.AddThemeFontSizeOverride("font_size",11);
         _root.AddChild(interact);interact.Pressed+=()=>QuickAction(PixelFantasy.Core.InputActions.Interact);
-        var pack=new Button{Name="QuickBag",Text="I",Position=new Vector2(576,108),Size=new Vector2(32,24),FocusMode=Control.FocusModeEnum.None,TooltipText=L.T("Backpack")};
+        var pack=_pack=new Button{Name="QuickBag",Text="I",Position=new Vector2(493,325),Size=new Vector2(32,29),FocusMode=Control.FocusModeEnum.None,TooltipText=L.T("Backpack")};
         pack.AddThemeFontSizeOverride("font_size",11);
-        _root.AddChild(pack);pack.Pressed+=()=>QuickAction(PixelFantasy.Core.InputActions.Inventory);
-        _quickEat=new Button{Name="QuickEat",Text="F",Position=new Vector2(493,136),Size=new Vector2(139,24),FocusMode=Control.FocusModeEnum.None};
+        _root.AddChild(pack);pack.AddThemeStyleboxOverride("normal",HubSkin.Frame());pack.Pressed+=()=>QuickAction(PixelFantasy.Core.InputActions.Inventory);
+        _quickEat=new Button{Name="QuickEat",Text="F",Position=new Vector2(493,249),Size=new Vector2(139,24),FocusMode=Control.FocusModeEnum.None};
         _quickEat.AddThemeFontSizeOverride("font_size",11);_root.AddChild(_quickEat);_quickEat.Pressed+=()=>QuickAction(PixelFantasy.Core.InputActions.Eat);
-        _quickAttack=new Button{Name="QuickAttack",Text=L.T("Attack (LMB)"),Position=new Vector2(493,163),Size=new Vector2(139,24),FocusMode=Control.FocusModeEnum.None,Visible=false};
+        _quickAttack=new Button{Name="QuickAttack",Text=L.T("Attack (LMB)"),Position=new Vector2(493,219),Size=new Vector2(139,24),FocusMode=Control.FocusModeEnum.None,Visible=false};
         _quickAttack.AddThemeFontSizeOverride("font_size",11);_root.AddChild(_quickAttack);_quickAttack.Pressed+=()=>QuickAction(PixelFantasy.Core.InputActions.Attack);
         _promptFrame = new Panel { Name="PromptFrame",Position=new Vector2(42,284),Size=new Vector2(448,22),Visible=false,MouseFilter=Control.MouseFilterEnum.Ignore };
         _root.AddChild(_promptFrame);
         _prompt = MakeLabel(_promptFrame, "", new Vector2(8,0), new Vector2(432,24), 12, true);
         _prompt.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;
+        _promptFrame.AddThemeStyleboxOverride("panel",HubSkin.Frame());
+        _promptClick=new Button{Name="ClickInteract",Flat=true,FocusMode=Control.FocusModeEnum.None,MouseDefaultCursorShape=Control.CursorShape.PointingHand};_promptFrame.AddChild(_promptClick);_promptClick.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);_promptClick.Pressed+=()=>QuickAction(PixelFantasy.Core.InputActions.Interact);
         _feedbackFrame = new Panel { Name="FeedbackFrame",Position=new Vector2(42,256),Size=new Vector2(448,26),Visible=false,MouseFilter=Control.MouseFilterEnum.Ignore };
         _root.AddChild(_feedbackFrame);
         _feedback = MakeLabel(_feedbackFrame, "", new Vector2(8,0), new Vector2(432,24), 12, true);
@@ -154,7 +169,39 @@ public partial class InventoryHud : CanvasLayer
         SmallButton(_panel,"CloseBag",179,130,71,L.T("Close"),()=>QuickAction(PixelFantasy.Core.InputActions.Inventory)).Visible=false;
         _movePad=new MovementPad{Name="MovementPad",Position=new Vector2(8,250),Size=new Vector2(100,100)};
         _root.AddChild(_movePad);_movePad.Configure(_player,_prefs);
-        Refresh();
+        Refresh();UpdateHub();
+    }
+
+    private void UpdateHub()
+    {
+        var farm=_hubFarm;
+        string region=_hubRegion??(GetParent() is PixelFantasy.World.FrontierWorld fw?fw.RegionId:GetParent() switch{PixelFantasy.World.GreenhavenWorld=>"greenhaven",PixelFantasy.World.GreenwoodWorld=>"greenwood",PixelFantasy.World.AncientMineWorld=>"ancientmine",PixelFantasy.World.FarmIslandWorld=>"farmisland",PixelFantasy.World.GreenhouseWorld=>"greenhouse",PixelFantasy.World.CottageWorld=>"cottage",PixelFantasy.World.MistwoodWorld=>"mistwood",PixelFantasy.World.FrostlandsWorld=>"frostlands",_=>"greenhaven"});
+        if(_hubRegion!=region||_hubLanguage!=L.Language||_hubStage!=_quest.Quest||_hubDay!=farm.Day)
+        {
+            _hubRegion=region;_hubLanguage=L.Language;_hubStage=_quest.Quest;_hubDay=farm.Day;
+            _hubTitle.Text=L.T(SaveSession.RegionName(region));
+            var (a,b)=region=="greenhaven"?_quest.Quest switch{FirstFlowStage.NotStarted=>("Meet Elara","Dry water trough"),FirstFlowStage.InvestigateGreenwood or FirstFlowStage.ChannelDiscovered=>("Ancient channel","Explore Greenwood"),FirstFlowStage.FlowRestored=>("Return to Elara","Claim Moonroot seeds"),_=>("Greenhaven","First Flow restored")}:region=="greenwood"?("First Flow","Explore the ancient channel"):("Explore "+SaveSession.RegionName(region),"Open the journal for objectives");
+            _hubObjective.Text=L.T(a);_hubDetail.Text=L.T(b);
+            if(region!="greenhaven")_calendar.Hide();
+        }
+        if(GetParent() is PixelFantasy.World.FrontierWorld frontier && frontier.HubReady)
+        {
+            string current=L.T(frontier.HubObjective);
+            if(_hubObjective.Text!=current)_hubObjective.Text=current;
+            string detail=L.T(frontier.HubDetail);
+            if(_hubDetail.Text!=detail)_hubDetail.Text=detail;
+        }
+        if(_hubCoins!=_hubNpc.Coins){_hubCoins=_hubNpc.Coins;_coins.Text="● "+_hubCoins;}
+        _vitals.Position=_prefs.Current.TouchControls?new Vector2(13,211):new Vector2(13,314);
+        var frame=_root.GetNode<Panel>("VitalsFrame");frame.Position=_vitals.Position-new Vector2(5,_combatRegion?30:7);frame.Size=new Vector2(103,_combatRegion?68:45);
+        if(_promptAnchor is Vector2 anchor&&_promptFrame.Visible)
+        {
+            Vector2 screen=GetParent<CanvasItem>().GetCanvasTransform()*anchor;
+            if(_measuredPrompt!=_prompt.Text){_measuredPrompt=_prompt.Text;_promptWidth=Mathf.Clamp(_prompt.GetThemeFont("font").GetStringSize(_prompt.Text,fontSize:12).X+26,100,350);}
+            float w=_promptWidth;
+            _promptFrame.Position=new Vector2(Mathf.Clamp(screen.X-w/2,8,632-w),Mathf.Clamp(screen.Y-65,105,278));
+            _promptFrame.Size=new Vector2(w,25);_prompt.Size=new Vector2(w-16,24);
+        }
     }
 
     // Queue through the same scene input route as the keyboard; no bypass of interaction guards.
@@ -175,7 +222,7 @@ public partial class InventoryHud : CanvasLayer
 
     public override void _Process(double delta)
     {
-        UpdateQuickActions();
+        UpdateQuickActions();UpdateHub();
         if (_feedbackTime <= 0) return;
         _feedbackTime -= delta;
         if (_feedbackTime <= 0) { _feedback.Text = ""; _feedbackFrame.Hide(); }
@@ -186,7 +233,6 @@ public partial class InventoryHud : CanvasLayer
 
     public void SetCombatRegion(System.Func<bool> pulse=null,System.Func<bool> dodge=null,System.Func<bool> ward=null)
     {
-        _calendar.Hide();
         _vitals.SetCombatRegion(true);
         _combatRegion=true;
         if(pulse!=null&&_quickPulse==null)
@@ -207,9 +253,12 @@ public partial class InventoryHud : CanvasLayer
         b.AddThemeFontSizeOverride("font_size",11);_root.AddChild(b);b.Pressed+=()=>action?.Invoke();return b;
     }
 
-    public void SetPrompt(string text)
+    public void SetPrompt(string text,Vector2? anchor=null)
     {
-        string next = IsOpen ? "" : L.T(text);
+        _promptAnchor=anchor;
+        string next = IsOpen||_player?.InputLocked==true ? "" : L.T(text);
+        if(anchor==null){float x=_prefs.Current.TouchControls?114:42;_promptFrame.Position=new Vector2(x,284);_promptFrame.Size=new Vector2(_prefs.Current.TouchControls?376:448,22);_prompt.Size=new Vector2(_promptFrame.Size.X-16,24);}
+        _promptClick.Visible=next.StartsWith("E ")||next.StartsWith("E:");
         if (_prompt.Text != next) _prompt.Text = next;
         _promptFrame.Visible = next.Length > 0;
     }
@@ -445,15 +494,19 @@ public partial class InventoryHud : CanvasLayer
             if(_wateringCan.Visible==_prefs.Current.TouchControls)_wateringCan.Visible=!_prefs.Current.TouchControls;
             float x=_prefs.Current.TouchControls?114:42;
             float width=_prefs.Current.TouchControls?376:448;
-            if(_promptFrame.Position.X!=x)
+            if(_touchLayout!=_prefs.Current.TouchControls)
             {
+                _touchLayout=_prefs.Current.TouchControls;
                 _promptFrame.Position=new Vector2(x,284);_feedbackFrame.Position=new Vector2(x,256);
                 _promptFrame.Size=new Vector2(width,22);_feedbackFrame.Size=new Vector2(width,26);
                 _prompt.Size=new Vector2(width-16,24);_feedback.Size=new Vector2(width-16,24);
             }
         }
         var food=CookingModel.Food(SelectedItem?.Id);
-        _quickEat.Visible=available;
+        _interact.Visible=available&&(_promptFrame.Visible||_prefs.Current.TouchControls);
+        _pack.Visible=available||IsOpen;
+        if(!available)_promptFrame.Hide();
+        _quickEat.Visible=available&&food.HasValue;
         _quickAttack.Visible=available&&_combatRegion;
         _quickEat.Disabled=!food.HasValue||_combat.Health>=CombatModel.MaxHealth||_combat.NeedsRetreat;
         _quickAttack.Disabled=_combat.NeedsRetreat||_combat.AttackCooldown>0||_combat.DodgeRemaining>0;

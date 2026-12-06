@@ -113,10 +113,10 @@ public partial class SaveSession : Node
 
     public static string RegionPath(string region) => region switch
     {
-        "greenhaven" => GreenwoodWorld.VillagePath, "greenwood" => GreenwoodWorld.Path, "ancientmine" => AncientMineWorld.Path, "greenhouse"=>GreenhouseWorld.Path,"farmisland"=>FarmIslandWorld.Path,"cottage"=>CottageWorld.Path,"mistwood"=>MistwoodWorld.Path,"frostlands"=>FrostlandsWorld.Path,"farmstead"=>FrontierWorld.FarmsteadPath,"sunscar"=>FrontierWorld.SunscarPath,"lostcity"=>FrontierWorld.LostCityPath, _ => null
+        "greenhaven" => GreenwoodWorld.VillagePath, "greenwood" => GreenwoodWorld.Path, "ancientmine" => AncientMineWorld.Path, "greenhouse"=>GreenhouseWorld.Path,"farmisland"=>FarmIslandWorld.Path,"cottage"=>CottageWorld.Path,"mistwood"=>MistwoodWorld.Path,"frostlands"=>FrostlandsWorld.Path,"farmstead"=>FrontierWorld.FarmsteadPath,"sunscar"=>FrontierWorld.SunscarPath,"lostcity"=>FrontierWorld.LostCityPath,"aethervault"=>FrontierWorld.VaultPath,"skylands"=>FrontierWorld.SkyPath, _ => null
     };
 
-    public static string RegionName(string region)=>region switch {"greenhaven"=>"Greenhaven","greenwood"=>"Greenwood","ancientmine"=>"Ancient Mine","greenhouse"=>"Greenhouse","farmisland"=>"Willow Isle","cottage"=>"Cottage","mistwood"=>"Mistwood","frostlands"=>"Frostlands","farmstead"=>"Farmstead","sunscar"=>"Sunscar","lostcity"=>"Lost City",_=>region};
+    public static string RegionName(string region)=>region switch {"greenhaven"=>"Greenhaven","greenwood"=>"Greenwood","ancientmine"=>"Ancient Mine","greenhouse"=>"Greenhouse","farmisland"=>"Willow Isle","cottage"=>"Cottage","mistwood"=>"Mistwood","frostlands"=>"Frostlands","farmstead"=>"Farmstead","sunscar"=>"Sunscar","lostcity"=>"Lost City","aethervault"=>"Aether Vault","skylands"=>"Skylands",_=>region};
 
     public SaveData Capture(string region) => new()
     {
@@ -191,7 +191,7 @@ public partial class SaveSession : Node
             data.Collected.Any(id=>id is null || !_pickupIds.Contains(id)) ||
             data.Collected.Distinct(StringComparer.Ordinal).Count()!=data.Collected.Length)return false;
         bool restored=data.Quest is FirstFlowStage.FlowRestored or FirstFlowStage.RewardClaimed;
-        if(!AwakeningModel.Valid(data.Awakening,restored,data.FrostArchive.Delivered)||(data.Schema<3&&data.Awakening!=default)||(data.Tier==LandTier.Farmstead&&!restored)||(data.Awakening.GardenLayout!=0&&data.Tier!=LandTier.Farmstead)||(data.Region=="farmstead"&&data.Tier!=LandTier.Farmstead)||(data.Region=="sunscar"&&!data.Awakening.SunscarOpen)||(data.Region=="lostcity"&&!data.Awakening.CityOpen))return false;
+        if(!AwakeningModel.Valid(data.Awakening,restored,data.FrostArchive.Delivered)||(data.Schema<3&&data.Awakening!=default)||(data.Tier==LandTier.Farmstead&&!restored)||(data.Awakening.GardenLayout!=0&&data.Tier!=LandTier.Farmstead)||(data.Region=="farmstead"&&data.Tier!=LandTier.Farmstead)||(data.Region=="sunscar"&&!data.Awakening.SunscarOpen)||(data.Region=="lostcity"&&!data.Awakening.CityOpen)||(data.Region=="aethervault"&&!data.Awakening.VaultOpen)||(data.Region=="skylands"&&!data.Awakening.SkyOpen))return false;
         if(!LanternFairModel.Valid(data.LanternFair,data.Day,restored)||!FrostArchiveModel.Valid(data.FrostArchive,data.Mistwood.Delivered)||(data.Region=="frostlands"&&!data.FrostArchive.Opened)||(data.Schema<3&&(data.LanternFair!=default||data.FrostArchive!=default||data.Region=="frostlands")))return false;
         if(!MistwoodModel.Valid(data.Mistwood,data.Day,restored,data.Cartography.Charted)||!HomeModel.Valid(data.Home,data.Mistwood.Delivered)||
             (data.Region=="mistwood"&&!data.Mistwood.Opened)||(data.Schema<3&&(data.Home!=default||data.Mistwood!=default||data.Region=="cottage"||data.Region=="mistwood")))return false;

@@ -26,15 +26,16 @@ public partial class GuideHud : CanvasLayer
         Layer=5;
         _root=new Control{Name="Root",MouseFilter=Control.MouseFilterEnum.Ignore};AddChild(_root);
         _root.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-        _back=new Panel{Name="HintBackground",Position=new Vector2(8,77),Size=new Vector2(624,25),MouseFilter=Control.MouseFilterEnum.Ignore};
+        _back=new Panel{Name="HintBackground",Position=new Vector2(8,78),Size=new Vector2(198,38),MouseFilter=Control.MouseFilterEnum.Ignore};
         _root.AddChild(_back);
-        _hint=new Label{Name="Hint",Position=new Vector2(15,79),Size=new Vector2(610,23),MouseFilter=Control.MouseFilterEnum.Ignore};
+        _hint=new Label{Name="Hint",Position=new Vector2(15,80),Size=new Vector2(184,34),AutowrapMode=TextServer.AutowrapMode.WordSmart,MouseFilter=Control.MouseFilterEnum.Ignore};
         _hint.AddThemeFontSizeOverride("font_size",12);_hint.AddThemeColorOverride("font_color",new Color("fbe3a6"));_root.AddChild(_hint);
-        _toggle=new Button{Name="Toggle",Position=new Vector2(493,326),Size=new Vector2(139,25),FocusMode=Control.FocusModeEnum.None};
+        _toggle=new Button{Name="Toggle",Position=new Vector2(344,210),Size=new Vector2(139,22),Visible=false,FocusMode=Control.FocusModeEnum.None};
         _toggle.AddThemeFontSizeOverride("font_size",11);_toggle.Pressed+=_profile.ToggleGuide;_root.AddChild(_toggle);
         _chime=new AudioStreamPlayer{Name="MilestoneChime",Stream=_sharedChime??=GD.Load<AudioStream>("res://assets/audio/guide_chime.wav"),VolumeDb=-13,Bus="SFX"};AddChild(_chime);
         _profile.Changed+=Refresh;_profile.Milestone+=PlayCue;Refresh();
     }
+    public void SetHubExpanded(bool expanded)=>_toggle.Visible=expanded;
     public override void _Process(double delta) => _root.Visible=!_player.InputLocked;
     public override void _ExitTree()
     {
@@ -52,7 +53,7 @@ public partial class GuideHud : CanvasLayer
         _back.Visible=_hint.Visible=!_profile.GuideHidden;
         string hint=_profile.Hint;
         if(_farm.Weather==WeatherKind.Rainy && hint=="E: Water the planted Moonroot.")hint="Rain waters Moonroot today. Rest at the cottage or explore.";
-        _hint.Text=L.F("GUIDE  /  {0}",L.T(hint));
+        _hint.Text=L.F("GUIDE  /  {0}",L.T(hint));_hint.TooltipText=_hint.Text;
         _toggle.Text=L.T(_profile.GuideHidden?"Show guide":"Hide guide");
     }
 }

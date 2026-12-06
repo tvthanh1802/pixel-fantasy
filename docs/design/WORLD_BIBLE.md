@@ -23,6 +23,8 @@ Mistwood	Thảo dược, giả kim và những cộng đồng tinh linh
 Frostlands	Văn hóa vùng lạnh và các thư viện cổ
 Sunscar	Thương mại, ốc đảo và các tuyến đường thất lạc
 Lost City	Lịch sử Elyndor và nguồn gốc Đại Phân Ly
+Aether Vault	Kho lưu trữ kỹ nghệ Elyndor, hộ vệ bảo tồn tinh thể
+Skylands	Cụm đảo trên Leylines, đèn dẫn đường cho thuyền bay
 Ashlands	Kỹ nghệ ma pháp và những trung tâm chế tạo cổ
 Void Realm	Bản chất sâu xa của Mạch Ma Pháp và Worldheart
 
