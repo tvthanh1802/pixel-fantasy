@@ -356,94 +356,17 @@ public partial class InventoryHud : CanvasLayer
         bool hoverQuest=new Rect2(8,36,204,42).HasPoint(_root.GetLocalMousePosition());
         if(hoverQuest)_questIdle=0;else _questIdle+=delta;
         bool expanded=_questIdle<4;
-        bool questVisible=Mode!=GameplayHudMode.Minimal||expanded;
+        bool questVisible=Mode!=GameplayHudMode.Minimal||expanded||_prefs.Current.TouchControls;
         _questFrame.Visible=_hubObjective.Visible=questVisible;
         _root.GetNode<TextureRect>("QuestGem").Visible=questVisible;
         _hubDetail.Visible=questVisible&&expanded;
         _questFrame.Size=new Vector2(198,expanded?38:22);
+        if(!expanded&&!_combatRegion&&!_prefs.Current.TouchControls&&!IsOpen) _questFrame.Modulate=new Color(1,1,1,.8f);else _questFrame.Modulate=Colors.White;
 
         UpdatePresentation(delta);
         if (_feedbackTime <= 0) return;
         _feedbackTime -= delta;
         if (_feedbackTime <= 0) { _feedback.Text = ""; _feedbackFrame.Hide(); }
-    }
-
-    private void UpdatePresentation(double delta)
-    {
-        bool canPlay=!IsOpen&&_player?.InputLocked!=true&&!GetTree().Paused;
-        var held=SelectedItem;
-        bool isGear=held?.Id is "field_axe" or "field_pickaxe" or "copper_pickaxe" or "watering_can" or "watering_wand" or "aether_lantern";
-        _player?.GetNodeOrNull<PixelFantasy.Player.PlayerAnimation>("AnimatedSprite2D")?.SetHeldGear(canPlay&&isGear?held.Icon:null);
-        _root.Visible=!CinematicActive;
-        bool dragging=GetViewport().GuiIsDragging();
-        if(_dragWasActive&&!dragging)_dragToken=0;
-        _dragWasActive=dragging;
-        _hotbarIdle+=delta;
-        Vector2 mouse=_root.GetLocalMousePosition();
-        bool hover=new Rect2(152,296,324,64).HasPoint(mouse);
-        if(hover||IsOpen||_prefs.Current.TouchControls||dragging)_hotbarIdle=0;
-        bool showBar=Mode!=GameplayHudMode.Minimal||_hotbarIdle<4||GetViewport().GuiIsDragging();
-        foreach(Control visual in _hotbarVisuals)visual.Visible=showBar;
-        // Preserve readability while revealing the player behind the hotbar.
-        bool coversPlayer=_player!=null&&new Rect2(144,285,340,75).HasPoint(_root.GetGlobalTransformWithCanvas().AffineInverse()*_player.GetGlobalTransformWithCanvas().Origin);
-        float alpha=canPlay&&!hover&&!dragging&&!_prefs.Current.TouchControls&&coversPlayer ? .45f : 1f;
-        foreach(Control visual in _hotbarVisuals)visual.Modulate=new Color(1,1,1,alpha);
-        _heldName.Visible=canPlay&&showBar&&_hotbarIdle<3&&!_promptFrame.Visible;
-        _heldName.Text=(SelectedItem==null?L.T("Empty slot"):L.T(SelectedItem.DisplayName))+(_hotbarLocked?" ["+L.T("Locked")+"]":"");
-        if(_quest.Quest!=_lastQuestStage)
-        {
-            if(_quest.Quest==FirstFlowStage.RewardClaimed)
-            {
-                _questToast.Text=L.Language=="vi"?"✓ Hoàn thành nhiệm vụ · First Flow":"✓ Quest complete · First Flow";
-                _questToastTime=4;
-            }
-            _lastQuestStage=_quest.Quest;
-        }
-        _questToastTime=System.Math.Max(0,_questToastTime-delta);
-        _questToast.Visible=canPlay&&_questToastTime>0;
-        _arrivalTime-=delta;_arrival.Visible=canPlay&&_arrivalTime>0&&!_questToast.Visible;
-        var now=_mastery.Capture();
-        int gain=(now.Farming+now.Gathering+now.Adventure)-(_lastMastery.Farming+_lastMastery.Gathering+_lastMastery.Adventure);
-        if(gain>0)
-        {
-            bool levelUp=now.Farming/MasteryModel.Step>_lastMastery.Farming/MasteryModel.Step||
-                now.Gathering/MasteryModel.Step>_lastMastery.Gathering/MasteryModel.Step||
-                now.Adventure/MasteryModel.Step>_lastMastery.Adventure/MasteryModel.Step;
-            _xpToast.Text=(levelUp?L.T("Level up!")+" · ":"")+$"+{gain} XP";
-            _xpToast.Modulate=levelUp?new Color("fbe3a6"):Colors.White;
-            _xpTime=levelUp?4:2.5;
-        }
-        _lastMastery=now;_xpTime-=delta;_xpToast.Visible=canPlay&&_xpTime>0;
-        _itemTime-=delta;
-        if(_itemTime<=0)_receiptGains.Clear();
-        _itemToast.Visible=canPlay&&_itemTime>0;
-        if(_itemToast.Visible&&_player!=null)
-        {
-            Vector2 pos=_root.GetGlobalTransformWithCanvas().AffineInverse()*_player.GetGlobalTransformWithCanvas().Origin;
-            float rise=_prefs.Current.ReducedMotion?0:Mathf.Clamp((float)(3-_itemTime)*8,0,20);
-            Vector2 candidate=ClampHud(new Vector2(pos.X-140,pos.Y-78-rise),_itemToast.Size,104,88);
-            // Keep the pickup readable when a nearby interaction or XP label occupies the same space.
-            var rect=new Rect2(candidate,_itemToast.Size);
-            if((_promptFrame.Visible&&rect.Intersects(_promptFrame.GetRect()))||
-                (_xpToast.Visible&&rect.Intersects(_xpToast.GetRect()))||
-                (_arrival.Visible&&rect.Intersects(_arrival.GetRect()))||
-                (_questToast.Visible&&rect.Intersects(_questToast.GetRect())))
-                candidate=ClampHud(new Vector2(180,150),_itemToast.Size,104,88);
-            _itemToast.Position=candidate;
-        }
-        string cd(double remaining)=>remaining>0?System.Math.Ceiling(remaining).ToString():"✓";
-        _skillStatus.Text=$"Q {(_quest.IsFlowRestored?cd(_combat.PulseCooldown):"–")}  R {(_quest.IsFlowRestored?cd(_combat.WardCooldown):"–")}  ⇧ {cd(_combat.DodgeCooldown)}";
-        _skillStatus.Visible=canPlay&&_combatRegion&&!_prefs.Current.TouchControls;
-        _chargeFrame.Visible=canPlay&&_combatRegion&&_combat.Charging&&!_promptFrame.Visible;
-        if(_chargeFrame.Visible)
-        {
-            float fraction=(float)System.Math.Clamp(_combat.ChargeTime/_combat.RequiredCharge,0,1);
-            _chargeFill.Size=new Vector2(Mathf.Round(116*fraction),6);
-            _chargeFill.Color=new Color(fraction>=1?"DDF5EA":"75B7B7");
-            _heldName.Hide();
-        }
-        bool showVitals=Mode!=GameplayHudMode.Minimal||_combatRegion||_combat.Health<CombatModel.MaxHealth;
-        _vitals.Visible=showVitals;_root.GetNode<Panel>("VitalsFrame").Visible=showVitals;
     }
 
     public void SetHudMode(GameplayHudMode mode)
@@ -562,9 +485,10 @@ public partial class InventoryHud : CanvasLayer
         IsOpen = true;
         ChestOpen = chest;
         _hovered=null;
-        _bagPage=_selectedIndex/PageSize;_chestPage=0;
-        _categoryFilter.Select(0);
-        _search.Text=""; _halfTransfer=false;
+        _bagPage=Mathf.Clamp(_session.GetMeta("ui_bag_page",_selectedIndex/PageSize).AsInt32(),0,(_session.Bag.Capacity-1)/PageSize);
+        _chestPage=Mathf.Clamp(_session.GetMeta("ui_chest_page",0).AsInt32(),0,(_session.Chest.Capacity-1)/PageSize);
+        _categoryFilter.Select(Mathf.Clamp(_session.GetMeta("ui_category",0).AsInt32(),0,_categoryFilter.ItemCount-1));
+        _search.Text=_session.GetMeta("ui_search","").AsString();
         _root.Show();
         PFMotion.Reveal(_panel);
         _chestArea.Visible = chest;
@@ -576,6 +500,8 @@ public partial class InventoryHud : CanvasLayer
     public void Close()
     {
         _dragToken=0;
+        _session.SetMeta("ui_bag_page",_bagPage);_session.SetMeta("ui_chest_page",_chestPage);
+        _session.SetMeta("ui_category",_categoryFilter.Selected);_session.SetMeta("ui_search",_search.Text);
         IsOpen = false;
         ChestOpen = false;
         _hovered=null;
@@ -712,97 +638,6 @@ public partial class InventoryHud : CanvasLayer
         _detail.Text = _capacity.Text+"  |  "+(ChestOpen ? L.T("Click to transfer · Drag to a slot · I / Esc: close.")
             : (selection is ItemStack stack ? L.T(stack.Item.DisplayName) + " x" + stack.Quantity : L.T("Empty slot")) + "   |   "+L.T("Drag to move · I / Esc: close"));
         _detail.TooltipText=_detail.Text;
-    }
-
-    private void Render(Slot slot, ItemStack? stack, bool selected)
-    {
-        slot.Button.TextureNormal = selected ? _selected : _normal;
-        slot.Button.TextureHover = selected ? _selected : _hover;
-        slot.Icon.Texture = stack is ItemStack displayed ? ItemPresentation.Icon(displayed.Item) : null;
-        slot.Button.TooltipItem=stack;
-        slot.Count.Text = stack?.Quantity.ToString() ?? "";
-        slot.Button.TooltipText=ItemPresentation.Tooltip(stack);
-        if(stack is ItemStack favorite&&_session.Management.IsFavorite(favorite.Item.Id))slot.Count.Text="★"+slot.Count.Text;
-        slot.Rarity.Visible=stack.HasValue;
-        if(stack is ItemStack item)slot.Rarity.Color=ItemPresentation.ColorFor(ItemPresentation.Rarity(item.Item.Id));
-    }
-
-    private void UpdateQuickActions()
-    {
-        if(_quickEat==null)return;
-        bool available=!IsOpen&&(_player==null||!_player.InputLocked)&&!GetTree().Paused;
-        bool canAct=available&&!_hubExpanded;
-        if(_movePad!=null)
-        {
-            _movePad.SetAvailable(available);
-            if(_wateringCan.Visible==_prefs.Current.TouchControls)_wateringCan.Visible=!_prefs.Current.TouchControls;
-
-        }
-        var food=CookingModel.Food(SelectedItem?.Id);
-        _interact.Visible=canAct&&(_promptFrame.Visible||_prefs.Current.TouchControls);
-        _pack.Visible=available||IsOpen;
-        if(!canAct)_promptFrame.Hide();
-        _quickEat.Visible=canAct&&food.HasValue;
-        _quickAttack.Visible=canAct&&_combatRegion&&_prefs.Current.TouchControls;
-        _quickEat.Disabled=!food.HasValue||_combat.Health>=CombatModel.MaxHealth||_combat.NeedsRetreat;
-        _quickAttack.Disabled=_combat.NeedsRetreat||_combat.AttackCooldown>0||_combat.DodgeRemaining>0;
-        if(_quickPulse!=null)
-        {
-            bool unlocked=_quest.IsFlowRestored;
-            _quickPulse.Visible=canAct&&_combatRegion&&_prefs.Current.TouchControls;
-            _quickPulse.Disabled=!unlocked||!_combat.CanPulse;
-            int seconds=(int)System.Math.Ceiling(_combat.PulseCooldown);
-            if(L.Language!=_pulseLanguage||unlocked!=_pulseUnlocked||seconds!=_pulseSeconds)
-            {
-                _pulseLanguage=L.Language;_pulseUnlocked=unlocked;_pulseSeconds=seconds;_quickPulse.Text=unlocked?(seconds>0?L.F("Pulse (Q) · {0}s",seconds):L.T("Aether Pulse (Q)")):L.T("Pulse locked");
-                _quickPulse.TooltipText=L.T(unlocked?"Face a nearby enemy to cast.":"Restore the ancient channel first.");
-            }
-        }
-        if(_quickDodge!=null)
-        {
-            _quickDodge.Visible=_quickWard.Visible=canAct&&_combatRegion&&_prefs.Current.TouchControls;
-            _quickDodge.Disabled=!_combat.CanDodge;_quickWard.Disabled=!_quest.IsFlowRestored||!_combat.CanWard;
-            int ds=(int)System.Math.Ceiling(_combat.DodgeCooldown),ws=(int)System.Math.Ceiling(_combat.WardCooldown);
-            if(_defenseLanguage!=L.Language||ds!=_dodgeSeconds||ws!=_wardSeconds||_wardUnlocked!=_quest.IsFlowRestored)
-            {
-                _defenseLanguage=L.Language;_dodgeSeconds=ds;_wardSeconds=ws;_wardUnlocked=_quest.IsFlowRestored;
-                SetDefenseText(_quickDodge,L.T("Dodge (Shift)"),_combat.DodgeCooldown);
-                SetDefenseText(_quickWard,L.T(_wardUnlocked?"Aether Ward (R)":"Ward locked"),_combat.WardCooldown);
-            }
-        }
-        string state=(food?.Healing.ToString()??"-")+L.Language;
-        if(_quickState!=state)
-        {
-            _quickState=state;
-            _quickEat.Text=food.HasValue?L.F("Eat (F) +{0} HP",food.Value.Healing):L.T("Eat (F)");
-            _quickEat.TooltipText=food.HasValue?L.T("Use selected food"):L.T("Select a cooked meal first.");
-            _quickAttack.Text=L.T("Attack (LMB)");
-        }
-    }
-
-    private static void SetDefenseText(Button button,string title,double cooldown)
-    {
-        string next=cooldown>0?L.F("{0} · {1}s",title,(int)System.Math.Ceiling(cooldown)):title;
-        if(button.Text!=next)button.Text=next;
-    }
-
-    private void RefreshInspector()
-    {
-        if(_inspectPanel==null)return;
-        _inspectPanel.Visible=!ChestOpen;
-        ItemStack? stack=_session.Bag.GetSlot(_selectedIndex);
-        if(_hovered!=null)
-        {
-            int index=System.Array.IndexOf(_bag,_hovered);
-            int hot=System.Array.IndexOf(_hotbar,_hovered);
-            if(index>=0)stack=_session.Bag.GetSlot(index+_bagPage*PageSize);
-            else if(hot>=0)stack=_session.Bag.GetSlot(hot);
-        }
-        _inspectIcon.Texture=stack is ItemStack iconStack?ItemPresentation.Icon(iconStack.Item):null;
-        _inspectName.Text=stack is ItemStack item?L.T(item.Item.DisplayName):L.T("Empty slot");
-        _inspectName.Modulate=stack is ItemStack named?ItemPresentation.ColorFor(ItemPresentation.Rarity(named.Item.Id)):Colors.White;
-        _inspectType.Text=stack is ItemStack typed?ItemPresentation.Summary(typed):"";
-        _inspectDetail.Text=stack is ItemStack detail?ItemPresentation.Detail(detail)+"\n"+ItemPresentation.ValueLine(detail):L.T("Select or hover an item.");
     }
 
     private static Label MakeLabel(Control parent, string text, Vector2 position, Vector2 size, int fontSize, bool centered = false)

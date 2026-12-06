@@ -57,7 +57,7 @@ public partial class FriendshipHud : CanvasLayer
     }
     private Button ButtonAt(string name,int x,int y,int width,Action action)
     {
-        var b=new Button{Name=name,Position=new Vector2(x,y),Size=new Vector2(width,32),FocusMode=Control.FocusModeEnum.None};b.AddThemeFontSizeOverride("font_size",12);b.Pressed+=action;_panel.AddChild(b);return b;
+        var b=new Button{Name=name,Position=new Vector2(x,y),Size=new Vector2(width,32),FocusMode=Control.FocusModeEnum.All};b.AddThemeFontSizeOverride("font_size",12);b.Pressed+=action;_panel.AddChild(b);return b;
     }
     public void Open(FriendNpc? target){Target=target;_feedback.Text="";_root.Show();Refresh();}
     public void Close(){if(!IsOpen)return;_root.Hide();Target=null;Closed?.Invoke();}

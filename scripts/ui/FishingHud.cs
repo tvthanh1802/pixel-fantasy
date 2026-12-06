@@ -29,7 +29,7 @@ public partial class FishingHud : CanvasLayer
         _root.Hide();
     }
     private Label LabelAt(string name,string key,int x,int y,int w,int h,int font){var l=new Label{Name=name,Text=L.T(key),Position=new Vector2(x,y),Size=new Vector2(w,h),MouseFilter=Control.MouseFilterEnum.Ignore};l.AddThemeFontSizeOverride("font_size",font);_panel.AddChild(l);return l;}
-    private Button ButtonAt(string name,string key,int x,int y,int w,Action cb){var b=new Button{Name=name,Text=L.T(key),Position=new Vector2(x,y),Size=new Vector2(w,32),FocusMode=Control.FocusModeEnum.None};_panel.AddChild(b);b.Pressed+=cb;return b;}
+    private Button ButtonAt(string name,string key,int x,int y,int w,Action cb){var b=new Button{Name=name,Text=L.T(key),Position=new Vector2(x,y),Size=new Vector2(w,32),FocusMode=Control.FocusModeEnum.All};_panel.AddChild(b);b.Pressed+=cb;return b;}
     public bool Open()
     {
         if(IsOpen||!_model.DockBuilt||_model.LastCastDay==_farm.Day||_bag.Count("goldenwheat")<1)return false;

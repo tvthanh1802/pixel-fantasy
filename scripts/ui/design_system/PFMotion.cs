@@ -30,6 +30,8 @@ public static class PFMotion
         if (!control.Visible) return;
         Stop(control);
         if (!control.IsInsideTree() || Reduced(control)) { Dismiss(control); return; }
+        var focused=control.GetViewport().GuiGetFocusOwner();
+        if(focused!=null&&(focused==control||control.IsAncestorOf(focused)))focused.ReleaseFocus();
         var mouse = control.MouseBehaviorRecursive;
         var focus = control.FocusBehaviorRecursive;
         control.MouseBehaviorRecursive = Control.MouseBehaviorRecursiveEnum.Disabled;

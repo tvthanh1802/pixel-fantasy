@@ -30,6 +30,19 @@ public static class ItemPresentation
         };
     }
 
+    private static string SearchKey(string value)
+    {
+        var result=new System.Text.StringBuilder();
+        foreach(char c in value.ToLowerInvariant().Normalize(System.Text.NormalizationForm.FormD))
+            if(System.Globalization.CharUnicodeInfo.GetUnicodeCategory(c)!=System.Globalization.UnicodeCategory.NonSpacingMark)
+                result.Append(c=='đ'?'d':c);
+        return result.ToString();
+    }
+    public static bool SearchMatches(ItemDefinition item,string query)
+    {
+        string key=SearchKey(query.Trim());
+        return SearchKey(item.Id).Contains(key)||SearchKey(item.DisplayName).Contains(key)||SearchKey(L.T(item.DisplayName)).Contains(key);
+    }
     public static Color ColorFor(ItemRarity rarity) => rarity switch
     {
         ItemRarity.Rare => new Color("d7a6ff"),
@@ -44,7 +57,7 @@ public static class ItemPresentation
     {
         string text = L.F("Stack: {0}/{1}",stack.Quantity,stack.Item.MaxStack);
         if (CookingModel.Food(stack.Item.Id) is FoodSpec food) text += "\n" + L.F("+{0} HP (F)",food.Healing);
-        if (CropCatalog.BySeed(stack.Item.Id) is CropSpec seed) text += "\n" + L.F("Watered days: {0}",seed.Days);
+        if (CropCatalog.BySeed(stack.Item.Id) is CropSpec seed) text += "\n" + L.F("Watered days: {0}",seed.Days)+" · "+FieldCatalog.CropSeasons(seed);
         if (EquipmentComparison.Effect(stack.Item.Id) is string effect) text += "\n" + L.T(effect);
         return text;
     }

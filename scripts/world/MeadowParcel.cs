@@ -21,7 +21,9 @@ public partial class MeadowParcel : Node2D
     private NpcModel _npc;
     private FarmingModel _farm;
     private PanelContainer _panel;
-    private Label _status;
+    private Label _status,_requirements;
+    private Button _close;
+    private TextureRect _preview;
     private Button _buy, _place, _rotate, _remove, _move;
     private OptionButton _slot, _kind, _destination;
     private Sprite2D _bird;
@@ -50,39 +52,46 @@ public partial class MeadowParcel : Node2D
         _bird = new Sprite2D { Texture = GD.Load<Texture2D>(Art+"bird.png"), ZIndex = 3 };
         AddChild(_bird);
         var layer = new CanvasLayer { Layer = 20 }; AddChild(layer);
-        _panel = new PanelContainer { Position = new Vector2(145,18), Size = new Vector2(350,260), Visible = false };
+        _panel = new PanelContainer { Position = new Vector2(108,12), Size = new Vector2(424,336), Visible = false };
         layer.AddChild(_panel); PFTheme.Apply(_panel);
         var rows = new VBoxContainer(); _panel.AddChild(rows);
-        rows.AddChild(new Label { Text = L.T("Meadow parcel") });
+        var heading=new HBoxContainer();rows.AddChild(heading);
+        heading.AddChild(new TextureRect{Texture=PFTheme.Icon(PFIcon.Leaf),CustomMinimumSize=new(16,16),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize});
+        heading.AddChild(new Label { Text = L.T("Meadow parcel"),ThemeTypeVariation="PFHeading" });
+        _preview=new TextureRect{Texture=_art[1],CustomMinimumSize=new(0,34),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCentered};rows.AddChild(_preview);
         _status = new Label { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(330,42) }; rows.AddChild(_status);
+        _requirements=new Label{AutowrapMode=TextServer.AutowrapMode.WordSmart};_requirements.AddThemeFontSizeOverride("font_size",10);rows.AddChild(_requirements);
         _buy = Button(rows,"Buy meadow (45 coins, 3 planks, 2 fittings)", () => { bool ok = _model.BuyMeadow(_farm.FarmsteadUnlocked,_bag,_npc); Refresh(); if(!ok)_status.Text=L.T("Not enough materials or coins."); });
         var select = new HBoxContainer(); rows.AddChild(select);
         _slot = Options(select, new[]{"Pad 1","Pad 2","Pad 3","Pad 4"});
         _kind = Options(select, new[]{"Bench","Flower bed","Herb bed"});
-        _place = Button(rows,"Place",()=>Action(_model.SetMeadow(_slot.Selected,_kind.Selected+1,Clear(_slot.Selected))));
-        _rotate = Button(rows,"Rotate bench",()=>Action(_model.RotateMeadow(_slot.Selected,Clear(_slot.Selected))));
+        var actions=new HBoxContainer();rows.AddChild(actions);
+        _place = Button(actions,"Place",()=>Action(_model.SetMeadow(_slot.Selected,_kind.Selected+1,Clear(_slot.Selected))));
+        _rotate = Button(actions,"Rotate bench",()=>Action(_model.RotateMeadow(_slot.Selected,Clear(_slot.Selected))));
         var move = new HBoxContainer(); rows.AddChild(move);
         _destination = Options(move,new[]{"To 1","To 2","To 3","To 4"});
         _move = Button(move,"Move",()=>Action(_model.MoveMeadow(_slot.Selected,_destination.Selected,Clear(_destination.Selected))));
-        _remove = Button(rows,"Store",()=>Action(_model.SetMeadow(_slot.Selected,0,true)));
-        Button(rows,"Gather",()=>Action(_model.GatherMeadow(_farm,_bag,
+        var bottom=new HBoxContainer();rows.AddChild(bottom);
+        _remove = Button(bottom,"Store",()=>Action(_model.SetMeadow(_slot.Selected,0,true)));
+        Button(bottom,"Gather",()=>Action(_model.GatherMeadow(_farm,_bag,
             GD.Load<ItemDefinition>("res://resources/items/sunhoney.tres"),GD.Load<ItemDefinition>("res://resources/items/mistleaf.tres"))));
-        Button(rows,"Close",Close);
+        _close=Button(bottom,"Close",Close);
+        _slot.ItemSelected+=_=>Refresh();_kind.ItemSelected+=_=>Refresh();_destination.ItemSelected+=_=>Refresh();
         _model.Changed += Refresh;
         Refresh();
     }
     private static Button Button(Container parent,string title,System.Action callback)
     {
-        var b = new Button { Text = L.T(title) }; parent.AddChild(b); b.Pressed += callback; return b;
+        var b = new Button { Text = L.T(title),SizeFlagsHorizontal=Control.SizeFlags.ExpandFill,CustomMinimumSize=new(0,24),TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis };b.AddThemeFontSizeOverride("font_size",11); parent.AddChild(b); b.Pressed += callback; return b;
     }
     private static OptionButton Options(Container parent,string[] labels)
     {
-        var b = new OptionButton(); parent.AddChild(b); foreach(string label in labels)b.AddItem(L.T(label)); return b;
+        var b = new OptionButton{SizeFlagsHorizontal=Control.SizeFlags.ExpandFill,CustomMinimumSize=new(0,24)};b.AddThemeFontSizeOverride("font_size",11); parent.AddChild(b); foreach(string label in labels)b.AddItem(L.T(label)); return b;
     }
     private bool Clear(int i) => i >= 0 && i < Pads.Length && !_player.GlobalPosition.IsEqualApprox(Pads[i]) &&
         (_player.GlobalPosition - Pads[i]).Length() > 26;
     private void Action(bool ok) { Refresh(); if(!ok)_status.Text=L.T("Blocked, unavailable or destination occupied."); }
-    public void Open() { _player.InputLocked = true; _panel.Show(); Refresh(); }
+    public void Open() { _player.InputLocked = true; PFMotion.Reveal(_panel); Refresh(); _close.GrabFocus(); }
     public void Close() { _panel.Hide(); _player.InputLocked = false; }
     private void Refresh()
     {
@@ -95,7 +104,16 @@ public partial class MeadowParcel : Node2D
             _shapes[i].Rotation=_sprites[i].Rotation;
             _shapes[i].SetDeferred("disabled",kind==0);
         }
-        _buy.Disabled=owned; _place.Disabled=_rotate.Disabled=_move.Disabled=_remove.Disabled=!owned;
+        int planks=_bag.Count("wooden_plank"),fittings=_bag.Count("stone_fitting");
+        _requirements.Visible=!owned;
+        _requirements.Text=L.F("Coins {0}/{1} · Planks {2}/3 · Fittings {3}/2",_npc.Coins,AwakeningModel.MeadowPrice,planks,fittings);
+        _buy.Disabled=owned||!_farm.FarmsteadUnlocked||_npc.Coins<AwakeningModel.MeadowPrice||planks<3||fittings<2;
+        _preview.Texture=_art[_kind.Selected+1];
+        int current=_model.MeadowAt(_slot.Selected);
+        _place.Disabled=!owned||current!=0||!Clear(_slot.Selected);
+        _rotate.Disabled=!owned||current!=1||!Clear(_slot.Selected);
+        _move.Disabled=!owned||current==0||_slot.Selected==_destination.Selected||_model.MeadowAt(_destination.Selected)!=0||!Clear(_destination.Selected);
+        _remove.Disabled=!owned||current==0;
         for(int i=0;i<4;i++)
             _slot.SetItemText(i,L.F("Pad {0}: {1}",i+1,L.T(new[]{"Empty","Bench","Flowers","Herbs"}[_model.MeadowAt(i)])));
         _status.Text=owned?L.F("Wildflowers {0} / Herbs {1}. 2 matching beds: daily harvest in dry, non-winter weather.",flowers,herbs): L.T("Preview: four pads, permanent walkway. Farmstead required.");

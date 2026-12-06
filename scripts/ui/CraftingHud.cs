@@ -114,7 +114,7 @@ public partial class CraftingHud : CanvasLayer
             _panel.GetNode<TextureRect>("Icon"+i).Visible=visible;
             _panel.GetNode<Panel>("RecipeFrame"+i).Visible=visible;
             _names[i].Text=L.T(_model.Output(i).Item.DisplayName);
-            _requirements[i].Text=string.Join("  |  ",_model.Costs(i).Select(c=>L.F("{0}: {1}/{2}",L.T(c.Item.DisplayName),_bag.Count(c.Item.Id),c.Quantity*_quantity)));
+            _requirements[i].Text=string.Join("  |  ",_model.Costs(i).Select(c=>L.F("{0}: {1}/{2}",L.T(c.Item.DisplayName),_bag.Count(c.Item.Id),c.Quantity*_quantity)+(_bag.Count(c.Item.Id)<c.Quantity*_quantity?" ("+L.F("Missing {0}",c.Quantity*_quantity-_bag.Count(c.Item.Id))+")":" ✓")));
             var result=_model.Preview(i,_quantity);_craft[i].Text=L.T(Status(result))+(result==CraftResult.Success&&_quantity>1?$" ×{_quantity}":"");_craft[i].Disabled=result!=CraftResult.Success;_craft[i].TooltipText=L.T(_model.Output(i).Item.DisplayName)+" ×"+(_model.Output(i).Quantity*_quantity)+"\n"+_requirements[i].Text+"\n"+L.F("Maximum craftable: {0}",_model.MaximumCraftable(i));
             _requirements[i].TooltipText=_requirements[i].Text;_names[i].TooltipText=_names[i].Text;
             _craft[i].ThemeTypeVariation=AetherButtonSkin.Primary;

@@ -57,7 +57,7 @@ public partial class HomePanel : CanvasLayer
     }
     private Button ButtonAt(string name,string text,int x,int y,int w,int h,System.Action action)
     {
-        var b=new Button{Name=name,Text=text,Position=new Vector2(x,y),Size=new Vector2(w,h),TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis,FocusMode=Control.FocusModeEnum.None};
+        var b=new Button{Name=name,Text=text,Position=new Vector2(x,y),Size=new Vector2(w,h),TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis,FocusMode=Control.FocusModeEnum.All};
         b.AddThemeFontSizeOverride("font_size",12);b.Pressed+=action;_panel.AddChild(b);return b;
     }
     public void Open(){_selected=DecorKind.Empty;_feedback.Text="";_root.Show();Refresh();}

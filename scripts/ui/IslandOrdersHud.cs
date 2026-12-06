@@ -25,7 +25,7 @@ public partial class IslandOrdersHud : CanvasLayer
         _root.Hide();_model.Changed+=Refresh;_farm.Changed+=Refresh;_bag.Changed+=Refresh;_npc.Changed+=Refresh;_prefs.Changed+=Refresh;Refresh();
     }
     private Label LabelAt(string name,int x,int y,int w,int h,int size){var l=new Label{Name=name,Position=new Vector2(x,y),Size=new Vector2(w,h),MouseFilter=Control.MouseFilterEnum.Ignore};l.AddThemeFontSizeOverride("font_size",size);_panel.AddChild(l);return l;}
-    private Button ButtonAt(string name,int x,int y,int w,Action cb){var b=new Button{Name=name,Position=new Vector2(x,y),Size=new Vector2(w,31),FocusMode=Control.FocusModeEnum.None};b.AddThemeFontSizeOverride("font_size",13);b.Pressed+=cb;_panel.AddChild(b);return b;}
+    private Button ButtonAt(string name,int x,int y,int w,Action cb){var b=new Button{Name=name,Position=new Vector2(x,y),Size=new Vector2(w,31),FocusMode=Control.FocusModeEnum.All};b.AddThemeFontSizeOverride("font_size",13);b.Pressed+=cb;_panel.AddChild(b);return b;}
     public void Open(){_root.Show();_feedback.Text="";Refresh();}
     public void Close(){if(!IsOpen)return;_root.Hide();Closed?.Invoke();}
     public RequestResult TryDeliver(int index)=>IsOpen&&!GetTree().Paused?_model.Deliver(index,_farm,_bag,_npc):RequestResult.Unavailable;

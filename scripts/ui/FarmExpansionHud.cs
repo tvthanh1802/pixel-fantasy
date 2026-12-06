@@ -24,7 +24,7 @@ public partial class FarmExpansionHud : CanvasLayer
         _farm.Changed+=Refresh;_bag.Changed+=Refresh;_helper.Changed+=Refresh;_prefs.Changed+=Refresh;_root.Hide();Refresh();
     }
     private static Label LabelAt(Control p,string n,int x,int y,int w,int h,int size){var l=new Label{Name=n,Position=new Vector2(x,y),Size=new Vector2(w,h)};l.AddThemeFontSizeOverride("font_size",size);p.AddChild(l);return l;}
-    private static Button ButtonAt(Control p,string n,int x,int y,int w,Action cb){var b=new Button{Name=n,Position=new Vector2(x,y),Size=new Vector2(w,30),FocusMode=Control.FocusModeEnum.None};b.AddThemeFontSizeOverride("font_size",13);b.Pressed+=cb;p.AddChild(b);return b;}
+    private static Button ButtonAt(Control p,string n,int x,int y,int w,Action cb){var b=new Button{Name=n,Position=new Vector2(x,y),Size=new Vector2(w,30),FocusMode=Control.FocusModeEnum.All};b.AddThemeFontSizeOverride("font_size",13);b.Pressed+=cb;p.AddChild(b);return b;}
     public void Open(){_feedback.Text="";_root.Show();Refresh();}
     public void Close(){if(!IsOpen)return;_root.Hide();Closed?.Invoke();}
     private bool Active=>IsOpen&&!GetTree().Paused;
