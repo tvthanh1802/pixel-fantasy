@@ -61,8 +61,14 @@ public partial class Week72HudTest : Node
         hud._Process(0);
         var receipt=root.GetNode<Label>("ItemReceipt");
         Check("V28-HUD-05",receipt.Visible&&receipt.Text.Contains("+1"));
+        Check("V29-HUD-01",bag.TryAdd(wood,2));hud._Process(0);
+        Check("V29-HUD-02",receipt.Text.Contains("+3"));
+        Check("V29-HUD-03",InventoryHud.ClampHud(new Vector2(-50,-50),new Vector2(280,24))==new Vector2(8,8));
+        Check("V29-HUD-04",InventoryHud.ClampHud(new Vector2(900,900),new Vector2(280,24))==new Vector2(352,328));
         hud._Process(4);
         Check("V28-HUD-06",!receipt.Visible);
+        Check("V29-HUD-05",bag.TryAdd(wood,1));hud._Process(0);
+        Check("V29-HUD-06",receipt.Text.Contains("+1")&&!receipt.Text.Contains("+4"));
         var mastery=tree.Root.GetNode<SaveSession>("SaveSession").Mastery;
         mastery.Award(MasteryKind.Gathering,MasteryModel.Step);hud._Process(0);
         Check("V28-HUD-07",root.GetNode<Label>("XpToast").Text.Contains("Level up!"));

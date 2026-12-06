@@ -67,6 +67,9 @@ public partial class InventoryHud : CanvasLayer
     private double _hotbarIdle, _arrivalTime=3, _xpTime;
     private Label _xpToast, _itemToast;
     private double _itemTime;
+    private readonly System.Collections.Generic.Dictionary<string,(string Name,int Count)> _receiptGains=new();
+    private bool _dragWasActive;
+    private const float HudWidth=640, HudHeight=360;
     private readonly System.Collections.Generic.Dictionary<string,int> _bagTotals=new();
     private bool _bagBaseline;
     private readonly System.Collections.Generic.List<Control> _pointerPlates=new();
@@ -243,14 +246,24 @@ public partial class InventoryHud : CanvasLayer
             Vector2 screen=_root.GetGlobalTransformWithCanvas().AffineInverse()*(GetParent<CanvasItem>().GetCanvasTransform()*anchor);
             if(_measuredPrompt!=_prompt.Text){_measuredPrompt=_prompt.Text;_promptWidth=Mathf.Clamp(_prompt.GetThemeFont("font").GetStringSize(_prompt.Text,fontSize:12).X+26,100,350);}
             float w=_promptWidth;
-            _promptFrame.Position=new Vector2(Mathf.Clamp(screen.X-w/2,8,632-w),Mathf.Clamp(screen.Y-48,82,278));
+            _promptFrame.Position=ClampHud(new Vector2(screen.X-w/2,screen.Y-48),new Vector2(w,25),82,57);
             _promptFrame.Size=new Vector2(w,25);_prompt.Size=new Vector2(w-16,24);
         }
+    }
+
+    // A logical safe rectangle keeps projected world prompts and notifications inside the HUD.
+    internal static Vector2 ClampHud(Vector2 position,Vector2 size,float top=8,float bottom=8)
+    {
+        return new Vector2(Mathf.Clamp(position.X,8,Mathf.Max(8,HudWidth-size.X-8)),
+            Mathf.Clamp(position.Y,top,Mathf.Max(top,HudHeight-size.Y-bottom)));
     }
 
     // Queue through the same scene input route as the keyboard; no bypass of interaction guards.
     private void QuickAction(string action)
     {
+        if(GetTree().Paused||GetViewport().GuiIsDragging()||GetNode<PixelFantasy.Core.SceneManager>("/root/SceneManager").IsTransitioning)return;
+        if(action!=PixelFantasy.Core.InputActions.Inventory&&(IsOpen||_player?.InputLocked==true||CinematicActive))return;
+        if(action==PixelFantasy.Core.InputActions.Inventory&&!IsOpen&&_player?.InputLocked==true)return;
         var input=new InputEventAction{Action=action,Pressed=true};
         Input.ParseInputEvent(input);
         Input.ParseInputEvent(new InputEventAction{Action=action,Pressed=false});
@@ -286,6 +299,9 @@ public partial class InventoryHud : CanvasLayer
     {
         bool canPlay=!IsOpen&&_player?.InputLocked!=true&&!GetTree().Paused;
         _root.Visible=!CinematicActive;
+        bool dragging=GetViewport().GuiIsDragging();
+        if(_dragWasActive&&!dragging)_dragToken=0;
+        _dragWasActive=dragging;
         _hotbarIdle+=delta;
         Vector2 mouse=_root.GetLocalMousePosition();
         bool hover=new Rect2(152,296,324,64).HasPoint(mouse);
@@ -293,7 +309,7 @@ public partial class InventoryHud : CanvasLayer
         bool showBar=Mode!=GameplayHudMode.Minimal||_hotbarIdle<4||GetViewport().GuiIsDragging();
         foreach(Control visual in _hotbarVisuals)visual.Visible=showBar;
         // Preserve readability while revealing the player behind the hotbar.
-        bool coversPlayer=_player!=null&&new Rect2(144,285,340,75).HasPoint(_player.GetGlobalTransformWithCanvas().Origin);
+        bool coversPlayer=_player!=null&&new Rect2(144,285,340,75).HasPoint(_root.GetGlobalTransformWithCanvas().AffineInverse()*_player.GetGlobalTransformWithCanvas().Origin);
         float alpha=canPlay&&!hover&&coversPlayer ? .45f : 1f;
         foreach(Control visual in _hotbarVisuals)visual.Modulate=new Color(1,1,1,alpha);
         _heldName.Visible=canPlay&&showBar&&_hotbarIdle<3&&!_promptFrame.Visible;
@@ -312,12 +328,21 @@ public partial class InventoryHud : CanvasLayer
             _xpTime=levelUp?4:2.5;
         }
         _lastMastery=now;_xpTime-=delta;_xpToast.Visible=canPlay&&_xpTime>0;
-        _itemTime-=delta;_itemToast.Visible=canPlay&&_itemTime>0;
+        _itemTime-=delta;
+        if(_itemTime<=0)_receiptGains.Clear();
+        _itemToast.Visible=canPlay&&_itemTime>0;
         if(_itemToast.Visible&&_player!=null)
         {
             Vector2 pos=_root.GetGlobalTransformWithCanvas().AffineInverse()*_player.GetGlobalTransformWithCanvas().Origin;
             float rise=_prefs.Current.ReducedMotion?0:Mathf.Clamp((float)(3-_itemTime)*8,0,20);
-            _itemToast.Position=new Vector2(Mathf.Clamp(pos.X-140,8,352),Mathf.Clamp(pos.Y-78-rise,104,248));
+            Vector2 candidate=ClampHud(new Vector2(pos.X-140,pos.Y-78-rise),_itemToast.Size,104,88);
+            // Keep the pickup readable when a nearby interaction or XP label occupies the same space.
+            var rect=new Rect2(candidate,_itemToast.Size);
+            if((_promptFrame.Visible&&rect.Intersects(_promptFrame.GetRect()))||
+                (_xpToast.Visible&&rect.Intersects(_xpToast.GetRect()))||
+                (_arrival.Visible&&rect.Intersects(_arrival.GetRect())))
+                candidate=ClampHud(new Vector2(180,150),_itemToast.Size,104,88);
+            _itemToast.Position=candidate;
         }
         string cd(double remaining)=>remaining>0?System.Math.Ceiling(remaining).ToString():"✓";
         _skillStatus.Text=$"Q {(_quest.IsFlowRestored?cd(_combat.PulseCooldown):"–")}  R {(_quest.IsFlowRestored?cd(_combat.WardCooldown):"–")}  ⇧ {cd(_combat.DodgeCooldown)}";
@@ -337,6 +362,7 @@ public partial class InventoryHud : CanvasLayer
     {
         _hotbarLocked=value;_prefs.SetMeta("gameplay_hotbar_locked",value);
         _dragToken=0;_hotbarIdle=0;
+        Refresh();
     }
 
     public bool CycleHotbar(int direction)
@@ -360,12 +386,12 @@ public partial class InventoryHud : CanvasLayer
         if(_root==null)return;
         if(input is InputEventMouseButton pointer&&IsPointerOverHud(pointer.Position))
         {GetViewport().SetInputAsHandled();return;}
-        if(IsOpen||!CanDragInWorld())return;
+        if(IsOpen||!CanDragInWorld()||GetViewport().GuiIsDragging())return;
         if(input is InputEventKey key&&key.Pressed&&!key.Echo)
         {
             if(key.Keycode==Key.F4){if(Mode==GameplayHudMode.Cinematic)SetHudMode(_previousMode);else{_previousMode=Mode;_prefs.SetMeta("gameplay_hud_previous",(int)_previousMode);SetHudMode(GameplayHudMode.Cinematic);}GetViewport().SetInputAsHandled();}
             else if(key.Keycode==Key.F6){SetHudMode(Mode==GameplayHudMode.Minimal?GameplayHudMode.Standard:GameplayHudMode.Minimal);GetViewport().SetInputAsHandled();}
-            else if(key.Keycode==Key.F7){SetHotbarLocked(!HotbarLocked);GetViewport().SetInputAsHandled();}
+            else if(key.Keycode==Key.F7){SetHotbarLocked(!HotbarLocked);Notify(HotbarLocked?"Hotbar locked":"Hotbar unlocked");GetViewport().SetInputAsHandled();}
         }
         else if(input is InputEventMouseButton wheel&&wheel.Pressed&&(wheel.ButtonIndex==MouseButton.WheelUp||wheel.ButtonIndex==MouseButton.WheelDown))
         {
@@ -548,6 +574,7 @@ public partial class InventoryHud : CanvasLayer
     {
         _dragToken=0;
         if(!chest&&index<8&&_hotbarLocked)return 0;
+        if(CinematicActive||GetTree().Paused)return 0;
         if((!IsOpen&&(!hotbar||chest||index<0||index>=8||!CanDragInWorld()))||(chest&&!ChestOpen))return 0;
         _hotbarDrag=!IsOpen;
         var source=chest?_session.Chest:_session.Bag;
@@ -561,6 +588,7 @@ public partial class InventoryHud : CanvasLayer
 
     internal bool CanDropSlot(int token,bool chest,int index)
     {
+        if(CinematicActive||GetTree().Paused)return false;
         if(token==0||token!=_dragToken||((chest||_dragChest)&&!ChestOpen))return false;
         if(_hotbarLocked&&(!chest&&index<8||!_dragChest&&_dragIndex<8))return false;
         if(_hotbarDrag ? IsOpen||chest||index<0||index>=8||!CanDragInWorld() : !IsOpen)return false;
@@ -625,13 +653,24 @@ public partial class InventoryHud : CanvasLayer
             }
         if(_bagBaseline&&!IsOpen&&_itemToast!=null)
         {
-            var gains=new System.Collections.Generic.List<string>();
+            if(_itemTime<=0)_receiptGains.Clear();
+            bool changed=false;
             foreach(var pair in totals)
             {
                 _bagTotals.TryGetValue(pair.Key,out int old);
-                if(pair.Value>old)gains.Add($"+{pair.Value-old} {L.T(names[pair.Key])}");
+                if(pair.Value>old)
+                {
+                    _receiptGains.TryGetValue(pair.Key,out var prior);
+                    _receiptGains[pair.Key]=(names[pair.Key],prior.Count+pair.Value-old);
+                    changed=true;
+                }
             }
-            if(gains.Count>0){_itemToast.Text=string.Join(" · ",gains);_itemTime=3;}
+            if(changed)
+            {
+                var gains=new System.Collections.Generic.List<string>();
+                foreach(var entry in _receiptGains.Values)gains.Add($"+{entry.Count} {L.T(entry.Name)}");
+                _itemToast.Text=string.Join(" · ",gains);_itemTime=3;
+            }
         }
         _bagTotals.Clear();
         foreach(var pair in totals)_bagTotals[pair.Key]=pair.Value;
@@ -648,7 +687,7 @@ public partial class InventoryHud : CanvasLayer
         }
         _bagPageLabel.Text=$"{_bagPage+1}/{_session.Bag.Capacity/PageSize}";_chestPageLabel.Text=$"{_chestPage+1}/{_session.Chest.Capacity/PageSize}";
         _bagPrev.Disabled=_bagPage==0;_bagNext.Disabled=(_bagPage+1)*PageSize>=_session.Bag.Capacity;_chestPrev.Disabled=_chestPage==0;_chestNext.Disabled=(_chestPage+1)*PageSize>=_session.Chest.Capacity;
-        _panel.GetNode<Button>("ToHotbar").Disabled=_selectedIndex<8||SelectedItem==null;
+        _panel.GetNode<Button>("ToHotbar").Disabled=_hotbarLocked||_selectedIndex<8||SelectedItem==null;
         ItemStack? selection = _session.Bag.GetSlot(_selectedIndex);
         _panel.GetNode<Button>("CloseBag").Visible=ChestOpen||_selectedIndex<8||SelectedItem==null;
         _panel.GetNode<Button>("ToHotbar").Visible=!ChestOpen&&_selectedIndex>=8&&SelectedItem!=null;
