@@ -73,6 +73,18 @@ public partial class Week06GreenwoodTest : Node
         Check("V73-art-04",guardianSheet!=null&&guardianSheet.Rows==5&&guardianSheet.GetFrame(4,3).Region==new Rect2(144,192,48,48));
         var effectSheet=CombatSpriteSheet.Load("res://assets/sprites/combat/combat_impact_frames.png",16,3);
         Check("V73-art-05",effectSheet!=null&&effectSheet.Rows==3&&effectSheet.GetFrame(2,3).Region==new Rect2(48,32,16,16));
+        var projectiles=CombatSpriteSheet.Load("res://assets/sprites/combat/projectile_frames.png",32,4);
+        var cues=CombatSpriteSheet.Load("res://assets/sprites/combat/combat_cue_frames.png",32,4);
+        Check("V73-art-06",projectiles!=null&&projectiles.GetFrame(3,3).Region==new Rect2(96,96,32,32));
+        Check("V73-art-07",cues!=null&&cues.GetFrame(3,2).Region==new Rect2(64,96,32,32));
+        Check("V73-art-08",DefenseAura.ChargeFrame(0,.8)==0&&DefenseAura.ChargeFrame(.79,.8)==2&&DefenseAura.ChargeFrame(.8,.8)==3);
+        for(int season=0;season<4;season++)
+        {
+            var seasonal=CombatSpriteSheet.Load(CombatSpriteSheet.SlimeSeasonPath(season),32,4);
+            Check("V73-season-"+season,seasonal!=null&&seasonal.GetFrame(2,3).Region==new Rect2(96,64,32,32));
+        }
+        Check("V73-contact",AetherBolt.TrySweptContact(Vector2.Zero,new Vector2(60,0),new Vector2(30,0),8,out Vector2 contact)&&contact.IsEqualApprox(new Vector2(22,0)));
+        Check("V73-wall-first",!AetherBolt.TrySweptContact(Vector2.Zero,new Vector2(15,0),new Vector2(30,0),8,out _));
         Check("V73-01",clock.Begin(AetherStyle.Blade,Vector2.Down,false,()=>impacts++)&&clock.Frame==0);
         clock.Advance(.079);Check("V73-02",impacts==0&&clock.Frame==1);
         clock.Advance(.001);Check("V73-03",impacts==1&&clock.Frame==2);
@@ -138,10 +150,10 @@ public partial class Week06GreenwoodTest : Node
         var slime = forest.GetNode<CharacterBody2D>("Entities/Slime");
         var dummy=forest.GetNode<Node2D>("Entities/TrainingDummy");
         player.GlobalPosition=dummy.GlobalPosition;
-        int beforeHealth=combat.SlimeHealth;
+        int beforeHealth=combat.SlimeHealth,beforeCoins=state.Coins,beforeWood=bag.Count("wood");
         Check("V73-15",forest.TryInteract()&&combat.FieldStyle==AetherStyle.Bow&&forest.TryAttack());
         combat.Action.Advance(.16);forest.GetNode<AetherBolt>("AetherBolt").Advance(1);
-        Check("V73-16",forest.PracticeHits==1&&combat.SlimeHealth==beforeHealth);
+        Check("V73-16",forest.PracticeHits==1&&combat.SlimeHealth==beforeHealth&&state.Coins==beforeCoins&&bag.Count("wood")==beforeWood);
         combat.Tick(2);combat.SetFieldStyle(AetherStyle.Blade);
 
         player.GlobalPosition = new Vector2(74,248);

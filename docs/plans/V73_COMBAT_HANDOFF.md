@@ -54,3 +54,23 @@ Applies to future AI02 images and assets; original PixelFantasy designs, using b
 - Runtime sprite and detailed anime-style dialogue portrait are different asset classes. Do not use portrait or illustration art as a playable sprite.
 - Static PNG/SVG assets are not animations. Each movement direction uses four actual frames (down/left/right/up); weapon actions use four frames (0 wind-up, 1 preparation, 2 contact/release, 3 recovery) in the existing AI00 atlas, driven by CombatActionClock rather than a visual-only timer. Any stand-alone enemy or combat effect sheet must contain its intended distinct frames and define cell size, pivot, rate, and loop/one-shot behavior. World foliage/water motion belongs to code where practical.
 - AI02 will not modify AI00's character sprite atlases. Asset manifest must distinguish generated reference sheets from runtime files, and each supplied preview must be viewable directly in the project conversation. Full silhouettes, seasonal palette variants and combat animation readability remain visual integration checkpoints, not claims of acceptance.
+
+
+## Final AI02 art/physics continuation — owner verification
+- 3 runtime VFX/prop PNGs and 3 seasonal Slime variants; original art and source generator in V73_COMBAT_ASSETS.md. Greenwood seasonal model reads existing FarmingSession.Farm.SeasonIndex, not a new calendar. Guardian states now cover Mine, City and Vault. Frame authority unchanged; AI00 remains sole player-atlas owner.
+- Charge is a four-step readiness meter, final step only at RequiredCharge (Blade 0.65s, Bow 0.8s, Staff 1s). It is a read-only presentation of CombatModel. Counter displays a separate impact animation only when counter damage has actually landed. Projectiles perform the first segment-circle contact calculation clipped to the nearest obstacle, and the hit effect appears at that contact. Native 32×32 projectile cells, tip/centre pivot. All visuals are read-only.
+- AI00 latest reviewed HEAD 50c89472b152b713f604bcead31c757c70d722ff: CharacterAction Attack/Bow/Magic labels still match AI02. AI00's layered ShowPose must be retained in integration and fed Action.Frame; ensure the 80ms hit/release matches player clip frame index 2. No atlas changes in this branch.
+
+### V7.7 static balance handoff to integration owner
+Reviewed AI04 6d31e8641386057ce0ddeeb8e1309279a6f3e4e4 (V75_FIRST_FLOW_HANDOFF.md) and AI05 56ece129ba20ee70b8f51577a398c72567c78e7e (AI05_V76_CONTRACT.md). AI02 accepts the documented read-only IsFlowRestored / HasNewGarden(day) contract and optional Meadow/secret nook without boss gates. AI02 does not add a quest flag or modify AI04/AI05 reward data. No direct cross-chat approval or merged playtest is asserted.
+
+| Route | Proposed integration baseline / economy control |
+|---|---|
+| Practice in Greenwood / Lost City | 0 coins, items, mastery, quest credit; unlimited session counter only |
+| Real encounter | Existing mastery/reward caps retained, no new drops; Ancient Mine core and Vault cache remain one-time |
+| Lost City noncombat | 2 crystals + 2 fittings instead of Guardian combat; existing 40-coin archive delivery independent of route |
+| AI04 personal task | 10 coins once, existing First Flow progression remains independent of combat |
+| AI05 Meadow | 45 coins + 3 planks + 2 fittings; at most one item/day from matching beds |
+| Basic housing | No boss required; no AI02 edit to house cost, First Flow gate, calendar, or safe zone |
+
+Retain stamina 100 and 18/s recovery outside attack/dodge/charge; cost 10/12/22 (+12 charged), dodge 20, ward 18. These are a provisional balance baseline, not measured playtest data. Compare three styles on Slime and Guardian: sequence of contacts, time to clear, stamina remaining, damage taken, interrupt/ward use, and repeat practice rewards. Compare a noncombat First Flow + house route against a combat route; both must progress without mandatory boss, repeated rewards cannot inflate economy, and Greenhaven must stay safe. Owner to build, run tests, and perform joint V7.7 gameplay acceptance after feature integration. AI02 has not run build/test by request.

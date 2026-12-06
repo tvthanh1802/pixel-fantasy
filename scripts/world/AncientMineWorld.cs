@@ -203,10 +203,11 @@ public partial class AncientMineWorld : World
         {
             if(!Active)return;
             int before=_construct.Health;
-            int damage=charged||(style==AetherStyle.Blade&&_construct.Recovering)?2:1;
+            bool counter=style==AetherStyle.Blade&&_construct.Recovering;
+            int damage=charged||counter?2:1;
             if(!_construct.ResolveStrike(damage,spell?(charged?1.2:.6):0))return;
-            var spark=new ImpactSpark{Direction=direction,Damage=before-_construct.Health,Style=style};
-            AddChild(spark);spark.GlobalPosition=_sentinel.GlobalPosition+new Vector2(0,-8);
+            var spark=new ImpactSpark{Direction=direction,Damage=before-_construct.Health,Style=style,Counter=counter};
+            AddChild(spark);spark.GlobalPosition=style==AetherStyle.Blade?_sentinel.GlobalPosition+new Vector2(0,-8):_bolt.GlobalPosition;
             _audio.Emit(WorldCue.Hit,_sentinel.GlobalPosition);
             _hud.Notify(_construct.Defeated?"Sentinel rests. Claim its core.":"Hit!");
         }

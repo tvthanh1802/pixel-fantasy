@@ -47,3 +47,19 @@ Owner verification (not executed by AI02):
 - In Ancient Mine observe dormant → awake → warning → recovery; calm the Guardian and verify the restored art and seal persist.
 - Hit targets with blade, bow and staff: each impact uses the matching four-frame 16×16 row. Enable reduced motion: the telegraph remains readable, idle/movement effects stop animating, and hits still register normally.
 - Check Greenhaven and noncombat paths remain unchanged. Verify these sprite sheets never modify the AI00 player atlas.
+
+## Finish — seasonal enemy, ranged contact, charge and training art
+Original AI02 integer-pixel geometry and exact palette swaps by `tools/generate_v73_combat_finish.py`; no imported third-party art. Project-original assets, subject to repository terms; no separate public license asserted. Generated concept illustrations are not runtime textures.
+
+| Runtime file under assets/sprites/combat/ | Dimensions | Cell / pivot | Rows or usage |
+|---|---|---|---|
+| projectile_frames.png | 128×128 | 32×32 / (16,16) | 4 rows × 4 frames: arrow, full-charge arrow, orb, full-charge orb. Arrow tip at pivot, rotated to velocity. |
+| combat_cue_frames.png | 128×128 | 32×32 / (16,16) | 4 rows × 4 frames: Blade charge, Bow charge, Staff charge, counter impact. |
+| practice_court.png | 64×64 | center (32,32) | Flat optional training pad, Greenwood / Lost City; no collider. |
+| slime_enemy_summer.png | 128×128 | 32×32 / (16,30) | Four existing states with summer palette. |
+| slime_enemy_autumn.png | 128×128 | 32×32 / (16,30) | Four existing states with autumn palette. |
+| slime_enemy_winter.png | 128×128 | 32×32 / (16,30) | Four existing states with winter palette. |
+
+Spring uses slime_enemy_frames.png; seasonal swaps only replace six green colors, retain geometry, alpha, hitbox and amber warnings. Indoor Guardian stone/core and weapon effect colors remain stable for readability. Guardian sheet now also drives Lost City / Aether Vault states. No player atlas change.
+
+Owner verification: V73-art-06..08, V73-season-0..3, V73-contact, V73-wall-first and strengthened V73-16 in Week06GreenwoodTest. Hold attack-charge until four segments fill; premature release/cancel must not launch. Arrow tip follows projectile collision point; impact appears at first contact, wall before target blocks it. Counter during Blade recovery uses a distinct golden flash. Check seasonal Slime sprites at four 14-day boundary dates. Confirm training floor is walkable and awards nothing. Reduced Motion leaves charge progress steps available, without autonomous loops.

@@ -40,6 +40,8 @@ public sealed class CombatSpriteSheet
     public AtlasTexture GetFrame(int row,int frame)
         => _frames[Math.Clamp(row,0,Rows-1),Math.Clamp(frame,0,Columns-1)];
 
+    public static string SlimeSeasonPath(int season) => "res://assets/sprites/combat/slime_enemy_"+ (season switch {1=>"summer",2=>"autumn",3=>"winter",_=>"frames"})+".png";
+
     public static int LoopFrame(double seconds,double fps,bool reduced)
     {
         if(reduced||!double.IsFinite(seconds)||!double.IsFinite(fps)||seconds<0||fps<=0)return 0;

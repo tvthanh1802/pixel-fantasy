@@ -37,6 +37,7 @@ public partial class GreenwoodWorld : World
     private Texture2D _slimeSquash, _slimeRise;
     private double _time;
     private Node2D _training;
+    private FarmingModel _seasonFarm;private int _slimeSeason=-1;
     private Sprite2D _practiceIcon;
     private AetherBolt _bolt;
     private AetherStyle _practiceStyle => _combat.FieldStyle;
@@ -67,7 +68,7 @@ public partial class GreenwoodWorld : World
         _combat.SetEncounterStamina(true);
         _bolt = new AetherBolt { Name="AetherBolt", ZIndex=6, Visible=false }; AddChild(_bolt);
         _training = new Node2D { Name="TrainingDummy", Position=new Vector2(112,200) }; Entities.AddChild(_training);
-        _training.AddChild(new Sprite2D { Name="PracticeFloor", Texture=GD.Load<Texture2D>("res://assets/sprites/combat/practice_floor.svg"), ZIndex=-1 });
+        _training.AddChild(new Sprite2D { Name="PracticeFloor", Texture=GD.Load<Texture2D>("res://assets/sprites/combat/practice_court.png"), ZIndex=-1 });
         _training.AddChild(new Sprite2D { Name="DummyArt", Texture=GD.Load<Texture2D>("res://assets/sprites/combat/practice_dummy.svg"), Position=new Vector2(0,-14) });
         _practiceIcon=new Sprite2D{Name="PracticeStyle",Texture=GD.Load<Texture2D>($"res://assets/sprites/combat/style_{_practiceStyle.ToString().ToLowerInvariant()}.svg"),Position=new Vector2(0,-40),ZIndex=3};
         _training.AddChild(_practiceIcon);
@@ -92,7 +93,8 @@ public partial class GreenwoodWorld : World
         _enemyIndicator=new EncounterIndicator{Name="EncounterIndicator",ZIndex=4};_slime.AddChild(_enemyIndicator);
         _slimeSprite = _slime.GetNode<Sprite2D>("Sprite2D");
         _slimeIdle = _slimeSprite.Texture;
-        _slimeFrames=CombatSpriteSheet.Load("res://assets/sprites/combat/slime_enemy_frames.png",32,4);
+        _seasonFarm=GetNode<FarmingSession>("/root/FarmingSession").Farm;
+        RefreshSlimeSeason();
         if(_slimeFrames!=null)_slimeSprite.Texture=_slimeFrames.GetFrame(0,0);
         _slimeSprite.TextureFilter=CanvasItem.TextureFilterEnum.Nearest;
         _slime.Visible = !_combat.IsDefeated;
@@ -143,8 +145,15 @@ public partial class GreenwoodWorld : World
         return tick == 1 ? 1 : tick == 2 && moving ? 2 : 0;
     }
 
+    private void RefreshSlimeSeason()
+    {
+        int season=_seasonFarm.SeasonIndex;if(season==_slimeSeason)return;_slimeSeason=season;
+        _slimeFrames=CombatSpriteSheet.Load(CombatSpriteSheet.SlimeSeasonPath(season),32,4)??CombatSpriteSheet.Load(CombatSpriteSheet.SlimeSeasonPath(0),32,4);
+    }
+
     private void UpdateSlimeVisual()
     {
+        RefreshSlimeSeason();
         bool moving=_slime.Velocity.LengthSquared()>4;
         bool reduced=_prefs.Current.ReducedMotion;
         if(_slimeFrames==null)
@@ -329,7 +338,8 @@ public partial class GreenwoodWorld : World
         void Hit()
         {
             if (!Active) return;
-            int damage = charged || (style==AetherStyle.Blade && !practice && _behavior.Recovering) ? 2 : 1;
+            bool counter=style==AetherStyle.Blade&&!practice&&_behavior.Recovering;
+            int damage = charged || counter ? 2 : 1;
             if (practice) { _practiceHits++; _hud.Notify(L.F("Practice hits: {0} (no rewards)", _practiceHits)); }
             else
             {
@@ -339,8 +349,8 @@ public partial class GreenwoodWorld : World
                 _hud.Notify(_combat.IsDefeated ? "Slime retreats into the forest!" : "Hit!");
             }
             _audio.Emit(WorldCue.Hit,target.GlobalPosition);
-            var spark = new ImpactSpark { Direction=direction, Damage=damage, Style=style };
-            AddChild(spark); spark.GlobalPosition=target.GlobalPosition+new Vector2(0,-8);
+            var spark = new ImpactSpark { Direction=direction, Damage=damage, Style=style, Counter=counter };
+            AddChild(spark); spark.GlobalPosition=style==AetherStyle.Blade?target.GlobalPosition+new Vector2(0,-8):_bolt.GlobalPosition;
         }
         return _combat.Action.Begin(style,direction,charged,() =>
         {

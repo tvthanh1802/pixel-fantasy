@@ -5,12 +5,13 @@ namespace PixelFantasy.World;
 public partial class ImpactSpark : Node2D
 {
     private Texture2D _spark;
-    private CombatSpriteSheet _impactFrames;
+    private CombatSpriteSheet _impactFrames,_cues;
+    public bool Counter {get;set;}
     private float _age; private PreferenceSession _prefs;
     public AetherStyle Style {get;set;}=AetherStyle.Blade;
     public int Damage {get;set;}
     public Vector2 Direction {get;set;}=Vector2.Zero;
-    public override void _Ready(){ZIndex=5;TextureFilter=TextureFilterEnum.Nearest;_spark=GD.Load<Texture2D>(Style switch{AetherStyle.Bow=>"res://assets/sprites/combat/bow_impact.svg",AetherStyle.Staff=>"res://assets/sprites/combat/aether_impact.svg",_=>"res://assets/sprites/combat/impact.svg"});_prefs=GetNode<PreferenceSession>("/root/PreferenceSession");_impactFrames=CombatSpriteSheet.Load("res://assets/sprites/combat/combat_impact_frames.png",16,3);}
+    public override void _Ready(){ZIndex=5;TextureFilter=TextureFilterEnum.Nearest;_spark=GD.Load<Texture2D>(Style switch{AetherStyle.Bow=>"res://assets/sprites/combat/bow_impact.svg",AetherStyle.Staff=>"res://assets/sprites/combat/aether_impact.svg",_=>"res://assets/sprites/combat/impact.svg"});_prefs=GetNode<PreferenceSession>("/root/PreferenceSession");_impactFrames=CombatSpriteSheet.Load("res://assets/sprites/combat/combat_impact_frames.png",16,3);_cues=CombatSpriteSheet.Load("res://assets/sprites/combat/combat_cue_frames.png",32,4);}
     public override void _Process(double delta){_age+=(float)delta;if(_age>=(Damage>0?.65f:.22f))QueueFree();else QueueRedraw();}
     public override void _Draw()
     {
@@ -24,6 +25,7 @@ public partial class ImpactSpark : Node2D
             DrawString(font,pos,Damage.ToString(),HorizontalAlignment.Left,-1,12,new Color("fff2c5"));
         }
         float opacity=1-t;
+        if(Counter&&_cues!=null&&t<1)DrawTexture(_cues.GetFrame(3,CombatSpriteSheet.ProgressFrame(t,_reduced,1)),new Vector2(-16,-16));
         if(_impactFrames!=null&&t<1)
         {
             int row=Style==AetherStyle.Bow?1:Style==AetherStyle.Staff?2:0;
