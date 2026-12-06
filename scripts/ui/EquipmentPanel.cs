@@ -40,12 +40,12 @@ public partial class EquipmentPanel : Control
         for(int i=0;i<Gear.Length;i++)
         {
             int index=i,y=94+i*31;
-            panel.AddChild(new Panel{Name="GearFrame"+i,Position=new Vector2(10,y),Size=new Vector2(564,30),MouseFilter=MouseFilterEnum.Ignore});
+            HubSkin.Plate(panel,"GearFrame"+i,new Vector2(10,y),new Vector2(564,30),"moss");
             var item=GD.Load<ItemDefinition>($"res://resources/items/{Gear[i].Id}.tres");
-            _icons[i]=new TextureRect{Name="GearIcon"+i,Texture=item.Icon,Position=new Vector2(16,y+3),Size=new Vector2(24,24),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCentered,MouseFilter=MouseFilterEnum.Ignore};panel.AddChild(_icons[i]);
-            _names[i]=LabelAt(panel,"GearName"+i,47,y+1,260,15,12);_names[i].Text=item.DisplayName;
+            _icons[i]=new TextureRect{Name="GearIcon"+i,Texture=ItemPresentation.Icon(item),Position=new Vector2(16,y+3),Size=new Vector2(24,24),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCentered,MouseFilter=MouseFilterEnum.Ignore};panel.AddChild(_icons[i]);
+            _names[i]=LabelAt(panel,"GearName"+i,47,y+1,414,15,12);_names[i].Text=item.DisplayName;
             _states[i]=LabelAt(panel,"GearEffect"+i,47,y+14,414,15,10);
-            _ready[i]=new Button{Name="Ready"+i,Position=new Vector2(467,y+3),Size=new Vector2(100,24),FocusMode=FocusModeEnum.None};
+            _ready[i]=new Button{Name="Ready"+i,Position=new Vector2(467,y+3),Size=new Vector2(100,24),FocusMode=FocusModeEnum.All};
             _ready[i].AddThemeFontSizeOverride("font_size",10);panel.AddChild(_ready[i]);_ready[i].Pressed+=()=>ReadyGear(index);
         }
         _outfit=new Button{Name="Outfit",Position=new Vector2(13,289),Size=new Vector2(280,26)};panel.AddChild(_outfit);_outfit.Pressed+=()=>CycleOutfit();
@@ -57,7 +57,7 @@ public partial class EquipmentPanel : Control
         var label=new Label{Name=name,Position=new Vector2(x,y),Size=new Vector2(w,h),MouseFilter=MouseFilterEnum.Ignore,TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis};
         label.AddThemeFontSizeOverride("font_size",font);parent.AddChild(label);return label;
     }
-    public void Open(){Refresh();Show();}
+    public void Open(){Refresh();PFMotion.Reveal(this);GetNode<Button>("Panel/Close").GrabFocus();}
     public bool ReadyGear(int index)
     {
         if(!Visible||index<0||index>=Gear.Length||!_inventory.ReadyCarriedItem(Gear[index].Id))return false;
@@ -84,9 +84,10 @@ public partial class EquipmentPanel : Control
             _names[i].Text=L.T(item.DisplayName)+"  •  "+L.T(carried?"Carried":stored?"Stored":"Not owned");
             _names[i].Modulate=carried?ItemPresentation.ColorFor(ItemPresentation.Rarity(id)):new Color("bbc2af");
             _states[i].Text=L.T(Gear[i].Effect);
+            if(EquipmentComparison.Compare(id,_session.Bag) is string comparison)_states[i].Text=comparison;
             _icons[i].Modulate=carried||stored?Colors.White:new Color(.47f,.47f,.47f);
             _ready[i].Text=L.T("To hotbar");_ready[i].Disabled=!_inventory.CanReadyCarriedItem(id);
-            _ready[i].TooltipText=L.T(carried&&_ready[i].Disabled?"Hotbar full":"Select in hotbar or move to an empty hotbar slot.");
+            _ready[i].TooltipText=ItemPresentation.Tooltip(new ItemStack(item,1))+"\n"+(EquipmentComparison.Compare(id,_session.Bag)??"")+"\n"+L.T(carried&&_ready[i].Disabled?"Hotbar full":"Select in hotbar or move to an empty hotbar slot.");
         }
     }
 }

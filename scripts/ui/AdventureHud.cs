@@ -27,6 +27,8 @@ public partial class AdventureHud : CanvasLayer
     private MasteryPanel _mastery;
     private FieldGuidePanel _guide;
     private RegionMap _map;private WorldAtlas _atlas;private string _region;
+    private OptionButton _journalFilter;
+    private string _localStage,_localObjective;
     private Label _objective, _schedule, _forecast, _questStage;
     private PixelMeter _questProgress;
     private Button _track;
@@ -76,10 +78,12 @@ public partial class AdventureHud : CanvasLayer
             _schedule.AutowrapMode=TextServer.AutowrapMode.WordSmart;
         }
         LabelAt(_journal,_frostlands||_cottage||_mistwood||_indoor||_island?"Blue: you | Gold: exit":_mine?"Blue: you | Gold: exit | 7 Sentinel":forest?"Blue: you | Gold: goal | 3 Wood, 4 Stone, 5 Inscription, 6 Beacon, 7 Hare, 8 Finch":"7 Wood · 8 Stone · 9 Land · 10 Cook · 11 Board · 12 Mine · 13 Lyra · 14 Forge · 15 Mill · 16 Refuge · 17 Tea · 18 Trips · 19 Helper · 20 Pump · 21 Isle",20,260,600,22,9);
-        _map.LandmarkSelected+=label=>{if(label!=null)_objective.Text=L.F("Selected landmark: {0}",L.T(label));UpdateTrackButton();};
+        _map.LandmarkSelected+=label=>{if(label!=null&&_journalFilter.Selected==0)_objective.Text=L.F("Selected landmark: {0}",L.T(label));UpdateTrackButton();};
         _questStage=LabelAt(_journal,"",20,282,260,23,12);
         _questStage.Name="QuestStage";
-        _questProgress=new PixelMeter{Name="QuestProgress",Position=new Vector2(287,288),Size=new Vector2(202,10),Segments=4,Fill=new Color("83d3ad")};_journal.AddChild(_questProgress);
+        _journalFilter=new OptionButton{Name="QuestFilter",Position=new Vector2(350,278),Size=new Vector2(140,26)};_journalFilter.AddThemeFontSizeOverride("font_size",10);_journal.AddChild(_journalFilter);
+        _journalFilter.ItemSelected+=_=>ApplyJournalFilter();
+        _questProgress=new PixelMeter{Name="QuestProgress",Position=new Vector2(260,288),Size=new Vector2(82,10),Segments=4,Fill=new Color("83d3ad")};_journal.AddChild(_questProgress);
         _objective=LabelAt(_journal,"",20,306,475,43,13);_objective.Name="QuestObjective";_objective.AutowrapMode=TextServer.AutowrapMode.WordSmart;
         ButtonAt(_journal,"Close","Close (Esc)",516,306,104,Close);
         ButtonAt(_journal,"Atlas","World atlas (T)",516,250,104,()=>{_journal.Hide();_atlas.Open(_region,GetNode<SaveSession>("/root/SaveSession").Capture(_region));});
@@ -168,7 +172,23 @@ public partial class AdventureHud : CanvasLayer
         if(_mistwood){var mist=GetNode<NpcSession>("/root/NpcSession").Mistwood;_questStage.Text=L.F("Echo stones: {0}/3",mist.SurveyCount);_questProgress.SetFraction(mist.SurveyCount/3f,true);_objective.Text=L.T(mist.Complete?"Return to Greenhaven with your survey.":"Survey the three echo stones.");string target="GreenwoodExit";for(int i=0;i<3;i++)if(!mist.Surveyed(i)){target="EchoStone"+i;break;}_map.SetTarget(target);}
         if(_frostlands){var archive=GetNode<NpcSession>("/root/NpcSession").FrostArchive;_questStage.Text=L.F("Archive pages: {0}/3",archive.PageCount);_questProgress.SetFraction(archive.PageCount/3f,true);_objective.Text=L.T(archive.Restored?"Return to the Lantern Fair.":archive.PageCount==3?"Align the runes at the archive core.":"Find and read the three archive pages.");string target=archive.Restored?"MistwoodExit":"ArchiveCore";for(int i=0;i<3;i++)if(!archive.Found(i)){target="ArchivePage"+i;break;}_map.SetTarget(target);}
         if(_world is FrontierWorld frontier){_questStage.Text=SaveSession.RegionName(_region);_objective.Text=frontier.JournalObjective;_map.SetTarget(frontier.JournalTarget);_questProgress.SetFraction(0,true);}
+        _localStage=_questStage.Text;_localObjective=_objective.Text;_journalFilter.Clear();foreach(string filter in new[]{"Current region","Main quest","Active requests","Completed quests"})_journalFilter.AddItem(L.T(filter));_journalFilter.Select(0);ApplyJournalFilter();
         _map.QueueRedraw();UpdateTrackButton();PFMotion.Reveal(_journal);_journal.GetNode<Button>("Close").GrabFocus();return true;
+    }
+    private void ApplyJournalFilter()
+    {
+        if(_localStage==null)return;
+        int filter=_journalFilter.Selected;
+        _questProgress.Visible=filter==0;
+        if(filter==0){_questStage.Text=_localStage;_objective.Text=_localObjective;return;}
+        if(filter==1){_questStage.Text=L.T("Main quest");_objective.Text=L.T(QuestJournal.Resolve(_forest,_quest.Quest,_quest.HasNewGarden(_farm.Day)).Description);return;}
+        var requests=GetNode<NpcSession>("/root/NpcSession").Requests;
+        _questStage.Text=L.T(filter==2?"Active requests":"Completed quests");
+        var entries=new System.Collections.Generic.List<string>();
+        if(filter==3&&_quest.Quest==FirstFlowStage.RewardClaimed)entries.Add(L.T("The First Flow"));
+        for(int i=0;i<CommunityRequests.Count;i++)
+            if(requests.Status(i)==(filter==2?RequestStatus.Accepted:RequestStatus.Completed))entries.Add(L.T(CommunityRequests.Spec(i).Title));
+        _objective.Text=entries.Count==0?L.T("No matching quests"):string.Join(" · ",entries);
     }
     private void UpdateTrackButton()
     {

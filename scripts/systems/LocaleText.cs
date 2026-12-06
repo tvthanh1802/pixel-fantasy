@@ -14,6 +14,15 @@ public static class LocaleText
     public static int TranslationCount => Vietnamese.Count;
     private static readonly Dictionary<string,string> Vietnamese = new()
     {
+        ["Unexplored / locked"]="Chưa mở khóa",
+        ["Unknown region"]="Vùng bí ẩn",
+        ["No matching quests"]="Không có nhiệm vụ phù hợp",
+        ["Completed quests"]="Đã hoàn thành",
+        ["Active requests"]="Yêu cầu đang làm",
+        ["Main quest"]="Nhiệm vụ chính",
+        ["Current region"]="Vùng hiện tại",
+        ["Base yield: {0} → {1}"]="Sản lượng gốc: {0} → {1}",
+        ["Use item"]="Dùng vật phẩm",
         ["Sell value: {0}c each / {1}c stack"]="Giá bán: {0} xu/cái / {1} xu/cả chồng",
         ["No shop sell price"]="Không có giá bán tại cửa hàng",
         ["All runes aligned. Activate the channel."]="Mọi phù văn đã đúng. Hãy kích hoạt kênh.",
