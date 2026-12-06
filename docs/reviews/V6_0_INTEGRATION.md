@@ -23,3 +23,10 @@ Tested source tree: `edddddd1d3f1ccf99f52bb3a92b1a33ff1018568` (local revision `
 - Technical gate: PASS. Release certified: false. Decision: WAITING_MANUAL.
 - Manual gates: rendered 720p/1080p/1440p/4K, Windows launch/play, physical touch and gamepad, GPU FPS/RAM/VRAM profiling, visual and asset license approval, actual V4/V5 player save migration.
 No main-branch merge or public release was performed.
+
+## V6 Bright Cozy UI refresh (2026-12-06)
+Integrated AI00 latest creator `a0e3656`, AI01 `efae3a6`, AI02 `2a3e300`, AI03 `92e0066`, AI04 `d25d6e6`, AI05 `9a10598`, AI06 `92bf5ec`. Merge `46653a545c0f9da5d7b20dcbe05ee427939ae768`, tested source tree `f7fe5896a068ba01f09683b1d5fe31bfe731f0b4`.
+- Character creator backplate, live swatches, seasonal choices and walk strip; fit controls, preserve cinematic prologue. Inventory/management wood and moss skin, overview, persistent row reuse, localized heading and mastery-aware data. Journal badges, paved village roads, save feedback icons, title and combat ward/charge/projectile presentation.
+- Resolved registry and management conflicts, retained direct creator updates and verified the new layout including swatches and seasonal controls; updated title menu geometry assertion for intentional resizing.
+- Build 0 warnings/0 errors; 76/76 regression suites, 2,648 checks, 0 engine error markers. 357 PNG textures, zero resource-audit errors. 18 changed PNGs since c9c68f4, 13 manual geometry/illustration review flags, zero palette flags. Architecture audit 0 errors.
+- The earlier Windows QA ZIP predates this refresh; it is not a delivery of this source revision. Manual rendered visual acceptance and Windows gameplay certification remain pending. No main merge or public release.
