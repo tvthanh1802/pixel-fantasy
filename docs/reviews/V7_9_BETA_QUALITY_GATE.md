@@ -1,0 +1,27 @@
+# AI06 V7.9 — Beta quality gate (internal candidate, NOT certified)
+
+Baseline: `6ff0a81cb88d5ce9265db2f6e9f722109c46c41a`; branch `feature/v7.9-beta-quality-gate`. The integration owner must rerun after merging all V7 packages. No version bump, public release, or change to canon/gameplay.
+
+## Changes
+- Detect duplicate localization keys (10 found; preserve previous last-write translations). Inventory hashes 404 runtime media assets; no new art/audio and no new asset licensing claims. Existing asset registry/provenance still applies; rights signoff remains manual.
+- Strengthen Meadow transaction assertions: rejected tier and duplicate purchase must preserve money/materials as appropriate. Existing First Flow scene/save/reward and 100-transition probes retained.
+- Measure actual serialized peak over existing 100-day save soak; limit remains 65,536 bytes. This is not a worst-case all-system capacity proof.
+- Read-only metadata inspection of private real save copies, plus isolated Godot migration/round-trip probe. No real profiles committed; synthetic Python test checks boundary/privacy only.
+- Full SHA in package manifest and inventory, revision consistency check, complete suite gate, new CI branch triggers. Do not upload Windows ZIP from public repositories; internal package only. Public release certification remains blocked by manual acceptance.
+
+## Local evidence (2026-12-06)
+- Python beta evidence tests 2/2; art audit unit suite 1/1.
+- 365 PNGs, 100 literal C# asset references, zero detected missing/invalid assets; 16,338,704 estimated RGBA bytes (not VRAM). Six duplicate-content groups retained.
+- 10 autoloads, 9 dependencies, zero static architecture errors; 46 event review candidates; no exact repeated named subscriptions found (heuristic).
+- Localization duplicate keys: 10 before, 0 after.
+- Baseline 77/77 suites and 2,817 assertions are historical, not results for this branch. Local machine has standard Godot 4.7.2 only; no Mono/.NET SDK/export templates or physical GPU display. C# build, runtime tests, export, screenshots, frame timing, measured save sizes and 120-minute gameplay NOT run here. CI is configured but not yet verified. No private real V4–V7 copies provided.
+- No asset created/changed in this package; screenshot evidence is pending actual runtime, not substituted with mockups.
+
+## Reproduction / acceptance
+On a trusted Godot 4.7.2 Mono + .NET SDK machine, run warning-as-error build, import twice (second zero errors), `python tools/qa_run.py --godot <mono> --jobs 2` and inspect the QA_SAVE_BYTES line in the soak log. Run the workflow package/gate steps against the same revision. Run `python tools/qa_render.py --godot <mono>` on a physical Windows target; retain 720p/1080p/1440p/4K captures and raw FPS, p95/p99, RAM, VRAM and draw calls; record GPU, CPU, driver, settings, exact output size. Existing probe measures static Greenhaven, not active gameplay.
+
+For each privately obtained disposable V4/V5/V6/V7 save copy, record version separately from schema, run `python tools/qa_beta_evidence.py inspect-copy <copy>` and `godot --headless --path . res://tests/qa_real_save_probe.tscn -- <absolute-copy>`. Confirm expected progression manually; never publish raw saves or screenshots with personal data. Source file is never modified by probe.
+
+120-minute active Windows play: complete the six First Flow scenes; save/reload before and after water restoration and after sleep, revisit Greenwood without duplicate rewards, confirm Elara reaction and voluntary next-day play; optionally buy and configure Meadow, verify currency/materials and free movement. Record timestamps, crashes, RAM/VRAM every five minutes, accessibility (VI/EN, keyboard/mouse/controller, motion reduction, contrast, focus, touch if applicable) and visual/audio/license signoffs. 3–5 hours is a design target, not verified duration.
+
+**Decision: BLOCKED / insufficient evidence.** No public release, no claim of 60 FPS, real save migration, visual acceptance or completed 120 minutes. Internal QA Windows artifact may be shared privately only.

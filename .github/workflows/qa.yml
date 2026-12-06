@@ -1,7 +1,7 @@
 name: PixelFantasy QA
 on:
   push:
-    branches: ['feature/v2.7-v3.0-qa-optimization', 'feature/v3.0-rc-qa-build', 'integration/v3.0-bright-cozy-rc', 'feature/v3.9-quality-performance', 'feature/v4.9-release-quality', 'integration/v4.0-bright-cozy-rc', 'feature/v5.9-architecture-release-quality', 'integration/v5.0-living-fantasy-rc', 'feature/v6.9-release-optimization', 'integration/v7.0-playable-demo-rc']
+    branches: ['feature/v2.7-v3.0-qa-optimization', 'feature/v3.0-rc-qa-build', 'integration/v3.0-bright-cozy-rc', 'feature/v3.9-quality-performance', 'feature/v4.9-release-quality', 'integration/v4.0-bright-cozy-rc', 'feature/v5.9-architecture-release-quality', 'integration/v5.0-living-fantasy-rc', 'feature/v6.9-release-optimization', 'integration/v7.0-playable-demo-rc', 'feature/v7.9-beta-quality-gate', 'integration/v8.0-playable-beta-rc']
   pull_request:
   workflow_dispatch:
 permissions:
@@ -37,6 +37,8 @@ jobs:
           python3 -m pip install Pillow
           python3 tools/qa_assets.py
           python3 tools/qa_architecture.py
+          python3 tools/test_beta_evidence.py
+          python3 tools/qa_beta_evidence.py inventory --output builds/qa/beta-inventory.json
       - name: Audit scoped art changes
         run: |
           python3 tools/test_art_style_audit.py
@@ -55,9 +57,9 @@ jobs:
           python3 tools/qa_package.py --godot "$GODOT"
           package=$(find builds/packages -maxdepth 1 -name '*.zip' -print -quit)
           test -n "$package"
-          python3 tools/qa_release_gate.py --architecture builds/qa/architecture.json --summary builds/qa/summary.json --assets builds/qa/assets.json --package "$package"
+          python3 tools/qa_release_gate.py --architecture builds/qa/architecture.json --summary builds/qa/summary.json --assets builds/qa/assets.json --package "$package" --beta-inventory builds/qa/beta-inventory.json
       - uses: actions/upload-artifact@v4
-        if: success()
+        if: success() && github.event.repository.private == true
         with:
           name: windows-qa-package
           path: builds/packages/
@@ -68,5 +70,6 @@ jobs:
           path: |
             builds/qa/
             builds/qa-release/
+            builds/packages/*.json
             import*.log
             build.log
