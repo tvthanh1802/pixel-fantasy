@@ -1,4 +1,4 @@
-# V3.2 Bright Cozy — art handoff (draft, awaiting palette approval)
+# V3.2 Bright Cozy — art handoff (approved direction; visual review pending)
 
 Base: V3.0 Bright Cozy RC. This document does not authorize replacing existing assets.
 The art lead owns title composition, logo and visual approval; AI 01 owns reusable UI components,
@@ -12,9 +12,9 @@ AI 02 HUD layout/interaction, AI 03 menu logic, AI 04 gameplay, AI 05 world art,
 - Native viewport 640×360. Test title at 720p, 1080p, 1440p and 4K.
 - Concept images are not runtime sprites.
 
-## Draft palette direction (not locked)
+## Palette direction (locked for world sprites)
 Warm cream, honey wood, terracotta, leaf greens, clear sky blue, sparing Aether turquoise.
-Exact 16–32 colors and exceptions (e.g. title illustration) require user approval before new art.
+The canonical world palette is PALETTE_BRIGHT_COZY.json (32 colors). AI01’s existing 24-color UI palette remains a scoped exception pending visual harmonization; legacy title illustration remains unchanged.
 Existing sprite library is legacy; no blanket recoloring. Tile 16×16, character sprite 32×32.
 Use top-left lighting, local dark 1px outlines, flat 2–3 shade levels, nearest filtering.
 

@@ -35,10 +35,12 @@ public partial class TitleMenu : Control
         AddChild(atmosphere); atmosphere.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         // Keep the scenic backdrop visible through the central gap. Panels use the shared
         // warm fantasy nine-slice frame instead of a dark full-screen overlay.
-        Panel shade=new(){Name="MenuShade",Position=new Vector2(14,14),Size=new Vector2(292,332),MouseFilter=MouseFilterEnum.Ignore};
+        Panel shade=new(){Name="MenuShade",Position=new Vector2(14,14),Size=new Vector2(292,332),SelfModulate=new Color(1,1,1,.86f),MouseFilter=MouseFilterEnum.Ignore};
         shade.AddThemeStyleboxOverride("panel",HubSkin.Frame("wood"));
         AddChild(shade);
-        AddLabel("Title","PIXELFANTASY",28,30,268,36,28,new Color("f9e8bc"));
+        var title=AddLabel("Title","PIXELFANTASY",28,30,268,36,28,new Color("fff0d2"));
+        title.AddThemeColorOverride("font_outline_color",new Color("492c1f"));title.AddThemeConstantOverride("outline_size",2);
+        HubSkin.Decorate(this,"TitleGem",new Vector2(277,17));
         AddLabel("Subtitle","Echoes of Aetheria",29,66,268,26,18,new Color("bdedcf"));
         AddLabel("Chapter","AWAKENING  /  ADVENTURE",29,98,268,20,11,new Color("dcecc9"));
         _continue=AddButton("Continue","Continue adventure",29,137,260,38,()=>ContinueGame());
@@ -50,24 +52,24 @@ public partial class TitleMenu : Control
         AddLabel("Version",GameInfo.Version,29,321,150,18,11,new Color("dcecc9"));
         AddButton("Help","How to play",175,318,114,23,OpenHelp).AddThemeFontSizeOverride("font_size",11);
         var slotShade = new Panel { Name="SlotShade",
-            Position=new Vector2(320,14), Size=new Vector2(306,332), MouseFilter=MouseFilterEnum.Ignore };
+            Position=new Vector2(370,116), Size=new Vector2(256,230), SelfModulate=new Color(1,1,1,.90f), MouseFilter=MouseFilterEnum.Ignore };
         slotShade.AddThemeStyleboxOverride("panel",HubSkin.Frame("sky"));AddChild(slotShade);
-        var slotArt = new TextureRect { Name="SlotArt", Position=new Vector2(332,24), Size=new Vector2(282,72),
+        var slotArt = new TextureRect { Name="SlotArt", Position=new Vector2(382,126), Size=new Vector2(232,32),
             Texture=GD.Load<Texture2D>("res://assets/sprites/ui/adventure_profiles.png"), ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,
             StretchMode=TextureRect.StretchModeEnum.KeepAspectCovered, MouseFilter=MouseFilterEnum.Ignore };
         AddChild(slotArt);
-        AddLabel("SlotHeading","Adventure profiles",332,99,282,24,16,new Color("f9e8bc"));
+        AddLabel("SlotHeading","Adventure profiles",382,158,232,22,16,new Color("f9e8bc"));
         for (int i=0; i<_slots.Length; i++)
         {
             int slot=i+1;
-            var button=AddButton("Slot"+slot,"",332,129+i*52,282,48,()=>SelectSlot(slot));
+            var button=AddButton("Slot"+slot,"",382,184+i*34,232,32,()=>SelectSlot(slot));
             button.AddThemeFontSizeOverride("font_size",12);
             button.Alignment=HorizontalAlignment.Left;
             button.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;
             _slots[i]=button;
         }
-        _recover=AddButton("Recover","Recover backup",332,291,282,40,()=>RecoverGame());
-        _automatic=AddButton("AutoRecovery","Rest recovery",474,291,140,40,()=>RecoverRest());
+        _recover=AddButton("Recover","Recover backup",382,291,232,40,()=>RecoverGame());
+        _automatic=AddButton("AutoRecovery","Rest recovery",498,291,116,40,()=>RecoverRest());
         _settings=new SettingsPanel{Name="SettingsPanel",AllowLanguageChange=true};AddChild(_settings);
         _settings.VisibilityChanged+=UpdateMenuFocus;
         _help=new AcceptDialog{Name="HelpDialog",Exclusive=true};AddChild(_help);
@@ -109,7 +111,7 @@ public partial class TitleMenu : Control
         _continue.Disabled=!_save.TryRead(out _,out string message,_save.ActivePath);
         _recover.Visible=_continue.Disabled&&_save.TryReadBackup(out _,out _,_save.ActivePath);
         _automatic.Visible=_save.TryReadRecovery(out var auto,out _);_automatic.TooltipText=_automatic.Visible?$"Day {auto.Day} · {SaveSession.RegionName(auto.Region)}":"";
-        _automatic.Position=new Vector2(_recover.Visible?474:332,291);_automatic.Size=new Vector2(_recover.Visible?140:282,40);_recover.Size=new Vector2(_automatic.Visible?138:282,40);
+        _automatic.Position=new Vector2(_recover.Visible?498:382,291);_automatic.Size=new Vector2(_recover.Visible?116:232,40);_recover.Size=new Vector2(_automatic.Visible?112:232,40);
         _status.Text=message+(_recover.Visible?"\n"+L.T("Backup available."):_continue.Disabled?"":"\n"+L.T("New adventure preserves the save until you save again."));
     }
     private void OpenHelp()
