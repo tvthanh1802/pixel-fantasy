@@ -7,3 +7,6 @@ Base: V5.0 living fantasy RC. Scope: The First Flow and existing regions.
 - Footstep pitch differs on existing terrain atlas rows and mine stone; future terrain metadata and bespoke Foley can replace this prototype.
 - Existing weather rain, positional flow, interaction/crafting/farming audio retained. Original generated loops are placeholders, not a mastered soundtrack.
 - Headless audio regression checks routing, generated PCM and preference validation; listening and UI visual sign-off still required. Dedicated new bird/wind recordings, moving caravan scene art and licensed premium music are future asset work.
+
+## Artwork polish
+Original AI-generated Bright Cozy illustration assets: title_background_v58.png (Greenhaven dawn) and travelling_season_v58.png (caravan arrival). Generated 2026-12-06 specifically for PixelFantasy; no third-party game asset used. Converted to 640×360 indexed PNG for the native viewport. UI text/buttons remain live and localized, not baked into artwork. Legacy backgrounds remain available.
