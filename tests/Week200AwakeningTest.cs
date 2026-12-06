@@ -46,6 +46,15 @@ public partial class Week200AwakeningTest : Node
         tree.Root.GetNode<GameManager>("GameManager").StartGame();tree.ChangeSceneToFile(GreenwoodWorld.VillagePath);await Wait(tree,GreenwoodWorld.VillagePath);
         var village=(GreenhavenWorld)tree.CurrentScene;
         Check(!village.Entities.GetNode<Node2D>("FarmsteadGate").Visible&&!village.Entities.GetNode<Node2D>("GuildBoard").Visible,"hidden gates");
+        At(village,"ForgeDoor");Check(village.TryInteract(),"forge entrance");await Wait(tree,VillageWorkshopWorld.ForgePath);
+        var workshop=(VillageWorkshopWorld)tree.CurrentScene;
+        Check(workshop.Entities.GetNode<Node2D>("Station") is StaticBody2D,"forge collision");
+        At(workshop,"Station");Check(workshop.TryInteract(),"forge indoor crafting");
+        workshop.GetNode<CraftingHud>("WorkshopCrafting").Close();
+        At(workshop,"Exit");Check(workshop.TryInteract(),"forge exit");await Wait(tree,GreenwoodWorld.VillagePath);village=(GreenhavenWorld)tree.CurrentScene;
+        At(village,"MillDoor");Check(village.TryInteract(),"mill entrance");await Wait(tree,VillageWorkshopWorld.MillPath);
+        workshop=(VillageWorkshopWorld)tree.CurrentScene;Check(workshop.Mill,"mill interior variant");
+        At(workshop,"Exit");Check(workshop.TryInteract(),"mill exit");await Wait(tree,GreenwoodWorld.VillagePath);village=(GreenhavenWorld)tree.CurrentScene;
         var inventoryHud=village.GetNode<InventoryHud>("InventoryHud");var villageHub=inventoryHud.GetNode<Control>("HUD");
         Check(villageHub.GetNode<Label>("RegionTitle").Text=="Greenhaven"&&villageHub.GetNode<Label>("HubObjective").Text=="Meet Elara","new village objective title");
         Check(villageHub.GetNode<Label>("ClockTime").Text==farm.ClockText&&villageHub.GetNode<Label>("HubDetail").Text=="Dry water trough","clock and quest details");
@@ -78,14 +87,19 @@ public partial class Week200AwakeningTest : Node
         bag.TryAdd(Item("wooden_plank"),3);bag.TryAdd(Item("stone_fitting"),2);quest.Credit(45);
         coins=quest.Coins;Check(!a.BuyMeadow(false,bag,quest)&&quest.Coins==coins,"meadow tier gate");
         Check(a.BuyMeadow(true,bag,quest)&&quest.Coins==coins-45&&!a.BuyMeadow(true,bag,quest),"atomic purchase once");
-        Check(!a.SetMeadow(0,1,false)&&!a.SetMeadow(4,1,true)&&a.SetMeadow(0,1,true),"placement bounds and occupancy");
+        Check(!a.SetMeadow(0,1,false)&&!a.SetMeadow(8,1,true)&&a.SetMeadow(0,1,true),"placement bounds and occupancy");
         Check(a.RotateMeadow(0,true)&&a.MoveMeadow(0,1,true)&&a.MeadowFacing(1)==1&&a.MeadowAt(0)==0,"rotate and move");
         Check(a.SetMeadow(2,2,true)&&!a.MoveMeadow(1,2,true)&&a.SetMeadow(3,2,true),"reject occupied target");
         Check(!AwakeningModel.ValidMeadow(a.State with { MeadowRotation=8 }),"reject invalid rotations");
         Check(a.SetMeadow(1,0,true)&&a.MeadowFacing(1)==0,"store resets rotation");
+        Check(a.MoveMeadow(2,6,true)&&a.MeadowAt(6)==2&&a.UndoMeadow(_=>true)&&a.MeadowAt(2)==2,"grid move and undo");
+        Check(a.SetMeadow(4,1,true)&&a.SetMeadow(5,3,true)&&!a.SetMeadow(7,3,true),"four object conservation cap");
+        Check(!a.UndoMeadow(_=>false)&&a.UndoMeadow(_=>true)&&a.MeadowAt(5)==0,"undo collision guard");
+        Check(a.SetMeadow(4,0,true),"clear extra cell");
         int honeyBefore=bag.Count("sunhoney");
         Check(a.GatherMeadow(farm,bag,Item("sunhoney"),Item("mistleaf"))&&bag.Count("sunhoney")==honeyBefore+1&&
             !a.GatherMeadow(farm,bag,Item("sunhoney"),Item("mistleaf")),"habitat harvest once per day");
+        Check(a.MoveMeadow(2,6,true)&&a.MeadowAt(6)==2,"persist upper grid bits");
         Check(save.TrySaveRecovery("farmstead",out _)&&save.TryReadRecovery(out var meadowSave,out _)&&meadowSave.Awakening==a.State,"parcel save round trip");
         bag.TryAdd(Item("moonroot_seed"),5);At(frontier,"FarmPlot21");
         Check(frontier.TryInteract()&&farm.GetPlot(21).Stage==CropStage.Sprout,"plant annex");frontier.TryInteract();

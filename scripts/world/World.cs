@@ -38,6 +38,8 @@ public partial class World : Node2D
         if(this is GreenhavenWorld&&from==FrontierWorld.FarmsteadPath)spawn=new Vector2(65,280);
         if(this is FrostlandsWorld&&from==FrontierWorld.SunscarPath)spawn=new Vector2(680,224);
         if(this is FrontierWorld fw){if(fw.RegionId=="sunscar"&&from==FrontierWorld.LostCityPath)spawn=new Vector2(662,224);else if(fw.RegionId=="lostcity"&&from==FrontierWorld.VaultPath)spawn=new Vector2(659,224);else if(fw.RegionId=="aethervault"&&from==FrontierWorld.SkyPath)spawn=new Vector2(640,304);else spawn=new Vector2(80,224);}
+        if(this is GreenhavenWorld&&from==VillageWorkshopWorld.ForgePath)spawn=new Vector2(461,330);
+        if(this is GreenhavenWorld&&from==VillageWorkshopWorld.MillPath)spawn=new Vector2(332,294);
         if(this is GreenhavenWorld&&from==CottageWorld.Path)spawn=new Vector2(196,260);
         if(this is GreenwoodWorld&&from==MistwoodWorld.Path)spawn=new Vector2(670,369);
         if(this is MistwoodWorld&&from==FrostlandsWorld.Path)spawn=new Vector2(682,345);
@@ -72,6 +74,32 @@ public partial class World : Node2D
             {
                 var details=new TerrainDetails{Name="TerrainDetails"};
                 ground.AddChild(details);details.Configure(ground,water,this is AncientMineWorld);
+                if(this is GreenhavenWorld)
+                {
+                    V76WorldDetails.Add(ground,water,"flower_planter",new Vector2I[]{new(11,13),new(13,13),new(25,16),new(29,16),new(19,11)});
+                    V76WorldDetails.Add(ground,water,"cobble",new Vector2I[]{new(13,14),new(14,14),new(19,16),new(20,16)});
+                    V76WorldDetails.Add(ground,water,"sun_bloom",new Vector2I[]{new(7,9),new(10,10),new(28,8),new(36,13)});
+                }
+                if(this is GreenwoodWorld)
+                {
+                    V76WorldDetails.Add(ground,water,"mushroom_patch",new Vector2I[]{new(7,21),new(11,23),new(13,22)});
+                    V76WorldDetails.Add(ground,water,"moss_stone",new Vector2I[]{new(4,19),new(9,23),new(14,20)});
+                    V76WorldDetails.Add(ground,water,"wild_bloom",new Vector2I[]{new(8,21),new(11,22),new(12,23)});
+                    V76WorldDetails.Add(ground,water,"forest_fern",new Vector2I[]{new(5,19),new(6,20),new(8,22),new(10,23),new(12,22)});
+                    V76WorldDetails.Add(ground,water,"trail_stone",new Vector2I[]{new(5,17),new(6,18),new(7,19),new(8,20),new(9,21),new(10,22)});
+                }
+                if(this is FrontierWorld)
+                {
+                    V76WorldDetails.Add(ground,water,"flower_planter",new Vector2I[]{new(26,19),new(41,19),new(26,26),new(41,26)});
+                    V76WorldDetails.Add(ground,water,"sun_bloom",new Vector2I[]{new(25,19),new(41,20),new(25,26)});
+                    V76WorldDetails.Add(ground,water,"reeds",new Vector2I[]{new(2,4),new(45,7),new(46,26)});
+                }
+                if(this is AncientMineWorld)
+                {
+                    V76WorldDetails.Add(ground,GetNode<TileMapLayer>("Walls"),"crystal_cluster",new Vector2I[]{new(6,6),new(8,4),new(17,8),new(25,8),new(32,5),new(35,12)});
+                    V76WorldDetails.Add(ground,null,"ore_chips",new Vector2I[]{new(7,7),new(10,6),new(28,7),new(31,15)});
+                    V76WorldDetails.Add(ground,null,"trail_stone",new Vector2I[]{new(15,11),new(18,11),new(21,11),new(24,11),new(27,11)});
+                }
                 if(this is not AncientMineWorld)
                 {
                     ground.AddChild(new SkyShadows{Name="SkyShadows",Bounds=CameraBounds});

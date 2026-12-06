@@ -1,0 +1,227 @@
+[
+  {
+    "path": "assets/sprites/environment/v76/barrel.png",
+    "source": "Original deterministic pixel art: tools/draw_v76_world.py",
+    "license": "Project-owned original, no external source",
+    "size": [
+      16,
+      16
+    ],
+    "pivot": [
+      8,
+      8
+    ],
+    "collision": "none; decorative sprite",
+    "palette": "PALETTE_BRIGHT_COZY.json"
+  },
+  {
+    "path": "assets/sprites/environment/v76/cobble.png",
+    "source": "Original deterministic pixel art: tools/draw_v76_world.py",
+    "license": "Project-owned original, no external source",
+    "size": [
+      16,
+      16
+    ],
+    "pivot": [
+      8,
+      8
+    ],
+    "collision": "none; decorative sprite",
+    "palette": "PALETTE_BRIGHT_COZY.json"
+  },
+  {
+    "path": "assets/sprites/environment/v76/crate.png",
+    "source": "Original deterministic pixel art: tools/draw_v76_world.py",
+    "license": "Project-owned original, no external source",
+    "size": [
+      16,
+      16
+    ],
+    "pivot": [
+      8,
+      8
+    ],
+    "collision": "none; decorative sprite",
+    "palette": "PALETTE_BRIGHT_COZY.json"
+  },
+  {
+    "path": "assets/sprites/environment/v76/crystal_cluster.png",
+    "source": "Original deterministic pixel art: tools/draw_v76_world.py",
+    "license": "Project-owned original, no external source",
+    "size": [
+      16,
+      16
+    ],
+    "pivot": [
+      8,
+      8
+    ],
+    "collision": "none; decorative sprite",
+    "palette": "PALETTE_BRIGHT_COZY.json"
+  },
+  {
+    "path": "assets/sprites/environment/v76/flower_planter.png",
+    "source": "Original deterministic pixel art: tools/draw_v76_world.py",
+    "license": "Project-owned original, no external source",
+    "size": [
+      16,
+      16
+    ],
+    "pivot": [
+      8,
+      8
+    ],
+    "collision": "none; decorative sprite",
+    "palette": "PALETTE_BRIGHT_COZY.json"
+  },
+  {
+    "path": "assets/sprites/environment/v76/forest_fern.png",
+    "source": "Original deterministic pixel art: tools/draw_v76_world.py",
+    "license": "Project-owned original, no external source",
+    "size": [
+      16,
+      16
+    ],
+    "pivot": [
+      8,
+      8
+    ],
+    "collision": "none; decorative sprite",
+    "palette": "PALETTE_BRIGHT_COZY.json"
+  },
+  {
+    "path": "assets/sprites/environment/v76/lantern.png",
+    "source": "Original deterministic pixel art: tools/draw_v76_world.py",
+    "license": "Project-owned original, no external source",
+    "size": [
+      16,
+      16
+    ],
+    "pivot": [
+      8,
+      8
+    ],
+    "collision": "none; decorative sprite",
+    "palette": "PALETTE_BRIGHT_COZY.json"
+  },
+  {
+    "path": "assets/sprites/environment/v76/moss_stone.png",
+    "source": "Original deterministic pixel art: tools/draw_v76_world.py",
+    "license": "Project-owned original, no external source",
+    "size": [
+      16,
+      16
+    ],
+    "pivot": [
+      8,
+      8
+    ],
+    "collision": "none; decorative sprite",
+    "palette": "PALETTE_BRIGHT_COZY.json"
+  },
+  {
+    "path": "assets/sprites/environment/v76/mushroom_patch.png",
+    "source": "Original deterministic pixel art: tools/draw_v76_world.py",
+    "license": "Project-owned original, no external source",
+    "size": [
+      16,
+      16
+    ],
+    "pivot": [
+      8,
+      8
+    ],
+    "collision": "none; decorative sprite",
+    "palette": "PALETTE_BRIGHT_COZY.json"
+  },
+  {
+    "path": "assets/sprites/environment/v76/ore_chips.png",
+    "source": "Original deterministic pixel art: tools/draw_v76_world.py",
+    "license": "Project-owned original, no external source",
+    "size": [
+      16,
+      16
+    ],
+    "pivot": [
+      8,
+      8
+    ],
+    "collision": "none; decorative sprite",
+    "palette": "PALETTE_BRIGHT_COZY.json"
+  },
+  {
+    "path": "assets/sprites/environment/v76/reeds.png",
+    "source": "Original deterministic pixel art: tools/draw_v76_world.py",
+    "license": "Project-owned original, no external source",
+    "size": [
+      16,
+      16
+    ],
+    "pivot": [
+      8,
+      8
+    ],
+    "collision": "none; decorative sprite",
+    "palette": "PALETTE_BRIGHT_COZY.json"
+  },
+  {
+    "path": "assets/sprites/environment/v76/rug.png",
+    "source": "Original deterministic pixel art: tools/draw_v76_world.py",
+    "license": "Project-owned original, no external source",
+    "size": [
+      16,
+      16
+    ],
+    "pivot": [
+      8,
+      8
+    ],
+    "collision": "none; decorative sprite",
+    "palette": "PALETTE_BRIGHT_COZY.json"
+  },
+  {
+    "path": "assets/sprites/environment/v76/sun_bloom.png",
+    "source": "Original deterministic pixel art: tools/draw_v76_world.py",
+    "license": "Project-owned original, no external source",
+    "size": [
+      16,
+      16
+    ],
+    "pivot": [
+      8,
+      8
+    ],
+    "collision": "none; decorative sprite",
+    "palette": "PALETTE_BRIGHT_COZY.json"
+  },
+  {
+    "path": "assets/sprites/environment/v76/trail_stone.png",
+    "source": "Original deterministic pixel art: tools/draw_v76_world.py",
+    "license": "Project-owned original, no external source",
+    "size": [
+      16,
+      16
+    ],
+    "pivot": [
+      8,
+      8
+    ],
+    "collision": "none; decorative sprite",
+    "palette": "PALETTE_BRIGHT_COZY.json"
+  },
+  {
+    "path": "assets/sprites/environment/v76/wild_bloom.png",
+    "source": "Original deterministic pixel art: tools/draw_v76_world.py",
+    "license": "Project-owned original, no external source",
+    "size": [
+      16,
+      16
+    ],
+    "pivot": [
+      8,
+      8
+    ],
+    "collision": "none; decorative sprite",
+    "palette": "PALETTE_BRIGHT_COZY.json"
+  }
+]
