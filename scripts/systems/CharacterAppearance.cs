@@ -53,7 +53,7 @@ public static class AppearanceFrames
             for(int i=0;i<source.GetFrameCount(name);i++)
             {
                 var old=(AtlasTexture)source.GetFrameTexture(name,i);
-                frames.AddFrame(name,new AtlasTexture{Atlas=texture,Region=old.Region},source.GetFrameDuration(name,i));
+                frames.AddFrame(name,new AtlasTexture{Atlas=texture,Region=old.Region,FilterClip=true},source.GetFrameDuration(name,i));
             }
         }
         Cache[key]=frames;Order.Enqueue(key);

@@ -1,0 +1,61 @@
+{
+  "scope": "review only; Godot import excluded",
+  "sourceCommit": "0579bfa9858dff06201e758b6c9becfaa8df0bfd",
+  "assets": [
+    {
+      "path": "01_actions.png",
+      "size": [
+        1180,
+        1000
+      ],
+      "sha256": "5268a53c86545c73d213437c3d450c342c0c56ed16588afd826fd14d59113cff",
+      "source": "tools/preview_v71_art.py; production action atlases, male/female",
+      "license": "Inherited project repository terms; no third-party input, no SPDX license declared",
+      "runtime": false
+    },
+    {
+      "path": "02_wardrobe.png",
+      "size": [
+        800,
+        440
+      ],
+      "sha256": "6073287abc71f67753ff7942e697bcc5b24c0f3569c9d9fe7e48362964f65493",
+      "source": "tools/preview_v71_art.py; wardrobe atlases 4–7, both genders",
+      "license": "Inherited project repository terms; no third-party input, no SPDX license declared",
+      "runtime": false
+    },
+    {
+      "path": "03_npc.png",
+      "size": [
+        1050,
+        540
+      ],
+      "sha256": "6d6fcc438c8df8c4069d075760997e9827c1c8bc4415899d78fc48efe9b08236",
+      "source": "tools/preview_v71_art.py; 8 production NPC portraits",
+      "license": "Inherited project repository terms; no third-party input, no SPDX license declared",
+      "runtime": false
+    },
+    {
+      "path": "04_icons.png",
+      "size": [
+        1040,
+        760
+      ],
+      "sha256": "dec516610de76a9487a7a429062ddd297c9c283d66d800d951f65758390085e1",
+      "source": "tools/preview_v71_art.py; 58 inventory icons",
+      "license": "Inherited project repository terms; no third-party input, no SPDX license declared",
+      "runtime": false
+    },
+    {
+      "path": "05_environment.png",
+      "size": [
+        840,
+        480
+      ],
+      "sha256": "a4d06db53c15cb67ad0cc88f0d48dc9aed41200cc5090eea240a04387cd13c49",
+      "source": "tools/preview_v71_art.py; 7 reconciled environment sprites",
+      "license": "Inherited project repository terms; no third-party input, no SPDX license declared",
+      "runtime": false
+    }
+  ]
+}

@@ -15,6 +15,7 @@ motion_mode = 1
 script = ExtResource("1_controller")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+texture_filter = 1
 position = Vector2(0, -14)
 sprite_frames = ExtResource("2_frames")
 animation = &"idle_down"

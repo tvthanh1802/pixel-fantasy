@@ -37,3 +37,24 @@ Baseline: `6ff0a81cb88d5ce9265db2f6e9f722109c46c41a`. Branch: `feature/v7.1-7.8-
 
 ## Verification status
 Under the previous acceptance policy, an intermediate revision compiled (0 warnings/errors) on SDK 10.0.401 with Godot 4.7.2 Mono; intermediate action suite 155 checks passed, and initial 3,840-frame static check passed. Additional 17-action atlas, masks, expression refinement, icon resources and final geometry were authored afterward; final branch is delivered for owner build/test and not represented as a verified release. No screenshot or full final regression is claimed. V7.8 cross-AI visual approval is independent.
+
+## V7.1 follow-up — pixel clarity and stable camera (AI00)
+Continuation from `0579bfa9858dff06201e758b6c9becfaa8df0bfd`. Runtime PNGs preserved; V7.1 manifest remains 105 entries with original source/license/pivots. New [contact sheets](references/v71_review/README.md) are excluded from runtime import.
+- `project.godot`: explicit keep aspect, integer stretch at 640×360, nearest default retained; snap transforms on, snap vertices off. Godot 4 configures filtering on CanvasItem / project default, not PNG import. The 87 tracked imports for these assets already specify lossless, no mipmaps and no resize; the other 18 are generated during editor import.
+- `CameraLookAhead.cs`: snap the final global position after player physics; not just the local lead. Force scroll after snapping, keep physics camera callback, disable smoothing, preserve camera limits and preference-controlled effects. Movement physics remains fractional. All runtime maps using shared World/Player receive the fix.
+- Character animations retain the 32px frame foot baseline (16,30). Removed the extra whole-sprite offset on action frames. Added FilterClip to all ten original idle/walk frame resources and rebuilt appearance atlas regions. Explicit player sprite nearest; invalid action/missing appearance mask has fallback.
+- `ActionPoseArtTest` now actually covers all 16 gender/wardrobe combinations and all 17 actions, region/phase/direction mapping, clipping and customized texture. `PixelCameraTest` checks project settings, fractional parent/world position, stable camera and player physics/pivot contract; updated Week85's authored-frame animation expectation. Expanded Python art manifest checks for hashes, dimensions, provenance, palette and masks.
+- Build/tests not executed in this follow-up, per owner's instructions. For verification:
+  ```sh
+  git fetch origin
+  git switch feature/v7.1-7.8-production-character-art
+  git pull --ff-only
+  godot --headless --editor --path . --import
+  dotnet build -warnaserror
+  godot --headless --path . res://tests/pixel_camera_test.tscn
+  godot --headless --path . res://tests/action_pose_art_test.tscn
+  godot --headless --path . res://tests/week85_adventure_test.tscn
+  python tools/test_v71_art.py
+  python tools/preview_v71_art.py
+  ```
+  If branch does not yet exist locally: `git switch --track origin/feature/v7.1-7.8-production-character-art`. Use Godot .NET executable. Confirm 1280×720 (2×), 1920×1080 (3×); full screen and windowed; walk straight and diagonally across Greenhaven/Greenwood/Ancient Mine/Meadow, reverse directions and walk near bounds; no stationary tile edge oscillation or fractional pixel scaling. Reduced motion on/off, dodge, damage and transitions; intentional hit kick is retained when reduced motion is off. Player collision must not change. Check 4 action phases with all outfits and compare foot placement. Actual frame pacing and visual approval remain owner-led.

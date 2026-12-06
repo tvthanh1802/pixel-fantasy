@@ -59,7 +59,7 @@ public partial class PlayerAnimation : AnimatedSprite2D
         if(_held!=null)_held.Hide();
         ShowPose(action,direction,0);
         _actionDirection=direction;
-        Position=_prefs?.Current.ReducedMotion==true?_anchor:_anchor+direction.Round();
+        Position=_anchor;
     }
     public override void _Process(double delta)
     {
@@ -75,20 +75,8 @@ public partial class PlayerAnimation : AnimatedSprite2D
         _actionTime=Mathf.Max(0,_actionTime-(float)delta);
         if(_actionTime<=0){if(_held!=null)_held.Visible=_held.Texture!=null;HidePose();}
         else ShowPose(CurrentAction,_actionDirection,_prefs?.Current.ReducedMotion==true?0:Mathf.Min(3,(int)((1-_actionTime/_actionDuration)*4)));
-        if(_actionTime<=0||_prefs?.Current.ReducedMotion==true)Position=_anchor;
-        else
-        {
-            float t=1-_actionTime/_actionDuration;
-            float arc=Mathf.Sin(Mathf.Pi*t);
-            if(CurrentAction!=CharacterAction.Attack)Frame=Mathf.Min(3,(int)(t*4));
-            Vector2 offset=CurrentAction switch {
-                CharacterAction.Chop or CharacterAction.Mine or CharacterAction.MineCopper=>_actionDirection*2*arc,
-                CharacterAction.Plant or CharacterAction.Harvest or CharacterAction.Sit=>Vector2.Down*arc,
-                CharacterAction.Sleep=>Vector2.Zero,
-                CharacterAction.Water or CharacterAction.WaterWand or CharacterAction.Fish=>_actionDirection*arc,
-                _=>_actionDirection*2*arc};
-            Position=_anchor+offset.Round();
-        }
+        // The authored cells already include the movement arc. Keep the shared foot pivot.
+        Position=_anchor;
     }
 
     private void ShowPose(CharacterAction action,Vector2 direction,int phase)
