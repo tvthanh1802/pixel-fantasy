@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using System.Threading.Tasks;
 using Godot;
 using PixelFantasy.Core;
@@ -21,7 +22,18 @@ public partial class Week10UxTest : Node
         SceneTree tree=GetTree();
         try{if(tree.CurrentScene==this)tree.CurrentScene=null;await Cases(tree);}
         catch(Exception ex){_failures++;GD.PushError(ex.ToString());}
-        finally{File.Delete(ProjectSettings.GlobalizePath(_path));File.Delete(ProjectSettings.GlobalizePath(_savePath));tree.Quit(_failures==0?0:1);}
+        finally
+        {
+            File.Delete(ProjectSettings.GlobalizePath(_path));File.Delete(ProjectSettings.GlobalizePath(_savePath));
+            tree.CurrentScene?.QueueFree();
+            tree.CurrentScene=null;
+            await tree.ToSignal(tree,SceneTree.SignalName.ProcessFrame);
+            await tree.ToSignal(tree,SceneTree.SignalName.ProcessFrame);
+            // Match existing scene-heavy test teardown: drain managed wrappers before Godot Mono shutdown.
+            GC.Collect();GC.WaitForPendingFinalizers();GC.Collect();
+            await tree.ToSignal(tree,SceneTree.SignalName.ProcessFrame);
+            tree.Quit(_failures==0?0:1);
+        }
     }
     private async Task Cases(SceneTree tree)
     {
@@ -69,7 +81,16 @@ public partial class Week10UxTest : Node
         Check("TC-V42-MAP",map.CycleLandmark(1)&&map.SelectedLandmark!=null&&map.SetTracked(map.SelectedLandmark));map.SetTracked(null);
         Check("TC-381",tools.GetNode<TextureRect>("Journal/JournalArt").Texture.GetSize()==new Vector2(208,92));
         Check("TC-382",!tools.OpenSettings()&&!village.TryInteract()&&farm.Farm.Day==1);
-        tools.Close();Check("TC-383",!tree.Paused&&!player.InputLocked&&game.IsPlaying);
+        tools.Close();Check("TC-V5-MANAGEMENT",tools.OpenManagement());
+        var panel=tools.GetNode<Control>("ManagementPanel");var tabs=panel.GetNode<OptionButton>("Panel/Category");
+        for(int i=0;i<tabs.ItemCount;i++){tabs.Select(i);tabs.EmitSignal(OptionButton.SignalName.ItemSelected,i);}
+        Check("TC-V5-TABS",tabs.ItemCount==10);
+        tabs.Select(4);tabs.EmitSignal(OptionButton.SignalName.ItemSelected,4);
+        Check("TC-V6-LEYLINES",panel.FindChildren("*","Label",true,false).Any(n=>n is Label l&&l.Text.Contains("Leyline dormant")));
+        int rowCount=panel.GetNode<ScrollContainer>("Panel/Rows").GetChild(0).GetChildCount();
+        for(int i=0;i<5;i++){tabs.Select(4);tabs.EmitSignal(OptionButton.SignalName.ItemSelected,4);}
+        Check("TC-V6-ROWS-REUSED",panel.GetNode<ScrollContainer>("Panel/Rows").GetChild(0).GetChildCount()==rowCount);tools.Close();
+        Check("TC-383",!tree.Paused&&!player.InputLocked&&game.IsPlaying);
         village.OpenInventory(false);Check("TC-384",!tools.OpenJournal()&&!tools.OpenSettings());var inventory=village.GetNode<InventoryHud>("InventoryHud");
         Check("TC-V42-FOCUS",inventory.GetNode<TextureButton>("HUD/InventoryPanel/BagSlot0").FocusMode==Control.FocusModeEnum.All&&inventory.GetNode<Button>("HUD/InventoryPanel/UseItem").Visible);
         village.CloseInventory();

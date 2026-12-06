@@ -1,0 +1,41 @@
+{
+  "technical_gate": "PASS",
+  "release_certified": false,
+  "release_decision": "WAITING_MANUAL",
+  "checks": {
+    "unique_suites": true,
+    "all_baseline_suites": true,
+    "all_suites_pass": true,
+    "architecture_audit": true,
+    "asset_audit": true,
+    "crc": true,
+    "safe_paths": true,
+    "unique_names": true,
+    "font_license_notice": true,
+    "required_files": true,
+    "managed_runtime": true,
+    "no_test_or_docs_entries": true,
+    "pe_x64": true,
+    "godot_pck": true,
+    "manifest": true
+  },
+  "suites": 73,
+  "passed": 2580,
+  "package": {
+    "revision": "bf290c0",
+    "archive": "PixelFantasy-qa-bf290c0-windows-x64.zip",
+    "files": 190,
+    "bytes": 75576133,
+    "sha256": "ee72ac4f5f3f225b979405bc6864e4b32c5fc2d91e183f8b7494394bd7b71e1a"
+  },
+  "manual_pending": [
+    "Rendered 720p/1080p/1440p/4K",
+    "Windows launch and play",
+    "Physical touch",
+    "GPU FPS/RAM/VRAM profiling",
+    "Visual art approval",
+    "Asset license approval",
+    "Physical gamepad",
+    "Real V4/V5 player save migration"
+  ]
+}

@@ -75,7 +75,8 @@ public partial class Week200AwakeningTest : Node
         Check(frontier.RegionId=="farmstead"&&frontier.Entities.GetNode<FarmPlot>("FarmPlot32").PlotIndex==32,"twelve actual crop sites");
         bag.TryAdd(Item("moonroot_seed"),5);At(frontier,"FarmPlot21");
         Check(frontier.TryInteract()&&farm.GetPlot(21).Stage==CropStage.Sprout,"plant annex");frontier.TryInteract();
-        Check(farm.GetPlot(21).Watered,"water annex");At(frontier,"Decor0");Check(frontier.TryInteract()&&a.GardenAt(0)==1,"decorate configurable site");
+        Check(farm.GetPlot(21).Watered,"water annex");
+        Check(FrontierWorld.GardenFootprintOverlaps(new Vector2(10,-17),Vector2.Zero)&&!FrontierWorld.GardenFootprintOverlaps(Vector2.Zero,Vector2.Zero),"garden footprint guard");At(frontier,"Decor0");Check(frontier.TryInteract()&&a.GardenAt(0)==1,"decorate configurable site");
         hud=frontier.GetNode<AdventureHud>("AdventureHud");Check(hud.OpenJournal()&&hud.GetNode<RegionMap>("Journal/RegionMap").LandmarkCount==4,"annex journal");hud.Close();
         At(frontier,"Rest");int day=farm.Day;Check(frontier.TryInteract()&&farm.Day==day+1&&save.TryReadRecovery(out var auto,out _)&&auto.Region=="farmstead"&&auto.Plots.Length==24&&auto.Awakening.GardenLayout==1,"rest recovery with annex data");
         Check(!save.TryRead(out _,out _),"separate recovery does not overwrite primary");
@@ -148,6 +149,6 @@ public partial class Week200AwakeningTest : Node
         save.NewGame();Check(a.State==default&&farm.ActivePlotCount==6,"reset new expanded state");
         var legacy=JsonNode.Parse(JsonSerializer.Serialize(save.Capture("greenhaven"))).AsObject();legacy.Remove("Awakening");
         Check(save.TryRestore(JsonSerializer.Deserialize<SaveData>(legacy.ToJsonString())),"legacy optional Awakening field");
-        Check(GameInfo.Version=="2.60.1-dev","version");
+        Check(GameInfo.Version=="6.0.0-alpha","version");
     }
 }

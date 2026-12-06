@@ -18,6 +18,9 @@ public partial class RegionMap : Control
     private CartographyModel _cartography;
     public string TrackedLandmark {get;private set;}
     private readonly List<(string Name, string Label, Node2D Node)> _markers = new();
+    public Vector2? CustomPin {get;private set;}
+    public bool SetCustomPin(Vector2 point){if(!new Rect2(Vector2.Zero,Size).HasPoint(point))return false;CustomPin=point/Size;QueueRedraw();return true;}
+    public void ClearCustomPin(){CustomPin=null;QueueRedraw();}
     public string SelectedLandmark {get;private set;}
     public event System.Action<string> LandmarkSelected;
     public string Target { get; private set; }
@@ -81,6 +84,7 @@ public partial class RegionMap : Control
     public override void _GuiInput(InputEvent input)
     {
         if(input.IsActionPressed("ui_right")||input.IsActionPressed("ui_left")){CycleLandmark(input.IsActionPressed("ui_right")?1:-1);AcceptEvent();return;}
+        if(input is InputEventMouseButton pin&&pin.Pressed&&pin.ButtonIndex==MouseButton.Right){if(CustomPin.HasValue)ClearCustomPin();else SetCustomPin(pin.Position);AcceptEvent();return;}
         if(input is not InputEventMouseButton mouse||!mouse.Pressed||mouse.ButtonIndex!=MouseButton.Left)return;
         SelectAt(mouse.Position);AcceptEvent();
     }
@@ -133,6 +137,7 @@ public partial class RegionMap : Control
             if(target)DrawRect(new Rect2(p-new Vector2(8,8),new Vector2(16,16)),fill,false,2);
             DrawString(ThemeDB.FallbackFont,p+new Vector2(7,-5),(i+1).ToString(),HorizontalAlignment.Left,-1,12,Colors.White);
         }
+        if(CustomPin is Vector2 pin){Vector2 pos=pin*Size;DrawCircle(pos,7,new Color("d7a6ff"),false,2);DrawLine(pos-new Vector2(4,0),pos+new Vector2(4,0),Colors.White,1);}
         Vector2 player=MapPosition(_player.GlobalPosition);
         DrawCircle(player,5,Colors.Black);DrawCircle(player,3,_preferences.Current.HighContrastMap?Colors.Cyan:new Color("81eaff"));
         DrawRect(new Rect2(Vector2.Zero,Size),new Color("d5b077"),false,2);

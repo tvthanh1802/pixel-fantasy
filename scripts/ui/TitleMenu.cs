@@ -15,6 +15,8 @@ public partial class TitleMenu : Control
     private Label _status;
     private Button _continue;
     private bool _starting;
+    private double _logoTime;
+    private Control _logo;
     private int _confirmedNewSlot;
     private ulong _confirmUntil;
     private AcceptDialog _help;
@@ -41,12 +43,14 @@ public partial class TitleMenu : Control
         shade.AddThemeStyleboxOverride("panel",HubSkin.Frame("wood"));
         AddChild(shade);
         var title=AddLabel("Title","PIXELFANTASY",28,30,268,36,28,new Color("fff0d2"));
+        _logo=title;
         title.AddThemeColorOverride("font_outline_color",new Color("492c1f"));title.AddThemeConstantOverride("outline_size",2);
         if (MenuLogo != null)
         {
             title.Hide();
             AddChild(new TextureRect{Name="MenuLogo",Texture=MenuLogo,Position=new Vector2(28,26),Size=new Vector2(268,42),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCentered,MouseFilter=MouseFilterEnum.Ignore});
         }
+        if(MenuLogo!=null)_logo=GetNode<Control>("MenuLogo");
         HubSkin.Decorate(this,"TitleGem",new Vector2(277,17));
         AddLabel("Subtitle","Echoes of Aetheria",29,66,268,26,18,new Color("bdedcf"));
         AddLabel("Chapter","AWAKENING  /  ADVENTURE",29,98,268,20,11,new Color("dcecc9"));
@@ -156,6 +160,13 @@ public partial class TitleMenu : Control
         foreach(Node node in GetChildren())
             if(node is Button button)button.FocusMode=(_settings.Visible||_help.Visible)?FocusModeEnum.None:FocusModeEnum.All;
         if(!_settings.Visible&&!_help.Visible)FocusPrimary();
+    }
+
+    public override void _Process(double delta)
+    {
+        if(_logo==null)return;
+        _logoTime+=delta;
+        _logo.SelfModulate=_preferences.Current.ReducedMotion?Colors.White:new Color(1,1,1,.94f+.06f*Mathf.Sin((float)_logoTime*.8f));
     }
 
     public override void _ExitTree()

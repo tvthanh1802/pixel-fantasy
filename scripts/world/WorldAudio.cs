@@ -18,6 +18,8 @@ public partial class WorldAudio : Node2D
     private NpcModel _quest;
     private PreferenceSession _preferences;
     private double _stepTime;
+    private TileMapLayer _ground;
+    private bool _mine;
     private int _voice;
     private bool _restored;
     public int CueCount { get; private set; }
@@ -27,7 +29,8 @@ public partial class WorldAudio : Node2D
 
     public void Configure(PlayerController player,NpcModel quest,bool forest,Vector2 flowPosition,bool mine=false,string ambientVariant=null,bool localFlow=true)
     {
-        _player=player;_quest=quest;_preferences=GetNode<PreferenceSession>("/root/PreferenceSession");
+        _player=player;_quest=quest;_mine=mine;
+        _ground=GetParent().GetNodeOrNull<TileMapLayer>("Ground")??GetParent().GetNodeOrNull<TileMapLayer>("Environment/Ground");_preferences=GetNode<PreferenceSession>("/root/PreferenceSession");
         foreach(WorldCue cue in System.Enum.GetValues<WorldCue>())
             _clips[cue]=GD.Load<AudioStream>($"res://assets/audio/world/{cue.ToString().ToLowerInvariant()}.wav");
         for(int i=0;i<_voices.Length;i++)
@@ -61,16 +64,24 @@ public partial class WorldAudio : Node2D
     {
         if(!_clips.TryGetValue(cue,out var clip))return;
         CueCount++;LastCue=cue;
+        if(cue is WorldCue.Swing or WorldCue.Hit) GetNodeOrNull<AudioManager>("/root/AudioManager")?.CombatCue();
         if(!Headless)
         {
             var voice=_voices[_voice++%_voices.Length];
-            voice.Stream=clip;voice.VolumeDb=cue==WorldCue.Step?-18:-7;voice.Play();
+            voice.Stream=clip;voice.PitchScale=cue==WorldCue.Step?StepPitch(position):1;voice.VolumeDb=cue==WorldCue.Step?-18:-7;voice.Play();
         }
         if(!_preferences.Current.ReducedMotion && cue is WorldCue.Pickup or WorldCue.Plant or WorldCue.Harvest or WorldCue.Water or WorldCue.Restore)
         {
             var burst=new ActionSparkles{Name="ActionSparkles",ZIndex=4,Tint=cue==WorldCue.Water?new Color("a2e9ff"):new Color("ffde89")};
             AddChild(burst);burst.GlobalPosition=position+new Vector2(0,-10);
         }
+    }
+    private float StepPitch(Vector2 position)
+    {
+        if(_mine)return .78f;
+        if(_ground==null)return 1;
+        var tile=_ground.GetCellAtlasCoords(_ground.LocalToMap(_ground.ToLocal(position)));
+        return tile.Y==0?.92f:tile.Y==1?1.12f:1f;
     }
     public override void _Process(double delta)
     {

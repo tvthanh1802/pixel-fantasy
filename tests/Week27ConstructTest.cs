@@ -50,7 +50,9 @@ public partial class Week27ConstructTest : Node
         Check("TC-1047",c.Defeated&&!c.Awake&&!c.Awaken()&&combat.SlimeHealth==3);
         bag.TryAdd(GD.Load<ItemDefinition>("res://resources/items/wood.tres"),1);
         Check("TC-1048",!c.Claim(bag)&&!c.Claimed);
-        bag.TryRemove("wood",1);Check("TC-1049",c.Claim(bag)&&c.Claimed&&bag.Count("ancient_core")==1&&!c.Claim(bag));
+        bag.TryRemove("wood",1);bool reentered=false;void Observer(){reentered=c.Claim(bag);}
+        bag.Changed+=Observer;Check("TC-1049",c.Claim(bag)&&c.Claimed&&bag.Count("ancient_core")==1&&!c.Claim(bag));
+        bag.Changed-=Observer;Check("V58-core-reentrancy",!reentered&&bag.Count("ancient_core")==1);
         Check("TC-1050",ConstructModel.Valid(c.Capture())&&!ConstructModel.Valid(new(0,true))&&!ConstructModel.Valid(new(5,false))&&!ConstructModel.Valid(new(-1,false)));
         var save=tree.Root.GetNode<SaveSession>("SaveSession");save.ActivePath=_path;
         var prefs=tree.Root.GetNode<PreferenceSession>("PreferenceSession");prefs.ActivePath=_prefs;prefs.TryCommit(PlayerPreferences.Defaults with{Language="vi"});

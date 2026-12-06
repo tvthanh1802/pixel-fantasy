@@ -70,6 +70,8 @@ public partial class InventoryHud : CanvasLayer
     private bool _hotbarDrag;
     private Panel _questFrame;
     private Label _heldName, _arrival, _skillStatus;
+    private TextureRect _chargeFrame;
+    private ColorRect _chargeFill;
     private double _hotbarIdle, _arrivalTime=3, _xpTime;
     private Label _xpToast, _itemToast, _questToast;
     private FirstFlowStage _lastQuestStage;
@@ -183,6 +185,10 @@ public partial class InventoryHud : CanvasLayer
         _heldName=MakeLabel(_root,"",new Vector2(152,279),new Vector2(324,18),11,true);
         _heldName.Name="HeldItem";_heldName.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;
         _arrival=MakeLabel(_root,"",new Vector2(220,70),new Vector2(200,26),16,true);_arrival.Name="RegionArrival";
+        _chargeFrame=new TextureRect{Name="CombatChargeFrame",Position=new Vector2(264,291),Size=new Vector2(112,12),Texture=GD.Load<Texture2D>("res://assets/sprites/combat/charge_frame.svg"),MouseFilter=Control.MouseFilterEnum.Ignore,TextureFilter=CanvasItem.TextureFilterEnum.Nearest,Visible=false};
+        _root.AddChild(_chargeFrame);
+        _chargeFill=new ColorRect{Name="ChargeFill",Position=new Vector2(4,4),Size=new Vector2(0,4),Color=new Color("E8B85D"),MouseFilter=Control.MouseFilterEnum.Ignore};
+        _chargeFrame.AddChild(_chargeFill);
         _skillStatus=MakeLabel(_root,"",new Vector2(8,252),new Vector2(103,25),10,true);_skillStatus.Name="SkillStatus";
         _xpToast=MakeLabel(_root,"",new Vector2(220,100),new Vector2(200,24),12,true);_xpToast.Name="XpToast";_xpToast.Hide();
         _itemToast=MakeLabel(_root,"",new Vector2(180,130),new Vector2(280,24),12,true);
@@ -191,7 +197,8 @@ public partial class InventoryHud : CanvasLayer
         _itemToast.Name="ItemReceipt";_itemToast.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;_itemToast.Hide();
         _panel = new Panel { Name = "InventoryPanel", Position = new Vector2(56, 65), Size = new Vector2(528, 222), Visible = false };
         _root.AddChild(_panel);
-        _panel.AddThemeStyleboxOverride("panel", HubSkin.Frame());
+        _panel.AddThemeStyleboxOverride("panel", HubSkin.Frame("wood"));
+        HubSkin.Plate(_panel,"BagInset",new Vector2(12,30),new Vector2(152,133),"moss");
         _categoryFilter = new OptionButton { Name = "CategoryFilter", Position = new Vector2(179, 95), Size = new Vector2(71, 26) };
         _categoryFilter.AddThemeFontSizeOverride("font_size", 10);
         _panel.AddChild(_categoryFilter);
@@ -202,6 +209,7 @@ public partial class InventoryHud : CanvasLayer
         _chestArea = new Control { Name = "Chest", Position = new Vector2(260, 0), Size = new Vector2(250, 192) };
         _panel.AddChild(_chestArea);
         MakeLabel(_chestArea, "Storage chest", new Vector2(14, 7), new Vector2(230, 25), 16);
+        HubSkin.Plate(_chestArea,"ChestInset",new Vector2(6,30),new Vector2(152,133),"moss");
         _chest = MakeGrid(_chestArea, 14, 35, true);
         _bagPageLabel=MakeLabel(_panel,"",new Vector2(179,36),new Vector2(75,22),12,true);
         _bagPrev=SmallButton(_panel,"BagPrev",179,60,34,"<",()=>TurnPage(false,-1));
@@ -212,20 +220,23 @@ public partial class InventoryHud : CanvasLayer
         _chestNext=SmallButton(_chestArea,"ChestNext",212,60,34,">",()=>TurnPage(true,1));
         SmallButton(_chestArea,"SortChest",175,95,71,L.T("Sort"),()=>{if(IsOpen&&ChestOpen)SortInventory(true);});
         SmallButton(_panel,"ToHotbar",179,130,71,L.T("To hotbar"),()=>{if(IsOpen&&!ChestOpen&&_selectedIndex>=8){int index=0;for(int i=0;i<8;i++)if(_session.Bag.GetSlot(i)==null){index=i;break;}MoveSelectedToHotbar(index);}});
-        SmallButton(_panel,"UseItem",267,165,125,L.T("Use item"),()=>{if(IsOpen&&!ChestOpen)TryEatSelected(_combat);});
+        SmallButton(_panel,"UseItem",267,165,100,L.T("Use item"),()=>{if(IsOpen&&!ChestOpen)TryEatSelected(_combat);});
+        SmallButton(_panel,"Favorite",370,165,28,"★",()=>{if(IsOpen&&!ChestOpen&&SelectedItem!=null){_session.Management.Toggle(SelectedItem.Id);Refresh();}});
+        SmallButton(_panel,"Split",400,165,50,L.T("Split"),()=>SplitSelected());
         _panel.GetNode<Button>("ToHotbar").TooltipText=L.T("Move to first empty hotbar slot, or swap slot 1.");
         _search = new LineEdit { Name="ItemSearch", Position=new Vector2(20,165), Size=new Vector2(230,25) };
         _search.AddThemeFontSizeOverride("font_size", 11);
         _panel.AddChild(_search);
         _search.TextChanged += _ => { _hovered=null; Refresh(); };
         _transferMode=SmallButton(_panel,"TransferMode",275,165,130,"",()=>{_halfTransfer=!_halfTransfer;Refresh();});
-        SmallButton(_panel,"StoreMatching",411,165,94,L.T("Store match"),()=>{if(IsOpen&&ChestOpen)Notify(L.F("Stored {0} items",_session.Bag.TransferMatchingTo(_session.Chest,8)));});
+        SmallButton(_panel,"StoreMatching",411,165,94,L.T("Store match"),()=>{if(IsOpen&&ChestOpen)Notify(L.F("Stored {0} items",_session.Bag.TransferMatchingTo(_session.Chest,8,id=>!_session.Management.IsFavorite(id))));});
         _detail = MakeLabel(_panel, "", new Vector2(20, 195), new Vector2(492, 24), 12);
         _session.Bag.Changed += OnBagChanged;
         _session.Chest.Changed += Refresh;
         _prefs.Changed += Refresh;
         _inspectPanel = new Panel { Name="ItemInspector",Position=new Vector2(267,8),Size=new Vector2(250,151),MouseFilter=Control.MouseFilterEnum.Ignore };
         _panel.AddChild(_inspectPanel);
+        _inspectPanel.AddThemeStyleboxOverride("panel",HubSkin.Frame("moss"));
         _inspectIcon = new TextureRect { Name="Icon",Position=new Vector2(12,13),Size=new Vector2(44,44),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCentered,MouseFilter=Control.MouseFilterEnum.Ignore };
         _inspectPanel.AddChild(_inspectIcon);
         _inspectName=MakeLabel(_inspectPanel,"",new Vector2(64,10),new Vector2(174,40),14);
@@ -423,6 +434,14 @@ public partial class InventoryHud : CanvasLayer
         string cd(double remaining)=>remaining>0?System.Math.Ceiling(remaining).ToString():"✓";
         _skillStatus.Text=$"Q {(_quest.IsFlowRestored?cd(_combat.PulseCooldown):"–")}  R {(_quest.IsFlowRestored?cd(_combat.WardCooldown):"–")}  ⇧ {cd(_combat.DodgeCooldown)}";
         _skillStatus.Visible=canPlay&&_combatRegion&&!_prefs.Current.TouchControls;
+        _chargeFrame.Visible=canPlay&&_combatRegion&&_combat.Charging&&!_promptFrame.Visible;
+        if(_chargeFrame.Visible)
+        {
+            float fraction=(float)System.Math.Clamp(_combat.ChargeTime/CombatModel.ChargeDuration,0,1);
+            _chargeFill.Size=new Vector2(Mathf.Round(104*fraction),4);
+            _chargeFill.Color=new Color(fraction>=1?"FFF0D2":"E8B85D");
+            _heldName.Hide();
+        }
         bool showVitals=Mode!=GameplayHudMode.Minimal||_combatRegion||_combat.Health<CombatModel.MaxHealth;
         _vitals.Visible=showVitals;_root.GetNode<Panel>("VitalsFrame").Visible=showVitals;
     }
@@ -598,159 +617,6 @@ public partial class InventoryHud : CanvasLayer
         Refresh();
     }
 
-    private Slot[] MakeGrid(Control parent, int x, int y, bool chest)
-    {
-        Slot[] slots = new Slot[PageSize];
-        for (int i = 0; i < slots.Length; i++)
-        {
-            int index = i;
-            slots[i] = MakeSlot(parent, new Vector2(x + i % 4 * 38, y + i / 4 * 32),
-                () => OnSlotPressed(index+(chest?_chestPage:_bagPage)*PageSize, chest));
-            slots[i].Button.FocusMode=Control.FocusModeEnum.All;
-            slots[i].Button.TextureFocused=_selected;
-            slots[i].Button.Name = (chest ? "ChestSlot" : "BagSlot") + i;
-            WireDrag(slots[i],chest,()=>index+(chest?_chestPage:_bagPage)*PageSize);
-        }
-        return slots;
-    }
-
-    private void OnSlotPressed(int index, bool chest)
-    {
-        if (!IsOpen) return;
-        if (!ChestOpen) { Select(index); return; }
-        InventoryModel source = chest ? _session.Chest : _session.Bag;
-        InventoryModel destination = chest ? _session.Bag : _session.Chest;
-        if (source.GetSlot(index) is not ItemStack stack) return;
-        int quantity = _halfTransfer ? (stack.Quantity+1)/2 : stack.Quantity;
-        Notify(source.TryTransferTo(index, destination, quantity)
-            ? L.F(chest?"Taken: {0} x{1}":"Stored: {0} x{1}",L.T(stack.Item.DisplayName),quantity)
-            : "Destination is full");
-    }
-
-    private Button SmallButton(Control parent,string name,int x,int y,int width,string text,System.Action action)
-    {
-        var button=new Button{Name=name,Position=new Vector2(x,y),Size=new Vector2(width,26),Text=text,FocusMode=Control.FocusModeEnum.All};
-        button.AddThemeFontSizeOverride("font_size",11);parent.AddChild(button);button.Pressed+=action;return button;
-    }
-    private void SortInventory(bool chest)
-    {
-        _dragToken=0;_hovered=null;
-        var model=chest?_session.Chest:_session.Bag;
-        string id=SelectedItem?.Id;
-        if(!model.Sort(chest?0:8))return;
-        if(!chest&&_selectedIndex>=8){for(int i=8;i<model.Capacity;i++)if(model.GetSlot(i)?.Item.Id==id){_bagPage=i/PageSize;Select(i);return;}_bagPage=0;Select(0);}
-        Refresh();
-    }
-    public bool TurnPage(bool chest,int delta)
-    {
-        if(!IsOpen||(chest&&!ChestOpen)||delta is not (-1 or 1))return false;
-        int current=chest?_chestPage:_bagPage,max=((chest?_session.Chest.Capacity:_session.Bag.Capacity)-1)/PageSize;
-        int next=Mathf.Clamp(current+delta,0,max);if(next==current)return false;
-        _hovered=null;_dragToken=0;
-        if(chest)_chestPage=next;else _bagPage=next;Refresh();return true;
-    }
-    public bool MoveSelectedToHotbar(int slot)
-    {
-        if(_hotbarLocked||!IsOpen||ChestOpen||slot<0||slot>=8||_selectedIndex<8||_session.Bag.GetSlot(_selectedIndex)==null)return false;
-        if(!_session.Bag.Swap(_selectedIndex,slot))return false;Select(slot);return true;
-    }
-    private void WireDrag(Slot slot,bool chest,System.Func<int> index,bool hotbar=false)
-    {
-        slot.Button.BeginDrag=()=>BeginSlotDrag(chest,index(),hotbar);
-        slot.Button.CanDrop=token=>CanDropSlot(token,chest,index());
-        slot.Button.Drop=token=>DropSlot(token,chest,index());
-        slot.Button.DragIcon=()=>slot.Icon.Texture;
-    }
-
-    internal int BeginSlotDrag(bool chest,int index,bool hotbar=false)
-    {
-        _dragToken=0;
-        if(!chest&&index<8&&_hotbarLocked)return 0;
-        if(CinematicActive||GetTree().Paused)return 0;
-        if((!IsOpen&&(!hotbar||chest||index<0||index>=8||!CanDragInWorld()))||(chest&&!ChestOpen))return 0;
-        _hotbarDrag=!IsOpen;
-        var source=chest?_session.Chest:_session.Bag;
-        if(source.GetSlot(index) is not ItemStack stack)return 0;
-        _dragChest=chest;_dragIndex=index;_dragStack=stack;
-        _nextDragToken=_nextDragToken==int.MaxValue?1:_nextDragToken+1;
-        return _dragToken=_nextDragToken;
-    }
-
-    private bool CanDragInWorld()=>_player?.InputLocked!=true&&!GetTree().Paused&&!GetNode<PixelFantasy.Core.SceneManager>("/root/SceneManager").IsTransitioning;
-
-    internal bool CanDropSlot(int token,bool chest,int index)
-    {
-        if(CinematicActive||GetTree().Paused)return false;
-        if(token==0||token!=_dragToken||((chest||_dragChest)&&!ChestOpen))return false;
-        if(_hotbarLocked&&(!chest&&index<8||!_dragChest&&_dragIndex<8))return false;
-        if(_hotbarDrag ? IsOpen||chest||index<0||index>=8||!CanDragInWorld() : !IsOpen)return false;
-        var source=_dragChest?_session.Chest:_session.Bag;
-        return source.GetSlot(_dragIndex)==_dragStack&&source.CanMoveToSlot(_dragIndex,chest?_session.Chest:_session.Bag,index);
-    }
-
-    internal bool DropSlot(int token,bool chest,int index)
-    {
-        if(!CanDropSlot(token,chest,index))return false;
-        _dragToken=0;
-        var source=_dragChest?_session.Chest:_session.Bag;
-        if(!source.TryMoveToSlot(_dragIndex,chest?_session.Chest:_session.Bag,index))return false;
-        if(!chest)Select(index);
-        Notify("Stack moved.");
-        return true;
-    }
-
-    private Slot MakeSlot(Control parent, Vector2 position, System.Action pressed)
-    {
-        InventorySlotButton button = new()
-        {
-            Position = position, Size = new Vector2(32, 32), TextureNormal = _normal,
-            TextureHover = _hover, TexturePressed = _pressed, IgnoreTextureSize = true,
-            StretchMode = TextureButton.StretchModeEnum.Scale, FocusMode = Control.FocusModeEnum.None
-        };
-        parent.AddChild(button);
-        button.Pressed += pressed;
-        TextureRect icon = new()
-        {
-            Position = new Vector2(5, 3), Size = new Vector2(22, 22),
-            MouseFilter = Control.MouseFilterEnum.Ignore, ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
-            StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered
-        };
-        button.AddChild(icon);
-        Label count = MakeLabel(button, "", new Vector2(1, 14), new Vector2(29, 18), 11);
-        count.HorizontalAlignment = HorizontalAlignment.Right;
-        var mark = new ColorRect { Name="RarityMark",Position=new Vector2(5,5),Size=new Vector2(4,3),MouseFilter=Control.MouseFilterEnum.Ignore,Visible=false };
-        button.AddChild(mark);
-        var slot = new Slot { Button = button, Icon = icon, Count = count, Rarity=mark };
-        button.FocusEntered += () => { _hovered=slot; RefreshInspector(); };
-        button.FocusExited += () => { if(_hovered==slot){_hovered=null;RefreshInspector();} };
-        button.MouseEntered += () => { _hovered=slot; RefreshInspector(); };
-        button.MouseExited += () => { if(_hovered==slot){_hovered=null;RefreshInspector();} };
-        return slot;
-    }
-
-    private void RefreshCategories()
-    {
-        if (_categoryLanguage == L.Language) return;
-        _categoryLanguage = L.Language;
-        int previous = Mathf.Max(0, _categoryFilter.Selected);
-        _categoryFilter.Clear();
-        _categoryFilter.AddItem(L.T("All items"));
-        foreach (ItemCategory category in System.Enum.GetValues<ItemCategory>())
-            _categoryFilter.AddItem(L.T(category.ToString()));
-        _categoryFilter.Select(previous);
-    }
-
-    private bool MatchesCategory(ItemStack? stack)
-        {
-        string query = _search?.Text.Trim() ?? "";
-        if (stack is not ItemStack item) return _categoryFilter.Selected <= 0 && query.Length == 0;
-        bool category = _categoryFilter.Selected <= 0 || (int)ItemPresentation.Category(item.Item.Id) == _categoryFilter.Selected - 1;
-        var compare = System.Globalization.CultureInfo.CurrentCulture.CompareInfo;
-        var options = System.Globalization.CompareOptions.IgnoreCase | System.Globalization.CompareOptions.IgnoreNonSpace;
-        return category && (query.Length == 0 || compare.IndexOf(L.T(item.Item.DisplayName),query,options)>=0 ||
-            item.Item.Id.Contains(query,System.StringComparison.OrdinalIgnoreCase));
-    }
-
     private void OnBagChanged()
     {
         CaptureBagReceipt();
@@ -799,6 +665,8 @@ public partial class InventoryHud : CanvasLayer
         RefreshCategories();
         _search.PlaceholderText=L.T("Search items");
         _transferMode.Visible=ChestOpen;
+        var favorite=_panel.GetNode<Button>("Favorite");favorite.Visible=!ChestOpen;favorite.Disabled=SelectedItem==null;favorite.Text=_session.Management.IsFavorite(SelectedItem?.Id)?"★":"☆";favorite.TooltipText=L.T("Favorite item");
+        var split=_panel.GetNode<Button>("Split");split.Visible=!ChestOpen;split.Text=L.T("Split");split.Disabled=SelectedItem==null||_session.Bag.GetSlot(_selectedIndex)?.Quantity<2;
         var use=_panel.GetNode<Button>("UseItem");use.Visible=!ChestOpen;use.Text=L.T("Use item");use.Disabled=!IsOpen||!CookingModel.Food(SelectedItem?.Id).HasValue||_combat.Health>=CombatModel.MaxHealth||_combat.NeedsRetreat;
         _panel.GetNode<Button>("StoreMatching").Visible=ChestOpen;
         _panel.GetNode<Button>("StoreMatching").Text=L.T("Store match");
@@ -821,7 +689,7 @@ public partial class InventoryHud : CanvasLayer
         _chestArea.GetNode<Button>("SortChest").Text=L.T("Sort");
         _panel.GetNode<Button>("ToHotbar").Disabled=_hotbarLocked||_selectedIndex<8||SelectedItem==null;
         ItemStack? selection = _session.Bag.GetSlot(_selectedIndex);
-        _panel.GetNode<Button>("CloseBag").Position=ChestOpen?new Vector2(179,130):new Vector2(400,165);
+        _panel.GetNode<Button>("CloseBag").Position=ChestOpen?new Vector2(179,130):new Vector2(452,165);
         _panel.GetNode<Button>("CloseBag").Visible=true;
         _panel.GetNode<Button>("CloseBag").Text=L.T("Close");
         _panel.GetNode<Button>("ToHotbar").Visible=!ChestOpen&&_selectedIndex>=8&&SelectedItem!=null;
@@ -841,6 +709,7 @@ public partial class InventoryHud : CanvasLayer
         slot.Button.TooltipItem=stack;
         slot.Count.Text = stack?.Quantity.ToString() ?? "";
         slot.Button.TooltipText=ItemPresentation.Tooltip(stack);
+        if(stack is ItemStack favorite&&_session.Management.IsFavorite(favorite.Item.Id))slot.Count.Text="★"+slot.Count.Text;
         slot.Rarity.Visible=stack.HasValue;
         if(stack is ItemStack item)slot.Rarity.Color=ItemPresentation.ColorFor(ItemPresentation.Rarity(item.Item.Id));
     }

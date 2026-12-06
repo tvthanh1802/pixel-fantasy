@@ -1,8 +1,8 @@
 # PixelFantasy
 
-**Bright Cozy UI preview (2.60.1-dev):** independent menu/HUD branch from V2.6, see [UI preview](docs/BRIGHT_COZY_UI_PREVIEW.md).
+**Living Aetheria V6.0.0-alpha — integration RC:** merged AI00–AI06 V5 work. Internal candidate only; Windows playtest, visual approval and release certification remain required. See [V6 integration review](docs/reviews/V6_0_INTEGRATION.md).
 
-Game nhập vai sinh tồn đời sống fantasy 2D, góc nhìn top-down, đồ họa pixel art. **v1.30.0-dev** là Frostlands & Lantern Fair release candidate của The First Flow, có tạo nhân vật, prologue, guide, Save/Load, Settings, Journey Journal và âm thanh môi trường. Chưa phải public demo; Windows standalone và playtest còn chờ nghiệm thu.
+Game nhập vai sinh tồn đời sống fantasy 2D, góc nhìn top-down, đồ họa pixel art. Bản V6 tích hợp tùy chỉnh nhân vật, quản lý hành trang, combat, cốt truyện Aether, thế giới sống và nhạc thích ứng. Chưa phải public demo; Windows standalone và playtest còn chờ nghiệm thu.
 
 Prototype hiện có bản đồ cỏ, đường và hồ 40×22 ô, Player di chuyển tám hướng, idle/walk tám hướng, camera 2× có giới hạn, collision môi trường và nút debug đổi World/TestWorld/Art Playground. GameManager, SceneManager, SessionInventory, FarmingSession, NpcSession, CombatSession, ProfileSession, PreferenceSession và SaveSession là chín Autoload. World sở hữu Player, TileMapLayer và vật thể. Player đọc Input Map và di chuyển bằng physics.
 
@@ -18,7 +18,7 @@ Prototype hiện có bản đồ cỏ, đường và hồ 40×22 ô, Player di c
 
 Dùng Godot 4.7.2 .NET, SDK 10.0.401 và target desktop `net8.0`. Chạy `dotnet build`, mở `project.godot` và nhấn F5. Di chuyển với WASD hoặc phím mũi tên. Chọn một trong ba ô lưu ở **Adventure profiles / Hồ sơ hành trình**, rồi chọn **New adventure** để đặt tên, chọn trang phục, đọc mở đầu rồi bắt đầu Greenhaven hoặc **Continue adventure** để nạp bản lưu. WASD/mũi tên để di chuyển, E tương tác, I mở/đóng túi đồ, Esc đóng túi, 1–8 chọn hotbar. Đến rương, E mở rương rồi click vào stack để chuyển giữa túi và rương. Lấy 6 hạt Moonroot từ rương, dùng E trồng và tưới ở mỗi ô đất, E ở cottage để sang ngày, tưới và ngủ lần nữa để thu hoạch. Nhấn Save ở góc trái dưới để ghi tiến trình. Nhấn lại Overwrite nếu đã có bản lưu. Menu → Leave? để trở về menu. M mở Journal theo khu vực, F1 mở Settings, Esc đóng; cả hai tạm dừng gameplay. Settings lưu độc lập với save game; chỉnh riêng Master, Effects và Ambience. Tại menu chính, chọn **Settings → Language → Tiếng Việt → Apply** để dịch giao diện, nhiệm vụ, hội thoại và hướng dẫn. Đổi lại English cùng cách. Bản lưu hợp lệ trước đó được giữ làm dự phòng; nếu bản chính lỗi, dùng Recover backup. Thời tiết Nắng/Nhiều mây/Mưa theo mùa, xem dự báo ngày mai trong Nhật ký; mưa tự tưới cây và có hiệu ứng, âm thanh riêng. Clock chạy từ 06:00 tới 24:00 trong khoảng 16 phút chơi hoạt động, tự sang sáng hôm sau; nghỉ ở nhà bỏ qua phần ngày còn lại. Elara đổi vị trí trong vườn, đồng hồ và vị trí được hiển thị trong HUD/Journal. Bản lưu ghi giờ chính xác. Các ô lưu độc lập; ô 1 giữ đường dẫn cũ, ô 2 và 3 dùng tệp riêng. Khi mở lại trò chơi sẽ chọn ô 1, khi trở lại menu trong cùng phiên sẽ giữ ô đang chơi.
 
-- Build, import, chạy đủ 1883 test và Windows export. [Build & Export Guide](docs/BUILD_AND_EXPORT.md)
+- Build, import, chạy toàn bộ regression bằng tools/qa_run.py và Windows export. [Build & Export Guide](docs/BUILD_AND_EXPORT.md)
 - Kiến trúc, quy chuẩn và lịch sử. [TDD](docs/TDD.md) · [Coding Standards](docs/CODING_STANDARDS.md) · [Changelog](docs/CHANGELOG.md)
 - Audit Week 01 và chi tiết từng test. [Weekly Review](docs/reviews/WEEK_01_REVIEW.md) · [Test Report](docs/reviews/WEEK_01_TEST_REPORT.md) · [Tiến độ](docs/PROJECT_PROGRESS.md)
 

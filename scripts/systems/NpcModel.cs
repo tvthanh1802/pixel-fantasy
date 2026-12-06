@@ -33,7 +33,7 @@ public sealed class NpcModel
         var result=PreviewLandUpgrade(farm,bag);
         if(result!=LandUpgradeResult.Success)return result;
         if(!bag.TryConsumePair("wood",UpgradeWood,"stone",UpgradeStone))return LandUpgradeResult.MissingMaterials;
-        Coins-=UpgradeCoins;
+        Debit(UpgradeCoins);
         // All three authoritative states are committed before any event fires.
         farm.UpgradeLand();
         bag.PublishChanged();Changed?.Invoke();
@@ -52,13 +52,16 @@ public sealed class NpcModel
     {
         var result=PreviewFarmstead(farm,bag);if(result!=LandUpgradeResult.Success)return result;
         if(!bag.TryConsumePair("wooden_plank",FarmsteadWood,"stone_fitting",FarmsteadStone))return LandUpgradeResult.MissingMaterials;
-        Coins-=FarmsteadCoins;farm.UpgradeFarmstead();bag.PublishChanged();Changed?.Invoke();return LandUpgradeResult.Success;
+        Debit(FarmsteadCoins);farm.UpgradeFarmstead();bag.PublishChanged();Changed?.Invoke();return LandUpgradeResult.Success;
     }
 
     public int Coins { get; private set; } = StarterCoins;
     internal bool CanCredit(int amount)=>amount>0&&Coins<=int.MaxValue-amount;
-    internal void Credit(int amount)=>Coins+=amount;
-    internal void Debit(int amount)=>Coins-=amount;
+    public long Income {get;private set;}
+    public long Expenses {get;private set;}
+    internal void RestoreLedger(long income,long expenses){Income=System.Math.Max(0,income);Expenses=System.Math.Max(0,expenses);}
+    internal void Credit(int amount){Coins+=amount;Income=System.Math.Min(long.MaxValue-amount,Income)+amount;}
+    internal void Debit(int amount){Coins-=amount;Expenses=System.Math.Min(long.MaxValue-amount,Expenses)+amount;}
     internal void PublishChanged()=>Changed?.Invoke();
     public FirstFlowStage Quest { get; private set; }
     public event Action Changed;
@@ -167,11 +170,12 @@ public sealed class NpcModel
             Coins += total;
             return TradeResult.BackpackFull;
         }
+        Expenses=System.Math.Min(long.MaxValue-total,Expenses)+total;
         Changed?.Invoke();
         return TradeResult.Success;
     }
 
-    public static int SellPrice(string id) => id switch { "moonroot" => CropPrice, "sunberry" => CropCatalog.Get(CropKind.Sunberry).SellPrice, "frostbloom" => CropCatalog.Get(CropKind.Frostbloom).SellPrice, "goldenwheat" => CropCatalog.Get(CropKind.Goldenwheat).SellPrice, "wheat_flour" => 22, "aether_thread" => 28, "starleaf"=>16,"dunemint"=>19,"mooncap"=>10,"tideflower"=>32,"starleaf_tonic"=>38,"sunpear_juice"=>30,"mooncap_soup"=>23,"jadeleaf" => 12, "jade_tea" => 16, "sunpear"=>12, "sunhoney"=>24, "farm_egg"=>12, "meadow_milk"=>16, "meadow_cheese"=>38, "silverfin"=>15,"amberfin"=>28,"herb_fish"=>32,"duck_egg"=>18,"duck_pastry"=>46,"golden_omelet"=>24, "wood" => WoodPrice, "stone" => StonePrice, "wooden_plank" or "stone_fitting" => ProcessedPrice, _ => 0 };
+    public static int SellPrice(string id) => CropCatalog.ById(id)?.SellPrice ?? (id switch { "wheat_flour" => 22, "aether_thread" => 28, "mooncap"=>10,"tideflower"=>32,"starleaf_tonic"=>38,"sunpear_juice"=>30,"mooncap_soup"=>23,"jade_tea" => 16, "sunpear"=>12, "sunhoney"=>24, "farm_egg"=>12, "meadow_milk"=>16, "meadow_cheese"=>38, "silverfin"=>15,"amberfin"=>28,"herb_fish"=>32,"duck_egg"=>18,"duck_pastry"=>46,"golden_omelet"=>24, "wood" => WoodPrice, "stone" => StonePrice, "wooden_plank" or "stone_fitting" => ProcessedPrice, _ => 0 });
 
     public TradeResult Sell(InventoryModel bag, string id, int quantity = 1)
     {
@@ -185,6 +189,7 @@ public sealed class NpcModel
             Coins -= price;
             return TradeResult.MissingItem;
         }
+        Income=System.Math.Min(long.MaxValue-price,Income)+price;
         Changed?.Invoke();
         return TradeResult.Success;
     }

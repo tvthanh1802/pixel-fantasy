@@ -5,6 +5,7 @@ import hashlib
 import json
 from pathlib import Path
 import subprocess
+import shutil
 import tempfile
 import zipfile
 
@@ -23,6 +24,10 @@ def main():
         exe = folder / "PixelFantasy.exe"
         subprocess.run([args.godot, "--headless", "--path", str(ROOT),
                         "--export-release", "Windows Desktop", str(exe)], cwd=ROOT, check=True)
+        notices=folder/"licenses"
+        notices.mkdir(exist_ok=True)
+        shutil.copy2(ROOT/"assets/fonts/NotoSans-LICENSE.txt",notices/"Noto-LICENSE.txt")
+        shutil.copy2(ROOT/"THIRD_PARTY_AUDIO_LICENSES.md",notices/"AUDIO-PROVENANCE.md")
         files = sorted(p for p in folder.rglob("*") if p.is_file())
         if not exe.is_file() or not exe.with_suffix(".pck").is_file() or not any(p.name == "PixelFantasy.dll" for p in files):
             raise RuntimeError("Missing EXE, PCK or managed game DLL")

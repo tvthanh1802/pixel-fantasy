@@ -9,20 +9,19 @@ public partial class SwingArc : Node2D
     public Vector2 Facing { get; set; }=Vector2.Down;
     public int ComboStep {get;set;}=1;
     private float _age;
+    private Texture2D _arc;
     private PreferenceSession _prefs;
     public const float Lifetime=.16f;
-    public override void _Ready(){ZIndex=4;_prefs=GetNode<PreferenceSession>("/root/PreferenceSession");}
+    public override void _Ready(){ZIndex=4;TextureFilter=TextureFilterEnum.Nearest;_arc=GD.Load<Texture2D>($"res://assets/sprites/combat/slash_{Mathf.Clamp(ComboStep,1,3)}.svg");_prefs=GetNode<PreferenceSession>("/root/PreferenceSession");}
     public override void _Process(double delta){_age+=(float)delta;if(_age>=Lifetime)QueueFree();else QueueRedraw();}
     public override void _Draw()
     {
         float t=_age/Lifetime;
         float sign=ComboStep==2?-1:1;
-        float start=Facing.Angle()-.9f+(_prefs?.Current.ReducedMotion==true?0:sign*t*.75f);
-        for(int i=0;i<7;i++)
-        {
-            float a=start+i*.19f;
-            Vector2 p=(new Vector2(Mathf.Cos(a),Mathf.Sin(a))*(ComboStep==3?21:17)).Round();
-            DrawRect(new Rect2(p,new Vector2(2,2)),new Color(.99f,.91f,.66f,(1-t)*.85f));
-        }
+        float angle=Facing.Angle()+(_prefs.Current.ReducedMotion?0:sign*(t-.5f)*.45f);
+        DrawSetTransform(Vector2.Zero,angle,Vector2.One);
+        float size=ComboStep==3?48:40;
+        if(_arc!=null)DrawTextureRect(_arc,new Rect2(-size/2,-size/2,size,size),false,new Color(1,1,1,1-t));
+        DrawSetTransform(Vector2.Zero,0,Vector2.One);
     }
 }

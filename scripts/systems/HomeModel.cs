@@ -3,7 +3,7 @@ using System;
 namespace PixelFantasy.Systems;
 
 public enum DecorKind { Empty, WovenRug, HerbPot, BookShelf, AmberLantern, MistbloomVase }
-public readonly record struct HomeProgress(int Owned,int Slot0,int Slot1,int Slot2,int Slot3);
+public readonly record struct HomeProgress(int Owned,int Slot0,int Slot1,int Slot2,int Slot3,int RugRotation=0);
 
 // Four authored display positions. Crafted objects remain owned when stored;
 // each object is unique, so placement never duplicates or consumes materials.
@@ -55,6 +55,14 @@ public sealed class HomeModel
         if(previous>=0)next=Set(next,previous,At(slot));
         _state=next;Changed?.Invoke();return true;
     }
+    // Rotation belongs to the unique rug, not the slot. Upright furniture retains its authored pivot.
+    public int RugRotation => _state.RugRotation;
+    public bool RotateRug()
+    {
+        if(!Owns(DecorKind.WovenRug))return false;
+        _state=_state with{RugRotation=(_state.RugRotation+1)%4};
+        Changed?.Invoke();return true;
+    }
     public bool Store(int slot)
     {
         if(slot<0||slot>=SlotCount||At(slot)==DecorKind.Empty)return false;
@@ -62,6 +70,7 @@ public sealed class HomeModel
     }
     public static bool Valid(HomeProgress state,bool mistReward)
     {
+        if(state.RugRotation<0||state.RugRotation>3||(state.RugRotation!=0&&(state.Owned&1)==0))return false;
         if((state.Owned&~AllOwned)!=0||(!mistReward&&(state.Owned&Bit(DecorKind.MistbloomVase))!=0))return false;
         int seen=0;
         foreach(int value in new[]{state.Slot0,state.Slot1,state.Slot2,state.Slot3})

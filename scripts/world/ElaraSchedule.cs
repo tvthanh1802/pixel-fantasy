@@ -35,6 +35,13 @@ public static class ElaraSchedule
         : restored && part == Daypart.Morning ? "Elara: checking the restored channel"
         : Activity(part);
     // Craftspeople remain reachable at their service stations throughout the day.
+    // Short local walking routes keep service NPCs within interaction reach.
+    public static Vector2 GarrickAnchor(FarmingModel farm) => new Vector2(380,273)+
+        (farm.Weather==WeatherKind.Rainy||farm.Part==Daypart.Morning?Vector2.Zero:
+         farm.Part==Daypart.Afternoon?new Vector2(12,0):new Vector2(0,-12));
+    public static Vector2 LyraAnchor(FarmingModel farm) => new Vector2(480,205)+
+        (farm.Weather==WeatherKind.Rainy||farm.Part==Daypart.Morning?Vector2.Zero:
+         farm.Part==Daypart.Afternoon?new Vector2(-12,0):new Vector2(0,12));
     public static string GarrickActivity(FarmingModel farm) =>
         farm.Weather==WeatherKind.Rainy ? "Garrick: repairing tools indoors"
         : farm.SeasonIndex==3 && farm.Part==Daypart.Morning ? "Garrick: preparing winter tools"

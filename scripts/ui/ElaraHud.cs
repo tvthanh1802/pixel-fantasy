@@ -298,7 +298,7 @@ public partial class ElaraHud : CanvasLayer
     public override void _Process(double delta)
     {
         if (!IsOpen || _shopping || _dialogue.VisibleRatio >= 1) return;
-        _revealed += delta * 48;
+        _revealed += delta * _preferences.Current.DialogueSpeed;
         _dialogue.VisibleCharacters = (int)_revealed;
         if (_dialogue.VisibleCharacters >= _dialogue.GetTotalCharacterCount()) RevealSpeech();
     }
@@ -325,7 +325,7 @@ public partial class ElaraHud : CanvasLayer
             _revealed = 0;
             _dialogue.VisibleCharacters = 0;
         }
-        if (_shopping || !IsOpen || _preferences.Current.ReducedMotion) RevealSpeech();
+        if (_shopping || !IsOpen || (_preferences.Current.ReducedMotion || _preferences.Current.DialogueSpeed==0)) RevealSpeech();
         _skipSpeech.Text = L.T("Show full text");
         _skipSpeech.Visible = IsOpen && !_shopping && _dialogue.VisibleRatio < 1;
         _quantityButton.Visible = _shopping;
@@ -363,7 +363,7 @@ public partial class ElaraHud : CanvasLayer
             bool buy = pair.Key.Name.ToString().StartsWith("Buy");
             int price = buy ? CropCatalog.BySeed(pair.Value.Id)?.SeedPrice ?? 0 : NpcModel.SellPrice(pair.Value.Id);
             int count = _bag.Count(pair.Value.Id);
-            pair.Key.Text = _quantity == 1 ? L.T(_shopLabels[pair.Key]) : L.F(buy ? "Buy {0} ×{1}: {2}c" : "Sell {0} ×{1}: {2}c",
+            pair.Key.Text = _quantity == 1 && _shopLabels[pair.Key].EndsWith($": {price}c") ? L.T(_shopLabels[pair.Key]) : L.F(buy ? "Buy {0} ×{1}: {2}c" : "Sell {0} ×{1}: {2}c",
                 L.T(pair.Value.DisplayName), _quantity, price * _quantity);
             pair.Key.TooltipText = pair.Key.Text + "\n" + ItemPresentation.Summary(new ItemStack(pair.Value, _quantity)) + "\n" + ItemPresentation.ValueLine(new ItemStack(pair.Value, _quantity)) + "\n" + L.F("In backpack: {0}", count);
             int maximum=buy?_model.MaximumBuy(_bag,pair.Value):_model.MaximumSell(_bag,pair.Value.Id);

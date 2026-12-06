@@ -50,7 +50,11 @@ public partial class QaSceneStressTest : Node
             int baseline=tree.GetNodeCount();
             var timer=Stopwatch.StartNew();
             var durations=new System.Collections.Generic.List<double>();
-            for(int i=0;i<30;i++)
+            int changing=0, changed=0;
+            var manager=tree.Root.GetNode<SceneManager>("SceneManager");
+            manager.SceneChanging += _ => changing++;
+            manager.SceneChanged += _ => changed++;
+            for(int i=0;i<50;i++)
             {
                 Node previous=tree.CurrentScene;
                 var hop=Stopwatch.StartNew();
@@ -64,10 +68,11 @@ public partial class QaSceneStressTest : Node
                 Check("village-release-"+i,!GodotObject.IsInstanceValid(previous));
                 Check("node-budget-"+i,tree.GetNodeCount()<=baseline+10);
             }
+            Check("event-count",changing==100 && changed==100);
             timer.Stop();
             durations.Sort();
-            GD.Print($"QA_METRIC load_p95_ms={durations[56]:F2} load_max_ms={durations[^1]:F2}");
-            GD.Print($"QA_METRIC transitions=60 elapsed_ms={timer.ElapsedMilliseconds} nodes_before={baseline} nodes_after={tree.GetNodeCount()}");
+            GD.Print($"QA_METRIC load_p95_ms={durations[94]:F2} load_max_ms={durations[^1]:F2}");
+            GD.Print($"QA_METRIC transitions=100 elapsed_ms={timer.ElapsedMilliseconds} nodes_before={baseline} nodes_after={tree.GetNodeCount()}");
             GD.Print($"QA_METRIC managed_bytes={GC.GetTotalMemory(false)} static_bytes={Performance.GetMonitor(Performance.Monitor.MemoryStatic)}");
         }
         catch(Exception ex){_failures++;GD.PushError(ex.ToString());}

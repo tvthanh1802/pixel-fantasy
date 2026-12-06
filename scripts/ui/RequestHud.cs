@@ -39,7 +39,7 @@ public partial class RequestHud : CanvasLayer
             _details[i]=LabelAt("Request"+i,22,y+5,402,51,13);
             _actions[i]=ButtonAt("Action"+i,428,y+14,134,()=>Act(index));
         }
-        _feedback=LabelAt("Feedback",14,273,440,32,12);_feedback.AddThemeColorOverride("font_color",new Color("f7dc93"));
+        _feedback=LabelAt("Feedback",14,273,440,32,12);_feedback.AutowrapMode=TextServer.AutowrapMode.WordSmart;_feedback.AddThemeColorOverride("font_color",new Color("f7dc93"));
         _close=ButtonAt("Close",465,273,104,Close);
         _model.Changed+=Refresh;_bag.Changed+=Refresh;_npc.State.Changed+=Refresh;_prefs.Changed+=Refresh;_root.Hide();Refresh();
     }
@@ -51,7 +51,7 @@ public partial class RequestHud : CanvasLayer
     {
         var b=new Button{Name=name,Position=new Vector2(x,y),Size=new Vector2(width,32),FocusMode=Control.FocusModeEnum.None};b.AddThemeFontSizeOverride("font_size",12);b.Pressed+=action;_panel.AddChild(b);return b;
     }
-    public void Open(){_feedback.Text="";_root.Show();Refresh();}
+    public void Open(){_feedback.Text=L.T(LeylineProgress.AldenMessage(_npc,_farm));_root.Show();Refresh();}
     public void Close(){if(!IsOpen)return;_root.Hide();Closed?.Invoke();}
     public bool Act(int index)
     {

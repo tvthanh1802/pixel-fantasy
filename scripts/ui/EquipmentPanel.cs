@@ -21,7 +21,7 @@ public partial class EquipmentPanel : Control
     private ProfileSession _profile;
     private CombatModel _combat;
     private Label _summary,_title;
-    private Button _outfit;
+    private Button _outfit, _wardrobe;
     private TextureRect _portrait;
     private int _direction;
     private static readonly string[] Directions={"idle_down","idle_left","idle_up","idle_right"};
@@ -53,6 +53,7 @@ public partial class EquipmentPanel : Control
             _ready[i].AddThemeFontSizeOverride("font_size",10);panel.AddChild(_ready[i]);_ready[i].Pressed+=()=>ReadyGear(index);
         }
         _outfit=new Button{Name="Outfit",Position=new Vector2(13,289),Size=new Vector2(280,26)};panel.AddChild(_outfit);_outfit.Pressed+=()=>CycleOutfit();
+        _wardrobe=new Button{Name="Wardrobe",Position=new Vector2(300,289),Size=new Vector2(145,26)};panel.AddChild(_wardrobe);_wardrobe.Pressed+=()=>{_profile.TrySetAppearance(_profile.Appearance with {Wardrobe=(_profile.Appearance.Wardrobe+1)%8});Refresh();};
         var close=new Button{Name="Close",Position=new Vector2(455,289),Size=new Vector2(119,26),Text=L.T("Close (Esc)")};panel.AddChild(close);close.Pressed+=()=>Closed?.Invoke();
         Hide();
     }
@@ -77,6 +78,7 @@ public partial class EquipmentPanel : Control
     public void Refresh()
     {
         _title.Text=L.T("Character / Equipment");
+        _wardrobe.Text=L.T(CharacterAppearance.WardrobeNames[_profile.Appearance.Wardrobe]);
         _outfit.Text=L.F("Outfit: {0}",L.T(ProfileSession.OutfitNames[Math.Max(0,Array.IndexOf(ProfileSession.Outfits,_profile.Outfit))]));
         _portrait.Texture=ProfileSession.Frames(_profile.Outfit,_profile.Gender,_profile.Appearance).GetFrameTexture(Directions[_direction],0);
         _summary.Text=_profile.PlayerName+"  |  "+L.F("HP {0}/{1}",_combat.Health,CombatModel.MaxHealth)+"\n"+L.T("Carry tools in your bag to activate their effects.");

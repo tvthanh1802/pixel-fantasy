@@ -50,6 +50,12 @@ public partial class AncientMineWorld : World
             if(IsFloor(x,y))floor.SetCell(c,0,new Vector2I((x*7+y*13)%3,0));
             else walls.SetCell(c,0,new Vector2I(3,0));
         }
+        var trail = new Node2D { Name = "MineralTrail" };
+        floor.AddChild(trail);
+        var marker = GD.Load<Texture2D>("res://assets/sprites/living_seasons/aether_mote.png");
+        foreach (Vector2I cell in new[] { new Vector2I(14,11), new Vector2I(17,11), new Vector2I(20,10), new Vector2I(23,11), new Vector2I(26,12), new Vector2I(29,12) })
+            if (IsFloor(cell.X,cell.Y))
+                trail.AddChild(new Sprite2D { Texture = marker, Position = floor.MapToLocal(cell), Modulate = new Color(1,1,1,.55f) });
         base._Ready();
         _game=GetNode<GameManager>("/root/GameManager");_scenes=GetNode<SceneManager>("/root/SceneManager");
         _session=GetNode<SessionInventory>("/root/SessionInventory");_player=Entities.GetNode<PlayerController>("Player");
@@ -153,15 +159,14 @@ public partial class AncientMineWorld : World
     public bool TryAttack()
     {
         if(!Active)return false;
-        Vector2 offset=_sentinel.GlobalPosition-_player.GlobalPosition;
-        bool hit=offset.Length()<=Reach&&(offset.IsZeroApprox()||_player.FacingDirection.Dot(offset.Normalized())>=.35f);
+        bool hit=AetherPulse.CanReach(_player,_sentinel,Reach);
         int before=_construct.Health;
         if(!_construct.Strike(_combat,hit))return false;
         _sword.Position=_player.FacingDirection*15+new Vector2(0,-9);_sword.Rotation=_player.FacingDirection.Angle()+Mathf.Pi/2;_sword.Visible=true;_swingTime=.16;
         _player.GetNode<PlayerAnimation>("AnimatedSprite2D").PlayAction(_player.FacingDirection);
-        var arc=new SwingArc{Facing=_player.FacingDirection};AddChild(arc);arc.GlobalPosition=_player.GlobalPosition+new Vector2(0,-9);
+        var arc=new SwingArc{Facing=_player.FacingDirection,ComboStep=_combat.ComboStep};AddChild(arc);arc.GlobalPosition=_player.GlobalPosition+new Vector2(0,-9);
         _audio.Emit(before!=_construct.Health?WorldCue.Hit:WorldCue.Swing,_player.GlobalPosition);
-        if(before!=_construct.Health)AddChild(new ImpactSpark{Position=_sentinel.GlobalPosition+new Vector2(0,-8),Direction=_player.FacingDirection});
+        if(before!=_construct.Health)AddChild(new ImpactSpark{Position=_sentinel.GlobalPosition+new Vector2(0,-8),Direction=_player.FacingDirection,Damage=before-_construct.Health});
         if(before!=_construct.Health)_hud.Notify(_construct.Defeated?"Sentinel rests. Claim its core.":"Hit!");
         return true;
     }

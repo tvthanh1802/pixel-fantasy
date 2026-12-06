@@ -63,7 +63,7 @@ public partial class Week09OnboardingTest : Node
         form.GetNode<Button>("Rotate").EmitSignal(BaseButton.SignalName.Pressed);
         Check("TC-V33-creation-rotation",rotated.Region!=((AtlasTexture)preview.Texture).Region);
 
-        Check("TC-341",create.GetNode<TextureRect>("TravellingSeason").Texture.GetSize()==new Vector2(320,180));
+        Check("TC-341",create.GetNode<TextureRect>("TravellingSeason").Texture.GetSize()==new Vector2(640,360) && create.GetNode<TextureRect>("TravellingSeason").Texture.ResourcePath.EndsWith("travelling_season_v58.png"));
         Check("TC-342",profile.PlayerName=="Old" && farm.Farm.Day==2);
         create.GetNode<LineEdit>("Form/NameInput").Text=" ";Check("TC-343",!create.ConfirmProfile());
         create.GetNode<LineEdit>("Form/NameInput").Text="Neri";create.SelectOutfit(1);
@@ -89,7 +89,7 @@ public partial class Week09OnboardingTest : Node
         var customized=new CharacterAppearance(2,3,2);
         Check("TC-V41-customize",profile.TrySetAppearance(customized)&&!profile.TrySetAppearance(new CharacterAppearance(4,0,0))&&profile.Appearance==customized);
         Check("TC-V41-world-appearance",ReferenceEquals(player.GetNode<PlayerAnimation>("AnimatedSprite2D").SpriteFrames,ProfileSession.Frames("azure","female",customized)));
-        Check("TC-351",guide.GetNode<Label>("Root/Hint").Text.Contains("storage chest")&&guide.GetNode<AudioStreamPlayer>("MilestoneChime").Stream!=null&&village.HasNode("AmbientMotes"));
+        Check("TC-351",guide.GetNode<Label>("Root/Hint").Text.Contains(LocaleText.T("E: Open the storage chest; click seeds to take them."))&&guide.GetNode<AudioStreamPlayer>("MilestoneChime").Stream!=null&&village.HasNode("AmbientMotes"));
         player.GlobalPosition=village.GetNode<Node2D>("Entities/StorageChest").GlobalPosition;
         Check("TC-352",village.TryInteract()&&profile.Completed.HasFlag(GuideFlags.Chest));
         inv.Chest.TryTransferTo(0,inv.Bag,1);village.CloseInventory();

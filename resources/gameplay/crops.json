@@ -1,0 +1,9 @@
+[
+ {"Kind":0,"Id":"moonroot","Name":"Moonroot","Days":2,"SeedPrice":3,"SellPrice":6},
+ {"Kind":1,"Id":"sunberry","Name":"Sunberry","Days":3,"SeedPrice":4,"SellPrice":10},
+ {"Kind":2,"Id":"frostbloom","Name":"Frostbloom","Days":4,"SeedPrice":5,"SellPrice":14},
+ {"Kind":3,"Id":"goldenwheat","Name":"Goldenwheat","Days":3,"SeedPrice":4,"SellPrice":9},
+ {"Kind":4,"Id":"jadeleaf","Name":"Jadeleaf","Days":3,"SeedPrice":5,"SellPrice":12},
+ {"Kind":5,"Id":"starleaf","Name":"Starleaf","Days":4,"SeedPrice":6,"SellPrice":16},
+ {"Kind":6,"Id":"dunemint","Name":"Dunemint","Days":3,"SeedPrice":7,"SellPrice":19}
+]

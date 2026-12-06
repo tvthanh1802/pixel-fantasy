@@ -62,7 +62,7 @@ public partial class LivingWorldArt : Node2D
         cottage.AddChild(new Sprite2D { Name = "GardenFence", Texture = fence,
             Position = new Vector2(-29, -4) });
         AddChimney(cottage, new Vector2(-23, -70), true);
-        AddChimney(forge, new Vector2(-2, -43), false);
+        AddChimney(forge, new Vector2(10, -43), false);
         AddWindow(cottage, new Vector2(-17, -26));
         AddWindow(forge, new Vector2(-1, -18));
         var ecosystem = new SeasonalEcosystem { Name = "SeasonalEcosystem" };
@@ -74,6 +74,9 @@ public partial class LivingWorldArt : Node2D
         var atmosphere = new WorldAtmosphere { Name = "WorldAtmosphere" };
         water.AddChild(atmosphere);
         atmosphere.Configure(ground, water, false);
+        var habitat = new HabitatDetails { Name = "HabitatDetails", ZIndex = 1 };
+        water.AddChild(habitat);
+        habitat.Configure(world.Entities, water);
         Refresh();
     }
 

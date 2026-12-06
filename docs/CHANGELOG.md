@@ -1,5 +1,11 @@
 # Changelog
 
+## V5.9 · QA milestone (unreleased)
+- 100-transition and 100-checkpoint regression targets, including inventory and land consistency.
+- Protect saves carrying a newer schema from overwrite; retain valid backup recovery.
+- Audit autoload order, resource version alignment and asset provenance; strict release gate.
+- Runtime version remains 2.60.1-dev and save schema remains 3 until integrated release approval.
+
 ## 2.60.1-dev · Bright Cozy UI preview
 - Original honey-wood and sky/moss frames, coordinated HUD and menu.
 - Pause menu, NPC dialogue/shop and crafting/cooking polish.

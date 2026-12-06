@@ -1,4 +1,5 @@
 using Godot;
+using PixelFantasy.Player;
 using PixelFantasy.Systems;
 using PixelFantasy.UI;
 using L=PixelFantasy.Systems.LocaleText;
@@ -64,6 +65,7 @@ public partial class CottageWorld : QuietRegionWorld
             _decor[i].Visible=visible;_decor[i].Texture=_textures[(int)kind];
             _decor[i].Position=new Vector2(0,kind==DecorKind.WovenRug?0:visible?-_textures[(int)kind].GetHeight()/2+3:0);
             _decor[i].ZIndex=kind==DecorKind.WovenRug?-1:0;
+            _decor[i].Rotation=kind==DecorKind.WovenRug?_home.RugRotation*Mathf.Pi/2:0;
             _colliders[i].SetDeferred("disabled",!visible||kind==DecorKind.WovenRug);
             _lights[i].Enabled=kind==DecorKind.AmberLantern;
         }
@@ -81,7 +83,7 @@ public partial class CottageWorld : QuietRegionWorld
         if(near==_chest){ToggleBag(true);Audio.Emit(WorldCue.Chest,_chest.GlobalPosition);return true;}
         if(near==_hearth){Player.InputLocked=true;_cooking.Open();return true;}
         if(near!=_bed||Farm.Day==int.MaxValue)return false;
-        Farm.AdvanceDay();GetNode<CombatSession>("/root/CombatSession").State.Rest();Cycle.Tick(0);
+        Player.GetNode<PlayerAnimation>("AnimatedSprite2D").PlayAction(Player.FacingDirection,CharacterAction.Sleep,.45f);Farm.AdvanceDay();GetNode<CombatSession>("/root/CombatSession").State.Rest();Cycle.Tick(0);
         GetNode<ProfileSession>("/root/ProfileSession").Observe(GuideFlags.Rest);
         bool saved=GetNode<SaveSession>("/root/SaveSession").TrySaveRecovery("cottage",out _);
         Hud.Notify(QuestJournal.MorningMessage(Farm,GetNode<NpcSession>("/root/NpcSession").State,saved));Audio.Emit(WorldCue.Rest,_bed.GlobalPosition);return true;

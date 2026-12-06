@@ -22,28 +22,18 @@ public readonly record struct CropSpec(CropKind Kind, string Id, string Name, in
 
 public static class CropCatalog
 {
-    public static CropSpec Get(CropKind kind) => kind switch
+    private static readonly CropSpec[] Specs = GameplayData.Read<CropSpec[]>("crops.json");
+    public static CropSpec Get(CropKind kind) => (int)kind>=0 && (int)kind<Specs.Length ? Specs[(int)kind] : Specs[0];
+    public static CropSpec? ById(string id)
     {
-        CropKind.Sunberry => new(kind, "sunberry", "Sunberry", 3, 4, 10),
-        CropKind.Frostbloom => new(kind, "frostbloom", "Frostbloom", 4, 5, 14),
-        CropKind.Goldenwheat => new(kind,"goldenwheat","Goldenwheat",3,4,9),
-        CropKind.Jadeleaf => new(kind,"jadeleaf","Jadeleaf",3,5,12),
-        CropKind.Starleaf => new(kind,"starleaf","Starleaf",4,6,16),
-        CropKind.Dunemint=>new(kind,"dunemint","Dunemint",3,7,19),
-        _ => new(CropKind.Moonroot, "moonroot", "Moonroot", 2, 3, 6)
-    };
-
-    public static CropSpec? BySeed(string id) => id switch
+        foreach(var spec in Specs)if(spec.Id==id)return spec;
+        return null;
+    }
+    public static CropSpec? BySeed(string id)
     {
-        "moonroot_seed" => Get(CropKind.Moonroot),
-        "sunberry_seed" => Get(CropKind.Sunberry),
-        "frostbloom_seed" => Get(CropKind.Frostbloom),
-        "goldenwheat_seed" => Get(CropKind.Goldenwheat),
-        "jadeleaf_seed" => Get(CropKind.Jadeleaf),
-        "starleaf_seed" => Get(CropKind.Starleaf),
-        "dunemint_seed"=>Get(CropKind.Dunemint),
-        _ => null
-    };
+        foreach(var spec in Specs)if(spec.SeedId==id)return spec;
+        return null;
+    }
 
     public static bool Valid(FarmPlotState plot)
     {

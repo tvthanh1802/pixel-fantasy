@@ -37,7 +37,7 @@ public partial class GuideHud : CanvasLayer
         HubSkin.Caption(_progress,10);_root.AddChild(_progress);
         _toggle=new Button{Name="Toggle",Position=new Vector2(344,210),Size=new Vector2(139,22),Visible=false,FocusMode=Control.FocusModeEnum.None};
         _toggle.AddThemeFontSizeOverride("font_size",11);_toggle.Pressed+=_profile.ToggleGuide;_root.AddChild(_toggle);
-        _chime=new AudioStreamPlayer{Name="MilestoneChime",Stream=_sharedChime??=GD.Load<AudioStream>("res://assets/audio/guide_chime.wav"),VolumeDb=-13,Bus="SFX"};AddChild(_chime);
+        _chime=new AudioStreamPlayer{Name="MilestoneChime",Stream=_sharedChime??=GD.Load<AudioStream>("res://assets/audio/guide_chime.wav"),VolumeDb=-13,Bus="UI"};AddChild(_chime);
         _profile.Changed+=Refresh;_profile.Milestone+=PlayCue;Refresh();
     }
     public void SetHubExpanded(bool expanded)=>_toggle.Visible=expanded;

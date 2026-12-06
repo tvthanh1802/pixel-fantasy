@@ -46,6 +46,9 @@ public partial class GreenwoodLivingArt : Node2D
         var atmosphere = new WorldAtmosphere { Name = "WorldAtmosphere" };
         water.AddChild(atmosphere);
         atmosphere.Configure(world.GetNode<TileMapLayer>("Ground"), water, true);
+        var habitat = new HabitatDetails { Name = "HabitatDetails", ZIndex = 1 };
+        water.AddChild(habitat);
+        habitat.Configure(world.Entities, water);
         _light = new PointLight2D { Name = "RestoredAetherGlow", Texture = AncientMineWorld.GlowTexture(),
             Position = new Vector2(6, -8), Color = new Color("a5d7cf"), TextureScale = 1.25f,
             ShadowEnabled = false };

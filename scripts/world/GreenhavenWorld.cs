@@ -145,7 +145,7 @@ public partial class GreenhavenWorld : World
         _workbench=Entities.GetNode<Node2D>("CraftingWorkbench");
         _crafting=new CraftingHud{Name="CraftingHud"};AddChild(_crafting);_crafting.Configure(_session.Bag,_session.Chest);
         _crafting.Closed+=()=>_player.InputLocked=false;
-        _crafting.Crafted+=()=>_audio.Emit(WorldCue.Pickup,_workbench.GlobalPosition);
+        _crafting.Crafted+=()=>{_audio.Emit(WorldCue.Pickup,_workbench.GlobalPosition);_player.GetNode<PlayerAnimation>("AnimatedSprite2D").PlayAction(_player.FacingDirection,CharacterAction.Craft,.30f);};
         _landHud=new LandHud{Name="LandHud"};AddChild(_landHud);_landHud.Configure(_farming.Farm,_session.Bag,_quest);
         _landHud.Closed+=()=>_player.InputLocked=false;
         _landHud.Upgraded+=()=>_audio.Emit(WorldCue.Restore,_cottage.GlobalPosition);
@@ -316,6 +316,23 @@ public partial class GreenhavenWorld : World
            _player.GlobalPosition.DistanceTo(Entities.ToGlobal(target))<40) return;
         _elara.Position=target;
         _elara.Face(Vector2.Down);
+    }
+
+    public override void _PhysicsProcess(double delta)
+    {
+        if(_player==null||_player.InputLocked||_garrick==null||_lyra==null)return;
+        WalkStation(_garrick,ElaraSchedule.GarrickAnchor(_farming.Farm),delta);
+        WalkStation(_lyra,ElaraSchedule.LyraAnchor(_farming.Farm),delta);
+    }
+    private void WalkStation(Node2D npc,Vector2 target,double delta)
+    {
+        if(npc is not StaticBody2D body||npc.Position.IsEqualApprox(target))return;
+        if(_player.GlobalPosition.DistanceTo(npc.GlobalPosition)<40||_player.GlobalPosition.DistanceTo(Entities.ToGlobal(target))<40)return;
+        Vector2 step=npc.Position.MoveToward(target,(float)delta*18)-npc.Position;
+        uint mask=body.CollisionMask;body.CollisionMask=uint.MaxValue;
+        bool blocked=body.TestMove(body.GlobalTransform,step);
+        body.CollisionMask=mask;
+        if(!blocked)npc.Position+=step;
     }
 
     private ItemDefinition SelectedSeed => CropCatalog.BySeed(_hud.SelectedItem?.Id) is not null ? _hud.SelectedItem : _farming.Seed;
@@ -595,7 +612,7 @@ public partial class GreenhavenWorld : World
         if (nearest == _cottage)
         {
             if (_farming.Farm.Day == int.MaxValue) { _hud.Notify("Calendar limit reached."); return false; }
-            _farming.Farm.AdvanceDay();_combat.Rest();
+            _player.GetNode<PlayerAnimation>("AnimatedSprite2D").PlayAction(_player.FacingDirection,CharacterAction.Sleep,.45f);_farming.Farm.AdvanceDay();_combat.Rest();
             _cycle.Tick(0);RefreshSchedule();
             _audio.Emit(WorldCue.Rest,_cottage.GlobalPosition);
             _profile.Observe(GuideFlags.Rest);

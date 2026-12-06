@@ -4,10 +4,11 @@ using System.Collections.Generic;
 namespace PixelFantasy.Systems;
 
 // Cosmetic-only palette indices; zero is the original V4.0 appearance.
-public readonly record struct CharacterAppearance(int Hair, int Eyes, int Skin)
+public readonly record struct CharacterAppearance(int Hair, int Eyes, int Skin, int Wardrobe=0)
 {
     [System.Text.Json.Serialization.JsonIgnore]
-    public bool IsValid => Hair is >=0 and <4 && Eyes is >=0 and <4 && Skin is >=0 and <4;
+    public bool IsValid => Hair is >=0 and <4 && Eyes is >=0 and <4 && Skin is >=0 and <4 && Wardrobe is >=0 and <8;
+    public static readonly string[] WardrobeNames={"Travel","Farmer","Miner","Fisher","Spring","Summer","Autumn","Winter"};
     public static readonly string[] HairNames={"Chestnut","Midnight","Golden","Copper"};
     public static readonly string[] EyeNames={"Brown","Ocean","Forest","Amethyst"};
     public static readonly string[] SkinNames={"Ivory","Warm","Tan","Deep"};
@@ -42,6 +43,8 @@ public static class AppearanceFrames
             Color marker=mask.GetPixel(x,y);
             if(marker.A>0 && colors.TryGetValue(marker.ToRgba32(),out var replacement))image.SetPixel(x,y,replacement);
         }
+        var map=GD.Load<Texture2D>(first.Atlas.ResourcePath.Replace(".png","_layer_map.png"))?.GetImage();
+        if(map!=null)image=CharacterLayers.Compose(CharacterLayers.Split(image,map,appearance.Wardrobe));
         var texture=ImageTexture.CreateFromImage(image);
         var frames=new SpriteFrames();frames.RemoveAnimation("default");
         foreach(string name in source.GetAnimationNames())

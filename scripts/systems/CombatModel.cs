@@ -23,14 +23,14 @@ public sealed class CombatModel
     public bool TryDodge()
     {
         if(!CanDodge)return false;
-        ResetCombo();DodgeRemaining=DodgeDuration;DodgeCooldown=DodgeInterval;return true;
+        CancelCharge();ResetCombo();DodgeRemaining=DodgeDuration;DodgeCooldown=DodgeInterval;return true;
     }
     public bool TryWard()
     {
         if(!CanWard)return false;
         WardRemaining=2+.5*Math.Clamp(WardBonus?.Invoke()??0,0,2);WardCooldown=WardInterval;return true;
     }
-    public void ClearDefense(){DodgeRemaining=WardRemaining=0;ResetCombo();}
+    public void ClearDefense(){DodgeRemaining=WardRemaining=0;CancelCharge();ResetCombo();}
     private void ResetDefense(){ClearDefense();DodgeCooldown=WardCooldown=0;}
     public event Action HitLanded;
     public bool CanPulse=>!NeedsRetreat&&AttackCooldown<=0&&PulseCooldown<=0&&DodgeRemaining<=0;
@@ -39,6 +39,12 @@ public sealed class CombatModel
     public double AttackCooldown { get; private set; }
     public int ComboStep { get; private set; }
     public const double ComboWindow=.85;
+    public const double ChargeDuration=.65;
+    public double ChargeTime {get;private set;}
+    public bool Charging {get;private set;}
+    public bool BeginCharge(){if(NeedsRetreat||DodgeRemaining>0||AttackCooldown>0||Charging)return false;Charging=true;ChargeTime=0;return true;}
+    public void CancelCharge(){Charging=false;ChargeTime=0;}
+    public bool ReleaseCharge(){bool ready=Charging&&ChargeTime>=ChargeDuration;CancelCharge();return ready;}
     private double _comboRemaining;
     private AetherStyle _comboStyle;
     public void ResetCombo(){ComboStep=0;_comboRemaining=0;}
@@ -57,6 +63,7 @@ public sealed class CombatModel
     {
         if (!double.IsFinite(delta) || delta <= 0) return;
         AttackCooldown = Math.Max(0, AttackCooldown - delta);
+        if(Charging)ChargeTime=Math.Min(ChargeDuration,ChargeTime+delta);
         _comboRemaining=Math.Max(0,_comboRemaining-delta);
         if(_comboRemaining<=0)ResetCombo();
         HitCooldown = Math.Max(0, HitCooldown - delta);
@@ -67,7 +74,7 @@ public sealed class CombatModel
 
     public bool TryAttackAction(bool pulse=false,AetherStyle style=AetherStyle.Blade)
     {
-        if (NeedsRetreat || DodgeRemaining>0 || AttackCooldown > 0 || (pulse&&PulseCooldown>0)) return false;
+        if (Charging || NeedsRetreat || DodgeRemaining>0 || AttackCooldown > 0 || (pulse&&PulseCooldown>0)) return false;
         if(pulse||style==AetherStyle.Staff)
         {
             ResetCombo();
@@ -82,11 +89,12 @@ public sealed class CombatModel
         // A short middle strike rewards timing; the finisher returns to baseline.
         AttackCooldown = style==AetherStyle.Blade&&ComboStep==2?.40:AttackInterval;return true;
     }
-    public bool TrySwing(bool inReach,bool pulse=false)
+    public bool TrySwing(bool inReach,bool pulse=false,bool charged=false)
     {
         if(pulse&&(!inReach||IsDefeated))return false;
         if(!TryAttackAction(pulse))return false;
-        if (inReach && !IsDefeated){SlimeHealth--;HitLanded?.Invoke();}
+        if(charged&&!pulse){AttackCooldown=.75;ResetCombo();}
+        if (inReach && !IsDefeated){SlimeHealth=Math.Max(0,SlimeHealth-(charged&&!pulse?2:1));HitLanded?.Invoke();}
         else ResetCombo();
         return true;
     }
@@ -99,7 +107,7 @@ public sealed class CombatModel
     {
         if (NeedsRetreat || HitCooldown > 0 || DodgeRemaining>0) return false;
         if(WardRemaining>0){WardRemaining=0;HitCooldown=WardBlockInterval;return false;}
-        ResetCombo();
+        CancelCharge();ResetCombo();
         Health--;
         HitCooldown = HitInterval;
         return true;

@@ -17,6 +17,7 @@ def verify_package(path):
         checks["crc"]=z.testzip() is None
         checks["safe_paths"]=all(not PurePosixPath(n).is_absolute() and ".." not in PurePosixPath(n).parts and "\\" not in n and ":" not in n for n in names)
         checks["unique_names"]=len(names)==len({n.casefold() for n in names})
+        checks["font_license_notice"]="licenses/Noto-LICENSE.txt" in files and z.read("licenses/Noto-LICENSE.txt")== (ROOT/"assets/fonts/NotoSans-LICENSE.txt").read_bytes()
         checks["required_files"]={"PixelFantasy.exe","PixelFantasy.pck"}.issubset(files)
         prefix="data_PixelFantasy_windows_x86_64/"
         checks["managed_runtime"]=all(prefix+n in files for n in ("PixelFantasy.dll","PixelFantasy.deps.json","PixelFantasy.runtimeconfig.json","GodotSharp.dll","coreclr.dll","hostfxr.dll","hostpolicy.dll"))
@@ -44,6 +45,7 @@ def verify_package(path):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--summary",required=True)
+    parser.add_argument("--architecture",required=True)
     parser.add_argument("--assets",required=True)
     parser.add_argument("--package",required=True)
     parser.add_argument("--require-certified", action="store_true", help="Block publication while manual gates remain unverified")
@@ -52,12 +54,14 @@ def main():
     baseline=json.loads((ROOT/"tools/qa_baseline.json").read_text())
     results=json.loads(Path(args.summary).read_text())
     assets=json.loads(Path(args.assets).read_text())
+    architecture=json.loads(Path(args.architecture).read_text())
     names=[r["scene"] for r in results]
     by_name={r["scene"]:r for r in results}
     checks={
         "unique_suites":len(names)==len(set(names)),
         "all_baseline_suites":set(baseline).issubset(by_name),
         "all_suites_pass":bool(results) and all(r["ok"] and r["exit_code"]==0 and r["failed"]==0 and r.get("engine_errors")==0 and r["passed"]>=baseline.get(r["scene"],1) for r in results),
+        "architecture_audit":len(architecture.get("autoloads",[]))>0 and architecture.get("errors")==[],
         "asset_audit":assets.get("textures",0)>0 and assets.get("errors")==[],
     }
     try:
@@ -67,7 +71,7 @@ def main():
     checks.update(package_checks)
     report=dict(technical_gate="PASS" if all(checks.values()) else "FAIL",
                 release_certified=False,release_decision="BLOCKED" if not all(checks.values()) else "WAITING_MANUAL",checks=checks,suites=len(results),passed=sum(r["passed"] for r in results),
-                package=manifest,manual_pending=["Rendered 720p/1080p/1440p/4K","Windows launch and play","Physical touch","GPU FPS/RAM/VRAM profiling","Visual art approval"])
+                package=manifest,manual_pending=["Rendered 720p/1080p/1440p/4K","Windows launch and play","Physical touch","GPU FPS/RAM/VRAM profiling","Visual art approval","Asset license approval","Physical gamepad","Real V4/V5 player save migration"])
     output=Path(args.output);output.parent.mkdir(parents=True,exist_ok=True);output.write_text(json.dumps(report,indent=2),encoding="utf-8")
     print(json.dumps(report,indent=2))
     return 0 if all(checks.values()) and not args.require_certified else 1

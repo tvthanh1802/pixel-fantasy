@@ -1,0 +1,164 @@
+{
+  "source_sha256": "5d548666cb6d2bd1c84d25ec5bcee867c70ba062f5164278e234cc120ea3d0c4",
+  "source": "OpenAI image generation; original PixelFantasy six-object sheet",
+  "assets": [
+    {
+      "asset": "cottage",
+      "canvas": [
+        80,
+        80
+      ],
+      "legacy_bounds": [
+        1,
+        7,
+        79,
+        79
+      ],
+      "new_bounds": [
+        3,
+        7,
+        77,
+        79
+      ],
+      "source_crop": [
+        42,
+        20,
+        520,
+        490
+      ]
+    },
+    {
+      "asset": "forge",
+      "canvas": [
+        48,
+        48
+      ],
+      "legacy_bounds": [
+        3,
+        1,
+        45,
+        47
+      ],
+      "new_bounds": [
+        3,
+        9,
+        45,
+        47
+      ],
+      "source_crop": [
+        535,
+        20,
+        1030,
+        490
+      ]
+    },
+    {
+      "asset": "well",
+      "canvas": [
+        48,
+        64
+      ],
+      "legacy_bounds": [
+        1,
+        8,
+        47,
+        59
+      ],
+      "new_bounds": [
+        3,
+        8,
+        45,
+        59
+      ],
+      "source_crop": [
+        1100,
+        45,
+        1480,
+        490
+      ]
+    },
+    {
+      "asset": "oak",
+      "canvas": [
+        64,
+        64
+      ],
+      "legacy_bounds": [
+        5,
+        12,
+        59,
+        63
+      ],
+      "new_bounds": [
+        5,
+        13,
+        59,
+        63
+      ],
+      "source_crop": [
+        15,
+        520,
+        530,
+        990
+      ]
+    },
+    {
+      "asset": "pine",
+      "canvas": [
+        64,
+        80
+      ],
+      "legacy_bounds": [
+        1,
+        6,
+        63,
+        79
+      ],
+      "new_bounds": [
+        5,
+        6,
+        59,
+        79
+      ],
+      "source_crop": [
+        585,
+        520,
+        950,
+        990
+      ]
+    },
+    {
+      "asset": "gate",
+      "canvas": [
+        48,
+        48
+      ],
+      "legacy_bounds": [
+        7,
+        7,
+        42,
+        40
+      ],
+      "new_bounds": [
+        7,
+        13,
+        42,
+        40
+      ],
+      "source_crop": [
+        995,
+        548,
+        1525,
+        978
+      ]
+    },
+    {
+      "asset": "pine_moss",
+      "canvas": [
+        64,
+        80
+      ],
+      "source": "pine palette variant"
+    }
+  ]
+}
