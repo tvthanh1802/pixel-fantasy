@@ -1,0 +1,2002 @@
+{
+  "baseline": "6ff0a81cb88d5ce9265db2f6e9f722109c46c41a",
+  "branch": "feature/v7.1-7.8-production-character-art",
+  "count": 105,
+  "assets": [
+    {
+      "path": "assets/sprites/environment/meadow/basket.png",
+      "width": 16,
+      "height": 16,
+      "cell": [
+        16,
+        16
+      ],
+      "pivot": [
+        8,
+        16
+      ],
+      "pivot_note": "visual bottom anchor; existing scene transform retained",
+      "palette": "PALETTE_BRIGHT_COZY.json",
+      "source": "tools/refine_v71_meadow.py; original V6/V7 asset, palette-safe pixel highlight patches",
+      "origin": "Derived from V7.0 project art; alpha and dimensions unchanged",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "38ff85fc8f809fe8daef4a8449eb15c5cf439aeb6243c400d661ef490cd26cd1"
+    },
+    {
+      "path": "assets/sprites/environment/meadow/bench.png",
+      "width": 32,
+      "height": 24,
+      "cell": [
+        32,
+        24
+      ],
+      "pivot": [
+        16,
+        24
+      ],
+      "pivot_note": "visual bottom anchor; existing scene transform retained",
+      "palette": "PALETTE_BRIGHT_COZY.json",
+      "source": "tools/refine_v71_meadow.py; original V6/V7 asset, palette-safe pixel highlight patches",
+      "origin": "Derived from V7.0 project art; alpha and dimensions unchanged",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "ad1b7e69126ff14f4dbccd035e71491fa8ab7956d61c8cd8adf0fc234b344bc9"
+    },
+    {
+      "path": "assets/sprites/environment/meadow/bird.png",
+      "width": 12,
+      "height": 10,
+      "cell": [
+        12,
+        10
+      ],
+      "pivot": [
+        6,
+        10
+      ],
+      "pivot_note": "visual bottom anchor; existing scene transform retained",
+      "palette": "PALETTE_BRIGHT_COZY.json",
+      "source": "tools/refine_v71_meadow.py; original V6/V7 asset, palette-safe pixel highlight patches",
+      "origin": "Derived from V7.0 project art; alpha and dimensions unchanged",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "b15790692ed42f3191db8b3093a9ddac0a0cda0e3c4a8cbe6a0877c57ac7e0d3"
+    },
+    {
+      "path": "assets/sprites/environment/meadow/flower_bed.png",
+      "width": 32,
+      "height": 24,
+      "cell": [
+        32,
+        24
+      ],
+      "pivot": [
+        16,
+        24
+      ],
+      "pivot_note": "visual bottom anchor; existing scene transform retained",
+      "palette": "PALETTE_BRIGHT_COZY.json",
+      "source": "tools/refine_v71_meadow.py; original V6/V7 asset, palette-safe pixel highlight patches",
+      "origin": "Derived from V7.0 project art; alpha and dimensions unchanged",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "21874b5af69aefe03acab3e6ce9a04d1237d36750acaede451beabca03180d8e"
+    },
+    {
+      "path": "assets/sprites/environment/meadow/herb_bed.png",
+      "width": 32,
+      "height": 24,
+      "cell": [
+        32,
+        24
+      ],
+      "pivot": [
+        16,
+        24
+      ],
+      "pivot_note": "visual bottom anchor; existing scene transform retained",
+      "palette": "PALETTE_BRIGHT_COZY.json",
+      "source": "tools/refine_v71_meadow.py; original V6/V7 asset, palette-safe pixel highlight patches",
+      "origin": "Derived from V7.0 project art; alpha and dimensions unchanged",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "b933942028a92b0fe7c3942ff8ad0224ac13f6336963ffd1a3bb35a9d5c943c6"
+    },
+    {
+      "path": "assets/sprites/environment/meadow/waystone.png",
+      "width": 16,
+      "height": 16,
+      "cell": [
+        16,
+        16
+      ],
+      "pivot": [
+        8,
+        16
+      ],
+      "pivot_note": "visual bottom anchor; existing scene transform retained",
+      "palette": "PALETTE_BRIGHT_COZY.json",
+      "source": "tools/refine_v71_meadow.py; original V6/V7 asset, palette-safe pixel highlight patches",
+      "origin": "Derived from V7.0 project art; alpha and dimensions unchanged",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "7ed059d590b4e5764566b0350f3fbcedfac04219dece42c9b937be32a201f090"
+    },
+    {
+      "path": "assets/sprites/npc/alden/production_happy.png",
+      "width": 64,
+      "height": 64,
+      "cell": [
+        64,
+        64
+      ],
+      "pivot": [
+        32,
+        32
+      ],
+      "pivot_note": "UI center",
+      "palette": "illustration scope, nearest-filtered",
+      "source": "tools/draw_v71_portraits.py",
+      "origin": "Project original V7.1 artwork; no third-party input",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "eac04dcea708b62b5dd6de33b65416542194a1eab9ce6d5bf56498527d9ffa28"
+    },
+    {
+      "path": "assets/sprites/npc/alden/production_neutral.png",
+      "width": 64,
+      "height": 64,
+      "cell": [
+        64,
+        64
+      ],
+      "pivot": [
+        32,
+        32
+      ],
+      "pivot_note": "UI center",
+      "palette": "illustration scope, nearest-filtered",
+      "source": "tools/draw_v71_portraits.py",
+      "origin": "Project original V7.1 artwork; no third-party input",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "bea73fca0f203ca73343741948605f6320dbf065fe892f2e1e2e07a8b66cc24f"
+    },
+    {
+      "path": "assets/sprites/npc/elara/production_happy.png",
+      "width": 96,
+      "height": 96,
+      "cell": [
+        96,
+        96
+      ],
+      "pivot": [
+        48,
+        48
+      ],
+      "pivot_note": "UI center",
+      "palette": "illustration scope, nearest-filtered",
+      "source": "tools/refine_v71_portraits.py; existing NPC portrait and locally painted expression, Elara existing happy art",
+      "origin": "Derived from project baseline portrait artwork; inherited provenance and rights; see ASSET_REGISTRY and Elara provenance",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "35c1a18545e608d820c12330d35abc53d57da6407cf4afb7a478d56a4f85fb99"
+    },
+    {
+      "path": "assets/sprites/npc/elara/production_neutral.png",
+      "width": 96,
+      "height": 96,
+      "cell": [
+        96,
+        96
+      ],
+      "pivot": [
+        48,
+        48
+      ],
+      "pivot_note": "UI center",
+      "palette": "illustration scope, nearest-filtered",
+      "source": "tools/refine_v71_portraits.py; existing NPC portrait and locally painted expression, Elara existing happy art",
+      "origin": "Derived from project baseline portrait artwork; inherited provenance and rights; see ASSET_REGISTRY and Elara provenance",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "560d1db2bf42d8f1f0d10cec503cff898864e4c136571f7942285c63f2a270e1"
+    },
+    {
+      "path": "assets/sprites/npc/garrick/production_happy.png",
+      "width": 96,
+      "height": 96,
+      "cell": [
+        96,
+        96
+      ],
+      "pivot": [
+        48,
+        48
+      ],
+      "pivot_note": "UI center",
+      "palette": "illustration scope, nearest-filtered",
+      "source": "tools/refine_v71_portraits.py; existing NPC portrait and locally painted expression, Elara existing happy art",
+      "origin": "Derived from project baseline portrait artwork; inherited provenance and rights; see ASSET_REGISTRY and Elara provenance",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "489e4c4cff40882e48e014f3042f80d762b4817654c5f3342175d44879248d50"
+    },
+    {
+      "path": "assets/sprites/npc/garrick/production_neutral.png",
+      "width": 96,
+      "height": 96,
+      "cell": [
+        96,
+        96
+      ],
+      "pivot": [
+        48,
+        48
+      ],
+      "pivot_note": "UI center",
+      "palette": "illustration scope, nearest-filtered",
+      "source": "tools/refine_v71_portraits.py; existing NPC portrait and locally painted expression, Elara existing happy art",
+      "origin": "Derived from project baseline portrait artwork; inherited provenance and rights; see ASSET_REGISTRY and Elara provenance",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "bbbe4871a23164928d167d57f74d271840ab6b456095d04ac07895e2d00dd2f8"
+    },
+    {
+      "path": "assets/sprites/npc/lyra/production_happy.png",
+      "width": 64,
+      "height": 64,
+      "cell": [
+        64,
+        64
+      ],
+      "pivot": [
+        32,
+        32
+      ],
+      "pivot_note": "UI center",
+      "palette": "illustration scope, nearest-filtered",
+      "source": "tools/refine_v71_portraits.py; existing NPC portrait and locally painted expression, Elara existing happy art",
+      "origin": "Derived from project baseline portrait artwork; inherited provenance and rights; see ASSET_REGISTRY and Elara provenance",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "bffa757b1b2b6e5c844759fe574296613b9eb92ca30b3f02e54f15059365a29d"
+    },
+    {
+      "path": "assets/sprites/npc/lyra/production_neutral.png",
+      "width": 64,
+      "height": 64,
+      "cell": [
+        64,
+        64
+      ],
+      "pivot": [
+        32,
+        32
+      ],
+      "pivot_note": "UI center",
+      "palette": "illustration scope, nearest-filtered",
+      "source": "tools/refine_v71_portraits.py; existing NPC portrait and locally painted expression, Elara existing happy art",
+      "origin": "Derived from project baseline portrait artwork; inherited provenance and rights; see ASSET_REGISTRY and Elara provenance",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "88da61a05dac0e99d1d4ff8b6e17a0d7182f9ec0ad9494d9f854a629f8b82fc0"
+    },
+    {
+      "path": "assets/sprites/player/production/action_0_0.png",
+      "width": 128,
+      "height": 2176,
+      "cell": [
+        32,
+        32
+      ],
+      "pivot": [
+        16,
+        30
+      ],
+      "pivot_note": "cell-local feet",
+      "palette": "PALETTE_BRIGHT_COZY.json",
+      "source": "tools/draw_v71_actions.py; separate action body/gear drawings and existing project-owned Wanderer head layer",
+      "origin": "Project original V7.1 artwork; no third-party input",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "9749ee24f22e99d3e8686b9819c7bd59753cc068b9b5b55032e1fc3db36c8dc5"
+    },
+    {
+      "path": "assets/sprites/player/production/action_0_0_appearance_mask.png",
+      "width": 128,
+      "height": 2176,
+      "cell": [
+        32,
+        32
+      ],
+      "pivot": [
+        16,
+        30
+      ],
+      "pivot_note": "cell-local feet",
+      "palette": "semantic appearance markers (not visible artwork)",
+      "source": "tools/draw_v71_actions.py; separate action body/gear drawings and existing project-owned Wanderer head layer",
+      "origin": "Project original V7.1 artwork; no third-party input",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "255b70f504b27e57e19f0104210cdf03ca53c39fab00847709f9721fbf5529cf"
+    },
+    {
+      "path": "assets/sprites/player/production/action_0_1.png",
+      "width": 128,
+      "height": 2176,
+      "cell": [
+        32,
+        32
+      ],
+      "pivot": [
+        16,
+        30
+      ],
+      "pivot_note": "cell-local feet",
+      "palette": "PALETTE_BRIGHT_COZY.json",
+      "source": "tools/draw_v71_actions.py; separate action body/gear drawings and existing project-owned Wanderer head layer",
+      "origin": "Project original V7.1 artwork; no third-party input",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "bc89a528353ecd5efe1aa317521350eae6aa9bee7df39d1cf308f9ca2f8d0f45"
+    },
+    {
+      "path": "assets/sprites/player/production/action_0_1_appearance_mask.png",
+      "width": 128,
+      "height": 2176,
+      "cell": [
+        32,
+        32
+      ],
+      "pivot": [
+        16,
+        30
+      ],
+      "pivot_note": "cell-local feet",
+      "palette": "semantic appearance markers (not visible artwork)",
+      "source": "tools/draw_v71_actions.py; separate action body/gear drawings and existing project-owned Wanderer head layer",
+      "origin": "Project original V7.1 artwork; no third-party input",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "419b02c356e0f57ea6856f2bd3f32469d5ffd644bbcd14314db536c146e24a84"
+    },
+    {
+      "path": "assets/sprites/player/production/action_0_2.png",
+      "width": 128,
+      "height": 2176,
+      "cell": [
+        32,
+        32
+      ],
+      "pivot": [
+        16,
+        30
+      ],
+      "pivot_note": "cell-local feet",
+      "palette": "PALETTE_BRIGHT_COZY.json",
+      "source": "tools/draw_v71_actions.py; separate action body/gear drawings and existing project-owned Wanderer head layer",
+      "origin": "Project original V7.1 artwork; no third-party input",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "e39e84b83612836119b20a381def57ce2cc45991fc42a217c472e14d71f59c0b"
+    },
+    {
+      "path": "assets/sprites/player/production/action_0_2_appearance_mask.png",
+      "width": 128,
+      "height": 2176,
+      "cell": [
+        32,
+        32
+      ],
+      "pivot": [
+        16,
+        30
+      ],
+      "pivot_note": "cell-local feet",
+      "palette": "semantic appearance markers (not visible artwork)",
+      "source": "tools/draw_v71_actions.py; separate action body/gear drawings and existing project-owned Wanderer head layer",
+      "origin": "Project original V7.1 artwork; no third-party input",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "419b02c356e0f57ea6856f2bd3f32469d5ffd644bbcd14314db536c146e24a84"
+    },
+    {
+      "path": "assets/sprites/player/production/action_0_3.png",
+      "width": 128,
+      "height": 2176,
+      "cell": [
+        32,
+        32
+      ],
+      "pivot": [
+        16,
+        30
+      ],
+      "pivot_note": "cell-local feet",
+      "palette": "PALETTE_BRIGHT_COZY.json",
+      "source": "tools/draw_v71_actions.py; separate action body/gear drawings and existing project-owned Wanderer head layer",
+      "origin": "Project original V7.1 artwork; no third-party input",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "c4bf9a56ed6a2bee0aa82d8d19792a08d33f32c4ea31bfa71c9b4f67b35b963b"
+    },
+    {
+      "path": "assets/sprites/player/production/action_0_3_appearance_mask.png",
+      "width": 128,
+      "height": 2176,
+      "cell": [
+        32,
+        32
+      ],
+      "pivot": [
+        16,
+        30
+      ],
+      "pivot_note": "cell-local feet",
+      "palette": "semantic appearance markers (not visible artwork)",
+      "source": "tools/draw_v71_actions.py; separate action body/gear drawings and existing project-owned Wanderer head layer",
+      "origin": "Project original V7.1 artwork; no third-party input",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "419b02c356e0f57ea6856f2bd3f32469d5ffd644bbcd14314db536c146e24a84"
+    },
+    {
+      "path": "assets/sprites/player/production/action_0_4.png",
+      "width": 128,
+      "height": 2176,
+      "cell": [
+        32,
+        32
+      ],
+      "pivot": [
+        16,
+        30
+      ],
+      "pivot_note": "cell-local feet",
+      "palette": "PALETTE_BRIGHT_COZY.json",
+      "source": "tools/draw_v71_actions.py; separate action body/gear drawings and existing project-owned Wanderer head layer",
+      "origin": "Project original V7.1 artwork; no third-party input",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "662711a7f85ca84117459a539823b3d691e15925583ef1cd5ea0b77754cddeda"
+    },
+    {
+      "path": "assets/sprites/player/production/action_0_4_appearance_mask.png",
+      "width": 128,
+      "height": 2176,
+      "cell": [
+        32,
+        32
+      ],
+      "pivot": [
+        16,
+        30
+      ],
+      "pivot_note": "cell-local feet",
+      "palette": "semantic appearance markers (not visible artwork)",
+      "source": "tools/draw_v71_actions.py; separate action body/gear drawings and existing project-owned Wanderer head layer",
+      "origin": "Project original V7.1 artwork; no third-party input",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "419b02c356e0f57ea6856f2bd3f32469d5ffd644bbcd14314db536c146e24a84"
+    },
+    {
+      "path": "assets/sprites/player/production/action_0_5.png",
+      "width": 128,
+      "height": 2176,
+      "cell": [
+        32,
+        32
+      ],
+      "pivot": [
+        16,
+        30
+      ],
+      "pivot_note": "cell-local feet",
+      "palette": "PALETTE_BRIGHT_COZY.json",
+      "source": "tools/draw_v71_actions.py; separate action body/gear drawings and existing project-owned Wanderer head layer",
+      "origin": "Project original V7.1 artwork; no third-party input",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "3fe616b95d08d2200ac99a161a0b70ce95d422ff34c076178eddd70d716af06f"
+    },
+    {
+      "path": "assets/sprites/player/production/action_0_5_appearance_mask.png",
+      "width": 128,
+      "height": 2176,
+      "cell": [
+        32,
+        32
+      ],
+      "pivot": [
+        16,
+        30
+      ],
+      "pivot_note": "cell-local feet",
+      "palette": "semantic appearance markers (not visible artwork)",
+      "source": "tools/draw_v71_actions.py; separate action body/gear drawings and existing project-owned Wanderer head layer",
+      "origin": "Project original V7.1 artwork; no third-party input",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "419b02c356e0f57ea6856f2bd3f32469d5ffd644bbcd14314db536c146e24a84"
+    },
+    {
+      "path": "assets/sprites/player/production/action_0_6.png",
+      "width": 128,
+      "height": 2176,
+      "cell": [
+        32,
+        32
+      ],
+      "pivot": [
+        16,
+        30
+      ],
+      "pivot_note": "cell-local feet",
+      "palette": "PALETTE_BRIGHT_COZY.json",
+      "source": "tools/draw_v71_actions.py; separate action body/gear drawings and existing project-owned Wanderer head layer",
+      "origin": "Project original V7.1 artwork; no third-party input",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "923f75d2f377d064a385acddd7ca6cfb721a1ab103fbe97a6426b134e75bebe6"
+    },
+    {
+      "path": "assets/sprites/player/production/action_0_6_appearance_mask.png",
+      "width": 128,
+      "height": 2176,
+      "cell": [
+        32,
+        32
+      ],
+      "pivot": [
+        16,
+        30
+      ],
+      "pivot_note": "cell-local feet",
+      "palette": "semantic appearance markers (not visible artwork)",
+      "source": "tools/draw_v71_actions.py; separate action body/gear drawings and existing project-owned Wanderer head layer",
+      "origin": "Project original V7.1 artwork; no third-party input",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "e9dbf5babb4f3f73cedeb2c5b60da70765ca375dd3054b94a5aeeb5332b42821"
+    },
+    {
+      "path": "assets/sprites/player/production/action_0_7.png",
+      "width": 128,
+      "height": 2176,
+      "cell": [
+        32,
+        32
+      ],
+      "pivot": [
+        16,
+        30
+      ],
+      "pivot_note": "cell-local feet",
+      "palette": "PALETTE_BRIGHT_COZY.json",
+      "source": "tools/draw_v71_actions.py; separate action body/gear drawings and existing project-owned Wanderer head layer",
+      "origin": "Project original V7.1 artwork; no third-party input",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "dc5e7bf2d0f65a160caef95347895d95db98b47cbf756b73a0ed5a0d2a86ecbc"
+    },
+    {
+      "path": "assets/sprites/player/production/action_0_7_appearance_mask.png",
+      "width": 128,
+      "height": 2176,
+      "cell": [
+        32,
+        32
+      ],
+      "pivot": [
+        16,
+        30
+      ],
+      "pivot_note": "cell-local feet",
+      "palette": "semantic appearance markers (not visible artwork)",
+      "source": "tools/draw_v71_actions.py; separate action body/gear drawings and existing project-owned Wanderer head layer",
+      "origin": "Project original V7.1 artwork; no third-party input",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "419b02c356e0f57ea6856f2bd3f32469d5ffd644bbcd14314db536c146e24a84"
+    },
+    {
+      "path": "assets/sprites/player/production/action_1_0.png",
+      "width": 128,
+      "height": 2176,
+      "cell": [
+        32,
+        32
+      ],
+      "pivot": [
+        16,
+        30
+      ],
+      "pivot_note": "cell-local feet",
+      "palette": "PALETTE_BRIGHT_COZY.json",
+      "source": "tools/draw_v71_actions.py; separate action body/gear drawings and existing project-owned Wanderer head layer",
+      "origin": "Project original V7.1 artwork; no third-party input",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "c7f7c762defa099a0b54efc5c675c0ce1f2a58ff6a3f17d51bdb15ac0e936396"
+    },
+    {
+      "path": "assets/sprites/player/production/action_1_0_appearance_mask.png",
+      "width": 128,
+      "height": 2176,
+      "cell": [
+        32,
+        32
+      ],
+      "pivot": [
+        16,
+        30
+      ],
+      "pivot_note": "cell-local feet",
+      "palette": "semantic appearance markers (not visible artwork)",
+      "source": "tools/draw_v71_actions.py; separate action body/gear drawings and existing project-owned Wanderer head layer",
+      "origin": "Project original V7.1 artwork; no third-party input",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "10a7ad7ba933565b7547f1dacc4d02b255961c35820509399451f42639cbb7c7"
+    },
+    {
+      "path": "assets/sprites/player/production/action_1_1.png",
+      "width": 128,
+      "height": 2176,
+      "cell": [
+        32,
+        32
+      ],
+      "pivot": [
+        16,
+        30
+      ],
+      "pivot_note": "cell-local feet",
+      "palette": "PALETTE_BRIGHT_COZY.json",
+      "source": "tools/draw_v71_actions.py; separate action body/gear drawings and existing project-owned Wanderer head layer",
+      "origin": "Project original V7.1 artwork; no third-party input",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "b8e0267dc6472f6227d3fd6b4f39994a4e49fcc3716446a34600ccbc962425a7"
+    },
+    {
+      "path": "assets/sprites/player/production/action_1_1_appearance_mask.png",
+      "width": 128,
+      "height": 2176,
+      "cell": [
+        32,
+        32
+      ],
+      "pivot": [
+        16,
+        30
+      ],
+      "pivot_note": "cell-local feet",
+      "palette": "semantic appearance markers (not visible artwork)",
+      "source": "tools/draw_v71_actions.py; separate action body/gear drawings and existing project-owned Wanderer head layer",
+      "origin": "Project original V7.1 artwork; no third-party input",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "c33232ccf0294d6fae05107d9ce23e2140fd2b759feb3ad2ac2f3fbe0f41762a"
+    },
+    {
+      "path": "assets/sprites/player/production/action_1_2.png",
+      "width": 128,
+      "height": 2176,
+      "cell": [
+        32,
+        32
+      ],
+      "pivot": [
+        16,
+        30
+      ],
+      "pivot_note": "cell-local feet",
+      "palette": "PALETTE_BRIGHT_COZY.json",
+      "source": "tools/draw_v71_actions.py; separate action body/gear drawings and existing project-owned Wanderer head layer",
+      "origin": "Project original V7.1 artwork; no third-party input",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "bec3551a6b384768d2c910676fe749abc32a250e4fb2169253b06ec6531832b9"
+    },
+    {
+      "path": "assets/sprites/player/production/action_1_2_appearance_mask.png",
+      "width": 128,
+      "height": 2176,
+      "cell": [
+        32,
+        32
+      ],
+      "pivot": [
+        16,
+        30
+      ],
+      "pivot_note": "cell-local feet",
+      "palette": "semantic appearance markers (not visible artwork)",
+      "source": "tools/draw_v71_actions.py; separate action body/gear drawings and existing project-owned Wanderer head layer",
+      "origin": "Project original V7.1 artwork; no third-party input",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "c33232ccf0294d6fae05107d9ce23e2140fd2b759feb3ad2ac2f3fbe0f41762a"
+    },
+    {
+      "path": "assets/sprites/player/production/action_1_3.png",
+      "width": 128,
+      "height": 2176,
+      "cell": [
+        32,
+        32
+      ],
+      "pivot": [
+        16,
+        30
+      ],
+      "pivot_note": "cell-local feet",
+      "palette": "PALETTE_BRIGHT_COZY.json",
+      "source": "tools/draw_v71_actions.py; separate action body/gear drawings and existing project-owned Wanderer head layer",
+      "origin": "Project original V7.1 artwork; no third-party input",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "70064b9ca8018b0f27d406177fdfc6b55f118a611b79163a941b980a34a2bfed"
+    },
+    {
+      "path": "assets/sprites/player/production/action_1_3_appearance_mask.png",
+      "width": 128,
+      "height": 2176,
+      "cell": [
+        32,
+        32
+      ],
+      "pivot": [
+        16,
+        30
+      ],
+      "pivot_note": "cell-local feet",
+      "palette": "semantic appearance markers (not visible artwork)",
+      "source": "tools/draw_v71_actions.py; separate action body/gear drawings and existing project-owned Wanderer head layer",
+      "origin": "Project original V7.1 artwork; no third-party input",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "c33232ccf0294d6fae05107d9ce23e2140fd2b759feb3ad2ac2f3fbe0f41762a"
+    },
+    {
+      "path": "assets/sprites/player/production/action_1_4.png",
+      "width": 128,
+      "height": 2176,
+      "cell": [
+        32,
+        32
+      ],
+      "pivot": [
+        16,
+        30
+      ],
+      "pivot_note": "cell-local feet",
+      "palette": "PALETTE_BRIGHT_COZY.json",
+      "source": "tools/draw_v71_actions.py; separate action body/gear drawings and existing project-owned Wanderer head layer",
+      "origin": "Project original V7.1 artwork; no third-party input",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "906bece469d0710cf4c514dadff28a5a3ea3523aeffdda6d59a7ad7ec679839f"
+    },
+    {
+      "path": "assets/sprites/player/production/action_1_4_appearance_mask.png",
+      "width": 128,
+      "height": 2176,
+      "cell": [
+        32,
+        32
+      ],
+      "pivot": [
+        16,
+        30
+      ],
+      "pivot_note": "cell-local feet",
+      "palette": "semantic appearance markers (not visible artwork)",
+      "source": "tools/draw_v71_actions.py; separate action body/gear drawings and existing project-owned Wanderer head layer",
+      "origin": "Project original V7.1 artwork; no third-party input",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "c33232ccf0294d6fae05107d9ce23e2140fd2b759feb3ad2ac2f3fbe0f41762a"
+    },
+    {
+      "path": "assets/sprites/player/production/action_1_5.png",
+      "width": 128,
+      "height": 2176,
+      "cell": [
+        32,
+        32
+      ],
+      "pivot": [
+        16,
+        30
+      ],
+      "pivot_note": "cell-local feet",
+      "palette": "PALETTE_BRIGHT_COZY.json",
+      "source": "tools/draw_v71_actions.py; separate action body/gear drawings and existing project-owned Wanderer head layer",
+      "origin": "Project original V7.1 artwork; no third-party input",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "faafa950fab918382914c6d198e760f0a4aa994a36355360fdd6d0b131725343"
+    },
+    {
+      "path": "assets/sprites/player/production/action_1_5_appearance_mask.png",
+      "width": 128,
+      "height": 2176,
+      "cell": [
+        32,
+        32
+      ],
+      "pivot": [
+        16,
+        30
+      ],
+      "pivot_note": "cell-local feet",
+      "palette": "semantic appearance markers (not visible artwork)",
+      "source": "tools/draw_v71_actions.py; separate action body/gear drawings and existing project-owned Wanderer head layer",
+      "origin": "Project original V7.1 artwork; no third-party input",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "c33232ccf0294d6fae05107d9ce23e2140fd2b759feb3ad2ac2f3fbe0f41762a"
+    },
+    {
+      "path": "assets/sprites/player/production/action_1_6.png",
+      "width": 128,
+      "height": 2176,
+      "cell": [
+        32,
+        32
+      ],
+      "pivot": [
+        16,
+        30
+      ],
+      "pivot_note": "cell-local feet",
+      "palette": "PALETTE_BRIGHT_COZY.json",
+      "source": "tools/draw_v71_actions.py; separate action body/gear drawings and existing project-owned Wanderer head layer",
+      "origin": "Project original V7.1 artwork; no third-party input",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "fa77742ab76c0360ad00e08b74707385bdda4bc72309f35cf62d205baa2919f8"
+    },
+    {
+      "path": "assets/sprites/player/production/action_1_6_appearance_mask.png",
+      "width": 128,
+      "height": 2176,
+      "cell": [
+        32,
+        32
+      ],
+      "pivot": [
+        16,
+        30
+      ],
+      "pivot_note": "cell-local feet",
+      "palette": "semantic appearance markers (not visible artwork)",
+      "source": "tools/draw_v71_actions.py; separate action body/gear drawings and existing project-owned Wanderer head layer",
+      "origin": "Project original V7.1 artwork; no third-party input",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "5d99fe4fa2eb5fc11232b988dba72625b875e7a2c03b5e2a97509188351f5577"
+    },
+    {
+      "path": "assets/sprites/player/production/action_1_7.png",
+      "width": 128,
+      "height": 2176,
+      "cell": [
+        32,
+        32
+      ],
+      "pivot": [
+        16,
+        30
+      ],
+      "pivot_note": "cell-local feet",
+      "palette": "PALETTE_BRIGHT_COZY.json",
+      "source": "tools/draw_v71_actions.py; separate action body/gear drawings and existing project-owned Wanderer head layer",
+      "origin": "Project original V7.1 artwork; no third-party input",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "075898c03469bf0f31a538dc070eacbee276f5df832963cabf49c1baa1220a6e"
+    },
+    {
+      "path": "assets/sprites/player/production/action_1_7_appearance_mask.png",
+      "width": 128,
+      "height": 2176,
+      "cell": [
+        32,
+        32
+      ],
+      "pivot": [
+        16,
+        30
+      ],
+      "pivot_note": "cell-local feet",
+      "palette": "semantic appearance markers (not visible artwork)",
+      "source": "tools/draw_v71_actions.py; separate action body/gear drawings and existing project-owned Wanderer head layer",
+      "origin": "Project original V7.1 artwork; no third-party input",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "c33232ccf0294d6fae05107d9ce23e2140fd2b759feb3ad2ac2f3fbe0f41762a"
+    },
+    {
+      "path": "assets/sprites/ui/inventory/aether_crystal.png",
+      "width": 24,
+      "height": 24,
+      "cell": [
+        24,
+        24
+      ],
+      "pivot": [
+        12,
+        12
+      ],
+      "pivot_note": "UI center",
+      "palette": "bright_cozy_palette.json",
+      "source": "tools/refine_v71_icons.py; preserve original icon silhouettes and normalize UI palette; dedicated crystal/lantern drawn from scratch",
+      "origin": "Project original V7.1 artwork; no third-party input",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "4121ec423bfa125d70f2babcef95815cca1a1acda946f4f8572ffff1cdd99536"
+    },
+    {
+      "path": "assets/sprites/ui/inventory/aether_lantern.png",
+      "width": 24,
+      "height": 24,
+      "cell": [
+        24,
+        24
+      ],
+      "pivot": [
+        12,
+        12
+      ],
+      "pivot_note": "UI center",
+      "palette": "bright_cozy_palette.json",
+      "source": "tools/refine_v71_icons.py; preserve original icon silhouettes and normalize UI palette; dedicated crystal/lantern drawn from scratch",
+      "origin": "Project original V7.1 artwork; no third-party input",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "eeb1cd98090f9e7a9086f0ecda489bc8b0c60de527d9fd93da0e53df5a520709"
+    },
+    {
+      "path": "assets/sprites/ui/inventory/aether_thread.png",
+      "width": 24,
+      "height": 24,
+      "cell": [
+        24,
+        24
+      ],
+      "pivot": [
+        12,
+        12
+      ],
+      "pivot_note": "UI center",
+      "palette": "bright_cozy_palette.json",
+      "source": "tools/refine_v71_icons.py; preserve original icon silhouettes and normalize UI palette; dedicated crystal/lantern drawn from scratch",
+      "origin": "Derived from project baseline inventory icons; inherited provenance and rights",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "83701adce561ae6eac668031e87fe8a2015833455c9049179003588ac5c4a61a"
+    },
+    {
+      "path": "assets/sprites/ui/inventory/amberfin.png",
+      "width": 24,
+      "height": 24,
+      "cell": [
+        24,
+        24
+      ],
+      "pivot": [
+        12,
+        12
+      ],
+      "pivot_note": "UI center",
+      "palette": "bright_cozy_palette.json",
+      "source": "tools/refine_v71_icons.py; preserve original icon silhouettes and normalize UI palette; dedicated crystal/lantern drawn from scratch",
+      "origin": "Derived from project baseline inventory icons; inherited provenance and rights",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "4b085e9fae4b7115631a98ddad3abc84dbecd7fddf24a08a0297d50e35b53a10"
+    },
+    {
+      "path": "assets/sprites/ui/inventory/ancient_core.png",
+      "width": 24,
+      "height": 24,
+      "cell": [
+        24,
+        24
+      ],
+      "pivot": [
+        12,
+        12
+      ],
+      "pivot_note": "UI center",
+      "palette": "bright_cozy_palette.json",
+      "source": "tools/refine_v71_icons.py; preserve original icon silhouettes and normalize UI palette; dedicated crystal/lantern drawn from scratch",
+      "origin": "Derived from project baseline inventory icons; inherited provenance and rights",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "553a5163b604144ddc8eb1b930711a9dce907b6a66fdf2e9ea24b78781513f7f"
+    },
+    {
+      "path": "assets/sprites/ui/inventory/copper_ingot.png",
+      "width": 24,
+      "height": 24,
+      "cell": [
+        24,
+        24
+      ],
+      "pivot": [
+        12,
+        12
+      ],
+      "pivot_note": "UI center",
+      "palette": "bright_cozy_palette.json",
+      "source": "tools/refine_v71_icons.py; preserve original icon silhouettes and normalize UI palette; dedicated crystal/lantern drawn from scratch",
+      "origin": "Derived from project baseline inventory icons; inherited provenance and rights",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "69678c7ec59b626b10f559110cb765e22608f54159623ce512ef3d1071b23e9d"
+    },
+    {
+      "path": "assets/sprites/ui/inventory/copper_ore.png",
+      "width": 24,
+      "height": 24,
+      "cell": [
+        24,
+        24
+      ],
+      "pivot": [
+        12,
+        12
+      ],
+      "pivot_note": "UI center",
+      "palette": "bright_cozy_palette.json",
+      "source": "tools/refine_v71_icons.py; preserve original icon silhouettes and normalize UI palette; dedicated crystal/lantern drawn from scratch",
+      "origin": "Derived from project baseline inventory icons; inherited provenance and rights",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "4c04d30a111001ff4773e1dfd177a1af58a32d06f6a1d4946a2c5a453d3f69fd"
+    },
+    {
+      "path": "assets/sprites/ui/inventory/copper_pickaxe.png",
+      "width": 24,
+      "height": 24,
+      "cell": [
+        24,
+        24
+      ],
+      "pivot": [
+        12,
+        12
+      ],
+      "pivot_note": "UI center",
+      "palette": "bright_cozy_palette.json",
+      "source": "tools/refine_v71_icons.py; preserve original icon silhouettes and normalize UI palette; dedicated crystal/lantern drawn from scratch",
+      "origin": "Derived from project baseline inventory icons; inherited provenance and rights",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "7dfdd00e12d8c3f02d246d273d5833f3fc1120941562e2c9c19375f1ab5260f1"
+    },
+    {
+      "path": "assets/sprites/ui/inventory/duck_egg.png",
+      "width": 24,
+      "height": 24,
+      "cell": [
+        24,
+        24
+      ],
+      "pivot": [
+        12,
+        12
+      ],
+      "pivot_note": "UI center",
+      "palette": "bright_cozy_palette.json",
+      "source": "tools/refine_v71_icons.py; preserve original icon silhouettes and normalize UI palette; dedicated crystal/lantern drawn from scratch",
+      "origin": "Derived from project baseline inventory icons; inherited provenance and rights",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "ce8302b26e6671237014af0f8516bf7dbb39f3586da3d7ace03982232658e054"
+    },
+    {
+      "path": "assets/sprites/ui/inventory/duck_pastry.png",
+      "width": 24,
+      "height": 24,
+      "cell": [
+        24,
+        24
+      ],
+      "pivot": [
+        12,
+        12
+      ],
+      "pivot_note": "UI center",
+      "palette": "bright_cozy_palette.json",
+      "source": "tools/refine_v71_icons.py; preserve original icon silhouettes and normalize UI palette; dedicated crystal/lantern drawn from scratch",
+      "origin": "Derived from project baseline inventory icons; inherited provenance and rights",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "f5caef8492135a6b67016399bad2a8114fad7eea6d97c39dfb934f55a13030a6"
+    },
+    {
+      "path": "assets/sprites/ui/inventory/dunemint.png",
+      "width": 16,
+      "height": 16,
+      "cell": [
+        16,
+        16
+      ],
+      "pivot": [
+        8,
+        8
+      ],
+      "pivot_note": "UI center",
+      "palette": "bright_cozy_palette.json",
+      "source": "tools/refine_v71_icons.py; preserve original icon silhouettes and normalize UI palette; dedicated crystal/lantern drawn from scratch",
+      "origin": "Derived from project baseline inventory icons; inherited provenance and rights",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "0d612dd9d65df474a4c710cdab9d53d1ca71997f25fe5009565c5a6bb13c8699"
+    },
+    {
+      "path": "assets/sprites/ui/inventory/dunemint_seed.png",
+      "width": 16,
+      "height": 16,
+      "cell": [
+        16,
+        16
+      ],
+      "pivot": [
+        8,
+        8
+      ],
+      "pivot_note": "UI center",
+      "palette": "bright_cozy_palette.json",
+      "source": "tools/refine_v71_icons.py; preserve original icon silhouettes and normalize UI palette; dedicated crystal/lantern drawn from scratch",
+      "origin": "Derived from project baseline inventory icons; inherited provenance and rights",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "e1518e13fd466095987a78e8a2bb7c998c4b59dabcf4d8cfff918f5c8720d46c"
+    },
+    {
+      "path": "assets/sprites/ui/inventory/farm_egg.png",
+      "width": 24,
+      "height": 24,
+      "cell": [
+        24,
+        24
+      ],
+      "pivot": [
+        12,
+        12
+      ],
+      "pivot_note": "UI center",
+      "palette": "bright_cozy_palette.json",
+      "source": "tools/refine_v71_icons.py; preserve original icon silhouettes and normalize UI palette; dedicated crystal/lantern drawn from scratch",
+      "origin": "Derived from project baseline inventory icons; inherited provenance and rights",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "be62be287c0009cce964e8f977226aa1fd7eee325aceefd216ebab350965c76d"
+    },
+    {
+      "path": "assets/sprites/ui/inventory/fern_feather.png",
+      "width": 24,
+      "height": 24,
+      "cell": [
+        24,
+        24
+      ],
+      "pivot": [
+        12,
+        12
+      ],
+      "pivot_note": "UI center",
+      "palette": "bright_cozy_palette.json",
+      "source": "tools/refine_v71_icons.py; preserve original icon silhouettes and normalize UI palette; dedicated crystal/lantern drawn from scratch",
+      "origin": "Derived from project baseline inventory icons; inherited provenance and rights",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "6e2613b45fa5d12ede7bef0bc0f182339fc14493d8fae0e1c6426567b04853e0"
+    },
+    {
+      "path": "assets/sprites/ui/inventory/field_axe.png",
+      "width": 24,
+      "height": 24,
+      "cell": [
+        24,
+        24
+      ],
+      "pivot": [
+        12,
+        12
+      ],
+      "pivot_note": "UI center",
+      "palette": "bright_cozy_palette.json",
+      "source": "tools/refine_v71_icons.py; preserve original icon silhouettes and normalize UI palette; dedicated crystal/lantern drawn from scratch",
+      "origin": "Derived from project baseline inventory icons; inherited provenance and rights",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "829bfcc1fd2f1f188534373dd297338d98312b705a1b614536521a8ff729359a"
+    },
+    {
+      "path": "assets/sprites/ui/inventory/field_pickaxe.png",
+      "width": 24,
+      "height": 24,
+      "cell": [
+        24,
+        24
+      ],
+      "pivot": [
+        12,
+        12
+      ],
+      "pivot_note": "UI center",
+      "palette": "bright_cozy_palette.json",
+      "source": "tools/refine_v71_icons.py; preserve original icon silhouettes and normalize UI palette; dedicated crystal/lantern drawn from scratch",
+      "origin": "Derived from project baseline inventory icons; inherited provenance and rights",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "0ef8818ec6983c9b943e40e385b74bfa357f88ae2aeda5e6c98715544240bd25"
+    },
+    {
+      "path": "assets/sprites/ui/inventory/frostbloom.png",
+      "width": 24,
+      "height": 24,
+      "cell": [
+        24,
+        24
+      ],
+      "pivot": [
+        12,
+        12
+      ],
+      "pivot_note": "UI center",
+      "palette": "bright_cozy_palette.json",
+      "source": "tools/refine_v71_icons.py; preserve original icon silhouettes and normalize UI palette; dedicated crystal/lantern drawn from scratch",
+      "origin": "Derived from project baseline inventory icons; inherited provenance and rights",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "d95f0df55834abf9a5d9469cf2476e8d33e579eacab7084d521c4afbb259bf29"
+    },
+    {
+      "path": "assets/sprites/ui/inventory/frostbloom_seed.png",
+      "width": 24,
+      "height": 24,
+      "cell": [
+        24,
+        24
+      ],
+      "pivot": [
+        12,
+        12
+      ],
+      "pivot_note": "UI center",
+      "palette": "bright_cozy_palette.json",
+      "source": "tools/refine_v71_icons.py; preserve original icon silhouettes and normalize UI palette; dedicated crystal/lantern drawn from scratch",
+      "origin": "Derived from project baseline inventory icons; inherited provenance and rights",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "c119860ba92b78a198986b354d13bd4533f04a510320a9de0a248b049632e8d8"
+    },
+    {
+      "path": "assets/sprites/ui/inventory/frostbloom_tea.png",
+      "width": 24,
+      "height": 24,
+      "cell": [
+        24,
+        24
+      ],
+      "pivot": [
+        12,
+        12
+      ],
+      "pivot_note": "UI center",
+      "palette": "bright_cozy_palette.json",
+      "source": "tools/refine_v71_icons.py; preserve original icon silhouettes and normalize UI palette; dedicated crystal/lantern drawn from scratch",
+      "origin": "Derived from project baseline inventory icons; inherited provenance and rights",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "7e72bb288d9c21ee5defb8010a2dbf5401eacee4da479ed4c85aa5c8a1dca5a4"
+    },
+    {
+      "path": "assets/sprites/ui/inventory/garden_charm.png",
+      "width": 24,
+      "height": 24,
+      "cell": [
+        24,
+        24
+      ],
+      "pivot": [
+        12,
+        12
+      ],
+      "pivot_note": "UI center",
+      "palette": "bright_cozy_palette.json",
+      "source": "tools/refine_v71_icons.py; preserve original icon silhouettes and normalize UI palette; dedicated crystal/lantern drawn from scratch",
+      "origin": "Derived from project baseline inventory icons; inherited provenance and rights",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "9e55fc3ea086641da41a53fad7c361f0142481639751d40f4a7faab417c87e73"
+    },
+    {
+      "path": "assets/sprites/ui/inventory/golden_omelet.png",
+      "width": 24,
+      "height": 24,
+      "cell": [
+        24,
+        24
+      ],
+      "pivot": [
+        12,
+        12
+      ],
+      "pivot_note": "UI center",
+      "palette": "bright_cozy_palette.json",
+      "source": "tools/refine_v71_icons.py; preserve original icon silhouettes and normalize UI palette; dedicated crystal/lantern drawn from scratch",
+      "origin": "Derived from project baseline inventory icons; inherited provenance and rights",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "ef3283c5bd17793259cb8c18c3be7e4bc581082963816de8359e07974bfd26a8"
+    },
+    {
+      "path": "assets/sprites/ui/inventory/goldenwheat.png",
+      "width": 24,
+      "height": 24,
+      "cell": [
+        24,
+        24
+      ],
+      "pivot": [
+        12,
+        12
+      ],
+      "pivot_note": "UI center",
+      "palette": "bright_cozy_palette.json",
+      "source": "tools/refine_v71_icons.py; preserve original icon silhouettes and normalize UI palette; dedicated crystal/lantern drawn from scratch",
+      "origin": "Derived from project baseline inventory icons; inherited provenance and rights",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "51f01ffe246e3b02e7f97cd4582c6b7e63988eb7c3a11aa65f2dd7ff57fc20fa"
+    },
+    {
+      "path": "assets/sprites/ui/inventory/goldenwheat_seed.png",
+      "width": 24,
+      "height": 24,
+      "cell": [
+        24,
+        24
+      ],
+      "pivot": [
+        12,
+        12
+      ],
+      "pivot_note": "UI center",
+      "palette": "bright_cozy_palette.json",
+      "source": "tools/refine_v71_icons.py; preserve original icon silhouettes and normalize UI palette; dedicated crystal/lantern drawn from scratch",
+      "origin": "Derived from project baseline inventory icons; inherited provenance and rights",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "01775ab04ac0aff6170a1776cdcdbaff054df15dfaa3ce0dd2b7536d845814b0"
+    },
+    {
+      "path": "assets/sprites/ui/inventory/hearth_bread.png",
+      "width": 24,
+      "height": 24,
+      "cell": [
+        24,
+        24
+      ],
+      "pivot": [
+        12,
+        12
+      ],
+      "pivot_note": "UI center",
+      "palette": "bright_cozy_palette.json",
+      "source": "tools/refine_v71_icons.py; preserve original icon silhouettes and normalize UI palette; dedicated crystal/lantern drawn from scratch",
+      "origin": "Derived from project baseline inventory icons; inherited provenance and rights",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "7202d5dc5af96a1f82a98e69feea6cef6f9bcf1ee2e5b8346c1e27b219c8b227"
+    },
+    {
+      "path": "assets/sprites/ui/inventory/herb_fish.png",
+      "width": 24,
+      "height": 24,
+      "cell": [
+        24,
+        24
+      ],
+      "pivot": [
+        12,
+        12
+      ],
+      "pivot_note": "UI center",
+      "palette": "bright_cozy_palette.json",
+      "source": "tools/refine_v71_icons.py; preserve original icon silhouettes and normalize UI palette; dedicated crystal/lantern drawn from scratch",
+      "origin": "Derived from project baseline inventory icons; inherited provenance and rights",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "dd95f0cb47de1119987ef6cbd4dae584acf538e1da494724ad3c586ce11ed55f"
+    },
+    {
+      "path": "assets/sprites/ui/inventory/jade_tea.png",
+      "width": 24,
+      "height": 24,
+      "cell": [
+        24,
+        24
+      ],
+      "pivot": [
+        12,
+        12
+      ],
+      "pivot_note": "UI center",
+      "palette": "bright_cozy_palette.json",
+      "source": "tools/refine_v71_icons.py; preserve original icon silhouettes and normalize UI palette; dedicated crystal/lantern drawn from scratch",
+      "origin": "Derived from project baseline inventory icons; inherited provenance and rights",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "b88567d45a8f5c305bc3b55c0c41a5a00f2bab0040c7bd8c473bd66790238282"
+    },
+    {
+      "path": "assets/sprites/ui/inventory/jadeleaf.png",
+      "width": 24,
+      "height": 24,
+      "cell": [
+        24,
+        24
+      ],
+      "pivot": [
+        12,
+        12
+      ],
+      "pivot_note": "UI center",
+      "palette": "bright_cozy_palette.json",
+      "source": "tools/refine_v71_icons.py; preserve original icon silhouettes and normalize UI palette; dedicated crystal/lantern drawn from scratch",
+      "origin": "Derived from project baseline inventory icons; inherited provenance and rights",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "f8a4472bf5162dcccca964ff55b6827af37820b9ffd7beb677a5c9eeafadef25"
+    },
+    {
+      "path": "assets/sprites/ui/inventory/jadeleaf_seed.png",
+      "width": 24,
+      "height": 24,
+      "cell": [
+        24,
+        24
+      ],
+      "pivot": [
+        12,
+        12
+      ],
+      "pivot_note": "UI center",
+      "palette": "bright_cozy_palette.json",
+      "source": "tools/refine_v71_icons.py; preserve original icon silhouettes and normalize UI palette; dedicated crystal/lantern drawn from scratch",
+      "origin": "Derived from project baseline inventory icons; inherited provenance and rights",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "a849d0d60f5542d7704ee5436adebb9ae05916b957c340e283428b74da2c0d89"
+    },
+    {
+      "path": "assets/sprites/ui/inventory/meadow_cheese.png",
+      "width": 24,
+      "height": 24,
+      "cell": [
+        24,
+        24
+      ],
+      "pivot": [
+        12,
+        12
+      ],
+      "pivot_note": "UI center",
+      "palette": "bright_cozy_palette.json",
+      "source": "tools/refine_v71_icons.py; preserve original icon silhouettes and normalize UI palette; dedicated crystal/lantern drawn from scratch",
+      "origin": "Derived from project baseline inventory icons; inherited provenance and rights",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "1738d0a8e060f130cd4299328e1b037f0a0803b8f82e4f7bc921e84507332abf"
+    },
+    {
+      "path": "assets/sprites/ui/inventory/meadow_milk.png",
+      "width": 24,
+      "height": 24,
+      "cell": [
+        24,
+        24
+      ],
+      "pivot": [
+        12,
+        12
+      ],
+      "pivot_note": "UI center",
+      "palette": "bright_cozy_palette.json",
+      "source": "tools/refine_v71_icons.py; preserve original icon silhouettes and normalize UI palette; dedicated crystal/lantern drawn from scratch",
+      "origin": "Derived from project baseline inventory icons; inherited provenance and rights",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "fabe20ef8b3c4adf48f400754d46656b9f3210b485f2cbf1b49d49955fd420b0"
+    },
+    {
+      "path": "assets/sprites/ui/inventory/mistleaf.png",
+      "width": 24,
+      "height": 24,
+      "cell": [
+        24,
+        24
+      ],
+      "pivot": [
+        12,
+        12
+      ],
+      "pivot_note": "UI center",
+      "palette": "bright_cozy_palette.json",
+      "source": "tools/refine_v71_icons.py; preserve original icon silhouettes and normalize UI palette; dedicated crystal/lantern drawn from scratch",
+      "origin": "Derived from project baseline inventory icons; inherited provenance and rights",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "cb170cf783f5084b982c85b341e780a9b1d1db334c4fb32b6bf93b63d87e106e"
+    },
+    {
+      "path": "assets/sprites/ui/inventory/mistleaf_tea.png",
+      "width": 24,
+      "height": 24,
+      "cell": [
+        24,
+        24
+      ],
+      "pivot": [
+        12,
+        12
+      ],
+      "pivot_note": "UI center",
+      "palette": "bright_cozy_palette.json",
+      "source": "tools/refine_v71_icons.py; preserve original icon silhouettes and normalize UI palette; dedicated crystal/lantern drawn from scratch",
+      "origin": "Derived from project baseline inventory icons; inherited provenance and rights",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "a64e3be10570f94b7d865b749e58f30b233caf6228f3406667bec1851244dae6"
+    },
+    {
+      "path": "assets/sprites/ui/inventory/moon_fluff.png",
+      "width": 24,
+      "height": 24,
+      "cell": [
+        24,
+        24
+      ],
+      "pivot": [
+        12,
+        12
+      ],
+      "pivot_note": "UI center",
+      "palette": "bright_cozy_palette.json",
+      "source": "tools/refine_v71_icons.py; preserve original icon silhouettes and normalize UI palette; dedicated crystal/lantern drawn from scratch",
+      "origin": "Derived from project baseline inventory icons; inherited provenance and rights",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "c16688396a38cc76cbd820866ebd14350e3d3b33665d0acbbf549a58bb86f873"
+    },
+    {
+      "path": "assets/sprites/ui/inventory/mooncap.png",
+      "width": 24,
+      "height": 24,
+      "cell": [
+        24,
+        24
+      ],
+      "pivot": [
+        12,
+        12
+      ],
+      "pivot_note": "UI center",
+      "palette": "bright_cozy_palette.json",
+      "source": "tools/refine_v71_icons.py; preserve original icon silhouettes and normalize UI palette; dedicated crystal/lantern drawn from scratch",
+      "origin": "Derived from project baseline inventory icons; inherited provenance and rights",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "5d53cd36776589f91597d5113954479926dec932477112e0dd8260927281517d"
+    },
+    {
+      "path": "assets/sprites/ui/inventory/mooncap_soup.png",
+      "width": 24,
+      "height": 24,
+      "cell": [
+        24,
+        24
+      ],
+      "pivot": [
+        12,
+        12
+      ],
+      "pivot_note": "UI center",
+      "palette": "bright_cozy_palette.json",
+      "source": "tools/refine_v71_icons.py; preserve original icon silhouettes and normalize UI palette; dedicated crystal/lantern drawn from scratch",
+      "origin": "Derived from project baseline inventory icons; inherited provenance and rights",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "7b42edaadf63c5fc86780e7f07aba2185755883124b535c61d92c5002c3144dc"
+    },
+    {
+      "path": "assets/sprites/ui/inventory/moonroot.png",
+      "width": 24,
+      "height": 24,
+      "cell": [
+        24,
+        24
+      ],
+      "pivot": [
+        12,
+        12
+      ],
+      "pivot_note": "UI center",
+      "palette": "bright_cozy_palette.json",
+      "source": "tools/refine_v71_icons.py; preserve original icon silhouettes and normalize UI palette; dedicated crystal/lantern drawn from scratch",
+      "origin": "Derived from project baseline inventory icons; inherited provenance and rights",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "07ab34f1083384c0612b4920794b40ef39a8d88c739f38c23251cadb70aba4ec"
+    },
+    {
+      "path": "assets/sprites/ui/inventory/moonroot_seed.png",
+      "width": 24,
+      "height": 24,
+      "cell": [
+        24,
+        24
+      ],
+      "pivot": [
+        12,
+        12
+      ],
+      "pivot_note": "UI center",
+      "palette": "bright_cozy_palette.json",
+      "source": "tools/refine_v71_icons.py; preserve original icon silhouettes and normalize UI palette; dedicated crystal/lantern drawn from scratch",
+      "origin": "Derived from project baseline inventory icons; inherited provenance and rights",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "7bd82c365679774ddce8d10bef601132fa24dfd16073d07e0b7d8ec50189de7b"
+    },
+    {
+      "path": "assets/sprites/ui/inventory/moonroot_stew.png",
+      "width": 24,
+      "height": 24,
+      "cell": [
+        24,
+        24
+      ],
+      "pivot": [
+        12,
+        12
+      ],
+      "pivot_note": "UI center",
+      "palette": "bright_cozy_palette.json",
+      "source": "tools/refine_v71_icons.py; preserve original icon silhouettes and normalize UI palette; dedicated crystal/lantern drawn from scratch",
+      "origin": "Derived from project baseline inventory icons; inherited provenance and rights",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "c29edfbedec0f250eb8c117607c9b2ab08b8b78aae2ad9066be104d0d23e1f54"
+    },
+    {
+      "path": "assets/sprites/ui/inventory/silverfin.png",
+      "width": 24,
+      "height": 24,
+      "cell": [
+        24,
+        24
+      ],
+      "pivot": [
+        12,
+        12
+      ],
+      "pivot_note": "UI center",
+      "palette": "bright_cozy_palette.json",
+      "source": "tools/refine_v71_icons.py; preserve original icon silhouettes and normalize UI palette; dedicated crystal/lantern drawn from scratch",
+      "origin": "Derived from project baseline inventory icons; inherited provenance and rights",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "11626d9b55477bf6e52784da6a6ff12b2b94e32837fa9b19f568fb9c34a1bf26"
+    },
+    {
+      "path": "assets/sprites/ui/inventory/starleaf.png",
+      "width": 24,
+      "height": 24,
+      "cell": [
+        24,
+        24
+      ],
+      "pivot": [
+        12,
+        12
+      ],
+      "pivot_note": "UI center",
+      "palette": "bright_cozy_palette.json",
+      "source": "tools/refine_v71_icons.py; preserve original icon silhouettes and normalize UI palette; dedicated crystal/lantern drawn from scratch",
+      "origin": "Derived from project baseline inventory icons; inherited provenance and rights",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "7471e9ce282625177f66168584d7405ea4a7428ae9b0b1eef6da7faa2ea7bee1"
+    },
+    {
+      "path": "assets/sprites/ui/inventory/starleaf_seed.png",
+      "width": 24,
+      "height": 24,
+      "cell": [
+        24,
+        24
+      ],
+      "pivot": [
+        12,
+        12
+      ],
+      "pivot_note": "UI center",
+      "palette": "bright_cozy_palette.json",
+      "source": "tools/refine_v71_icons.py; preserve original icon silhouettes and normalize UI palette; dedicated crystal/lantern drawn from scratch",
+      "origin": "Derived from project baseline inventory icons; inherited provenance and rights",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "4fa042286a279a3b5b6e6af10826025d52e75525d8d12330d1ed6914738f752f"
+    },
+    {
+      "path": "assets/sprites/ui/inventory/starleaf_tonic.png",
+      "width": 24,
+      "height": 24,
+      "cell": [
+        24,
+        24
+      ],
+      "pivot": [
+        12,
+        12
+      ],
+      "pivot_note": "UI center",
+      "palette": "bright_cozy_palette.json",
+      "source": "tools/refine_v71_icons.py; preserve original icon silhouettes and normalize UI palette; dedicated crystal/lantern drawn from scratch",
+      "origin": "Derived from project baseline inventory icons; inherited provenance and rights",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "a8891b704485df45bf5639873b1a31b7649f0c0576bb4162a8a9795d7be533be"
+    },
+    {
+      "path": "assets/sprites/ui/inventory/stone.png",
+      "width": 24,
+      "height": 24,
+      "cell": [
+        24,
+        24
+      ],
+      "pivot": [
+        12,
+        12
+      ],
+      "pivot_note": "UI center",
+      "palette": "bright_cozy_palette.json",
+      "source": "tools/refine_v71_icons.py; preserve original icon silhouettes and normalize UI palette; dedicated crystal/lantern drawn from scratch",
+      "origin": "Derived from project baseline inventory icons; inherited provenance and rights",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "89476b78d9767c02df178e65461e4552d176161ca0b786a1c0a15180eca27452"
+    },
+    {
+      "path": "assets/sprites/ui/inventory/stone_fitting.png",
+      "width": 24,
+      "height": 24,
+      "cell": [
+        24,
+        24
+      ],
+      "pivot": [
+        12,
+        12
+      ],
+      "pivot_note": "UI center",
+      "palette": "bright_cozy_palette.json",
+      "source": "tools/refine_v71_icons.py; preserve original icon silhouettes and normalize UI palette; dedicated crystal/lantern drawn from scratch",
+      "origin": "Derived from project baseline inventory icons; inherited provenance and rights",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "92a2aa7eed731b139224d352b8e66cfb3f7fc19da582c7cad0f5522197c30a70"
+    },
+    {
+      "path": "assets/sprites/ui/inventory/sunberry.png",
+      "width": 24,
+      "height": 24,
+      "cell": [
+        24,
+        24
+      ],
+      "pivot": [
+        12,
+        12
+      ],
+      "pivot_note": "UI center",
+      "palette": "bright_cozy_palette.json",
+      "source": "tools/refine_v71_icons.py; preserve original icon silhouettes and normalize UI palette; dedicated crystal/lantern drawn from scratch",
+      "origin": "Derived from project baseline inventory icons; inherited provenance and rights",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "48bef181d8e0c1544ff8f757ceb6ef271b0f216c0823018cb62380a6c2656f68"
+    },
+    {
+      "path": "assets/sprites/ui/inventory/sunberry_jam.png",
+      "width": 24,
+      "height": 24,
+      "cell": [
+        24,
+        24
+      ],
+      "pivot": [
+        12,
+        12
+      ],
+      "pivot_note": "UI center",
+      "palette": "bright_cozy_palette.json",
+      "source": "tools/refine_v71_icons.py; preserve original icon silhouettes and normalize UI palette; dedicated crystal/lantern drawn from scratch",
+      "origin": "Derived from project baseline inventory icons; inherited provenance and rights",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "ce9007a7755f4b6bca86cfcd45771dbf946481e76d8c3c4f2e05b2623f1e4535"
+    },
+    {
+      "path": "assets/sprites/ui/inventory/sunberry_seed.png",
+      "width": 24,
+      "height": 24,
+      "cell": [
+        24,
+        24
+      ],
+      "pivot": [
+        12,
+        12
+      ],
+      "pivot_note": "UI center",
+      "palette": "bright_cozy_palette.json",
+      "source": "tools/refine_v71_icons.py; preserve original icon silhouettes and normalize UI palette; dedicated crystal/lantern drawn from scratch",
+      "origin": "Derived from project baseline inventory icons; inherited provenance and rights",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "c4e4d41638e50e481c2797730781853932adfb38a4e109789d058a61aab9c0ea"
+    },
+    {
+      "path": "assets/sprites/ui/inventory/sunhoney.png",
+      "width": 24,
+      "height": 24,
+      "cell": [
+        24,
+        24
+      ],
+      "pivot": [
+        12,
+        12
+      ],
+      "pivot_note": "UI center",
+      "palette": "bright_cozy_palette.json",
+      "source": "tools/refine_v71_icons.py; preserve original icon silhouettes and normalize UI palette; dedicated crystal/lantern drawn from scratch",
+      "origin": "Derived from project baseline inventory icons; inherited provenance and rights",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "80a088ab70f2adc8375876536d875db375cf41c1d04accd72d3352709c61227a"
+    },
+    {
+      "path": "assets/sprites/ui/inventory/sunpear.png",
+      "width": 24,
+      "height": 24,
+      "cell": [
+        24,
+        24
+      ],
+      "pivot": [
+        12,
+        12
+      ],
+      "pivot_note": "UI center",
+      "palette": "bright_cozy_palette.json",
+      "source": "tools/refine_v71_icons.py; preserve original icon silhouettes and normalize UI palette; dedicated crystal/lantern drawn from scratch",
+      "origin": "Derived from project baseline inventory icons; inherited provenance and rights",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "0247458d4150c5d62f6c437dd63cb995b17801045e38f3c08bd4926bb4c267e9"
+    },
+    {
+      "path": "assets/sprites/ui/inventory/sunpear_juice.png",
+      "width": 24,
+      "height": 24,
+      "cell": [
+        24,
+        24
+      ],
+      "pivot": [
+        12,
+        12
+      ],
+      "pivot_note": "UI center",
+      "palette": "bright_cozy_palette.json",
+      "source": "tools/refine_v71_icons.py; preserve original icon silhouettes and normalize UI palette; dedicated crystal/lantern drawn from scratch",
+      "origin": "Derived from project baseline inventory icons; inherited provenance and rights",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "33568107005b4272bc588a408302c2fe951d4ab6b733ebf470498ed819c69b58"
+    },
+    {
+      "path": "assets/sprites/ui/inventory/tide_elixir.png",
+      "width": 24,
+      "height": 24,
+      "cell": [
+        24,
+        24
+      ],
+      "pivot": [
+        12,
+        12
+      ],
+      "pivot_note": "UI center",
+      "palette": "bright_cozy_palette.json",
+      "source": "tools/refine_v71_icons.py; preserve original icon silhouettes and normalize UI palette; dedicated crystal/lantern drawn from scratch",
+      "origin": "Derived from project baseline inventory icons; inherited provenance and rights",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "4b64de9b733269128b7ebb800222327ebafcbb2812ab3b975582326bfa31bb3b"
+    },
+    {
+      "path": "assets/sprites/ui/inventory/tideflower.png",
+      "width": 24,
+      "height": 24,
+      "cell": [
+        24,
+        24
+      ],
+      "pivot": [
+        12,
+        12
+      ],
+      "pivot_note": "UI center",
+      "palette": "bright_cozy_palette.json",
+      "source": "tools/refine_v71_icons.py; preserve original icon silhouettes and normalize UI palette; dedicated crystal/lantern drawn from scratch",
+      "origin": "Derived from project baseline inventory icons; inherited provenance and rights",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "64144a1218b6c1e0c131ed34189d0e4846e287a0f75af75b763cf132ff50ef78"
+    },
+    {
+      "path": "assets/sprites/ui/inventory/watering_can.png",
+      "width": 24,
+      "height": 24,
+      "cell": [
+        24,
+        24
+      ],
+      "pivot": [
+        12,
+        12
+      ],
+      "pivot_note": "UI center",
+      "palette": "bright_cozy_palette.json",
+      "source": "tools/refine_v71_icons.py; preserve original icon silhouettes and normalize UI palette; dedicated crystal/lantern drawn from scratch",
+      "origin": "Derived from project baseline inventory icons; inherited provenance and rights",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "42526b7061c0ed97a5ca0817b40eba1f23c70913de2bfe3c4cd4df83a6ee3169"
+    },
+    {
+      "path": "assets/sprites/ui/inventory/watering_wand.png",
+      "width": 24,
+      "height": 24,
+      "cell": [
+        24,
+        24
+      ],
+      "pivot": [
+        12,
+        12
+      ],
+      "pivot_note": "UI center",
+      "palette": "bright_cozy_palette.json",
+      "source": "tools/refine_v71_icons.py; preserve original icon silhouettes and normalize UI palette; dedicated crystal/lantern drawn from scratch",
+      "origin": "Derived from project baseline inventory icons; inherited provenance and rights",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "0d656e274b6b034f67c09b079f8c8035150439a87695bda08d656c3c5578ec28"
+    },
+    {
+      "path": "assets/sprites/ui/inventory/waystone_shard.png",
+      "width": 24,
+      "height": 24,
+      "cell": [
+        24,
+        24
+      ],
+      "pivot": [
+        12,
+        12
+      ],
+      "pivot_note": "UI center",
+      "palette": "bright_cozy_palette.json",
+      "source": "tools/refine_v71_icons.py; preserve original icon silhouettes and normalize UI palette; dedicated crystal/lantern drawn from scratch",
+      "origin": "Derived from project baseline inventory icons; inherited provenance and rights",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "bbd4e2ca2a2ef799af81ff3b88626657f66d50fc6dc09803e643dc5992e6717c"
+    },
+    {
+      "path": "assets/sprites/ui/inventory/wheat_flour.png",
+      "width": 24,
+      "height": 24,
+      "cell": [
+        24,
+        24
+      ],
+      "pivot": [
+        12,
+        12
+      ],
+      "pivot_note": "UI center",
+      "palette": "bright_cozy_palette.json",
+      "source": "tools/refine_v71_icons.py; preserve original icon silhouettes and normalize UI palette; dedicated crystal/lantern drawn from scratch",
+      "origin": "Derived from project baseline inventory icons; inherited provenance and rights",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "143f2960ab04d965ffe233a22c173a3cc5a43e130f43ba7c4123e6674e2ef46f"
+    },
+    {
+      "path": "assets/sprites/ui/inventory/wood.png",
+      "width": 24,
+      "height": 24,
+      "cell": [
+        24,
+        24
+      ],
+      "pivot": [
+        12,
+        12
+      ],
+      "pivot_note": "UI center",
+      "palette": "bright_cozy_palette.json",
+      "source": "tools/refine_v71_icons.py; preserve original icon silhouettes and normalize UI palette; dedicated crystal/lantern drawn from scratch",
+      "origin": "Derived from project baseline inventory icons; inherited provenance and rights",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "38bf6999d2d097d2b5dbf4ebb2809a455c3259fe50858809cebd79a80c7585ab"
+    },
+    {
+      "path": "assets/sprites/ui/inventory/wooden_plank.png",
+      "width": 24,
+      "height": 24,
+      "cell": [
+        24,
+        24
+      ],
+      "pivot": [
+        12,
+        12
+      ],
+      "pivot_note": "UI center",
+      "palette": "bright_cozy_palette.json",
+      "source": "tools/refine_v71_icons.py; preserve original icon silhouettes and normalize UI palette; dedicated crystal/lantern drawn from scratch",
+      "origin": "Derived from project baseline inventory icons; inherited provenance and rights",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "868535007f73af420573b24b8cf380888e14d2d6a96f7cb6245b4d45e6bc6b30"
+    },
+    {
+      "path": "assets/sprites/world_overhaul/alden_v65.png",
+      "width": 32,
+      "height": 32,
+      "cell": [
+        32,
+        32
+      ],
+      "pivot": [
+        16,
+        32
+      ],
+      "pivot_note": "visual bottom anchor; existing scene transform retained",
+      "palette": "PALETTE_BRIGHT_COZY.json",
+      "source": "tools/refine_v71_meadow.py; original V6/V7 asset, palette-safe pixel highlight patches",
+      "origin": "Derived from V7.0 project art; alpha and dimensions unchanged",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "244417470131348faa66b7f54f8fc461e13c513903c2b9fe246aedcebfa3911b"
+    }
+  ]
+}

@@ -154,7 +154,7 @@ public partial class AncientMineWorld : World
         if(!_construct.Strike(_combat,true,true))return false;
         Vector2 origin=_player.GlobalPosition+new Vector2(0,-8);
         AddChild(new AetherPulse{Position=ToLocal(origin),End=_sentinel.GlobalPosition+new Vector2(0,-8)-origin});
-        _player.GetNode<PlayerAnimation>("AnimatedSprite2D").PlayAction(_player.FacingDirection);
+        _player.GetNode<PlayerAnimation>("AnimatedSprite2D").PlayAction(_player.FacingDirection,CharacterAction.Magic);
         _audio.Emit(WorldCue.Restore,origin);_hud.Notify("Aether Pulse!");return true;
     }
 

@@ -198,3 +198,6 @@ Two additional 16×16 original sprites from the same generator: basket (Greenhav
 
 ## V7 integration palette reconciliation
 Meadow sprites and Alden are mapped to the existing locked world palette, without changing canvas, transparency, anchors or collision. Meadow generator applies the same mapping reproducibly. Elara portrait remains illustration art rather than world tiles. All require visual approval in rendered gameplay.
+
+## V7.1 production action art and portraits (AI00)
+See [production handoff](V71_PRODUCTION_ART_HANDOFF.md) and [per-file asset manifest](V71_PRODUCTION_ASSET_MANIFEST.json). Original independent action limb and tool drawings reuse the established owned head layer; 32px cell and (16,30) foot baseline. The new mask sheets are semantic data, not display art. Inventory icon normalization uses the approved UI palette; original art and derivations carry the project repository terms, with no additional third-party assets.

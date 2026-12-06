@@ -2,7 +2,7 @@ using Godot;
 
 namespace PixelFantasy.Player;
 
-public enum CharacterAction { Attack, Chop, Mine, Water, Plant, Fish, Harvest, Craft, Sit, Sleep, Interact, Dodge, Hit }
+public enum CharacterAction { Attack, Chop, Mine, Water, Plant, Fish, Harvest, Craft, Sit, Sleep, Interact, Dodge, Hit, Bow, Magic, MineCopper, WaterWand }
 
 // Presentation only: physics retains ownership of movement and facing.
 public partial class PlayerAnimation : AnimatedSprite2D
@@ -16,7 +16,8 @@ public partial class PlayerAnimation : AnimatedSprite2D
     private CharacterAction? _displayedPose;
     private int _displayedPhase=-1;
     private Texture2D _displayedSource;
-    private bool _displayedLeft;
+    private PixelFantasy.Systems.CharacterAppearance _displayedAppearance;
+    private int _displayedDirection=-1, _displayedGender=-1, _displayedWardrobe=-1;
     private PixelFantasy.Systems.CombatModel _combat;
     private int _lastHealth;
     private float _hurtTime;
@@ -66,8 +67,8 @@ public partial class PlayerAnimation : AnimatedSprite2D
         if(_hurtTime>0){_hurtTime=Mathf.Max(0,_hurtTime-(float)delta);SelfModulate=_hurtTime>0&&_prefs?.Current.ReducedMotion!=true?new Color(1,.65f,.65f):Colors.White;}
         if(_actionTime<=0)
         {
-            if(GetParentOrNull<PlayerController>()?.IsDodging==true)ShowPose(CharacterAction.Dodge,_facing,1);
-            else if(_hurtTime>0)ShowPose(CharacterAction.Hit,_facing,1);
+            if(GetParentOrNull<PlayerController>() is PlayerController player&&player.IsDodging)ShowPose(CharacterAction.Dodge,_facing,_prefs?.Current.ReducedMotion==true?0:Mathf.Min(3,(int)((1-player.DodgeRemaining/PixelFantasy.Systems.CombatModel.DodgeDuration)*4)));
+            else if(_hurtTime>0)ShowPose(CharacterAction.Hit,_facing,_prefs?.Current.ReducedMotion==true?0:Mathf.Min(3,(int)((1-_hurtTime/.22f)*4)));
             else HidePose();
             return;
         }
@@ -81,10 +82,10 @@ public partial class PlayerAnimation : AnimatedSprite2D
             float arc=Mathf.Sin(Mathf.Pi*t);
             if(CurrentAction!=CharacterAction.Attack)Frame=Mathf.Min(3,(int)(t*4));
             Vector2 offset=CurrentAction switch {
-                CharacterAction.Chop or CharacterAction.Mine=>_actionDirection*2*arc,
+                CharacterAction.Chop or CharacterAction.Mine or CharacterAction.MineCopper=>_actionDirection*2*arc,
                 CharacterAction.Plant or CharacterAction.Harvest or CharacterAction.Sit=>Vector2.Down*arc,
                 CharacterAction.Sleep=>Vector2.Zero,
-                CharacterAction.Water or CharacterAction.Fish=>_actionDirection*arc,
+                CharacterAction.Water or CharacterAction.WaterWand or CharacterAction.Fish=>_actionDirection*arc,
                 _=>_actionDirection*2*arc};
             Position=_anchor+offset.Round();
         }
@@ -94,11 +95,15 @@ public partial class PlayerAnimation : AnimatedSprite2D
     {
         if(_poseArt==null||SpriteFrames==null)return;
         var source=SpriteFrames.GetFrameTexture(ResolveAnimation(direction,false),0);
-        bool left=direction.X<0;
-        if(_displayedPose!=action||_displayedPhase!=phase||_displayedSource!=source||_displayedLeft!=left)
+        int facing=ActionPoseArt.Direction(direction);
+        var profile=GetNodeOrNull<PixelFantasy.Systems.ProfileSession>("/root/ProfileSession");
+        int gender=profile?.Gender=="female"?1:0, wardrobe=profile?.Appearance.Wardrobe??0;
+        var appearance=profile?.Appearance??default;
+        if(wardrobe==0)wardrobe=profile?.Outfit switch {"azure"=>3,"ember"=>1,"violet"=>7,"sunset"=>5,_=>0};
+        if(_displayedPose!=action||_displayedPhase!=phase||_displayedSource!=source||_displayedDirection!=facing||_displayedGender!=gender||_displayedWardrobe!=wardrobe||_displayedAppearance!=appearance)
         {
-            _poseArt.Texture=ActionPoseArt.Frame(source,action,phase,left);
-            _displayedPose=action;_displayedPhase=phase;_displayedSource=source;_displayedLeft=left;
+            _poseArt.Texture=ActionPoseArt.Frame(source,action,phase,facing,gender,wardrobe,appearance);
+            _displayedPose=action;_displayedPhase=phase;_displayedSource=source;_displayedDirection=facing;_displayedGender=gender;_displayedWardrobe=wardrobe;_displayedAppearance=appearance;
         }
         _poseArt.Visible=true;SelfModulate=new Color(1,1,1,0);
         _poseArt.SelfModulate=_hurtTime>0&&_prefs?.Current.ReducedMotion!=true?new Color(1,.65f,.65f):Colors.White;

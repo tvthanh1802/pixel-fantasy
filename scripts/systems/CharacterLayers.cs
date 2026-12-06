@@ -45,6 +45,27 @@ public static class CharacterLayers
             }
             layers[index].SetPixel(x,y,pixel);
         }
+        // Seasonal tailoring uses additional geometry on the same 32px foot grid.
+        // Only transparent pixels may be added, so hair, hands and boots keep ownership.
+        if(wardrobe>=4&&wardrobe<=7)
+        for(int cy=0;cy<source.GetHeight();cy+=32)for(int cx=0;cx<source.GetWidth();cx+=32)
+        {
+            var cloth=layers[(int)Layer.Clothing];
+            for(int ly=16;ly<=25;ly++)
+            {
+                if(cy+ly>=source.GetHeight())continue;
+                int left=32,right=-1;
+                for(int lx=0;lx<32&&cx+lx<source.GetWidth();lx++)
+                    if(cloth.GetPixel(cx+lx,cy+ly).A>0){left=Math.Min(left,lx);right=Math.Max(right,lx);}
+                if(right<left)continue;
+                bool widened=wardrobe switch {4=>ly>=16&&ly<=19,5=>ly==19,6=>ly>=22&&ly<=25,7=>ly>=16&&ly<=23,_=>false};
+                if(!widened)continue;
+                Color trim=new Color(Wardrobes[wardrobe][ly==19||ly==23?2:0]);
+                foreach(int lx in new[]{left-1,right+1})
+                    if(lx>=0&&lx<32&&cx+lx<source.GetWidth()&&source.GetPixel(cx+lx,cy+ly).A==0)
+                        cloth.SetPixel(cx+lx,cy+ly,trim);
+            }
+        }
         return layers;
     }
     public static Image Compose(Image[] layers)
