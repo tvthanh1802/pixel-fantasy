@@ -248,7 +248,7 @@
       "source": "tools/refine_v71_portraits.py; existing NPC portrait and locally painted expression, Elara existing happy art",
       "origin": "Derived from project baseline portrait artwork; inherited provenance and rights; see ASSET_REGISTRY and Elara provenance",
       "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
-      "sha256": "bffa757b1b2b6e5c844759fe574296613b9eb92ca30b3f02e54f15059365a29d"
+      "sha256": "a039321d8a447f6483a46618b9bab97691be07e19ef87b8a490522391175aed2"
     },
     {
       "path": "assets/sprites/npc/lyra/production_neutral.png",

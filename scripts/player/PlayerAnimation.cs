@@ -39,7 +39,7 @@ public partial class PlayerAnimation : AnimatedSprite2D
         _anchor=Position;_prefs=GetNodeOrNull<PixelFantasy.Systems.PreferenceSession>("/root/PreferenceSession");
         _combat=GetNodeOrNull<PixelFantasy.Systems.CombatSession>("/root/CombatSession")?.State;
         _lastHealth=_combat?.Health??0;
-        _held=new Sprite2D{Name="HeldGear",Visible=false,TextureFilter=TextureFilterEnum.Nearest,Scale=new Vector2(.65f,.65f)};AddChild(_held);
+        _held=new Sprite2D{Name="HeldGear",Visible=false,TextureFilter=TextureFilterEnum.Nearest,Scale=new Vector2(.5f,.5f)};AddChild(_held);
         _poseArt=new Sprite2D{Name="ActionPoseArt",Visible=false,TextureFilter=TextureFilterEnum.Nearest,Centered=Centered,Offset=Offset};AddChild(_poseArt);
         UpdatePose(Vector2.Down, false);
     }
@@ -47,8 +47,14 @@ public partial class PlayerAnimation : AnimatedSprite2D
     public void SetHeldGear(Texture2D texture)
     {
         if(_held==null)return;
-        _held.Texture=texture;_held.Visible=texture!=null&&_actionTime<=0;
+        _held.Texture=texture;RefreshHeldGear();
         _held.Position=GearAnchor(_facing);_held.ZIndex=_facing.Y<-.4f?-1:1;
+    }
+    // Half scale at the fixed 2x world camera gives one logical screen pixel per icon texel.
+    // Authored action cells already own their tools; dodge/hurt must not show a second tool.
+    private void RefreshHeldGear()
+    {
+        if(_held!=null)_held.Visible=_held.Texture!=null&&!ActionActive&&_poseArt?.Visible!=true;
     }
     public static Vector2 GearAnchor(Vector2 facing)=>new((facing.X<-.4f?-1:1)*10, facing.Y<-.4f?-3:5);
     public void PlayAction(Vector2 direction, CharacterAction action=CharacterAction.Attack, float duration=.16f)
@@ -73,7 +79,7 @@ public partial class PlayerAnimation : AnimatedSprite2D
             return;
         }
         _actionTime=Mathf.Max(0,_actionTime-(float)delta);
-        if(_actionTime<=0){if(_held!=null)_held.Visible=_held.Texture!=null;HidePose();}
+        if(_actionTime<=0)HidePose();
         else ShowPose(CurrentAction,_actionDirection,_prefs?.Current.ReducedMotion==true?0:Mathf.Min(3,(int)((1-_actionTime/_actionDuration)*4)));
         // The authored cells already include the movement arc. Keep the shared foot pivot.
         Position=_anchor;
@@ -93,13 +99,13 @@ public partial class PlayerAnimation : AnimatedSprite2D
             _poseArt.Texture=ActionPoseArt.Frame(source,action,phase,facing,gender,wardrobe,appearance);
             _displayedPose=action;_displayedPhase=phase;_displayedSource=source;_displayedDirection=facing;_displayedGender=gender;_displayedWardrobe=wardrobe;_displayedAppearance=appearance;
         }
-        _poseArt.Visible=true;SelfModulate=new Color(1,1,1,0);
+        _poseArt.Visible=true;RefreshHeldGear();SelfModulate=new Color(1,1,1,0);
         _poseArt.SelfModulate=_hurtTime>0&&_prefs?.Current.ReducedMotion!=true?new Color(1,.65f,.65f):Colors.White;
     }
     private void HidePose()
     {
         if(_poseArt==null||!_poseArt.Visible)return;
-        _poseArt.Hide();SelfModulate=Colors.White;
+        _poseArt.Hide();SelfModulate=Colors.White;RefreshHeldGear();
     }
     public static StringName ResolveAnimation(Vector2 facing, bool moving)
     {

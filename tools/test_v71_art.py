@@ -79,6 +79,26 @@ class ArtTest(unittest.TestCase):
       self.assertIn(0,actual.getchannel('A').getdata())
       self.assertIn(255,actual.getchannel('A').getdata())
 
+ def test_lyra_expression_preserves_identity(self):
+    a,b=[Image.open(ROOT/f'assets/sprites/npc/lyra/production_{m}.png').convert('RGBA') for m in ('neutral','happy')]
+    self.assertEqual(a.size,(64,64))
+    self.assertEqual(a.getchannel('A').tobytes(),b.getchannel('A').tobytes())
+    changed={(x,y) for y in range(64) for x in range(64) if a.getpixel((x,y))!=b.getpixel((x,y))}
+    self.assertTrue(changed)
+    self.assertTrue(all(20<=x<=37 and 21<=y<=35 for x,y in changed))
+    for rect in ((20,25,26,29),(31,21,38,26),(28,31,34,36)):
+      self.assertNotEqual(a.crop(rect).tobytes(),b.crop(rect).tobytes())
+
+ def test_review_manifest(self):
+    folder=ROOT/'docs/art/references/v71_review'
+    manifest=json.loads((folder/'MANIFEST.json').read_text())
+    self.assertEqual({r['path'] for r in manifest['assets']},{p.name for p in folder.glob('*.png')})
+    for row in manifest['assets']:
+      self.assertFalse(row['runtime'])
+      self.assertEqual(hashlib.sha256((folder/row['path']).read_bytes()).hexdigest(),row['sha256'])
+      self.assertEqual(list(Image.open(folder/row['path']).size),row['size'])
+      self.assertTrue(row['source'] and row['license'])
+
  def test_portraits(self):
     for npc in ('elara','garrick','lyra','alden'):
      a,b=[Image.open(ROOT/f'assets/sprites/npc/{npc}/production_{m}.png') for m in ('neutral','happy')]

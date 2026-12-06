@@ -40,6 +40,9 @@ public partial class CameraLookAhead : Node
         _combat=GetNodeOrNull<CombatSession>("/root/CombatSession")?.State;
         _lastHealth=_combat?.Health??0;
         ProcessPhysicsPriority = 10; // PlayerController moves at priority zero.
+        // Do not inherit fractional parent movement before this physics callback runs.
+        // The camera remains in the player subtree for lifetime management.
+        _camera.TopLevel = true;
         _camera.ProcessCallback = Camera2D.Camera2DProcessCallback.Physics;
         _camera.PositionSmoothingEnabled = false;
         ApplyTarget(Vector2.Zero);

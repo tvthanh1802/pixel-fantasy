@@ -34,5 +34,5 @@ for path in sorted(changed):
     # Environment scene transforms are not changed; bottom anchor is semantic metadata only.
  rows.append(dict(path=path,width=im.width,height=im.height,cell=cell,pivot=pivot,pivot_note='cell-local feet' if '/player/production/' in path else 'UI center' if '/ui/' in path or '/npc/' in path else 'visual bottom anchor; existing scene transform retained',palette=palette,source=source,origin=original,license=license,sha256=hashlib.sha256(p.read_bytes()).hexdigest()))
 out=ROOT/'docs/art/V71_PRODUCTION_ASSET_MANIFEST.json'
-out.write_text(json.dumps(dict(baseline=base,branch='feature/v7.1-7.8-production-character-art',count=len(rows),assets=rows),indent=2)+'\n')
+out.write_text(json.dumps(dict(baseline=base,branch='feature/v7.1-7.8-production-character-art',count=len(rows),assets=rows),indent=2,ensure_ascii=False)+'\n')
 print(len(rows))

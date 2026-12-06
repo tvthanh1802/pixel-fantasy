@@ -204,3 +204,7 @@ See [production handoff](V71_PRODUCTION_ART_HANDOFF.md) and [per-file asset mani
 
 ### V7.1 follow-up — original Alden dialogue art
 The two existing 64×64 Alden production portraits are replaced by original AI-generated anime-style pixel busts, with neutral/happy expressions, green cloak, gray hair/beard and a lantern pin. Converted by `tools/import_v71_alden_portraits.py` from a transparent 1774×887 source sheet (equal halves, nearest resize, binary alpha); UI center pivot (32,32), no runtime code path changes or world-sprite changes. No external game art, no added third-party license. Output provenance and hashes in the production manifest. The review-only source and comparison board are under `references/v71_review/` and excluded from Godot imports.
+
+
+### V7.1 continuation — Lyra expression and review matrices
+`assets/sprites/npc/lyra/production_happy.png`: original project portrait-derived local pixel painting by AI00 using `tools/refine_v71_portraits.py --npc lyra`; 64×64, UI center (32,32), original alpha and silhouette retained. Closed-eye smile and mouth variation; no external source or new third-party license; inherited project repository terms (no general SPDX declaration). Production manifest records updated SHA-256. Review-only boards 03, 07–11 are derived from the actual PNGs, no new runtime assets or licensing changes; see review manifest.

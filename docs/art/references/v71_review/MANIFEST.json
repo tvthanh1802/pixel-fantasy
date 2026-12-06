@@ -1,6 +1,6 @@
 {
   "scope": "review only; Godot import excluded",
-  "sourceCommit": "0579bfa9858dff06201e758b6c9becfaa8df0bfd",
+  "sourceCommit": "50c89472b152b713f604bcead31c757c70d722ff",
   "assets": [
     {
       "path": "01_actions.png",
@@ -20,7 +20,7 @@
         440
       ],
       "sha256": "6073287abc71f67753ff7942e697bcc5b24c0f3569c9d9fe7e48362964f65493",
-      "source": "tools/preview_v71_art.py; wardrobe atlases 4–7, both genders",
+      "source": "tools/preview_v71_art.py; wardrobe atlases 4\u20137, both genders",
       "license": "Inherited project repository terms; no third-party input, no SPDX license declared",
       "runtime": false
     },
@@ -30,7 +30,7 @@
         1050,
         540
       ],
-      "sha256": "6d6fcc438c8df8c4069d075760997e9827c1c8bc4415899d78fc48efe9b08236",
+      "sha256": "dbd0598d9f93d3a92318e94c2b3d014d816d1a9f8605b71303fa8da36247e04a",
       "source": "tools/preview_v71_art.py; 8 production NPC portraits",
       "license": "Inherited project repository terms; no third-party input, no SPDX license declared",
       "runtime": false
@@ -64,7 +64,7 @@
         370
       ],
       "sha256": "c30a87aa044d22bdb896c35e3a9675402375d34a2d9d7fe1150f1b30d223e00c",
-      "source": "Alden two 64×64 runtime expression PNGs enlarged with nearest-neighbor",
+      "source": "Alden two 64\u00d764 runtime expression PNGs enlarged with nearest-neighbor",
       "license": "Inherited project terms; no third-party artwork",
       "runtime": false
     },
@@ -78,6 +78,62 @@
       "source": "Original OpenAI image generation requested in V7.1 follow-up; Alden green cloak and silver beard, neutral/happy",
       "license": "Project repository terms for output; no third-party artwork introduced; no SPDX license declared",
       "runtime": false
+    },
+    {
+      "path": "07_male_life.png",
+      "source": "tools/preview_v71_art.py; exact 32px runtime atlas action cells",
+      "license": "Inherited project repository terms; no third-party input, no SPDX license declared",
+      "runtime": false,
+      "size": [
+        1160,
+        864
+      ],
+      "sha256": "a9d49d3e3e33ce80b5291ba317d5b719d788d2753b171dd7cde8ceac83f34bf0"
+    },
+    {
+      "path": "08_male_combat.png",
+      "source": "tools/preview_v71_art.py; exact 32px runtime atlas action cells",
+      "license": "Inherited project repository terms; no third-party input, no SPDX license declared",
+      "runtime": false,
+      "size": [
+        1160,
+        630
+      ],
+      "sha256": "1ae8017429b514d7c9f61bd91b93509d556accdb689f3ff7882fa53fc665255e"
+    },
+    {
+      "path": "09_female_life.png",
+      "source": "tools/preview_v71_art.py; exact 32px runtime atlas action cells",
+      "license": "Inherited project repository terms; no third-party input, no SPDX license declared",
+      "runtime": false,
+      "size": [
+        1160,
+        864
+      ],
+      "sha256": "f84ea461972b30df9a5c36d088184a06006fabee5a8c8d854c8c38869b0e6ead"
+    },
+    {
+      "path": "10_female_combat.png",
+      "source": "tools/preview_v71_art.py; exact 32px runtime atlas action cells",
+      "license": "Inherited project repository terms; no third-party input, no SPDX license declared",
+      "runtime": false,
+      "size": [
+        1160,
+        630
+      ],
+      "sha256": "068b0623a764e144dd6a82de3d1bab3b857dd0d06e86f581f0b6993d4e43a750"
+    },
+    {
+      "path": "11_lyra_production.png",
+      "source": "tools/preview_v71_art.py; exact Lyra production portraits",
+      "license": "Inherited project repository terms; no third-party input, no SPDX license declared",
+      "runtime": false,
+      "size": [
+        660,
+        370
+      ],
+      "sha256": "0fc386b75e797da229e0492cc7e721aab8990bb5900d81ce5536f08d7f1bb837"
     }
-  ]
+  ],
+  "sourceNote": "Baseline of this review refresh; 03 and 11 include the revised Lyra expression in the same changeset. Runtime PNG SHA-256 values are tracked in the production manifest."
 }

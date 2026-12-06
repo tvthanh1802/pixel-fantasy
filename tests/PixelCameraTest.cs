@@ -35,11 +35,13 @@ public partial class PixelCameraTest : Node
         var look = new CameraLookAhead();
         camera.AddChild(look);
         Check("physics", camera.ProcessCallback == Camera2D.Camera2DProcessCallback.Physics &&
-            !camera.PositionSmoothingEnabled && look.ProcessPhysicsPriority > player.ProcessPhysicsPriority);
+            camera.TopLevel && !camera.PositionSmoothingEnabled && look.ProcessPhysicsPriority > player.ProcessPhysicsPriority);
         bool aligned = true;
         for (int tick = 0; tick < 120; tick++)
         {
+            Vector2 previousCamera = camera.GlobalPosition;
             player.GlobalPosition += new Vector2(1.333333f, .75f);
+            aligned &= camera.GlobalPosition.IsEqualApprox(previousCamera);
             Vector2 before = player.GlobalPosition;
             look._PhysicsProcess(1.0 / 60.0);
             aligned &= camera.GlobalPosition.IsEqualApprox(camera.GlobalPosition.Round()) &&
@@ -57,6 +59,23 @@ public partial class PixelCameraTest : Node
             aligned &= sprite.Position == anchor;
         }
         Check("action-pivot", aligned);
+        var gear = sprite.GetNode<Sprite2D>("HeldGear");
+        var pose = sprite.GetNode<Sprite2D>("ActionPoseArt");
+        sprite._Process(1);
+        var icon = GD.Load<Texture2D>("res://assets/sprites/ui/inventory/aether_lantern.png");
+        sprite.SetHeldGear(icon);
+        Check("gear-idle-pixel-scale", icon != null && gear.Visible && gear.Scale * camera.Zoom == Vector2.One);
+        sprite.PlayAction(Vector2.Right, CharacterAction.Attack, .4f);
+        sprite.SetHeldGear(icon); // HUD refresh cannot expose a duplicate tool.
+        Check("gear-attack-hidden", pose.Visible && !gear.Visible);
+        sprite._Process(1);
+        Check("gear-attack-restored", !pose.Visible && gear.Visible);
+        player.BeginDodge();
+        sprite._Process(.01);
+        sprite.SetHeldGear(icon);
+        Check("gear-dodge-hidden", pose.Visible && !gear.Visible);
+        sprite.SetHeldGear(null);
+        Check("gear-cleared", !gear.Visible && gear.Texture == null);
         GetTree().Quit(_errors == 0 ? 0 : 1);
     }
 }
