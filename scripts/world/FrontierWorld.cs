@@ -32,6 +32,8 @@ public partial class FrontierWorld : QuietRegionWorld
         {
             bool block=x==0||y==0||x==47||y==27||IsSky&&(x<3||x>44||y<3||y>24||x>=19&&x<=25&&(y<11||y>15))||IsVault&&x>=23&&x<=25&&(y<9||y>18)||RegionId=="sunscar"&&x>=22&&x<=28&&y>=6&&y<=12;
             bool path=x>=4&&x<=43&&(y==12||y==13||y==21)||y>=4&&y<=23&&(x==5||x==6||x==35||x==36);
+            // Permanent meadow lanes are cosmetic path tiles, never placement cells or extra production.
+            if(RegionId=="farmstead")path|=y==23&&x>=26&&x<=41 || y>=21&&y<=25&&(x==29||x==33||x==37||x==41) || y==7&&x>=36&&x<=43 || x==43&&y>=5&&y<=7;
             (block?water:ground).SetCell(new Vector2I(x,y),0,new Vector2I((x+y*3)%4,block?2:path?1:0));
         }
         _exit=Target("Exit",new(56,224),IsSky?Art+"sky_skiff.png":Mist+"trail_gate.png");

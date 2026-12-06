@@ -50,6 +50,14 @@ public partial class AncientMineWorld : World
             if(IsFloor(x,y))floor.SetCell(c,0,new Vector2I((x*7+y*13)%3,0));
             else walls.SetCell(c,0,new Vector2I(3,0));
         }
+        // Timber is a distinct visual layer on existing wall collision, never a new obstacle.
+        var supports=new Node2D{Name="TimberSupports",ZIndex=1};walls.AddChild(supports);
+        var supportArt=GD.Load<Texture2D>("res://assets/sprites/environment/v76/polish/mine_support.png");
+        foreach(var cell in new Vector2I[]{new(8,2),new(14,2),new(19,8),new(23,8),new(27,2),new(32,2)})
+        {
+            if(walls.GetCellSourceId(cell)<0 || floor.GetCellSourceId(cell+Vector2I.Down)<0)continue;
+            supports.AddChild(new Sprite2D{Texture=supportArt,Position=walls.MapToLocal(cell)+new Vector2(0,-4)});
+        }
         var trail = new Node2D { Name = "MineralTrail" };
         floor.AddChild(trail);
         var marker = GD.Load<Texture2D>("res://assets/sprites/living_seasons/aether_mote.png");

@@ -42,6 +42,7 @@ public partial class World : Node2D
         if(this is FrontierWorld fw){if(fw.RegionId=="sunscar"&&from==FrontierWorld.LostCityPath)spawn=new Vector2(662,224);else if(fw.RegionId=="lostcity"&&from==FrontierWorld.VaultPath)spawn=new Vector2(659,224);else if(fw.RegionId=="aethervault"&&from==FrontierWorld.SkyPath)spawn=new Vector2(640,304);else spawn=new Vector2(80,224);}
         if(this is GreenhavenWorld&&from==VillageWorkshopWorld.ForgePath)spawn=new Vector2(461,330);
         if(this is GreenhavenWorld&&from==VillageWorkshopWorld.MillPath)spawn=new Vector2(332,294);
+        if(this is GreenhavenWorld)foreach(var site in VillageWorkshopWorld.CivicSites)if(from==site.Path)spawn=site.Return;
         if(this is GreenhavenWorld&&from==CottageWorld.Path)spawn=new Vector2(196,260);
         if(this is GreenwoodWorld&&from==MistwoodWorld.Path)spawn=new Vector2(670,369);
         if(this is MistwoodWorld&&from==FrostlandsWorld.Path)spawn=new Vector2(682,345);
@@ -124,7 +125,7 @@ public partial class World : Node2D
         {
             // Authored footprint widths match the current building sprites (80, 48, 72 px).
             // Avoid borrowing native texture handles during scene activation.
-            foreach(var (name,width) in new[]{("Cottage",58),("Forge",36),("Windmill",58)})
+            foreach(var (name,width) in new[]{("Cottage",58),("Forge",36),("Windmill",58),("SeedStudy",36),("VillageArchive",36),("CouncilLodge",36)})
             {
                 var building=Entities.GetNodeOrNull<Node2D>(name);
                 if(building?.GetNodeOrNull<Sprite2D>("Sprite2D") is null)continue;

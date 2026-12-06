@@ -65,6 +65,7 @@ public partial class GreenhavenWorld : World
     private readonly Sprite2D[] _fairLights=new Sprite2D[4];private readonly PointLight2D[] _fairGlow=new PointLight2D[4];private Sprite2D _archiveDisplay;
     private Node2D _farmsteadGate,_guildBoard;private AwakeningPanel _guildPanel;private AwakeningModel _awakening;
     private Node2D _forgeDoor,_millDoor,_gardenNook;
+    private readonly System.Collections.Generic.Dictionary<Node2D,(string Path,string Label)> _civicDoors=new();
     private Node2D _homeDoor,_mistResearch;private MistwoodModel _mist;private Sprite2D _mistDisplay;
 
     public override void _Ready()
@@ -84,6 +85,8 @@ public partial class GreenhavenWorld : World
         _combat = GetNode<CombatSession>("/root/CombatSession").State;
         _combat.Rest();
         _cottage = Entities.GetNode<Node2D>("Cottage");
+        foreach(var site in VillageWorkshopWorld.CivicSites)
+            _civicDoors.Add(Entities.GetNode<Node2D>(site.Door),(site.Path,site.Label));
         _homeDoor=new Node2D{Name="HomeDoor",Position=new Vector2(196,239)};Entities.AddChild(_homeDoor);
         var plaque=new Label{Text=L.T("Home"),Position=new Vector2(-11,-14),MouseFilter=Control.MouseFilterEnum.Ignore};
         plaque.AddThemeFontSizeOverride("font_size",8);plaque.AddThemeColorOverride("font_color",new Color("f7dc93"));_homeDoor.AddChild(plaque);
@@ -391,6 +394,7 @@ public partial class GreenhavenWorld : World
             : nearest == _sanctuarySite ? "E  Living sanctuary"
             : nearest == _mill ? "E  Grind 2 Goldenwheat into flour"
             : nearest != null && nearest == _gardenNook ? "E  Inspect quiet garden"
+            : nearest!=null && _civicDoors.TryGetValue(nearest,out var civic) ? L.F("E  Enter {0}",L.T(civic.Label))
             : nearest == _forgeDoor ? "E  Enter forge"
             : nearest == _millDoor ? "E  Enter mill"
             : nearest == _forge ? "E  Use forge"
@@ -483,7 +487,7 @@ public partial class GreenhavenWorld : World
         {
             if (child is not Node2D candidate || candidate.IsQueuedForDeletion()) continue;
             if(candidate is FarmPlot locked && !_farming.Farm.IsValid(locked.PlotIndex))continue;
-            if ((candidate!=_farmsteadGate||!_farming.Farm.FarmsteadUnlocked)&&(candidate!=_guildBoard||!_quest.IsFlowRestored)&&(candidate != _fairSite || !_quest.IsFlowRestored) && candidate != _homeDoor && candidate != _gardenNook && candidate != _forgeDoor && candidate != _millDoor && (candidate != _mistResearch || !_mist.Opened) && candidate != _chest && candidate != _cottage && candidate != _elara && candidate != _forestGate && candidate != _mineGate && candidate != _forge && candidate != _mill && candidate != _sanctuarySite && candidate != _teaSite && candidate != _irrigationSite && candidate != _islandDock && candidate != _dispatchBoard && candidate != _helperSite && candidate != _lyra && candidate != _garrick && candidate != _workbench && candidate != _landBoard && candidate != _hearth && candidate != _requestBoard && candidate != _alden && candidate is not FarmPlot && candidate is not GatheringSite &&
+            if (!_civicDoors.ContainsKey(candidate) && (candidate!=_farmsteadGate||!_farming.Farm.FarmsteadUnlocked)&&(candidate!=_guildBoard||!_quest.IsFlowRestored)&&(candidate != _fairSite || !_quest.IsFlowRestored) && candidate != _homeDoor && candidate != _gardenNook && candidate != _forgeDoor && candidate != _millDoor && (candidate != _mistResearch || !_mist.Opened) && candidate != _chest && candidate != _cottage && candidate != _elara && candidate != _forestGate && candidate != _mineGate && candidate != _forge && candidate != _mill && candidate != _sanctuarySite && candidate != _teaSite && candidate != _irrigationSite && candidate != _islandDock && candidate != _dispatchBoard && candidate != _helperSite && candidate != _lyra && candidate != _garrick && candidate != _workbench && candidate != _landBoard && candidate != _hearth && candidate != _requestBoard && candidate != _alden && candidate is not FarmPlot && candidate is not GatheringSite &&
                 (candidate is not ResourcePickup pickup || !pickup.IsAvailable(_session))) continue;
             float distance = position.DistanceSquaredTo(candidate.GlobalPosition);
             if (distance > best || (selected is not null && distance == best)) continue;
@@ -517,6 +521,7 @@ public partial class GreenhavenWorld : World
         if(nearest==_guildBoard){if(_awakening.Deliver(_quest)){_hud.Notify("Lost City archive shared! +40 coins");_audio.Emit(WorldCue.Restore,_guildBoard.GlobalPosition);return true;}_player.InputLocked=true;_guildPanel.Open();return true;}
         if(nearest==_fairSite){_player.InputLocked=true;_fairHud.Open();return true;}
         if(nearest!=null&&nearest==_gardenNook){_hud.Notify("Quiet garden: travellers once rested here.");return true;}
+        if(nearest!=null&&_civicDoors.TryGetValue(nearest,out var civic))return _scenes.ChangeScene(civic.Path)==Error.Ok;
         if(nearest==_forgeDoor)return _scenes.ChangeScene(VillageWorkshopWorld.ForgePath)==Error.Ok;
         if(nearest==_millDoor)return _scenes.ChangeScene(VillageWorkshopWorld.MillPath)==Error.Ok;
         if(nearest==_homeDoor)return _scenes.ChangeScene(CottageWorld.Path)==Error.Ok;

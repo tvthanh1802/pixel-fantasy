@@ -74,7 +74,7 @@ public partial class Week10UxTest : Node
         var tools=village.GetNode<AdventureHud>("AdventureHud");
         var map=tools.GetNode<RegionMap>("Journal/RegionMap");
         Check("TC-379",tools.OpenJournal()&&tools.IsOpen&&game.IsPaused&&tree.Paused&&player.InputLocked);
-        Check("TC-380",map.Target=="Elara"&&map.LandmarkCount==21&&map.MapPosition(new Vector2(640,352)).IsEqualApprox(map.Size));
+        Check("TC-380",map.Target=="Elara"&&map.LandmarkCount==24&&map.MapPosition(new Vector2(640,352)).IsEqualApprox(map.Size));
         var filter=tools.GetNode<OptionButton>("Journal/QuestFilter");filter.Select(2);filter.EmitSignal(OptionButton.SignalName.ItemSelected,2);
         filter.Select(4);filter.EmitSignal(OptionButton.SignalName.ItemSelected,4);
         var ley=tools.GetNode<Panel>("Journal/LeylinePage");

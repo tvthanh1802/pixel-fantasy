@@ -20,6 +20,17 @@ public partial class Week200AwakeningTest : Node
     private void Check(bool ok,string label){GD.Print($"TC-{++_number}: {(ok?"PASS":"FAIL")} {label}");if(!ok)_failures++;}
     private static ItemDefinition Item(string id)=>GD.Load<ItemDefinition>($"res://resources/items/{id}.tres");
     private static void At(PixelFantasy.World.World world,string target)=>world.Entities.GetNode<PlayerController>("Player").GlobalPosition=world.Entities.GetNode<Node2D>(target).GlobalPosition;
+    private static bool ClearAt(PixelFantasy.World.World world,Vector2 point)
+    {
+        var player=world.Entities.GetNode<PlayerController>("Player");
+        var query=new PhysicsShapeQueryParameters2D
+        {
+            Shape=new RectangleShape2D{Size=new Vector2(10,8)},
+            Transform=new Transform2D(0,point),CollisionMask=1,
+            Exclude=new Godot.Collections.Array<Rid>{player.GetRid()}
+        };
+        return world.GetWorld2D().DirectSpaceState.IntersectShape(query,1).Count==0;
+    }
     private async Task Wait(SceneTree tree,string path)
     {
         for(int i=0;i<240;i++){await ToSignal(tree,SceneTree.SignalName.ProcessFrame);if(tree.CurrentScene?.SceneFilePath==path&&!tree.Root.GetNode<SceneManager>("SceneManager").IsTransitioning)return;}
@@ -62,6 +73,29 @@ public partial class Week200AwakeningTest : Node
         workshop=(VillageWorkshopWorld)tree.CurrentScene;Check(workshop.Mill&&workshop.Entities.GetNode<Sprite2D>("Station/Sprite2D").Texture.ResourcePath.EndsWith("mill_grindstone.png"),"mill interior variant");
         Check(workshop.Entities.HasNode("GrainSupply") && workshop.Entities.HasNode("GrainSacks") && !workshop.Entities.HasNode("ForgeHearth"), "mill unique supplies");
         At(workshop,"Exit");Check(workshop.TryInteract(),"mill exit");await Wait(tree,GreenwoodWorld.VillagePath);village=(GreenhavenWorld)tree.CurrentScene;
+        foreach(var site in VillageWorkshopWorld.CivicSites)
+        {
+            var door=village.Entities.GetNode<Node2D>(site.Door);
+            var ground=village.GetNode<TileMapLayer>("Environment/Ground");
+            var water=village.GetNode<TileMapLayer>("Environment/Water");
+            var cell=ground.LocalToMap(ground.ToLocal(door.GlobalPosition));
+            await ToSignal(tree,SceneTree.SignalName.PhysicsFrame);
+            Check(ClearAt(village,door.GlobalPosition) && ClearAt(village,site.Return),"civic doorway and return clearance");
+            Check(ground.GetCellSourceId(cell)>=0 && water.GetCellSourceId(cell)<0 && ground.GetCellAtlasCoords(cell).Y==1,"dry civic entrance connected by path "+site.Door);
+            int beforeCoins=quest.Coins;var beforeQuest=quest.Quest;int beforeDay=farm.Day;
+            At(village,site.Door);Check(village.TryInteract(),"enter "+site.Door);await Wait(tree,site.Path);
+            workshop=(VillageWorkshopWorld)tree.CurrentScene;
+            Check(workshop.CivicRoom!=0 && workshop.Entities.HasNode("Station") && workshop.Entities.HasNode("Exit"),"distinct civic room");
+            await ToSignal(tree,SceneTree.SignalName.PhysicsFrame);
+            bool clearAisle=true;for(int y=168;y<=264;y+=8)clearAisle &= ClearAt(workshop,new Vector2(320,y));
+            Check(clearAisle,"civic central aisle remains traversable");
+            var roomMap=workshop.GetNode<AdventureHud>("AdventureHud").GetNode<RegionMap>("Journal/RegionMap");
+            Check(roomMap.LandmarkCount==2 && roomMap.TryLandmark("Station",out _,out string roomLabel) && roomLabel==workshop.StationName,"civic room journal");
+            At(workshop,"Station");Check(workshop.TryInteract() && quest.Coins==beforeCoins && quest.Quest==beforeQuest && farm.Day==beforeDay,"inspect has no quest or economy side effect");
+            At(workshop,"Exit");Check(workshop.TryInteract(),"civic room exit");await Wait(tree,GreenwoodWorld.VillagePath);
+            village=(GreenhavenWorld)tree.CurrentScene;
+            Check(village.Entities.GetNode<PlayerController>("Player").GlobalPosition.DistanceTo(site.Return)<=2,"return beside "+site.Door);
+        }
         var inventoryHud=village.GetNode<InventoryHud>("InventoryHud");var villageHub=inventoryHud.GetNode<Control>("HUD");
         Check(villageHub.GetNode<Label>("RegionTitle").Text=="Greenhaven"&&villageHub.GetNode<Label>("HubObjective").Text=="Meet Elara","new village objective title");
         Check(villageHub.GetNode<Label>("ClockTime").Text==farm.ClockText&&villageHub.GetNode<Label>("HubDetail").Text=="Dry water trough","clock and quest details");
@@ -89,6 +123,7 @@ public partial class Week200AwakeningTest : Node
         Check(WorldAtlas.CanTravel("greenhaven","farmstead",save.Capture("greenhaven"))&&!WorldAtlas.CanTravel("greenhaven","sunscar",save.Capture("greenhaven"))&&!WorldAtlas.CanTravel("greenwood","cottage",save.Capture("greenwood")),"atlas route restrictions");
         At(village,"FarmsteadGate");Check(village.TryInteract(),"annex entry");await Wait(tree,FrontierWorld.FarmsteadPath);var frontier=(FrontierWorld)tree.CurrentScene;
         Check(frontier.Entities.HasNode("MeadowNook")&&frontier.GetNode<TileMapLayer>("Ground/V76GravelTrail").GetUsedCells().Count>0,"meadow refuge and trail");
+        Check(frontier.GetNode<TileMapLayer>("Ground").GetCellAtlasCoords(new Vector2I(30,23)).Y==1,"permanent cross-lane between meadow rows");
         Check(frontier.RegionId=="farmstead"&&frontier.Entities.GetNode<FarmPlot>("FarmPlot32").PlotIndex==32,"twelve actual crop sites");
         At(frontier,"MeadowBoard");var meadow=frontier.GetNode<MeadowParcel>("MeadowParcel");
         Check(frontier.TryInteract()&&meadow.IsOpen&&meadow.GridPreviewVisible&&!a.State.MeadowOwned,"preview before purchase");meadow.Close();
