@@ -98,17 +98,13 @@ public partial class FriendshipHud : CanvasLayer
         foreach(var b in _gifts)b.Visible=active;
         _close.Text=L.T("Close (Esc)");
         _rightPortrait.Visible=!active;
-        _leftPortrait.Texture=GD.Load<Texture2D>("res://assets/sprites/npc/elara/portrait.png");
+        _leftPortrait.Texture=NpcDialoguePortrait.Load(FriendNpc.Elara,DialogueExpression.Neutral);
+        _rightPortrait.Texture=NpcDialoguePortrait.Load(FriendNpc.Garrick,DialogueExpression.Neutral);
         if(Target is not FriendNpc npc){_dialogue.Text=L.T("Visit a villager and press G to chat or give a daily gift.");return;}
         var session=GetNode<NpcSession>("/root/NpcSession");
         _elara.Text=Summary(npc);_garrick.Text=L.T("Birthday (provisional)")+" : "+(FriendshipModel.Birthday(npc).Season+1)+"/"+FriendshipModel.Birthday(npc).Day;
-        _leftPortrait.Texture=GD.Load<Texture2D>(npc switch
-        {
-            FriendNpc.Garrick=>"res://assets/sprites/npc/garrick/portrait.png",
-            FriendNpc.Lyra=>"res://assets/sprites/npc/lyra/portrait.png",
-            FriendNpc.Alden=>"res://assets/sprites/world_overhaul/alden_v65.png",
-            _=>session.State.IsFlowRestored?"res://assets/sprites/npc/elara/portrait_happy.png":"res://assets/sprites/npc/elara/portrait.png"
-        });
+        _leftPortrait.Texture=NpcDialoguePortrait.Load(npc,NpcDialoguePortrait.FriendshipExpression(
+            npc,_farm.Day,_model.Get(npc),session.State.Quest,session.Mistwood.Delivered,session.PersonalQuests.Complete(npc)));
         var task=PersonalQuests.Spec(npc);_personal.Text=session.PersonalQuests.Complete(npc)?L.T("Personal task completed"):L.T(task.Title)+" · "+_bag.Count(task.Item)+"/"+task.Quantity+" "+L.T(task.Item);_personal.Disabled=!session.PersonalQuests.CanDeliver(npc,session,_bag);_personal.TooltipText=L.T(PersonalQuests.Motivation(npc,session.PersonalQuests.Complete(npc)))+"\n"+L.T("Restore water and reach 10 friendship; Lyra also needs the restored grove.");
         _dialogue.Text=npc+": "+L.T(_model.ContextDialogue(npc,_farm,session.State,session.Requests));
         var talk=_model.PreviewTalk(npc,_farm.Day);_chat.Disabled=talk!=FriendshipResult.Success;

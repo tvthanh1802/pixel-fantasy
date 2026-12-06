@@ -31,3 +31,10 @@ Ground decals and FX may use small opaque clusters inside transparent 16px cells
 
 ## V4.1 Character system handoff
 Keep 32×32 cells, 8 directional idle/walk clips, foot pivot (16,30). Hair/eyes/skin are semantic masks, not whole-sprite tint. Do not modify their marker palette or dimensions without regenerating and testing both genders and all outfits. Gear anchor is presentation-only; inventory still owns items and combat owns hit logic. The V4.1 title artwork and logo can be assigned to TitleMenu's exported properties by AI03 without touching player state.
+
+## V7.5 — Bright Cozy 16-bit (owner art directive)
+- Original pure 2D, top-down with slight tilt; 16×16 tiles. Typical visible character body approximately 16×32, chibi large head and readable silhouette, not realistically proportioned. Keep existing 32×32 atlas cell and (16,30) foot pivot contract until coordinated migration.
+- Warm saturated seasonal palette: green foliage, earthy browns, golden light; honor the locked Bright Cozy world palette. Use restrained Aether accents. No wholesale shader blur or photographic treatment. Seasonal colors and weather may be applied by the owning presentation system.
+- Dialogue portraits are distinct from gameplay sprites: more detailed anime-inspired faces, distinctive clothing and character identity, consistent head scale across expressions. Portrait-only skin/hair ramps are permitted; do not use them to modify the locked world sprite palette.
+- Art is static. For actual motion, provide real sprite-sheet poses (four directions × four walk frames, three or four tool action frames) and play through code. Trees sway and water flows through presentation code; static images alone are not animation. No change to existing AI00 frame/pivot contract.
+- Every newly presented artwork should appear visually in the project conversation. Keep reference mockups clearly separate from playable scene/collision assets.

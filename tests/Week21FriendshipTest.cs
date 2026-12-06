@@ -47,6 +47,19 @@ public partial class Week21FriendshipTest : Node
             &&FirstFlowIllustration.Scene(FirstFlowStage.ChannelDiscovered,true,false,GuideFlags.Water)==4
             &&FirstFlowIllustration.Scene(FirstFlowStage.FlowRestored,false,false,GuideFlags.Water)==5
             &&FirstFlowIllustration.Scene(FirstFlowStage.RewardClaimed,false,true,GuideFlags.Water)==6);
+        Check("V75-portrait-event",NpcDialoguePortrait.ElaraExpression(FirstFlowStage.FlowRestored,false)==DialogueExpression.Happy
+            &&NpcDialoguePortrait.ElaraExpression(FirstFlowStage.NotStarted,false)==DialogueExpression.Concerned
+            &&NpcDialoguePortrait.ElaraExpression(FirstFlowStage.ChannelDiscovered,false)==DialogueExpression.Curious
+            &&NpcDialoguePortrait.ElaraExpression(FirstFlowStage.RewardClaimed,true)==DialogueExpression.Neutral);
+        foreach(FriendNpc npc in Enum.GetValues<FriendNpc>())
+        {
+            var atlas=GD.Load<Texture2D>(NpcDialoguePortrait.Path(npc));
+            Check("V75-portrait-atlas-"+npc,atlas!=null&&atlas.GetWidth()==256&&atlas.GetHeight()==256);
+        }
+        Check("V75-portrait-regions",NpcDialoguePortrait.Region(DialogueExpression.Neutral)==new Rect2(0,0,128,128)
+            &&NpcDialoguePortrait.Region(DialogueExpression.Happy)==new Rect2(128,0,128,128)
+            &&NpcDialoguePortrait.Region(DialogueExpression.Concerned)==new Rect2(0,128,128,128)
+            &&NpcDialoguePortrait.Region(DialogueExpression.Curious)==new Rect2(128,128,128,128));
         Check("V75-wood-illustration",FirstFlowIllustration.WoodScene(false)==7&&FirstFlowIllustration.WoodScene(true)==8);
         for(int i=1;i<=8;i++)
             Check("V75-illustration-"+i,GD.Load<Texture2D>(FirstFlowIllustration.Path(i)) is Texture2D art&&art.GetWidth()==640&&art.GetHeight()==360);
