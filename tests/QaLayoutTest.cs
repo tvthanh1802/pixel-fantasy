@@ -97,6 +97,15 @@ public partial class QaLayoutTest : Node
                 Check("search-stable-slot",bag.GetSlot(target)?.Item.Id=="wood");
             }
             var panel=root.GetNode<Panel>("InventoryPanel");
+            var searchBox=panel.GetNode<LineEdit>("ItemSearch");
+            searchBox.Text="wood";searchBox.EmitSignal(LineEdit.SignalName.TextChanged,"wood");
+            hud.Close();hud.Open(false);
+            Check("search-retained",searchBox.Text=="wood");
+            var first=panel.GetNode<TextureButton>("BagSlot0");
+            Check("focus-grid",first.GetNodeOrNull<TextureButton>(first.FocusNeighborRight)==panel.GetNode<TextureButton>("BagSlot1"));
+            hud.Close();
+            Check("fade-logical-close",!hud.IsOpen);
+            hud.Open(false);
             foreach(int scale in new[]{2,3,4,6})
             {
                 var bounds=new Rect2(Vector2.Zero,new Vector2(640,360)*scale);

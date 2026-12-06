@@ -14,7 +14,8 @@ public partial class PausePanel : Control
     private SceneManager _scenes;
     private SaveSession _save;
     private Label _heading,_subtitle,_status;
-    private Button _resume,_settings,_saveButton,_leave;
+    private Button _resume,_settings,_saveButton,_leave,_tools,_toolsBack;
+    private readonly System.Collections.Generic.Dictionary<Button,string> _toolButtons=new();
     private string _region;
     private bool _confirmSave,_confirmLeave;
     private double _confirmationTime;
@@ -22,6 +23,7 @@ public partial class PausePanel : Control
     public event Action ResumeRequested;
     public event Action SettingsRequested;
     public event Action LeaveRequested;
+    public event Action<string> ToolRequested;
 
     public override void _Ready()
     {
@@ -40,14 +42,26 @@ public partial class PausePanel : Control
         _settings=ButtonAt(panel,"Settings",18,124,236,38,()=>{if(CanAct())SettingsRequested?.Invoke();});
         _saveButton=ButtonAt(panel,"Save",18,169,236,38,Save);
         _leave=ButtonAt(panel,"Menu",18,214,236,38,Leave);
-        _status=LabelAt(panel,"Status",16,258,240,43,12);
+        _tools=ButtonAt(panel,"Tools",18,258,236,38,()=>{if(CanAct()){ResetConfirmation();ShowTools(true);}});
+        _toolsBack=ButtonAt(panel,"ToolsBack",18,79,236,38,()=>ShowTools(false));
+        string[] tools={"Journal","World atlas","Gear (K)","Skills (L)","Guide (H)","Compass (C)","Memory (J)","Management"};
+        for(int i=0;i<tools.Length;i++)
+        {
+            string key=tools[i];
+            var button=ButtonAt(panel,"Tool"+i,18,124+i*45,236,38,()=>{if(CanAct())ToolRequested?.Invoke(key);});
+            _toolButtons.Add(button,key);button.Hide();
+        }
+        _toolsBack.Hide();
+        _status=LabelAt(panel,"Status",16,303,240,43,12);
         _status.AutowrapMode=TextServer.AutowrapMode.WordSmart;
         var focus=new[]{_resume,_settings,_saveButton,_leave};
         for(int i=0;i<focus.Length;i++)
         {
             focus[i].FocusNext=focus[i].GetPathTo(focus[(i+1)%focus.Length]);
             focus[i].FocusPrevious=focus[i].GetPathTo(focus[(i+focus.Length-1)%focus.Length]);
+            focus[i].FocusNeighborBottom=focus[i].FocusNext;focus[i].FocusNeighborTop=focus[i].FocusPrevious;
         }
+        LegacyMenuFlow.Attach(panel);
         Hide();
         SetProcess(false);
     }
@@ -57,13 +71,22 @@ public partial class PausePanel : Control
         if(!_game.IsPaused||_scenes.IsTransitioning||SaveSession.RegionPath(region)==null)return;
         _region=region;ResetConfirmation();
         // The UI uses localized live data rather than fictional preview numbers.
-        _heading.Text=L.Language=="vi"?"Tạm dừng":"Paused";
+        _heading.Text=L.T("Paused");
         _subtitle.Text=L.T(SaveSession.RegionName(region))+"  ·  "+L.F("Slot {0}",_save.ActiveSlot);
-        _resume.Text=L.T("Continue");_settings.Text=L.T("Settings");
-        Show();MenuMotion.Enter(GetNode<Control>("Panel"));_resume.GrabFocus();
+        _resume.Text=L.T("Continue");_settings.Text=L.T("Settings");_tools.Text=L.T("Tools");
+        ShowTools(false);
+        Show();MenuMotion.Enter(GetNode<Control>("Panel"));MenuAccess.FocusFirst(this);_resume.GrabFocus();
     }
 
-    public void Close(){ResetConfirmation();Hide();}
+    private void ShowTools(bool tools)
+    {
+        _resume.Visible=_settings.Visible=_saveButton.Visible=_leave.Visible=_tools.Visible=_status.Visible=!tools;
+        _toolsBack.Text=L.T("Back");_toolsBack.Visible=tools;
+        foreach(var pair in _toolButtons) {pair.Key.Text=L.T(pair.Value);pair.Key.Visible=tools;}
+        if(Visible){MenuAccess.FocusFirst(this);(tools?_toolsBack:_resume).GrabFocus();}
+    }
+
+    public void Close(){ResetConfirmation();Hide();ShowTools(false);}
 
     private bool CanAct()=>Visible&&_game.IsPaused&&!_scenes.IsTransitioning&&SaveSession.RegionPath(_region)!=null;
 

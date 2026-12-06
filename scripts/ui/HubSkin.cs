@@ -11,9 +11,9 @@ public static class HubSkin
     public static StyleBoxTexture Frame() => (StyleBoxTexture)GD.Load<Theme>("res://resources/ui/aether_theme.tres").GetStylebox("panel","Panel");
     public static StyleBoxTexture Frame(string kind)
     {
-        kind = kind switch { "sky" => "sky", "wood" => "wood", _ => "moss" };
+        kind = kind switch { "sky" => "sky", "wood" => "wood", "compact" => "compact", _ => "moss" };
         if(Frames.TryGetValue(kind,out var frame))return frame;
-        string material = kind == "wood" ? "frame_wood" : "frame_moss";
+        string material = kind switch { "wood" => "frame_wood", "sky" => "frame_sky", "compact" => "hud_compact", _ => "frame_moss" };
         frame=new StyleBoxTexture{Texture=GD.Load<Texture2D>($"res://assets/sprites/ui/management/{material}.png")};
         foreach(var side in new[]{Side.Left,Side.Right,Side.Top,Side.Bottom})
         {

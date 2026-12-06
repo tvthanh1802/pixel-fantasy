@@ -130,7 +130,7 @@ public partial class Week200AwakeningTest : Node
         bag.TryAdd(Item("wooden_plank"),3);bag.TryAdd(Item("stone_fitting"),2);quest.Credit(45);
         coins=quest.Coins;Check(!a.BuyMeadow(false,bag,quest)&&quest.Coins==coins,"meadow tier gate");
         Check(a.BuyMeadow(true,bag,quest)&&quest.Coins==coins-45&&!a.BuyMeadow(true,bag,quest),"atomic purchase once");
-        Check(!a.SetMeadow(0,1,false)&&!a.SetMeadow(8,1,true)&&a.SetMeadow(0,1,true),"placement bounds and occupancy");
+        Check(!a.SetMeadow(0,1,false)&&!a.SetMeadow(AwakeningModel.MeadowCells,1,true)&&a.SetMeadow(0,1,true),"placement bounds and occupancy");
         Check(a.RotateMeadow(0,true)&&a.MoveMeadow(0,1,true)&&a.MeadowFacing(1)==1&&a.MeadowAt(0)==0,"rotate and move");
         Check(a.SetMeadow(2,2,true)&&!a.MoveMeadow(1,2,true)&&a.SetMeadow(3,2,true),"reject occupied target");
         var bedArt=frontier.Entities.GetNode<Sprite2D>("MeadowPad2/Sprite2D");

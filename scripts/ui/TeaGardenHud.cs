@@ -24,10 +24,11 @@ public partial class TeaGardenHud : CanvasLayer
         _claim=ButtonAt("Claim",14,251,310,()=>Report(TryClaim().ToString()));_close=ButtonAt("Close",470,251,116,Close);
         _feedback=LabelAt("Feedback",14,290,572,25,13);
         _model.Changed+=Refresh;_friends.Changed+=Refresh;_bag.Changed+=Refresh;_farm.Changed+=Refresh;_prefs.Changed+=Refresh;_root.Hide();Refresh();
+        LegacyMenuFlow.Attach(_panel);
     }
     private Label LabelAt(string n,int x,int y,int w,int h,int font){var l=new Label{Name=n,Position=new Vector2(x,y),Size=new Vector2(w,h)};l.AddThemeFontSizeOverride("font_size",font);_panel.AddChild(l);return l;}
-    private Button ButtonAt(string n,int x,int y,int w,Action a){var b=new Button{Name=n,Position=new Vector2(x,y),Size=new Vector2(w,30),FocusMode=Control.FocusModeEnum.None};b.AddThemeFontSizeOverride("font_size",13);b.Pressed+=a;_panel.AddChild(b);return b;}
-    public void Open(){_feedback.Text="";_root.Show();Refresh();}
+    private Button ButtonAt(string n,int x,int y,int w,Action a){var b=new Button{Name=n,Position=new Vector2(x,y),Size=new Vector2(w,30),FocusMode=Control.FocusModeEnum.All};b.AddThemeFontSizeOverride("font_size",13);b.Pressed+=a;_panel.AddChild(b);return b;}
+    public void Open(){_feedback.Text="";_root.Show();Refresh();MenuAccess.FocusFirst(_root);}
     public void Close(){if(!IsOpen)return;_root.Hide();Closed?.Invoke();}
     private bool Active=>IsOpen&&!GetTree().Paused;
     public CareResult TryBuild()=>Active?_model.Build(_bag):CareResult.Unavailable;

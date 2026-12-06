@@ -35,6 +35,7 @@ public partial class LanternFairHud : CanvasLayer
         _share=ButtonAt("ShareArchive",423,258,150,28,()=>ShareArchive());
         _feedback=LabelAt("Feedback",16,295,557,28,12);
         _fair.Changed+=Refresh;_archive.Changed+=Refresh;_bag.Changed+=Refresh;_root.Hide();Refresh();
+        LegacyMenuFlow.Attach(_panel);
     }
     private Label LabelAt(string name,int x,int y,int w,int h,int font)
     {
@@ -44,7 +45,7 @@ public partial class LanternFairHud : CanvasLayer
     {
         var b=new Button{Name=name,Position=new Vector2(x,y),Size=new Vector2(w,h),TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis};b.AddThemeFontSizeOverride("font_size",11);b.Pressed+=action;_panel.AddChild(b);return b;
     }
-    public void Open(){_root.Show();_feedback.Text="";Refresh();}
+    public void Open(){_root.Show();_feedback.Text="";Refresh();MenuAccess.FocusFirst(_root);}
     public void Close(){if(!IsOpen)return;_root.Hide();Closed?.Invoke();}
     public RequestResult Offer(int index)
     {

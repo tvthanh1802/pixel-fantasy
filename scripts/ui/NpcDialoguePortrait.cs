@@ -58,7 +58,7 @@ public static class NpcDialoguePortrait
     private static Texture2D TryLoad(string path)
     {
         if (!ResourceLoader.Exists(path)) return null;
-        try { return GD.Load<Texture2D>(path); }
+        try { return PixelFantasy.World.RuntimeTextureCache.Load(path); }
         catch (Exception) { return null; }
     }
 

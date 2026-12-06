@@ -30,6 +30,6 @@ public partial class WorldAtlas : Control
     public void Open(string origin,SaveData data)
     {
         _origin=origin;for(int i=0;i<Regions.Length;i++){string r=Regions[i];bool unlocked=IsUnlocked(r,data),travel=CanTravel(origin,r,data);bool visited=r==origin||System.Array.IndexOf(data.VisitedRegions??System.Array.Empty<string>(),r)>=0;_routes[i].Text=LocaleText.T(unlocked?SaveSession.RegionName(r):"Unknown region")+"\n"+LocaleText.T(origin==r?"You are here":!unlocked?"Unexplored / locked":!visited?"Not visited":travel?"Travel":"Explore on foot");_routes[i].Icon=PFTheme.Icon(origin==r?PFIcon.Home:!unlocked?PFIcon.Lock:PFIcon.Map);_routes[i].Disabled=!travel;_routes[i].ThemeTypeVariation=origin==r?AetherButtonSkin.Selected:travel?AetherButtonSkin.Primary:AetherButtonSkin.Secondary;_routes[i].TooltipText=_routes[i].Text;}
-        _detail.Text=LocaleText.T("Safe waystones only after First Flow. Dangerous routes must be explored on foot.");PFMotion.Reveal(this);GetNode<Button>("Close").GrabFocus();
+        _detail.Text=LocaleText.T("Safe waystones only after First Flow. Dangerous routes must be explored on foot.");PFMotion.Reveal(this);MenuAccess.FocusFirst(this);GetNode<Button>("Close").GrabFocus();
     }
 }

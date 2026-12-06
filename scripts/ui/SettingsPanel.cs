@@ -78,7 +78,7 @@ public partial class SettingsPanel : Control
 
     public void Open()
     {
-        RefreshText();Fill(_preferences.Current);_status.Text="";Show();MenuMotion.Enter(_panel);_volume.GrabFocus();
+        RefreshText();Fill(_preferences.Current);_status.Text="";Show();MenuMotion.Enter(_panel);MenuAccess.FocusFirst(this);_volume.GrabFocus();
     }
 
     private void Fill(PlayerPreferences values)

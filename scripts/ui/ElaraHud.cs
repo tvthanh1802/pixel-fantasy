@@ -52,8 +52,9 @@ public partial class ElaraHud : CanvasLayer
         _root = new Control { Name = "Root", MouseFilter = Control.MouseFilterEnum.Ignore, TextureFilter = CanvasItem.TextureFilterEnum.Nearest };
         AddChild(_root);
         _root.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-        _objective = MakeLabel(_root, "Objective", new Vector2(340, 52), new Vector2(286, 24), 12);
+        _objective = MakeLabel(_root, "Objective", new Vector2(340, 52), new Vector2(286, 44), 12);
         _objective.HorizontalAlignment = HorizontalAlignment.Right;
+        _objective.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         _objective.AddThemeColorOverride("font_color", new Color("f7dc93"));
 
         _shield = new ColorRect { Name = "Backdrop", Color = new Color(0, 0, 0, 0.25f), Visible = false, MouseFilter = Control.MouseFilterEnum.Stop };
@@ -149,6 +150,7 @@ public partial class ElaraHud : CanvasLayer
         _bag.Changed += Refresh;
         _farm.Changed += Refresh;
         Refresh();
+        LegacyMenuFlow.Attach(_panel);
     }
 
     public override void _ExitTree()
@@ -217,11 +219,13 @@ public partial class ElaraHud : CanvasLayer
         PFMotion.Reveal(_panel);
         _speech = "";
         ShowDialogue();
+        MenuAccess.FocusFirst(_panel);
     }
 
     public void Close()
     {
         if (!IsOpen) return;
+        RememberShop();
         PFMotion.Dismiss(_panel);
         _shield.Hide();
         Closed?.Invoke();
@@ -253,14 +257,21 @@ public partial class ElaraHud : CanvasLayer
     {
         if (!IsOpen) return;
         _shopping = true;
-        _shopPage=0;
-        _quantity=1;
+        _shopPage=Mathf.Clamp(MenuMemory.Read(this,"elara_shop_page",0).AsInt32(),0,8);
+        _quantity=MenuMemory.Read(this,"elara_quantity",1).AsInt32();
         _feedback.Text = L.T("Choose trade quantity.");
-        Refresh();
+        Refresh();MenuAccess.FocusFirst(_panel);
     }
 
+    private void RememberShop()
+    {
+        if(!_shopping)return;
+        MenuMemory.Write(this,"elara_shop_page",_shopPage);
+        MenuMemory.Write(this,"elara_quantity",_quantity);
+    }
     private void ShowDialogue()
     {
+        RememberShop();
         _shopping = false;
         _feedback.Text = "";
         Refresh();
@@ -294,6 +305,7 @@ public partial class ElaraHud : CanvasLayer
         _revealed = _speech.Length;
         _dialogue.VisibleRatio = 1;
         _skipSpeech.Hide();
+        if(IsOpen)MenuAccess.FocusFirst(_panel);
     }
 
     public override void _Process(double delta)

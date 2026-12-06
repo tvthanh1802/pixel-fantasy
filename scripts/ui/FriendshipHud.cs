@@ -45,10 +45,11 @@ public partial class FriendshipHud : CanvasLayer
         _feedback=LabelAt("Feedback",14,268,440,30,12);_feedback.AddThemeColorOverride("font_color",new Color("f7dc93"));
         _close=ButtonAt("Close",465,269,104,Close);
         _model.Changed+=Refresh;_bag.Changed+=Refresh;_farm.Changed+=Refresh;_prefs.Changed+=Refresh;_root.Hide();Refresh();
+        LegacyMenuFlow.Attach(_panel);
     }
 
     private TextureRect Icon(string name,string path,int x,int y,int size) =>
-        Icon(name,GD.Load<Texture2D>(path),x,y,size);
+        Icon(name,PixelFantasy.World.RuntimeTextureCache.Load(path),x,y,size);
 
     private TextureRect Icon(string name,Texture2D texture,int x,int y,int size)
     {
@@ -61,9 +62,9 @@ public partial class FriendshipHud : CanvasLayer
     }
     private Button ButtonAt(string name,int x,int y,int width,Action action)
     {
-        var b=new Button{Name=name,Position=new Vector2(x,y),Size=new Vector2(width,32),FocusMode=Control.FocusModeEnum.None};b.AddThemeFontSizeOverride("font_size",12);b.Pressed+=action;_panel.AddChild(b);return b;
+        var b=new Button{Name=name,Position=new Vector2(x,y),Size=new Vector2(width,32),FocusMode=Control.FocusModeEnum.All};b.AddThemeFontSizeOverride("font_size",12);b.Pressed+=action;_panel.AddChild(b);return b;
     }
-    public void Open(FriendNpc? target){Target=target;_feedback.Text="";_root.Show();Refresh();}
+    public void Open(FriendNpc? target){Target=target;_feedback.Text="";_root.Show();Refresh();MenuAccess.FocusFirst(_root);}
     public void Close(){if(!IsOpen)return;_root.Hide();Target=null;Closed?.Invoke();}
     public FriendshipResult TryTalk()
     {

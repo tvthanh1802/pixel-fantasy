@@ -51,9 +51,10 @@ public partial class CraftingHud : CanvasLayer
             HubSkin.Plate(_panel,"RecipeFrame"+i,new Vector2(8,y-2),new Vector2(568,54)).AddThemeStyleboxOverride("panel",HubSkin.Frame("moss"));
             _panel.AddChild(new TextureRect{Name="Icon"+i,Position=new Vector2(14,y+3),Size=new Vector2(38,38),Texture=_model.Output(i).Item.Icon,ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCentered,TextureFilter=CanvasItem.TextureFilterEnum.Nearest,MouseFilter=Control.MouseFilterEnum.Ignore});
             _names[i]=LabelAt("Recipe"+i,65,y,390,22,15);
-            _requirements[i]=LabelAt("Costs"+i,65,y+23,390,25,12);
+            _requirements[i]=LabelAt("Costs"+i,65,y+20,390,32,11);
             _names[i].TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;
-            _requirements[i].TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;
+            _requirements[i].AutowrapMode=TextServer.AutowrapMode.WordSmart;
+            _requirements[i].MouseFilter=Control.MouseFilterEnum.Pass;
             _craft[i]=ButtonAt("Craft"+i,465,y+6,104,()=>TryCraft(idx,_quantity));
         }
         _quantityButton=ButtonAt("Quantity",310,8,82,()=>{_quantity=_quantity switch{1=>5,5=>10,_=>1};Refresh();});
@@ -66,6 +67,7 @@ public partial class CraftingHud : CanvasLayer
         _close=ButtonAt("Close",465,269,104,Close);
         _bag.Changed+=Refresh;_chest.Changed+=Refresh;_prefs.Changed+=Refresh;
         _root.Hide();Refresh();
+        LegacyMenuFlow.Attach(_panel);
     }
     private Label LabelAt(string name,int x,int y,int w,int h,int font)
     {
@@ -77,9 +79,9 @@ public partial class CraftingHud : CanvasLayer
         var b=new Button{Name=name,Position=new Vector2(x,y),Size=new Vector2(w,32),FocusMode=Control.FocusModeEnum.All};
         b.AddThemeFontSizeOverride("font_size",13);b.Pressed+=action;_panel.AddChild(b);return b;
     }
-    public void Open(int page=0){_panel.GetNode<TextureRect>("Portrait").Texture=NpcDialoguePortrait.Load(FriendNpc.Garrick,DialogueExpression.Neutral);_page=Math.Clamp(page,0,2);_quantity=1;_feedback.Text="";_root.Show();PFMotion.Reveal(_panel);Refresh();}
+    public void Open(int page=-1){_page=Math.Clamp(page<0?MenuMemory.Read(this,"craft_page",0).AsInt32():page,0,2);_quantity=MenuMemory.Read(this,"craft_quantity",1).AsInt32();_feedback.Text="";_panel.GetNode<TextureRect>("Portrait").Texture=NpcDialoguePortrait.Load(FriendNpc.Garrick,DialogueExpression.Neutral);_root.Show();PFMotion.Reveal(_panel);Refresh();MenuAccess.FocusFirst(_panel);_close.GrabFocus();}
     public void SetPage(int page){if(!IsOpen||page<0||page>2)return;_page=page;_feedback.Text="";Refresh();}
-    public void Close(){if(!IsOpen)return;PFMotion.Dismiss(_panel);_root.Hide();Closed?.Invoke();}
+    public void Close(){if(!IsOpen)return;MenuMemory.Write(this,"craft_page",_page);MenuMemory.Write(this,"craft_quantity",_quantity);PFMotion.Dismiss(_panel);_root.Hide();Closed?.Invoke();}
     public CraftResult TryCraft(int index,int quantity=1)
     {
         if(!IsOpen||GetTree().Paused||index<0||index>=CraftingModel.RecipeCount||index/3!=_page)return CraftResult.Unavailable;
@@ -115,7 +117,7 @@ public partial class CraftingHud : CanvasLayer
             _panel.GetNode<TextureRect>("Icon"+i).Visible=visible;
             _panel.GetNode<Panel>("RecipeFrame"+i).Visible=visible;
             _names[i].Text=L.T(_model.Output(i).Item.DisplayName);
-            _requirements[i].Text=string.Join("  |  ",_model.Costs(i).Select(c=>L.F("{0}: {1}/{2}",L.T(c.Item.DisplayName),_bag.Count(c.Item.Id),c.Quantity*_quantity)));
+            _requirements[i].Text=string.Join("  |  ",_model.Costs(i).Select(c=>MaterialRequirements.Describe(L.T(c.Item.DisplayName),_bag.Count(c.Item.Id),c.Quantity*_quantity)));
             var result=_model.Preview(i,_quantity);_craft[i].Text=L.T(Status(result))+(result==CraftResult.Success&&_quantity>1?$" ×{_quantity}":"");_craft[i].Disabled=result!=CraftResult.Success;_craft[i].TooltipText=L.T(_model.Output(i).Item.DisplayName)+" ×"+(_model.Output(i).Quantity*_quantity)+"\n"+_requirements[i].Text+"\n"+L.F("Maximum craftable: {0}",_model.MaximumCraftable(i));
             _requirements[i].TooltipText=_requirements[i].Text;_names[i].TooltipText=_names[i].Text;
             _craft[i].ThemeTypeVariation=AetherButtonSkin.Primary;

@@ -47,9 +47,12 @@ public partial class InventoryHud : CanvasLayer
     private string _hubRegion,_hubLanguage;private FirstFlowStage? _hubStage;private int _hubDay=-1,_hubCoins=-1;private string _measuredPrompt;private float _promptWidth;
     private AdventureVitals _vitals;
     private MovementPad _movePad;
-    private TextureRect _wateringCan;
+    private TextureRect _wateringCan, _seasonSeal;
+    private ColorRect _seasonAccent;
+    private int _lastSeason=-1,_lastSeasonFrame=-1;
+    private double _seasonElapsed;
     private Panel _promptFrame, _feedbackFrame, _vitalsFrame;
-    private Texture2D _normal,_selected,_hover,_pressed;
+    private Texture2D _normal,_selected,_hover,_pressed,_focus,_disabled;
     private Slot[] _hotbar;
     private Slot[] _bag;
     private Slot[] _chest;
@@ -58,6 +61,7 @@ public partial class InventoryHud : CanvasLayer
     private LineEdit _search;
     private Button _transferMode;
     private bool _halfTransfer;
+    private bool _restoringFilters;
     private string _categoryLanguage;
     private int _bagPage,_chestPage;private Label _bagPageLabel,_chestPageLabel;private Button _bagPrev,_bagNext,_chestPrev,_chestNext;
     private int _selectedIndex;
@@ -115,17 +119,20 @@ public partial class InventoryHud : CanvasLayer
         _hover=GD.Load<Texture2D>("res://assets/sprites/ui/management/slot_hover.png");
         _pressed=GD.Load<Texture2D>("res://assets/sprites/ui/management/slot_pressed.png");
         Layer = 4;
+        _focus=GD.Load<Texture2D>(ManagementSkin.Root+"slot_focus.png");
+        _disabled=GD.Load<Texture2D>(ManagementSkin.Root+"slot_disabled.png");
         _root = new Control { Name = "HUD", MouseFilter = Control.MouseFilterEnum.Ignore, TextureFilter = CanvasItem.TextureFilterEnum.Nearest };
         AddChild(_root);
         _root.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
 
-        HubSkin.Plate(_root,"HeaderBackground",new Vector2(8,7),new Vector2(172,27),"wood");
+        HubSkin.Plate(_root,"HeaderBackground",new Vector2(8,7),new Vector2(160,25),"compact");
         // Keep the legacy region label for scene setup; the visible title is localized independently.
         MakeLabel(_root,"GREENHAVEN  /  "+GetNode<ProfileSession>("/root/ProfileSession").PlayerName,new Vector2(14,8),new Vector2(420,24),15).Hide();
         _hubNpc=_quest;_hubFarm=GetNode<FarmingSession>("/root/FarmingSession").Farm;
-        var icon=new TextureRect{Name="RegionIcon",Position=new Vector2(9,2),Size=new Vector2(31,31),Texture=GD.Load<Texture2D>("res://assets/sprites/environment/homestead/cottage.png"),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCentered,MouseFilter=Control.MouseFilterEnum.Ignore};_root.AddChild(icon);
-        _hubTitle=MakeLabel(_root,"Greenhaven",new Vector2(39,8),new Vector2(136,25),15);_hubTitle.Name="RegionTitle";HubSkin.Caption(_hubTitle,15);_hubTitle.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;
-        _questFrame=HubSkin.Plate(_root,"ObjectiveFrame",new Vector2(8,37),new Vector2(198,38),"moss");
+        _seasonSeal=new TextureRect{Name="RegionIcon",Position=new Vector2(13,11),Size=new Vector2(16,16),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCentered,MouseFilter=Control.MouseFilterEnum.Ignore,TextureFilter=CanvasItem.TextureFilterEnum.Nearest};_root.AddChild(_seasonSeal);
+        _seasonAccent=new ColorRect{Name="SeasonAccent",Position=new Vector2(35,29),Size=new Vector2(120,1),MouseFilter=Control.MouseFilterEnum.Ignore};_root.AddChild(_seasonAccent);
+        _hubTitle=MakeLabel(_root,"Greenhaven",new Vector2(35,7),new Vector2(126,25),14);_hubTitle.Name="RegionTitle";HubSkin.Caption(_hubTitle,14);_hubTitle.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;
+        _questFrame=HubSkin.Plate(_root,"ObjectiveFrame",new Vector2(8,37),new Vector2(198,38),"compact");
         AddHubIcon("QuestGem","quest",new Vector2(15,42));
         _hubObjective=MakeLabel(_root,"",new Vector2(31,38),new Vector2(169,19),12);_hubObjective.Name="HubObjective";HubSkin.Caption(_hubObjective,12);_hubObjective.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;
         _hubDetail=MakeLabel(_root,"",new Vector2(15,56),new Vector2(185,16),10);_hubDetail.Name="HubDetail";HubSkin.Caption(_hubDetail,10);_hubDetail.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;
@@ -133,11 +140,11 @@ public partial class InventoryHud : CanvasLayer
         _calendar=MakeLabel(_root,"",new Vector2(458,31),new Vector2(112,17),10);_calendar.HorizontalAlignment=HorizontalAlignment.Left;HubSkin.Caption(_calendar,10);_calendar.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;
         AddHubIcon("CoinIcon","coin",new Vector2(568,34));
         _coins=MakeLabel(_root,"",new Vector2(580,31),new Vector2(44,17),11);_coins.Name="Coins";_coins.HorizontalAlignment=HorizontalAlignment.Right;HubSkin.Caption(_coins,11);_coins.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;
-        _vitalsFrame=HubSkin.Plate(_root,"VitalsFrame",new Vector2(8,307),new Vector2(103,45),"wood");
+        _vitalsFrame=HubSkin.Plate(_root,"VitalsFrame",new Vector2(8,307),new Vector2(103,45),"compact");
         _vitals=new AdventureVitals{Name="Vitals",Position=new Vector2(13,312),Size=new Vector2(94,32)};
         _root.AddChild(_vitals);
         _vitals.Configure(GetNode<CombatSession>("/root/CombatSession").State,GetNode<PreferenceSession>("/root/PreferenceSession"));
-        HubSkin.Plate(_root,"HotbarFrame",new Vector2(152,305),new Vector2(324,49),"moss");
+        HubSkin.Plate(_root,"HotbarFrame",new Vector2(176,305),new Vector2(288,49),"compact");
         TextureRect wateringCan = _wateringCan = new()
         {
             Position = new Vector2(112, 316), Size = new Vector2(28, 28),
@@ -176,10 +183,10 @@ public partial class InventoryHud : CanvasLayer
         for (int i = 0; i < _hotbar.Length; i++)
         {
             int index = i;
-            _hotbar[i] = MakeSlot(_root, new Vector2(160 + i * 40, 316), () => Select(index));
+            _hotbar[i] = MakeSlot(_root, new Vector2(178 + i * 36, 316), () => Select(index));
             _hotbar[i].Button.Name = "HotbarSlot" + i;
             WireDrag(_hotbar[i],false,()=>index,true);
-            var key=MakeLabel(_root, (i + 1).ToString(), new Vector2(160 + i * 40, 306), new Vector2(32, 13), 10,true);
+            var key=MakeLabel(_root, (i + 1).ToString(), new Vector2(178 + i * 36, 306), new Vector2(32, 13), 10,true);
             key.Name="HotbarKey"+i;HubSkin.Caption(key,10);
         }
         _heldName=MakeLabel(_root,"",new Vector2(152,279),new Vector2(324,18),11,true);
@@ -202,7 +209,7 @@ public partial class InventoryHud : CanvasLayer
         _categoryFilter = new OptionButton { Name = "CategoryFilter", Position = new Vector2(179, 95), Size = new Vector2(71, 26) };
         _categoryFilter.AddThemeFontSizeOverride("font_size", 10);
         _panel.AddChild(_categoryFilter);
-        _categoryFilter.ItemSelected += _ => { _hovered = null; JumpToMatches(); Refresh(); };
+        _categoryFilter.ItemSelected += _ => { if(_restoringFilters)return; _hovered = null; JumpToMatches(); Refresh(); };
         RefreshCategories();
         _bagHeader=ManagementSkin.Header(_panel,"BagHeader",L.T("Backpack"),PFIcon.Bag,new Vector2(13,5),new Vector2(162,25));
         _bag = MakeGrid(_panel, 20, 35, false);
@@ -226,8 +233,9 @@ public partial class InventoryHud : CanvasLayer
         _panel.GetNode<Button>("ToHotbar").TooltipText=L.T("Move to first empty hotbar slot, or swap slot 1.");
         _search = new LineEdit { Name="ItemSearch", Position=new Vector2(20,165), Size=new Vector2(230,25) };
         _search.AddThemeFontSizeOverride("font_size", 11);
+        _search.ClearButtonEnabled=true;
         _panel.AddChild(_search);
-        _search.TextChanged += _ => { _hovered=null; JumpToMatches(); Refresh(); };
+        _search.TextChanged += _ => { if(_restoringFilters)return; _hovered=null; JumpToMatches(); Refresh(); };
         _transferMode=SmallButton(_panel,"TransferMode",275,165,130,"",()=>{_halfTransfer=!_halfTransfer;Refresh();});
         SmallButton(_panel,"StoreMatching",411,165,94,L.T("Store match"),()=>{if(IsOpen&&ChestOpen)Notify(L.F("Stored {0} items",_session.Bag.TransferMatchingTo(_session.Chest,8,id=>!_session.Management.IsFavorite(id))));});
         _detail = MakeLabel(_panel, "", new Vector2(20, 195), new Vector2(492, 24), 12);
@@ -256,7 +264,7 @@ public partial class InventoryHud : CanvasLayer
         foreach(Control plate in _pointerPlates)
             if(plate!=_promptFrame&&plate!=_feedbackFrame)plate.MouseFilter=Control.MouseFilterEnum.Stop;
         CaptureBagReceipt();
-        Refresh();UpdateHub();_arrival.Text=_hubTitle.Text;
+        UpdateSeasonSeal(0);Refresh();UpdateHub();_arrival.Text=_hubTitle.Text;
     }
 
     private TextureRect AddHubIcon(string name,string icon,Vector2 at)
@@ -352,98 +360,21 @@ public partial class InventoryHud : CanvasLayer
 
     public override void _Process(double delta)
     {
-        UpdateQuickActions();UpdateHub();
+        UpdateQuickActions();UpdateHub();UpdateSeasonSeal(delta);
         bool hoverQuest=new Rect2(8,36,204,42).HasPoint(_root.GetLocalMousePosition());
         if(hoverQuest)_questIdle=0;else _questIdle+=delta;
         bool expanded=_questIdle<4;
-        bool questVisible=Mode!=GameplayHudMode.Minimal||expanded;
+        bool questVisible=Mode!=GameplayHudMode.Minimal||expanded||_prefs.Current.TouchControls;
         _questFrame.Visible=_hubObjective.Visible=questVisible;
         _root.GetNode<TextureRect>("QuestGem").Visible=questVisible;
         _hubDetail.Visible=questVisible&&expanded;
         _questFrame.Size=new Vector2(198,expanded?38:22);
+        if(!expanded&&!_combatRegion&&!_prefs.Current.TouchControls&&!IsOpen) _questFrame.Modulate=new Color(1,1,1,.8f);else _questFrame.Modulate=Colors.White;
 
         UpdatePresentation(delta);
         if (_feedbackTime <= 0) return;
         _feedbackTime -= delta;
         if (_feedbackTime <= 0) { _feedback.Text = ""; _feedbackFrame.Hide(); }
-    }
-
-    private void UpdatePresentation(double delta)
-    {
-        bool canPlay=!IsOpen&&_player?.InputLocked!=true&&!GetTree().Paused;
-        var held=SelectedItem;
-        bool isGear=held?.Id is "field_axe" or "field_pickaxe" or "copper_pickaxe" or "watering_can" or "watering_wand" or "aether_lantern";
-        _player?.GetNodeOrNull<PixelFantasy.Player.PlayerAnimation>("AnimatedSprite2D")?.SetHeldGear(canPlay&&isGear?held.Icon:null);
-        _root.Visible=!CinematicActive;
-        bool dragging=GetViewport().GuiIsDragging();
-        if(_dragWasActive&&!dragging)_dragToken=0;
-        _dragWasActive=dragging;
-        _hotbarIdle+=delta;
-        Vector2 mouse=_root.GetLocalMousePosition();
-        bool hover=new Rect2(152,296,324,64).HasPoint(mouse);
-        if(hover||IsOpen||_prefs.Current.TouchControls||dragging)_hotbarIdle=0;
-        bool showBar=Mode!=GameplayHudMode.Minimal||_hotbarIdle<4||GetViewport().GuiIsDragging();
-        foreach(Control visual in _hotbarVisuals)visual.Visible=showBar;
-        // Preserve readability while revealing the player behind the hotbar.
-        bool coversPlayer=_player!=null&&new Rect2(144,285,340,75).HasPoint(_root.GetGlobalTransformWithCanvas().AffineInverse()*_player.GetGlobalTransformWithCanvas().Origin);
-        float alpha=canPlay&&!hover&&!dragging&&!_prefs.Current.TouchControls&&coversPlayer ? .45f : 1f;
-        foreach(Control visual in _hotbarVisuals)visual.Modulate=new Color(1,1,1,alpha);
-        _heldName.Visible=canPlay&&showBar&&_hotbarIdle<3&&!_promptFrame.Visible;
-        _heldName.Text=(SelectedItem==null?L.T("Empty slot"):L.T(SelectedItem.DisplayName))+(_hotbarLocked?" ["+L.T("Locked")+"]":"");
-        if(_quest.Quest!=_lastQuestStage)
-        {
-            if(_quest.Quest==FirstFlowStage.RewardClaimed)
-            {
-                _questToast.Text=L.Language=="vi"?"✓ Hoàn thành nhiệm vụ · First Flow":"✓ Quest complete · First Flow";
-                _questToastTime=4;
-            }
-            _lastQuestStage=_quest.Quest;
-        }
-        _questToastTime=System.Math.Max(0,_questToastTime-delta);
-        _questToast.Visible=canPlay&&_questToastTime>0;
-        _arrivalTime-=delta;_arrival.Visible=canPlay&&_arrivalTime>0&&!_questToast.Visible;
-        var now=_mastery.Capture();
-        int gain=(now.Farming+now.Gathering+now.Adventure)-(_lastMastery.Farming+_lastMastery.Gathering+_lastMastery.Adventure);
-        if(gain>0)
-        {
-            bool levelUp=now.Farming/MasteryModel.Step>_lastMastery.Farming/MasteryModel.Step||
-                now.Gathering/MasteryModel.Step>_lastMastery.Gathering/MasteryModel.Step||
-                now.Adventure/MasteryModel.Step>_lastMastery.Adventure/MasteryModel.Step;
-            _xpToast.Text=(levelUp?L.T("Level up!")+" · ":"")+$"+{gain} XP";
-            _xpToast.Modulate=levelUp?new Color("fbe3a6"):Colors.White;
-            _xpTime=levelUp?4:2.5;
-        }
-        _lastMastery=now;_xpTime-=delta;_xpToast.Visible=canPlay&&_xpTime>0;
-        _itemTime-=delta;
-        if(_itemTime<=0)_receiptGains.Clear();
-        _itemToast.Visible=canPlay&&_itemTime>0;
-        if(_itemToast.Visible&&_player!=null)
-        {
-            Vector2 pos=_root.GetGlobalTransformWithCanvas().AffineInverse()*_player.GetGlobalTransformWithCanvas().Origin;
-            float rise=_prefs.Current.ReducedMotion?0:Mathf.Clamp((float)(3-_itemTime)*8,0,20);
-            Vector2 candidate=ClampHud(new Vector2(pos.X-140,pos.Y-78-rise),_itemToast.Size,104,88);
-            // Keep the pickup readable when a nearby interaction or XP label occupies the same space.
-            var rect=new Rect2(candidate,_itemToast.Size);
-            if((_promptFrame.Visible&&rect.Intersects(_promptFrame.GetRect()))||
-                (_xpToast.Visible&&rect.Intersects(_xpToast.GetRect()))||
-                (_arrival.Visible&&rect.Intersects(_arrival.GetRect()))||
-                (_questToast.Visible&&rect.Intersects(_questToast.GetRect())))
-                candidate=ClampHud(new Vector2(180,150),_itemToast.Size,104,88);
-            _itemToast.Position=candidate;
-        }
-        string cd(double remaining)=>remaining>0?System.Math.Ceiling(remaining).ToString():"✓";
-        _skillStatus.Text=$"Q {(_quest.IsFlowRestored?cd(_combat.PulseCooldown):"–")}  R {(_quest.IsFlowRestored?cd(_combat.WardCooldown):"–")}  ⇧ {cd(_combat.DodgeCooldown)}";
-        _skillStatus.Visible=canPlay&&_combatRegion&&!_prefs.Current.TouchControls;
-        _chargeFrame.Visible=canPlay&&_combatRegion&&_combat.Charging&&!_promptFrame.Visible;
-        if(_chargeFrame.Visible)
-        {
-            float fraction=(float)System.Math.Clamp(_combat.ChargeTime/_combat.RequiredCharge,0,1);
-            _chargeFill.Size=new Vector2(Mathf.Round(116*fraction),6);
-            _chargeFill.Color=new Color(fraction>=1?"DDF5EA":"75B7B7");
-            _heldName.Hide();
-        }
-        bool showVitals=Mode!=GameplayHudMode.Minimal||_combatRegion||_combat.Health<CombatModel.MaxHealth;
-        _vitals.Visible=showVitals;_root.GetNode<Panel>("VitalsFrame").Visible=showVitals;
     }
 
     public void SetHudMode(GameplayHudMode mode)
@@ -562,19 +493,32 @@ public partial class InventoryHud : CanvasLayer
         IsOpen = true;
         ChestOpen = chest;
         _hovered=null;
-        _bagPage=_selectedIndex/PageSize;_chestPage=0;
-        _categoryFilter.Select(0);
-        _search.Text=""; _halfTransfer=false;
+        _restoringFilters=true;
+        string context=chest?"chest":"bag";
+        _bagPage=Mathf.Clamp(MenuMemory.Read(this,context+"_bag_page",_selectedIndex/PageSize).AsInt32(),0,(_session.Bag.Capacity-1)/PageSize);
+        _chestPage=Mathf.Clamp(MenuMemory.Read(this,context+"_chest_page",0).AsInt32(),0,(_session.Chest.Capacity-1)/PageSize);
+        _categoryFilter.Select(Mathf.Clamp(MenuMemory.Read(this,context+"_filter",0).AsInt32(),0,_categoryFilter.ItemCount-1));
+        _search.Text=MenuMemory.Read(this,context+"_search","").AsString();
+        _halfTransfer=chest&&MenuMemory.Read(this,context+"_half",false).AsBool();
+        _restoringFilters=false;
         _root.Show();
         PFMotion.Reveal(_panel);
         _chestArea.Visible = chest;
         SetPrompt("");
         Refresh();
-        _bag[_selectedIndex%PageSize].Button.GrabFocus();
+        var focus = _bag[(_selectedIndex/PageSize==_bagPage)?_selectedIndex%PageSize:0].Button;
+        MenuAccess.FocusFirst(_panel);if(!focus.Disabled)focus.GrabFocus();else _search.GrabFocus();
     }
 
     public void Close()
     {
+        if(!IsOpen)return;
+        string context=ChestOpen?"chest":"bag";
+        MenuMemory.Write(this,context+"_bag_page",_bagPage);
+        MenuMemory.Write(this,context+"_chest_page",_chestPage);
+        MenuMemory.Write(this,context+"_filter",_categoryFilter.Selected);
+        MenuMemory.Write(this,context+"_search",_search.Text);
+        MenuMemory.Write(this,context+"_half",_halfTransfer);
         _dragToken=0;
         IsOpen = false;
         ChestOpen = false;
@@ -702,107 +646,17 @@ public partial class InventoryHud : CanvasLayer
         {
             int bagMatches=CountMatches(_session.Bag), chestMatches=CountMatches(_session.Chest);
             _search.TooltipText=L.F("Matching stacks: {0}",bagMatches+(ChestOpen?chestMatches:0));
+            _categoryFilter.TooltipText=_categoryFilter.GetItemText(_categoryFilter.Selected);
             _bagPageLabel.Text+=" · "+bagMatches;
             if(ChestOpen)_chestPageLabel.Text+=" · "+chestMatches;
         }
-        else _search.TooltipText=L.T("Search items");
+        else {_search.TooltipText=L.T("Search items");_categoryFilter.TooltipText=L.T("All items");}
         RefreshInspector();
         UpdateQuickActions();
         _detail.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;
         _detail.Text = _capacity.Text+"  |  "+(ChestOpen ? L.T("Click to transfer · Drag to a slot · I / Esc: close.")
             : (selection is ItemStack stack ? L.T(stack.Item.DisplayName) + " x" + stack.Quantity : L.T("Empty slot")) + "   |   "+L.T("Drag to move · I / Esc: close"));
         _detail.TooltipText=_detail.Text;
-    }
-
-    private void Render(Slot slot, ItemStack? stack, bool selected)
-    {
-        slot.Button.TextureNormal = selected ? _selected : _normal;
-        slot.Button.TextureHover = selected ? _selected : _hover;
-        slot.Icon.Texture = stack is ItemStack displayed ? ItemPresentation.Icon(displayed.Item) : null;
-        slot.Button.TooltipItem=stack;
-        slot.Count.Text = stack?.Quantity.ToString() ?? "";
-        slot.Button.TooltipText=ItemPresentation.Tooltip(stack);
-        if(stack is ItemStack favorite&&_session.Management.IsFavorite(favorite.Item.Id))slot.Count.Text="★"+slot.Count.Text;
-        slot.Rarity.Visible=stack.HasValue;
-        if(stack is ItemStack item)slot.Rarity.Color=ItemPresentation.ColorFor(ItemPresentation.Rarity(item.Item.Id));
-    }
-
-    private void UpdateQuickActions()
-    {
-        if(_quickEat==null)return;
-        bool available=!IsOpen&&(_player==null||!_player.InputLocked)&&!GetTree().Paused;
-        bool canAct=available&&!_hubExpanded;
-        if(_movePad!=null)
-        {
-            _movePad.SetAvailable(available);
-            if(_wateringCan.Visible==_prefs.Current.TouchControls)_wateringCan.Visible=!_prefs.Current.TouchControls;
-
-        }
-        var food=CookingModel.Food(SelectedItem?.Id);
-        _interact.Visible=canAct&&(_promptFrame.Visible||_prefs.Current.TouchControls);
-        _pack.Visible=available||IsOpen;
-        if(!canAct)_promptFrame.Hide();
-        _quickEat.Visible=canAct&&food.HasValue;
-        _quickAttack.Visible=canAct&&_combatRegion&&_prefs.Current.TouchControls;
-        _quickEat.Disabled=!food.HasValue||_combat.Health>=CombatModel.MaxHealth||_combat.NeedsRetreat;
-        _quickAttack.Disabled=_combat.NeedsRetreat||_combat.AttackCooldown>0||_combat.DodgeRemaining>0;
-        if(_quickPulse!=null)
-        {
-            bool unlocked=_quest.IsFlowRestored;
-            _quickPulse.Visible=canAct&&_combatRegion&&_prefs.Current.TouchControls;
-            _quickPulse.Disabled=!unlocked||!_combat.CanPulse;
-            int seconds=(int)System.Math.Ceiling(_combat.PulseCooldown);
-            if(L.Language!=_pulseLanguage||unlocked!=_pulseUnlocked||seconds!=_pulseSeconds)
-            {
-                _pulseLanguage=L.Language;_pulseUnlocked=unlocked;_pulseSeconds=seconds;_quickPulse.Text=unlocked?(seconds>0?L.F("Pulse (Q) · {0}s",seconds):L.T("Aether Pulse (Q)")):L.T("Pulse locked");
-                _quickPulse.TooltipText=L.T(unlocked?"Face a nearby enemy to cast.":"Restore the ancient channel first.");
-            }
-        }
-        if(_quickDodge!=null)
-        {
-            _quickDodge.Visible=_quickWard.Visible=canAct&&_combatRegion&&_prefs.Current.TouchControls;
-            _quickDodge.Disabled=!_combat.CanDodge;_quickWard.Disabled=!_quest.IsFlowRestored||!_combat.CanWard;
-            int ds=(int)System.Math.Ceiling(_combat.DodgeCooldown),ws=(int)System.Math.Ceiling(_combat.WardCooldown);
-            if(_defenseLanguage!=L.Language||ds!=_dodgeSeconds||ws!=_wardSeconds||_wardUnlocked!=_quest.IsFlowRestored)
-            {
-                _defenseLanguage=L.Language;_dodgeSeconds=ds;_wardSeconds=ws;_wardUnlocked=_quest.IsFlowRestored;
-                SetDefenseText(_quickDodge,L.T("Dodge (Shift)"),_combat.DodgeCooldown);
-                SetDefenseText(_quickWard,L.T(_wardUnlocked?"Aether Ward (R)":"Ward locked"),_combat.WardCooldown);
-            }
-        }
-        string state=(food?.Healing.ToString()??"-")+L.Language;
-        if(_quickState!=state)
-        {
-            _quickState=state;
-            _quickEat.Text=food.HasValue?L.F("Eat (F) +{0} HP",food.Value.Healing):L.T("Eat (F)");
-            _quickEat.TooltipText=food.HasValue?L.T("Use selected food"):L.T("Select a cooked meal first.");
-            _quickAttack.Text=L.T("Attack (LMB)");
-        }
-    }
-
-    private static void SetDefenseText(Button button,string title,double cooldown)
-    {
-        string next=cooldown>0?L.F("{0} · {1}s",title,(int)System.Math.Ceiling(cooldown)):title;
-        if(button.Text!=next)button.Text=next;
-    }
-
-    private void RefreshInspector()
-    {
-        if(_inspectPanel==null)return;
-        _inspectPanel.Visible=!ChestOpen;
-        ItemStack? stack=_session.Bag.GetSlot(_selectedIndex);
-        if(_hovered!=null)
-        {
-            int index=System.Array.IndexOf(_bag,_hovered);
-            int hot=System.Array.IndexOf(_hotbar,_hovered);
-            if(index>=0)stack=_session.Bag.GetSlot(index+_bagPage*PageSize);
-            else if(hot>=0)stack=_session.Bag.GetSlot(hot);
-        }
-        _inspectIcon.Texture=stack is ItemStack iconStack?ItemPresentation.Icon(iconStack.Item):null;
-        _inspectName.Text=stack is ItemStack item?L.T(item.Item.DisplayName):L.T("Empty slot");
-        _inspectName.Modulate=stack is ItemStack named?ItemPresentation.ColorFor(ItemPresentation.Rarity(named.Item.Id)):Colors.White;
-        _inspectType.Text=stack is ItemStack typed?ItemPresentation.Summary(typed):"";
-        _inspectDetail.Text=stack is ItemStack detail?ItemPresentation.Detail(detail)+"\n"+ItemPresentation.ValueLine(detail):L.T("Select or hover an item.");
     }
 
     private static Label MakeLabel(Control parent, string text, Vector2 position, Vector2 size, int fontSize, bool centered = false)

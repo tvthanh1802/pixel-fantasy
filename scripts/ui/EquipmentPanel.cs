@@ -62,7 +62,7 @@ public partial class EquipmentPanel : Control
         var label=new Label{Name=name,Position=new Vector2(x,y),Size=new Vector2(w,h),MouseFilter=MouseFilterEnum.Ignore,TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis};
         label.AddThemeFontSizeOverride("font_size",font);parent.AddChild(label);return label;
     }
-    public void Open(){_direction=0;Refresh();PFMotion.Reveal(this);_outfit.GrabFocus();}
+    public void Open(){_direction=0;Refresh();PFMotion.Reveal(this);MenuAccess.FocusFirst(this);_outfit.GrabFocus();}
     public bool ReadyGear(int index)
     {
         if(!Visible||index<0||index>=Gear.Length||!_inventory.ReadyCarriedItem(Gear[index].Id))return false;

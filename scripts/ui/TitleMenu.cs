@@ -45,12 +45,7 @@ public partial class TitleMenu : Control
         var title=AddLabel("Title","PIXELFANTASY",24,30,212,36,23,new Color("fff0d2"));
         _logo=title;
         title.AddThemeColorOverride("font_outline_color",new Color("492c1f"));title.AddThemeConstantOverride("outline_size",2);
-        if (MenuLogo != null)
-        {
-            title.Hide();
-            AddChild(new TextureRect{Name="MenuLogo",Texture=MenuLogo,Position=new Vector2(24,26),Size=new Vector2(212,42),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCentered,MouseFilter=MouseFilterEnum.Ignore});
-        }
-        if(MenuLogo!=null)_logo=GetNode<Control>("MenuLogo");
+        // Keep the title as live text for readable scaling and localization.
         HubSkin.Decorate(this,"TitleGem",new Vector2(224,20));
         AddLabel("Subtitle","Echoes of Aetheria",24,68,212,26,16,new Color("bdedcf"));
         AddLabel("Chapter","AWAKENING  /  ADVENTURE",24,95,212,20,11,new Color("dcecc9"));
@@ -80,7 +75,7 @@ public partial class TitleMenu : Control
             button.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;
             _slots[i]=button;
         }
-        _recover=AddButton("Recover","Recover backup",414,300,202,31,()=>RecoverGame());
+        _recover=AddButton("Recover","Recover backup",414,300,100,31,()=>RecoverGame());
         _automatic=AddButton("AutoRecovery","Rest recovery",518,300,98,31,()=>RecoverRest());
         _recover.AddThemeFontSizeOverride("font_size",11);_automatic.AddThemeFontSizeOverride("font_size",11);
         _settings=new SettingsPanel{Name="SettingsPanel",AllowLanguageChange=true};AddChild(_settings);
@@ -153,6 +148,8 @@ public partial class TitleMenu : Control
     private void FocusPrimary()
     {
         if(!IsInsideTree()||_settings.Visible||_help.Visible||_starting)return;
+        RemoveMeta("menu_access_suspended");
+        MenuAccess.FocusFirst(this);
         (_continue.Disabled?GetNode<Button>("NewGame"):_continue).GrabFocus();
     }
 
@@ -161,6 +158,7 @@ public partial class TitleMenu : Control
         foreach(Node node in GetChildren())
             if(node is Button button)button.FocusMode=(_settings.Visible||_help.Visible)?FocusModeEnum.None:FocusModeEnum.All;
         if(!_settings.Visible&&!_help.Visible)FocusPrimary();
+        else SetMeta("menu_access_suspended",true);
     }
 
     public override void _Process(double delta)
