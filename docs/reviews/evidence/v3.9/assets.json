@@ -1,0 +1,88 @@
+{
+  "textures": 271,
+  "rgba_estimate_bytes": 5576144,
+  "png_bytes": 815653,
+  "largest": [
+    {
+      "path": "assets/sprites/ui/design_system/icons_32.png",
+      "width": 3200,
+      "height": 128,
+      "rgba_bytes": 1638400,
+      "file_bytes": 19313
+    },
+    {
+      "path": "assets/sprites/ui/design_system/icons_16.png",
+      "width": 1600,
+      "height": 64,
+      "rgba_bytes": 409600,
+      "file_bytes": 14145
+    },
+    {
+      "path": "assets/sprites/player/wanderer/wanderer.png",
+      "width": 128,
+      "height": 512,
+      "rgba_bytes": 262144,
+      "file_bytes": 14332
+    },
+    {
+      "path": "assets/sprites/player/wanderer/wanderer_azure.png",
+      "width": 128,
+      "height": 512,
+      "rgba_bytes": 262144,
+      "file_bytes": 14170
+    },
+    {
+      "path": "assets/sprites/player/wanderer/wanderer_ember.png",
+      "width": 128,
+      "height": 512,
+      "rgba_bytes": 262144,
+      "file_bytes": 14230
+    },
+    {
+      "path": "assets/sprites/player/wanderer/wanderer_sunset.png",
+      "width": 128,
+      "height": 512,
+      "rgba_bytes": 262144,
+      "file_bytes": 14271
+    },
+    {
+      "path": "assets/sprites/player/wanderer/wanderer_violet.png",
+      "width": 128,
+      "height": 512,
+      "rgba_bytes": 262144,
+      "file_bytes": 14127
+    },
+    {
+      "path": "assets/sprites/ui/title_background.png",
+      "width": 320,
+      "height": 180,
+      "rgba_bytes": 230400,
+      "file_bytes": 39311
+    },
+    {
+      "path": "assets/sprites/ui/travelling_season.png",
+      "width": 320,
+      "height": 180,
+      "rgba_bytes": 230400,
+      "file_bytes": 42949
+    },
+    {
+      "path": "assets/sprites/ui/adventure_profiles.png",
+      "width": 282,
+      "height": 72,
+      "rgba_bytes": 81216,
+      "file_bytes": 15839
+    }
+  ],
+  "identical_groups": [
+    [
+      "assets/sprites/crops/dunemint/mature.png",
+      "assets/sprites/ui/inventory/dunemint.png"
+    ],
+    [
+      "assets/sprites/ui/design_system/frame_aether.png",
+      "assets/sprites/ui/design_system/frame_moonlight.png"
+    ]
+  ],
+  "errors": []
+}

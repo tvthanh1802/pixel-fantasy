@@ -1,0 +1,81 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+[GameManager] Initialized.
+[PixelFantasy] Game initialized.
+[PixelFantasy] Version: 2.60.1-dev
+[SceneManager] Initialized.
+[GameManager] State: Initializing -> Playing
+[SceneManager] Changing scene: res://scenes/world/greenhaven.tscn
+[SceneManager] Scene loaded: res://scenes/world/greenhaven.tscn
+[SceneManager] Changing scene: res://scenes/world/greenwood.tscn
+[SceneManager] Scene loaded: res://scenes/world/greenwood.tscn
+TC-QAP-forest-release-0: PASS
+[SceneManager] Changing scene: res://scenes/world/greenhaven.tscn
+[SceneManager] Scene loaded: res://scenes/world/greenhaven.tscn
+TC-QAP-village-release-0: PASS
+TC-QAP-node-budget-0: PASS
+[SceneManager] Changing scene: res://scenes/world/greenwood.tscn
+[SceneManager] Scene loaded: res://scenes/world/greenwood.tscn
+TC-QAP-forest-release-1: PASS
+[SceneManager] Changing scene: res://scenes/world/greenhaven.tscn
+[SceneManager] Scene loaded: res://scenes/world/greenhaven.tscn
+TC-QAP-village-release-1: PASS
+TC-QAP-node-budget-1: PASS
+[SceneManager] Changing scene: res://scenes/world/greenwood.tscn
+[SceneManager] Scene loaded: res://scenes/world/greenwood.tscn
+TC-QAP-forest-release-2: PASS
+[SceneManager] Changing scene: res://scenes/world/greenhaven.tscn
+[SceneManager] Scene loaded: res://scenes/world/greenhaven.tscn
+TC-QAP-village-release-2: PASS
+TC-QAP-node-budget-2: PASS
+[SceneManager] Changing scene: res://scenes/world/greenwood.tscn
+[SceneManager] Scene loaded: res://scenes/world/greenwood.tscn
+TC-QAP-forest-release-3: PASS
+[SceneManager] Changing scene: res://scenes/world/greenhaven.tscn
+[SceneManager] Scene loaded: res://scenes/world/greenhaven.tscn
+TC-QAP-village-release-3: PASS
+TC-QAP-node-budget-3: PASS
+[SceneManager] Changing scene: res://scenes/world/greenwood.tscn
+[SceneManager] Scene loaded: res://scenes/world/greenwood.tscn
+TC-QAP-forest-release-4: PASS
+[SceneManager] Changing scene: res://scenes/world/greenhaven.tscn
+[SceneManager] Scene loaded: res://scenes/world/greenhaven.tscn
+TC-QAP-village-release-4: PASS
+TC-QAP-node-budget-4: PASS
+[SceneManager] Changing scene: res://scenes/world/greenwood.tscn
+[SceneManager] Scene loaded: res://scenes/world/greenwood.tscn
+TC-QAP-forest-release-5: PASS
+[SceneManager] Changing scene: res://scenes/world/greenhaven.tscn
+[SceneManager] Scene loaded: res://scenes/world/greenhaven.tscn
+TC-QAP-village-release-5: PASS
+TC-QAP-node-budget-5: PASS
+[SceneManager] Changing scene: res://scenes/world/greenwood.tscn
+[SceneManager] Scene loaded: res://scenes/world/greenwood.tscn
+TC-QAP-forest-release-6: PASS
+[SceneManager] Changing scene: res://scenes/world/greenhaven.tscn
+[SceneManager] Scene loaded: res://scenes/world/greenhaven.tscn
+TC-QAP-village-release-6: PASS
+TC-QAP-node-budget-6: PASS
+[SceneManager] Changing scene: res://scenes/world/greenwood.tscn
+[SceneManager] Scene loaded: res://scenes/world/greenwood.tscn
+TC-QAP-forest-release-7: PASS
+[SceneManager] Changing scene: res://scenes/world/greenhaven.tscn
+[SceneManager] Scene loaded: res://scenes/world/greenhaven.tscn
+TC-QAP-village-release-7: PASS
+TC-QAP-node-budget-7: PASS
+[SceneManager] Changing scene: res://scenes/world/greenwood.tscn
+[SceneManager] Scene loaded: res://scenes/world/greenwood.tscn
+TC-QAP-forest-release-8: PASS
+[SceneManager] Changing scene: res://scenes/world/greenhaven.tscn
+[SceneManager] Scene loaded: res://scenes/world/greenhaven.tscn
+TC-QAP-village-release-8: PASS
+TC-QAP-node-budget-8: PASS
+[SceneManager] Changing scene: res://scenes/world/greenwood.tscn
+[SceneManager] Scene loaded: res://scenes/world/greenwood.tscn
+TC-QAP-forest-release-9: PASS
+[SceneManager] Changing scene: res://scenes/world/greenhaven.tscn
+[SceneManager] Scene loaded: res://scenes/world/greenhaven.tscn
+TC-QAP-village-release-9: PASS
+TC-QAP-node-budget-9: PASS
+QA_METRIC transitions=20 elapsed_ms=4186 nodes_before=1276 nodes_after=1276
+QA_METRIC managed_bytes=6400920 static_bytes=86205056

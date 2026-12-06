@@ -1,0 +1,28 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+[GameManager] Initialized.
+[PixelFantasy] Game initialized.
+[PixelFantasy] Version: 2.60.1-dev
+[SceneManager] Initialized.
+[GameManager] State: Initializing -> Playing
+TC-LIVING-WORLD PASS authored world decorations
+TC-LIVING-WORLD PASS bounded ecosystem anchors
+TC-LIVING-WORLD PASS sunny spring insects
+TC-LIVING-WORLD PASS rain suppresses insects
+TC-LIVING-WORLD PASS night suppresses butterflies
+TC-LIVING-WORLD PASS oak collision enabled
+TC-LIVING-WORLD PASS fence decorative anchor
+TC-LIVING-WORLD PASS sway preserves collision anchor
+TC-LIVING-WORLD PASS actual collision shape stays at same world position
+TC-LIVING-WORLD PASS reduced motion stops ecosystem animation
+TC-LIVING-WORLD PASS reduced motion
+TC-LIVING-WORLD PASS autumn palette
+TC-LIVING-WORLD PASS winter palette
+TC-LIVING-WORLD PASS animal rest hop settle
+TC-LIVING-WORLD PASS npc breathing cadence
+TC-LIVING-WORLD PASS dawn/day/night lighting
+TC-LIVING-WORLD PASS forest pines and dormant aether
+TC-LIVING-WORLD PASS forest shore coverage
+TC-LIVING-WORLD PASS forest animal poses
+TC-LIVING-WORLD PASS forest collision unchanged
+TC-LIVING-WORLD PASS restored source glows

@@ -1,7 +1,7 @@
 name: PixelFantasy QA
 on:
   push:
-    branches: ['feature/v2.7-v3.0-qa-optimization', 'feature/v3.0-rc-qa-build', 'integration/v3.0-bright-cozy-rc']
+    branches: ['feature/v2.7-v3.0-qa-optimization', 'feature/v3.0-rc-qa-build', 'integration/v3.0-bright-cozy-rc', 'feature/v3.9-quality-performance']
   pull_request:
   workflow_dispatch:
 permissions:
@@ -32,6 +32,12 @@ jobs:
           "$GODOT" --headless --path . --editor --import
       - name: Asset audit
         run: python3 tools/qa_assets.py
+      - name: Audit scoped art changes
+        run: |
+          python3 -m pip install Pillow
+          python3 tools/test_art_style_audit.py
+          git fetch origin integration/v3.0-bright-cozy-rc
+          python3 tools/qa_art_delta.py --base FETCH_HEAD
       - name: Regression suite
         run: python3 tools/qa_run.py --godot "$GODOT" --jobs 2
       - name: Install matching Windows export templates

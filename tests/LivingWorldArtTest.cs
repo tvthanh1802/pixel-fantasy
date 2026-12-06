@@ -41,8 +41,14 @@ public partial class LivingWorldArtTest : Node
             var treeBody = world.Entities.GetNode<Node2D>("OakWest");
             var sprite = treeBody.GetNode<Sprite2D>("Sprite2D");
             Vector2 anchor = treeBody.Position;
+            var collision = treeBody.GetNode<CollisionShape2D>("Collider");
+            Vector2 collisionAnchor = collision.GlobalPosition;
+            Check(!collision.Disabled, "oak collision enabled");
+            var fence = world.Entities.GetNode<Sprite2D>("Cottage/GardenFence");
+            Check(fence.Position == new Vector2(-29, -4) && fence.GetChildCount() == 0, "fence decorative anchor");
             art._Process(.7);
             Check(treeBody.Position == anchor && Mathf.Abs(sprite.Position.X) <= 1, "sway preserves collision anchor");
+            Check(collision.GlobalPosition == collisionAnchor, "actual collision shape stays at same world position");
             var prefs = tree.Root.GetNode<PreferenceSession>("PreferenceSession");
             string oldPath = prefs.ActivePath;
             var old = prefs.Current;
