@@ -82,6 +82,7 @@ public partial class Week23MineTest : Node
         while(queue.Count>0){var cell=queue.Dequeue();foreach(var d in new[]{Vector2I.Up,Vector2I.Down,Vector2I.Left,Vector2I.Right}){var next=cell+d;if(floor.GetCellSourceId(next)>=0&&reachable.Add(next))queue.Enqueue(next);}}
         Check("TC-920",floor.GetCellSourceId(start)>=0&&reachable.Count==floor.GetUsedCells().Count);
         Check("TC-921",new[]{"Copper1","Copper2","Aether","VillageExit"}.All(id=>reachable.Contains(floor.LocalToMap(floor.ToLocal(mine.Entities.GetNode<Node2D>(id).GlobalPosition)))));
+        Check("TC-V76-ART-02",mine.Entities.GetNodeOrNull<Sprite2D>("CrystalNook/Marker")?.Texture.ResourcePath.EndsWith("/polish/crystal_nook.png")==true);
         var map=mine.GetNode<AdventureHud>("AdventureHud");var region=map.GetNode<RegionMap>("Journal/RegionMap");
         Check("TC-922",map.OpenJournal()&&region.LandmarkCount==7&&region.Target=="VillageExit"&&!mine.TryInteract());
         double time=farm.MinuteOfDay;mine.GetNode<DayNightCycle>("DayNightCycle").Tick(10);Check("TC-923",farm.MinuteOfDay==time);map.Close();

@@ -46,7 +46,7 @@ public static class V76WorldDetails
         }
         if(!chosen.HasValue)return null;
         var nook=new Node2D{Name=name};world.Entities.AddChild(nook);nook.GlobalPosition=ground.ToGlobal(ground.MapToLocal(chosen.Value));
-        nook.AddChild(new Sprite2D{Texture=GD.Load<Texture2D>("res://assets/sprites/environment/v76/"+art+".png"),Position=new Vector2(0,-12)});
+        nook.AddChild(new Sprite2D{Name="Marker",Texture=GD.Load<Texture2D>("res://assets/sprites/environment/v76/"+art+".png"),Position=new Vector2(0,-12)});
         return nook;
     }
 }

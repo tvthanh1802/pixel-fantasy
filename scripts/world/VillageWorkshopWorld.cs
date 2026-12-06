@@ -20,17 +20,29 @@ public partial class VillageWorkshopWorld : QuietRegionWorld
             if(x>=8&&x<=31&&y>=5&&y<=17)floor.SetCell(new(x,y),0,new((x+y)%4,0));
             else walls.SetCell(new(x,y),0,new((x+y)%4,2));
         const string art="res://assets/sprites/environment/";
+        const string polish=art+"v76/polish/";
         _exit=Prop("Exit",new(320,268),art+"island/greenhouse_door.png");
-        _station=Prop("Station",new(320,137),art+(Mill?"v76/mill_grindstone.png":"v76/forge_anvil.png"),height:-13,solid:true);
+        _station=Prop("Station",new(320,137),polish+(Mill?"mill_grindstone.png":"forge_anvil.png"),height:-13,solid:true);
         var stationCollider=_station.GetNode<CollisionShape2D>("Collider");
-        stationCollider.Shape=new RectangleShape2D{Size=new Vector2(40,12)};
-        Prop("LeftShelf",new(180,116),art+"v76/workshop_shelf.png",height:-13,solid:true);
-        Prop("RightShelf",new(460,116),art+"v76/workshop_shelf.png",height:-13,solid:true);
+        stationCollider.Shape=new RectangleShape2D{Size=new Vector2(Mill?26:30,12)};
+        Prop("LeftShelf",new(180,116),polish+"workshop_shelf.png",height:-13,solid:true);
+        Prop("RightShelf",new(460,116),polish+"workshop_shelf.png",height:-13,solid:true);
         Prop("Basket",new(190,199),art+"meadow/basket.png");
         Prop("ToolBench",new(450,200),art+"greenhaven/crafting_workbench.png",solid:true);
         Prop("Window1",new(240,99),art+"cottage/window.png");
         Prop("Window2",new(400,99),art+"cottage/window.png");
-        Prop("SupplyBarrel",new(150,158),art+"v76/barrel.png");
+        if(Mill)
+        {
+            Prop("GrainSupply",new(150,158),art+"v76/wheat_crate.png",height:-13,solid:true);
+            Prop("GrainSacks",new(490,157),art+"v76/wheat_crate.png",height:-13,solid:true);
+        }
+        else
+        {
+            var hearth=Prop("ForgeHearth",new(320,108),polish+"forge_hearth.png",height:-21,solid:true);
+            hearth.GetNode<CollisionShape2D>("Collider").Shape=new RectangleShape2D{Size=new Vector2(36,12)};
+            hearth.AddChild(new PointLight2D{Texture=AncientMineWorld.GlowTexture(),Color=new Color("E8B85D"),Energy=.6f,Position=new Vector2(0,-15)});
+            Prop("SupplyBarrel",new(150,158),art+"v76/barrel.png");
+        }
         Prop("SupplyCrate",new(490,157),art+"v76/crate.png");
         var lantern=Prop("WallLantern",new(320,99),art+"v76/lantern.png");
         lantern.AddChild(new PointLight2D{Texture=AncientMineWorld.GlowTexture(),Color=new Color("F6D889"),Energy=.45f,Position=new Vector2(0,-10)});

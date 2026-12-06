@@ -48,14 +48,19 @@ public partial class Week200AwakeningTest : Node
         Check(village.GetNode<TileMapLayer>("Environment/Ground/V76GravelTrail").GetUsedCells().Count>0,"village separate trail layer");
         Check(village.Entities.HasNode("GardenNook"),"village quiet garden anchor");
         Check(!village.Entities.GetNode<Node2D>("FarmsteadGate").Visible&&!village.Entities.GetNode<Node2D>("GuildBoard").Visible,"hidden gates");
+        Check(village.Entities.GetNode<Sprite2D>("ForgeDoor/EntryMarker").ZIndex==-1 && village.Entities.GetNode<Sprite2D>("MillDoor/EntryMarker").ZIndex==-1,"ground entrance markers");
         At(village,"ForgeDoor");Check(village.TryInteract(),"forge entrance");await Wait(tree,VillageWorkshopWorld.ForgePath);
         var workshop=(VillageWorkshopWorld)tree.CurrentScene;
         Check(workshop.Entities.GetNode<Node2D>("Station") is StaticBody2D&&workshop.Entities.GetNode<Sprite2D>("Station/Sprite2D").Texture.ResourcePath.EndsWith("forge_anvil.png"),"forge distinct interior station and collision");
+        Check(workshop.Entities.HasNode("ForgeHearth") && !workshop.Entities.HasNode("GrainSupply") &&
+            workshop.Entities.GetNode<CollisionShape2D>("ForgeHearth/Collider").Shape is RectangleShape2D hearth && hearth.Size==new Vector2(36,12), "forge unique hearth and measured footprint");
+        Check(workshop.Entities.GetNode<Sprite2D>("Station/Sprite2D").Texture.ResourcePath.Contains("/polish/"), "native production forge sprite");
         At(workshop,"Station");Check(workshop.TryInteract(),"forge indoor crafting");
         workshop.GetNode<CraftingHud>("WorkshopCrafting").Close();
         At(workshop,"Exit");Check(workshop.TryInteract(),"forge exit");await Wait(tree,GreenwoodWorld.VillagePath);village=(GreenhavenWorld)tree.CurrentScene;
         At(village,"MillDoor");Check(village.TryInteract(),"mill entrance");await Wait(tree,VillageWorkshopWorld.MillPath);
         workshop=(VillageWorkshopWorld)tree.CurrentScene;Check(workshop.Mill&&workshop.Entities.GetNode<Sprite2D>("Station/Sprite2D").Texture.ResourcePath.EndsWith("mill_grindstone.png"),"mill interior variant");
+        Check(workshop.Entities.HasNode("GrainSupply") && workshop.Entities.HasNode("GrainSacks") && !workshop.Entities.HasNode("ForgeHearth"), "mill unique supplies");
         At(workshop,"Exit");Check(workshop.TryInteract(),"mill exit");await Wait(tree,GreenwoodWorld.VillagePath);village=(GreenhavenWorld)tree.CurrentScene;
         var inventoryHud=village.GetNode<InventoryHud>("InventoryHud");var villageHub=inventoryHud.GetNode<Control>("HUD");
         Check(villageHub.GetNode<Label>("RegionTitle").Text=="Greenhaven"&&villageHub.GetNode<Label>("HubObjective").Text=="Meet Elara","new village objective title");
@@ -93,6 +98,13 @@ public partial class Week200AwakeningTest : Node
         Check(!a.SetMeadow(0,1,false)&&!a.SetMeadow(8,1,true)&&a.SetMeadow(0,1,true),"placement bounds and occupancy");
         Check(a.RotateMeadow(0,true)&&a.MoveMeadow(0,1,true)&&a.MeadowFacing(1)==1&&a.MeadowAt(0)==0,"rotate and move");
         Check(a.SetMeadow(2,2,true)&&!a.MoveMeadow(1,2,true)&&a.SetMeadow(3,2,true),"reject occupied target");
+        var bedArt=frontier.Entities.GetNode<Sprite2D>("MeadowPad2/Sprite2D");
+        Check(bedArt.Texture.ResourcePath.Contains("/polish/flower_bed") && bedArt.Texture.GetSize()==new Vector2(32,24), "native meadow bed");
+        foreach(string suffix in new[]{"","_summer","_autumn","_winter"})
+        {
+            var tex=GD.Load<Texture2D>("res://assets/sprites/environment/v76/polish/flower_bed"+suffix+".png");
+            Check(tex!=null && tex.GetSize()==new Vector2(32,24),"seasonal bed "+suffix+" preserves canvas");
+        }
         Check(!AwakeningModel.ValidMeadow(a.State with { MeadowRotation=8 }),"reject invalid rotations");
         Check(a.SetMeadow(1,0,true)&&a.MeadowFacing(1)==0,"store resets rotation");
         Check(a.MoveMeadow(2,6,true)&&a.MeadowAt(6)==2&&a.UndoMeadow(_=>true)&&a.MeadowAt(2)==2,"grid move and undo");

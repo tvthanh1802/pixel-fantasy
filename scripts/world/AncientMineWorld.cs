@@ -57,7 +57,7 @@ public partial class AncientMineWorld : World
             if (IsFloor(cell.X,cell.Y))
                 trail.AddChild(new Sprite2D { Texture = marker, Position = floor.MapToLocal(cell), Modulate = new Color(1,1,1,.55f) });
         base._Ready();
-        _crystalNook=V76WorldDetails.Nook(this,"CrystalNook",new Vector2I(10,8),"aether_vein");
+        _crystalNook=V76WorldDetails.Nook(this,"CrystalNook",new Vector2I(10,8),"polish/crystal_nook");
         var v67Anchor=Entities.GetNode<Node2D>("AncientSentinel");
         v67Anchor.AddChild(new Sprite2D{Name="V67TrailDetail",Texture=GD.Load<Texture2D>("res://assets/sprites/environment/meadow/waystone.png"),Position=new Vector2(-28,10)});
         _game=GetNode<GameManager>("/root/GameManager");_scenes=GetNode<SceneManager>("/root/SceneManager");
@@ -82,7 +82,7 @@ public partial class AncientMineWorld : World
         {
             var post=new Node2D{Position=pos};Entities.AddChild(post);
             post.AddChild(new Sprite2D{Texture=GD.Load<Texture2D>("res://assets/sprites/environment/mine/lantern.png"),Position=new Vector2(0,-16)});
-            post.AddChild(new PointLight2D{Texture=GlowTexture(),Position=new Vector2(0,-20),Color=new Color("77e4e0"),Energy=.9f});
+            post.AddChild(new PointLight2D{Texture=GlowTexture(),Position=new Vector2(0,-20),Color=new Color("F6D889"),Energy=.65f});
         }
     }
     private bool Active=>_player!=null&&!_player.InputLocked&&!_hud.IsOpen&&_game.IsPlaying&&!_scenes.IsTransitioning&&!GetTree().Paused;

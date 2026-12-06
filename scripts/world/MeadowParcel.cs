@@ -37,20 +37,23 @@ public partial class MeadowParcel : Node2D
     private Texture2D _wing0, _wing1;
     private PreferenceSession _prefs;
     private double _elapsed;
+    private int _artSeason = -1;
+    private const string PolishArt = "res://assets/sprites/environment/v76/polish/";
     public bool IsOpen => _panel?.Visible == true;
 
     public void Configure(Node2D entities, PlayerController player, AwakeningModel model, InventoryModel bag, NpcModel npc, FarmingModel farm)
     {
         _model = model; _player = player; _bag = bag; _npc = npc; _farm = farm;
         _prefs = GetNode<PreferenceSession>("/root/PreferenceSession");
-        for (int i = 1; i <= 3; i++) _art[i] = GD.Load<Texture2D>(Art + new[]{"", "bench", "flower_bed", "herb_bed"}[i] + ".png");
+        _art[1] = GD.Load<Texture2D>(PolishArt+"bench.png");
+        LoadSeasonArt();
         for (int i = 0; i < Pads.Length; i++)
         {
             var body = new StaticBody2D { Name = "MeadowPad" + i, Position = Pads[i], CollisionMask = 0 };
             entities.AddChild(body);
             _padRids.Add(body.GetRid());
-            _sprites[i] = new Sprite2D { Position = new Vector2(0,-8) }; body.AddChild(_sprites[i]);
-            _shapes[i] = new CollisionShape2D { Shape = new RectangleShape2D { Size = new Vector2(30,14) }, Disabled = true };
+            _sprites[i] = new Sprite2D { Name="Sprite2D", Position = new Vector2(0,-8) }; body.AddChild(_sprites[i]);
+            _shapes[i] = new CollisionShape2D { Name="Collider", Shape = new RectangleShape2D { Size = new Vector2(30,14) }, Disabled = true };
             body.AddChild(_shapes[i]);
         }
         _wing0=GD.Load<Texture2D>("res://assets/sprites/environment/living_world/butterfly_0.png");
@@ -96,6 +99,7 @@ public partial class MeadowParcel : Node2D
         _ghost=new Sprite2D{Name="PlacementPreview",ZIndex=6,Visible=false};AddChild(_ghost);
         _slot.ItemSelected+=_=>Preview();_kind.ItemSelected+=_=>Preview();_destination.ItemSelected+=_=>Preview();
         _model.Changed += Refresh;
+        _farm.Changed += RefreshSeason;
         Refresh();
     }
     private static Button Button(Container parent,string title,System.Action callback)
@@ -157,6 +161,19 @@ public partial class MeadowParcel : Node2D
         }
         _panel.Hide();_gridPanel.Hide();_player.InputLocked=false;Preview();
     }
+    private void LoadSeasonArt()
+    {
+        _artSeason = _farm.SeasonIndex;
+        string suffix = _artSeason switch { 1 => "_summer", 2 => "_autumn", 3 => "_winter", _ => "" };
+        _art[2] = GD.Load<Texture2D>(PolishArt+"flower_bed"+suffix+".png");
+        _art[3] = GD.Load<Texture2D>(PolishArt+"herb_bed"+suffix+".png");
+    }
+    private void RefreshSeason()
+    {
+        if (_farm.SeasonIndex == _artSeason) return;
+        LoadSeasonArt();
+        Refresh();
+    }
     private void Refresh()
     {
         bool owned = _model.State.MeadowOwned;
@@ -198,5 +215,5 @@ public partial class MeadowParcel : Node2D
         DrawRect(new Rect2(414,324,244,100),color,false,1);
         for(int i=0;i<Pads.Length;i++)DrawRect(new Rect2(Pads[i]-new Vector2(20,18),new Vector2(40,36)),new Color(color.R,color.G,color.B,.3f),false,1);
     }
-    public override void _ExitTree(){if(_model!=null)_model.Changed-=Refresh;}
+    public override void _ExitTree(){if(_model!=null)_model.Changed-=Refresh;if(_farm!=null)_farm.Changed-=RefreshSeason;}
 }

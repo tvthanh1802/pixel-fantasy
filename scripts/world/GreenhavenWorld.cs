@@ -266,7 +266,7 @@ public partial class GreenhavenWorld : World
     private Node2D WorkshopDoor(string name,Vector2 p)
     {
         var door=new Node2D{Name=name,Position=p};Entities.AddChild(door);
-        door.AddChild(new Sprite2D{Texture=GD.Load<Texture2D>("res://assets/sprites/environment/island/greenhouse_door.png"),Position=new Vector2(0,-12)});
+        door.AddChild(new Sprite2D{Name="EntryMarker",Texture=GD.Load<Texture2D>("res://assets/sprites/environment/v76/path_gravel.png"),ZIndex=-1});
         return door;
     }
     private void RefreshResearch(){_researchJournal.Visible=_memory.ReviewedCount>0;_routeChart.Visible=_cartography.Charted;}

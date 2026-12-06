@@ -58,7 +58,7 @@ public partial class GreenwoodWorld : World
         _player = Entities.GetNode<PlayerController>("Player");
         _exit = Entities.GetNode<Node2D>("VillageExit");
         _secret=new Node2D{Name="FernNook",Position=new Vector2(164,368)};Entities.AddChild(_secret);
-        _secret.AddChild(new Sprite2D{Texture=GD.Load<Texture2D>("res://assets/sprites/environment/meadow/waystone.png"),Position=new Vector2(0,-8)});
+        _secret.AddChild(new Sprite2D{Name="Marker",Texture=GD.Load<Texture2D>("res://assets/sprites/environment/v76/polish/fern_marker.png"),Position=new Vector2(0,-12)});
         _ruin = Entities.GetNode<Node2D>("AncientChannel");
         _mist=GetNode<NpcSession>("/root/NpcSession").Mistwood;_chart=GetNode<NpcSession>("/root/NpcSession").Cartography;
         _mistGate=new Node2D{Name="MistwoodGate",Position=new Vector2(691,369)};Entities.AddChild(_mistGate);

@@ -104,6 +104,7 @@ public partial class Week06GreenwoodTest : Node
         Check("TC-238", village.TryInteract());
         await Wait(tree, scenes, GreenwoodWorld.Path);
         GreenwoodWorld forest = (GreenwoodWorld)tree.CurrentScene;
+        Check("TC-V76-ART-01",forest.Entities.GetNode<Sprite2D>("FernNook/Marker").Texture.ResourcePath.EndsWith("/polish/fern_marker.png"));
         player = forest.GetNode<PlayerController>("Entities/Player");
         var forestCamera=player.GetNode<Camera2D>("Camera2D");
         Check("TC-V76-PIXEL-08",forest.GetNode<TileMapLayer>("Ground").TextureFilter==CanvasItem.TextureFilterEnum.Nearest

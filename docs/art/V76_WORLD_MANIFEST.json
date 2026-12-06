@@ -358,5 +358,461 @@
     ],
     "collision": "none (decoration)",
     "palette": "PALETTE_BRIGHT_COZY.json"
+  },
+  {
+    "path": "assets/sprites/environment/v76/polish/forge_hearth.png",
+    "source": "OpenAI image generation; original AI05 concept-prop source sheet",
+    "license": "Project-generated original; no third-party source",
+    "source_sha256": "9a6b6940331b552c80ee7e253feb2e23f8fb4d1ae6b75edc740714626d1747b3",
+    "crop": [
+      0,
+      0,
+      412,
+      480
+    ],
+    "alpha_threshold": 200,
+    "size": [
+      48,
+      48
+    ],
+    "pivot": [
+      24,
+      45
+    ],
+    "bounds": [
+      5,
+      2,
+      42,
+      46
+    ],
+    "collision": "36 x 12 furniture",
+    "palette": "PALETTE_BRIGHT_COZY.json",
+    "animation": "static"
+  },
+  {
+    "path": "assets/sprites/environment/v76/polish/mill_grindstone.png",
+    "source": "OpenAI image generation; original AI05 concept-prop source sheet",
+    "license": "Project-generated original; no third-party source",
+    "source_sha256": "9a6b6940331b552c80ee7e253feb2e23f8fb4d1ae6b75edc740714626d1747b3",
+    "crop": [
+      412,
+      0,
+      850,
+      480
+    ],
+    "alpha_threshold": 200,
+    "size": [
+      48,
+      32
+    ],
+    "pivot": [
+      24,
+      29
+    ],
+    "bounds": [
+      11,
+      1,
+      37,
+      32
+    ],
+    "collision": "26 x 12 station",
+    "palette": "PALETTE_BRIGHT_COZY.json",
+    "animation": "static"
+  },
+  {
+    "path": "assets/sprites/environment/v76/polish/workshop_shelf.png",
+    "source": "OpenAI image generation; original AI05 concept-prop source sheet",
+    "license": "Project-generated original; no third-party source",
+    "source_sha256": "9a6b6940331b552c80ee7e253feb2e23f8fb4d1ae6b75edc740714626d1747b3",
+    "crop": [
+      850,
+      0,
+      1274,
+      480
+    ],
+    "alpha_threshold": 200,
+    "size": [
+      32,
+      32
+    ],
+    "pivot": [
+      16,
+      29
+    ],
+    "bounds": [
+      3,
+      1,
+      29,
+      31
+    ],
+    "collision": "26 x 10 shelf",
+    "palette": "PALETTE_BRIGHT_COZY.json",
+    "animation": "static"
+  },
+  {
+    "path": "assets/sprites/environment/v76/polish/forge_anvil.png",
+    "source": "OpenAI image generation; original AI05 concept-prop source sheet",
+    "license": "Project-generated original; no third-party source",
+    "source_sha256": "9a6b6940331b552c80ee7e253feb2e23f8fb4d1ae6b75edc740714626d1747b3",
+    "crop": [
+      0,
+      480,
+      408,
+      820
+    ],
+    "alpha_threshold": 200,
+    "size": [
+      48,
+      32
+    ],
+    "pivot": [
+      24,
+      29
+    ],
+    "bounds": [
+      8,
+      3,
+      39,
+      31
+    ],
+    "collision": "30 x 12 station",
+    "palette": "PALETTE_BRIGHT_COZY.json",
+    "animation": "static"
+  },
+  {
+    "path": "assets/sprites/environment/v76/polish/bench.png",
+    "source": "OpenAI image generation; original AI05 concept-prop source sheet",
+    "license": "Project-generated original; no third-party source",
+    "source_sha256": "9a6b6940331b552c80ee7e253feb2e23f8fb4d1ae6b75edc740714626d1747b3",
+    "crop": [
+      408,
+      480,
+      850,
+      820
+    ],
+    "alpha_threshold": 200,
+    "size": [
+      32,
+      24
+    ],
+    "pivot": [
+      16,
+      20
+    ],
+    "bounds": [
+      3,
+      4,
+      29,
+      21
+    ],
+    "collision": "30 x 14 placement, rotates",
+    "palette": "PALETTE_BRIGHT_COZY.json",
+    "animation": "static"
+  },
+  {
+    "path": "assets/sprites/environment/v76/polish/flower_bed.png",
+    "source": "OpenAI image generation; original AI05 concept-prop source sheet",
+    "license": "Project-generated original; no third-party source",
+    "source_sha256": "9a6b6940331b552c80ee7e253feb2e23f8fb4d1ae6b75edc740714626d1747b3",
+    "crop": [
+      850,
+      480,
+      1274,
+      820
+    ],
+    "alpha_threshold": 200,
+    "size": [
+      32,
+      24
+    ],
+    "pivot": [
+      16,
+      20
+    ],
+    "bounds": [
+      2,
+      3,
+      31,
+      21
+    ],
+    "collision": "30 x 14 placement",
+    "palette": "PALETTE_BRIGHT_COZY.json",
+    "animation": "static"
+  },
+  {
+    "path": "assets/sprites/environment/v76/polish/herb_bed.png",
+    "source": "OpenAI image generation; original AI05 concept-prop source sheet",
+    "license": "Project-generated original; no third-party source",
+    "source_sha256": "9a6b6940331b552c80ee7e253feb2e23f8fb4d1ae6b75edc740714626d1747b3",
+    "crop": [
+      0,
+      820,
+      405,
+      1235
+    ],
+    "alpha_threshold": 200,
+    "size": [
+      32,
+      24
+    ],
+    "pivot": [
+      16,
+      20
+    ],
+    "bounds": [
+      4,
+      2,
+      28,
+      21
+    ],
+    "collision": "30 x 14 placement",
+    "palette": "PALETTE_BRIGHT_COZY.json",
+    "animation": "static"
+  },
+  {
+    "path": "assets/sprites/environment/v76/polish/fern_marker.png",
+    "source": "OpenAI image generation; original AI05 concept-prop source sheet",
+    "license": "Project-generated original; no third-party source",
+    "source_sha256": "9a6b6940331b552c80ee7e253feb2e23f8fb4d1ae6b75edc740714626d1747b3",
+    "crop": [
+      405,
+      820,
+      850,
+      1235
+    ],
+    "alpha_threshold": 200,
+    "size": [
+      32,
+      32
+    ],
+    "pivot": [
+      16,
+      28
+    ],
+    "bounds": [
+      1,
+      5,
+      30,
+      31
+    ],
+    "collision": "none; inspect-only landmark",
+    "palette": "PALETTE_BRIGHT_COZY.json",
+    "animation": "static"
+  },
+  {
+    "path": "assets/sprites/environment/v76/polish/crystal_nook.png",
+    "source": "OpenAI image generation; original AI05 concept-prop source sheet",
+    "license": "Project-generated original; no third-party source",
+    "source_sha256": "9a6b6940331b552c80ee7e253feb2e23f8fb4d1ae6b75edc740714626d1747b3",
+    "crop": [
+      850,
+      820,
+      1274,
+      1235
+    ],
+    "alpha_threshold": 200,
+    "size": [
+      32,
+      32
+    ],
+    "pivot": [
+      16,
+      28
+    ],
+    "bounds": [
+      1,
+      6,
+      31,
+      31
+    ],
+    "collision": "none; inspect-only landmark",
+    "palette": "PALETTE_BRIGHT_COZY.json",
+    "animation": "static"
+  },
+  {
+    "path": "assets/sprites/environment/v76/polish/flower_bed_summer.png",
+    "source": "Palette variant of assets/sprites/environment/v76/polish/flower_bed.png; tools/import_v76_concept_props.py",
+    "license": "Project-generated original; no third-party source",
+    "source_sha256": "9a6b6940331b552c80ee7e253feb2e23f8fb4d1ae6b75edc740714626d1747b3",
+    "crop": [
+      850,
+      480,
+      1274,
+      820
+    ],
+    "alpha_threshold": 200,
+    "size": [
+      32,
+      24
+    ],
+    "pivot": [
+      16,
+      20
+    ],
+    "bounds": [
+      2,
+      3,
+      31,
+      21
+    ],
+    "collision": "30 x 14 placement",
+    "palette": "PALETTE_BRIGHT_COZY.json",
+    "animation": "static",
+    "season": "summer"
+  },
+  {
+    "path": "assets/sprites/environment/v76/polish/flower_bed_autumn.png",
+    "source": "Palette variant of assets/sprites/environment/v76/polish/flower_bed.png; tools/import_v76_concept_props.py",
+    "license": "Project-generated original; no third-party source",
+    "source_sha256": "9a6b6940331b552c80ee7e253feb2e23f8fb4d1ae6b75edc740714626d1747b3",
+    "crop": [
+      850,
+      480,
+      1274,
+      820
+    ],
+    "alpha_threshold": 200,
+    "size": [
+      32,
+      24
+    ],
+    "pivot": [
+      16,
+      20
+    ],
+    "bounds": [
+      2,
+      3,
+      31,
+      21
+    ],
+    "collision": "30 x 14 placement",
+    "palette": "PALETTE_BRIGHT_COZY.json",
+    "animation": "static",
+    "season": "autumn"
+  },
+  {
+    "path": "assets/sprites/environment/v76/polish/flower_bed_winter.png",
+    "source": "Palette variant of assets/sprites/environment/v76/polish/flower_bed.png; tools/import_v76_concept_props.py",
+    "license": "Project-generated original; no third-party source",
+    "source_sha256": "9a6b6940331b552c80ee7e253feb2e23f8fb4d1ae6b75edc740714626d1747b3",
+    "crop": [
+      850,
+      480,
+      1274,
+      820
+    ],
+    "alpha_threshold": 200,
+    "size": [
+      32,
+      24
+    ],
+    "pivot": [
+      16,
+      20
+    ],
+    "bounds": [
+      2,
+      3,
+      31,
+      21
+    ],
+    "collision": "30 x 14 placement",
+    "palette": "PALETTE_BRIGHT_COZY.json",
+    "animation": "static",
+    "season": "winter"
+  },
+  {
+    "path": "assets/sprites/environment/v76/polish/herb_bed_summer.png",
+    "source": "Palette variant of assets/sprites/environment/v76/polish/herb_bed.png; tools/import_v76_concept_props.py",
+    "license": "Project-generated original; no third-party source",
+    "source_sha256": "9a6b6940331b552c80ee7e253feb2e23f8fb4d1ae6b75edc740714626d1747b3",
+    "crop": [
+      0,
+      820,
+      405,
+      1235
+    ],
+    "alpha_threshold": 200,
+    "size": [
+      32,
+      24
+    ],
+    "pivot": [
+      16,
+      20
+    ],
+    "bounds": [
+      4,
+      2,
+      28,
+      21
+    ],
+    "collision": "30 x 14 placement",
+    "palette": "PALETTE_BRIGHT_COZY.json",
+    "animation": "static",
+    "season": "summer"
+  },
+  {
+    "path": "assets/sprites/environment/v76/polish/herb_bed_autumn.png",
+    "source": "Palette variant of assets/sprites/environment/v76/polish/herb_bed.png; tools/import_v76_concept_props.py",
+    "license": "Project-generated original; no third-party source",
+    "source_sha256": "9a6b6940331b552c80ee7e253feb2e23f8fb4d1ae6b75edc740714626d1747b3",
+    "crop": [
+      0,
+      820,
+      405,
+      1235
+    ],
+    "alpha_threshold": 200,
+    "size": [
+      32,
+      24
+    ],
+    "pivot": [
+      16,
+      20
+    ],
+    "bounds": [
+      4,
+      2,
+      28,
+      21
+    ],
+    "collision": "30 x 14 placement",
+    "palette": "PALETTE_BRIGHT_COZY.json",
+    "animation": "static",
+    "season": "autumn"
+  },
+  {
+    "path": "assets/sprites/environment/v76/polish/herb_bed_winter.png",
+    "source": "Palette variant of assets/sprites/environment/v76/polish/herb_bed.png; tools/import_v76_concept_props.py",
+    "license": "Project-generated original; no third-party source",
+    "source_sha256": "9a6b6940331b552c80ee7e253feb2e23f8fb4d1ae6b75edc740714626d1747b3",
+    "crop": [
+      0,
+      820,
+      405,
+      1235
+    ],
+    "alpha_threshold": 200,
+    "size": [
+      32,
+      24
+    ],
+    "pivot": [
+      16,
+      20
+    ],
+    "bounds": [
+      4,
+      2,
+      28,
+      21
+    ],
+    "collision": "30 x 14 placement",
+    "palette": "PALETTE_BRIGHT_COZY.json",
+    "animation": "static",
+    "season": "winter"
   }
 ]
