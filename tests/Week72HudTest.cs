@@ -75,6 +75,14 @@ public partial class Week72HudTest : Node
         Check("TC-1539",Math.Abs(attack.Fraction-.5f)<.001f);
         combat.Tick(CombatModel.AttackInterval);vitals.Refresh(false);
         Check("TC-1540",attack.Fraction==1&&vitals.GetNode<Label>("AttackLabel").Text=="Attack ready");
+        var energy=vitals.GetNode<PixelMeter>("Energy");
+        Check("V27-01",energy.Fraction==1);
+        Check("V27-02",combat.TryDodge());vitals.Refresh(true);
+        Check("V27-03",energy.Fraction==0);
+        combat.Tick(CombatModel.DodgeInterval/2);vitals.Refresh(true);
+        Check("V27-04",Math.Abs(energy.Fraction-.5f)<.001f);
+        combat.Tick(CombatModel.DodgeInterval);vitals.Refresh(true);
+        Check("V27-05",energy.Fraction==1);
         Check("TC-1541",!tree.CurrentScene.GetNode<Label>("InventoryHud/HUD/CombatStatus").Text.Contains("HP"));
     }
     private void Check(string id,bool pass){GD.Print(id+(pass?" PASS":" FAIL"));if(!pass)_failures++;}

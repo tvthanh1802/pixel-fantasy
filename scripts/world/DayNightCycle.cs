@@ -87,6 +87,7 @@ public partial class DayNightCycle : Node2D
         Render();
     }
 
+    private WeatherKind? _displayWeather;
     private void Render()
     {
         int lightingMinute=(int)_farm.MinuteOfDay;
@@ -102,8 +103,8 @@ public partial class DayNightCycle : Node2D
         }
         }
         int minute=(int)_farm.MinuteOfDay;
-        if(minute==_displayMinute&&_farm.Day==_displayDay&&_displayLanguage==L.Language)return;
-        _displayMinute=minute;_displayDay=_farm.Day;_displayLanguage=L.Language;
+        if(minute==_displayMinute&&_farm.Day==_displayDay&&_displayLanguage==L.Language&&_displayWeather==_farm.Weather)return;
+        _displayWeather=_farm.Weather;_displayMinute=minute;_displayDay=_farm.Day;_displayLanguage=L.Language;
         string text=$"{L.T(FarmingModel.PartName(_farm.Part))} · {L.T(_indoor?"Indoors":_mine?"Underground":WeatherCalendar.Name(_farm.Weather))}";
         _clockTime.Text=_farm.ClockText;
         if(_clock.Text!=text)_clock.Text=text;

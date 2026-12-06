@@ -58,6 +58,9 @@ public partial class InventoryHud : CanvasLayer
     private ItemStack? _dragStack;
     public int BagPage=>_bagPage;public int ChestPage=>_chestPage;
     private double _feedbackTime;
+    private double _questIdle;
+    private bool _hotbarDrag;
+    private Panel _questFrame;
 
     public bool IsOpen { get; private set; }
     public bool ChestOpen { get; private set; }
@@ -85,14 +88,15 @@ public partial class InventoryHud : CanvasLayer
         _hubNpc=_quest;_hubFarm=GetNode<FarmingSession>("/root/FarmingSession").Farm;
         var icon=new TextureRect{Name="RegionIcon",Position=new Vector2(9,2),Size=new Vector2(31,31),Texture=GD.Load<Texture2D>("res://assets/sprites/environment/homestead/cottage.png"),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCentered,MouseFilter=Control.MouseFilterEnum.Ignore};_root.AddChild(icon);
         _hubTitle=MakeLabel(_root,"Greenhaven",new Vector2(39,8),new Vector2(136,25),15);_hubTitle.Name="RegionTitle";HubSkin.Caption(_hubTitle,15);_hubTitle.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;
+        _questFrame=HubSkin.Plate(_root,"QuestFrame",new Vector2(8,36),new Vector2(204,42));
         HubSkin.Decorate(_root,"QuestGem",new Vector2(10,40));
-        _hubObjective=MakeLabel(_root,"",new Vector2(26,37),new Vector2(235,20),14);_hubObjective.Name="HubObjective";HubSkin.Caption(_hubObjective,14);_hubObjective.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;
-        _hubDetail=MakeLabel(_root,"",new Vector2(24,56),new Vector2(270,20),11);_hubDetail.Name="HubDetail";HubSkin.Caption(_hubDetail,11);_hubDetail.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;
+        _hubObjective=MakeLabel(_root,"",new Vector2(26,37),new Vector2(178,20),12);_hubObjective.Name="HubObjective";HubSkin.Caption(_hubObjective,14);_hubObjective.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;
+        _hubDetail=MakeLabel(_root,"",new Vector2(24,55),new Vector2(182,18),10);_hubDetail.Name="HubDetail";HubSkin.Caption(_hubDetail,11);_hubDetail.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;
         HubSkin.Plate(_root,"TimeFrame",new Vector2(450,7),new Vector2(182,48));
-        _calendar=MakeLabel(_root,"",new Vector2(458,35),new Vector2(120,17),10);_calendar.HorizontalAlignment=HorizontalAlignment.Left;HubSkin.Caption(_calendar,10);
-        _coins=MakeLabel(_root,"",new Vector2(578,35),new Vector2(46,17),11);_coins.HorizontalAlignment=HorizontalAlignment.Right;HubSkin.Caption(_coins,11);
+        _calendar=MakeLabel(_root,"",new Vector2(458,35),new Vector2(106,17),10);_calendar.HorizontalAlignment=HorizontalAlignment.Left;HubSkin.Caption(_calendar,10);
+        _coins=MakeLabel(_root,"",new Vector2(565,35),new Vector2(59,17),11);_coins.HorizontalAlignment=HorizontalAlignment.Right;HubSkin.Caption(_coins,11);
         HubSkin.Plate(_root,"VitalsFrame",new Vector2(8,307),new Vector2(103,45));
-        _vitals=new AdventureVitals{Name="Vitals",Position=new Vector2(13,314),Size=new Vector2(94,32)};
+        _vitals=new AdventureVitals{Name="Vitals",Position=new Vector2(13,309),Size=new Vector2(94,32)};
         _root.AddChild(_vitals);
         _vitals.Configure(GetNode<CombatSession>("/root/CombatSession").State,GetNode<PreferenceSession>("/root/PreferenceSession"));
         HubSkin.Plate(_root,"HotbarFrame",new Vector2(152,305),new Vector2(324,49));
@@ -132,7 +136,7 @@ public partial class InventoryHud : CanvasLayer
             int index = i;
             _hotbar[i] = MakeSlot(_root, new Vector2(160 + i * 40, 316), () => Select(index));
             _hotbar[i].Button.Name = "HotbarSlot" + i;
-            WireDrag(_hotbar[i],false,()=>index);
+            WireDrag(_hotbar[i],false,()=>index,true);
             MakeLabel(_root, (i + 1).ToString(), new Vector2(162 + i * 40, 306), new Vector2(15, 15), 10);
         }
         _panel = new Panel { Name = "InventoryPanel", Position = new Vector2(56, 65), Size = new Vector2(528, 192), Visible = false };
@@ -178,7 +182,7 @@ public partial class InventoryHud : CanvasLayer
         string region=_hubRegion??(GetParent() is PixelFantasy.World.FrontierWorld fw?fw.RegionId:GetParent() switch{PixelFantasy.World.GreenhavenWorld=>"greenhaven",PixelFantasy.World.GreenwoodWorld=>"greenwood",PixelFantasy.World.AncientMineWorld=>"ancientmine",PixelFantasy.World.FarmIslandWorld=>"farmisland",PixelFantasy.World.GreenhouseWorld=>"greenhouse",PixelFantasy.World.CottageWorld=>"cottage",PixelFantasy.World.MistwoodWorld=>"mistwood",PixelFantasy.World.FrostlandsWorld=>"frostlands",_=>"greenhaven"});
         if(_hubRegion!=region||_hubLanguage!=L.Language||_hubStage!=_quest.Quest||_hubDay!=farm.Day)
         {
-            _hubRegion=region;_hubLanguage=L.Language;_hubStage=_quest.Quest;_hubDay=farm.Day;
+            _questIdle=0;_hubRegion=region;_hubLanguage=L.Language;_hubStage=_quest.Quest;_hubDay=farm.Day;
             _hubTitle.Text=L.T(SaveSession.RegionName(region));
             var (a,b)=region=="greenhaven"?_quest.Quest switch{FirstFlowStage.NotStarted=>("Meet Elara","Dry water trough"),FirstFlowStage.InvestigateGreenwood or FirstFlowStage.ChannelDiscovered=>("Ancient channel","Explore Greenwood"),FirstFlowStage.FlowRestored=>("Return to Elara","Claim Moonroot seeds"),_=>("Greenhaven","First Flow restored")}:region=="greenwood"?("First Flow","Explore the ancient channel"):("Explore "+SaveSession.RegionName(region),"Open the journal for objectives");
             _hubObjective.Text=L.T(a);_hubDetail.Text=L.T(b);
@@ -187,19 +191,19 @@ public partial class InventoryHud : CanvasLayer
         if(GetParent() is PixelFantasy.World.FrontierWorld frontier && frontier.HubReady)
         {
             string current=L.T(frontier.HubObjective);
-            if(_hubObjective.Text!=current)_hubObjective.Text=current;
+            if(_hubObjective.Text!=current){_hubObjective.Text=current;_questIdle=0;}
             string detail=L.T(frontier.HubDetail);
-            if(_hubDetail.Text!=detail)_hubDetail.Text=detail;
+            if(_hubDetail.Text!=detail){_hubDetail.Text=detail;_questIdle=0;}
         }
         if(_hubCoins!=_hubNpc.Coins){_hubCoins=_hubNpc.Coins;_coins.Text="● "+_hubCoins;}
-        _vitals.Position=_prefs.Current.TouchControls?new Vector2(13,211):new Vector2(13,314);
-        var frame=_root.GetNode<Panel>("VitalsFrame");frame.Position=_vitals.Position-new Vector2(5,_combatRegion?30:7);frame.Size=new Vector2(103,_combatRegion?68:45);
+        _vitals.Position=_prefs.Current.TouchControls?new Vector2(13,211):new Vector2(13,309);
+        var frame=_root.GetNode<Panel>("VitalsFrame");frame.Position=_vitals.Position-new Vector2(5,_combatRegion?30:7);frame.Size=new Vector2(103,_combatRegion?70:47);
         if(_promptAnchor is Vector2 anchor&&_promptFrame.Visible)
         {
             Vector2 screen=GetParent<CanvasItem>().GetCanvasTransform()*anchor;
             if(_measuredPrompt!=_prompt.Text){_measuredPrompt=_prompt.Text;_promptWidth=Mathf.Clamp(_prompt.GetThemeFont("font").GetStringSize(_prompt.Text,fontSize:12).X+26,100,350);}
             float w=_promptWidth;
-            _promptFrame.Position=new Vector2(Mathf.Clamp(screen.X-w/2,8,632-w),Mathf.Clamp(screen.Y-65,105,278));
+            _promptFrame.Position=new Vector2(Mathf.Clamp(screen.X-w/2,8,632-w),Mathf.Clamp(screen.Y-48,82,278));
             _promptFrame.Size=new Vector2(w,25);_prompt.Size=new Vector2(w-16,24);
         }
     }
@@ -223,6 +227,12 @@ public partial class InventoryHud : CanvasLayer
     public override void _Process(double delta)
     {
         UpdateQuickActions();UpdateHub();
+        bool hoverQuest=new Rect2(8,36,204,42).HasPoint(_root.GetLocalMousePosition());
+        if(hoverQuest)_questIdle=0;else _questIdle+=delta;
+        bool expanded=_questIdle<6;
+        _hubDetail.Visible=expanded;
+        _questFrame.Size=new Vector2(204,expanded?42:23);
+        _hubObjective.TooltipText=_hubObjective.Text+"\n"+_hubDetail.Text;
         if (_feedbackTime <= 0) return;
         _feedbackTime -= delta;
         if (_feedbackTime <= 0) { _feedback.Text = ""; _feedbackFrame.Hide(); }
@@ -257,8 +267,10 @@ public partial class InventoryHud : CanvasLayer
     {
         _promptAnchor=anchor;
         string next = IsOpen||_player?.InputLocked==true ? "" : L.T(text);
+        bool actionable=next.StartsWith("E ")||next.StartsWith("E:");
+        if(actionable&&anchor.HasValue)next="E / RMB  "+next.Substring(1).TrimStart(' ',':');
         if(anchor==null){float x=_prefs.Current.TouchControls?114:42;_promptFrame.Position=new Vector2(x,284);_promptFrame.Size=new Vector2(_prefs.Current.TouchControls?376:448,22);_prompt.Size=new Vector2(_promptFrame.Size.X-16,24);}
-        _promptClick.Visible=next.StartsWith("E ")||next.StartsWith("E:");
+        _promptClick.Visible=actionable;
         if (_prompt.Text != next) _prompt.Text = next;
         _promptFrame.Visible = next.Length > 0;
     }
@@ -387,18 +399,19 @@ public partial class InventoryHud : CanvasLayer
         if(!IsOpen||ChestOpen||slot<0||slot>=8||_selectedIndex<8||_session.Bag.GetSlot(_selectedIndex)==null)return false;
         if(!_session.Bag.Swap(_selectedIndex,slot))return false;Select(slot);return true;
     }
-    private void WireDrag(Slot slot,bool chest,System.Func<int> index)
+    private void WireDrag(Slot slot,bool chest,System.Func<int> index,bool hotbar=false)
     {
-        slot.Button.BeginDrag=()=>BeginSlotDrag(chest,index());
+        slot.Button.BeginDrag=()=>BeginSlotDrag(chest,index(),hotbar);
         slot.Button.CanDrop=token=>CanDropSlot(token,chest,index());
         slot.Button.Drop=token=>DropSlot(token,chest,index());
         slot.Button.DragIcon=()=>slot.Icon.Texture;
     }
 
-    internal int BeginSlotDrag(bool chest,int index)
+    internal int BeginSlotDrag(bool chest,int index,bool hotbar=false)
     {
         _dragToken=0;
-        if(!IsOpen||(chest&&!ChestOpen))return 0;
+        if((!IsOpen&&(!hotbar||chest||index<0||index>=8||!CanDragInWorld()))||(chest&&!ChestOpen))return 0;
+        _hotbarDrag=!IsOpen;
         var source=chest?_session.Chest:_session.Bag;
         if(source.GetSlot(index) is not ItemStack stack)return 0;
         _dragChest=chest;_dragIndex=index;_dragStack=stack;
@@ -406,9 +419,12 @@ public partial class InventoryHud : CanvasLayer
         return _dragToken=_nextDragToken;
     }
 
+    private bool CanDragInWorld()=>_player?.InputLocked!=true&&!GetTree().Paused;
+
     internal bool CanDropSlot(int token,bool chest,int index)
     {
-        if(!IsOpen||token==0||token!=_dragToken||((chest||_dragChest)&&!ChestOpen))return false;
+        if(token==0||token!=_dragToken||((chest||_dragChest)&&!ChestOpen))return false;
+        if(_hotbarDrag ? IsOpen||chest||index<0||index>=8||!CanDragInWorld() : !IsOpen)return false;
         var source=_dragChest?_session.Chest:_session.Bag;
         return source.GetSlot(_dragIndex)==_dragStack&&source.CanMoveToSlot(_dragIndex,chest?_session.Chest:_session.Bag,index);
     }
@@ -491,7 +507,7 @@ public partial class InventoryHud : CanvasLayer
         if(_movePad!=null)
         {
             _movePad.SetAvailable(available);
-            if(_wateringCan.Visible==_prefs.Current.TouchControls)_wateringCan.Visible=!_prefs.Current.TouchControls;
+            _wateringCan.Visible=false;
             float x=_prefs.Current.TouchControls?114:42;
             float width=_prefs.Current.TouchControls?376:448;
             if(_touchLayout!=_prefs.Current.TouchControls)
@@ -503,17 +519,17 @@ public partial class InventoryHud : CanvasLayer
             }
         }
         var food=CookingModel.Food(SelectedItem?.Id);
-        _interact.Visible=available&&(_promptFrame.Visible||_prefs.Current.TouchControls);
+        _interact.Visible=available&&_prefs.Current.TouchControls;
         _pack.Visible=available||IsOpen;
         if(!available)_promptFrame.Hide();
         _quickEat.Visible=available&&food.HasValue;
-        _quickAttack.Visible=available&&_combatRegion;
+        _quickAttack.Visible=available&&_combatRegion&&_prefs.Current.TouchControls;
         _quickEat.Disabled=!food.HasValue||_combat.Health>=CombatModel.MaxHealth||_combat.NeedsRetreat;
         _quickAttack.Disabled=_combat.NeedsRetreat||_combat.AttackCooldown>0||_combat.DodgeRemaining>0;
         if(_quickPulse!=null)
         {
             bool unlocked=_quest.IsFlowRestored;
-            _quickPulse.Visible=available&&_combatRegion;
+            _quickPulse.Visible=available&&_combatRegion&&_prefs.Current.TouchControls;
             _quickPulse.Disabled=!unlocked||!_combat.CanPulse;
             int seconds=(int)System.Math.Ceiling(_combat.PulseCooldown);
             if(L.Language!=_pulseLanguage||unlocked!=_pulseUnlocked||seconds!=_pulseSeconds)
@@ -524,7 +540,7 @@ public partial class InventoryHud : CanvasLayer
         }
         if(_quickDodge!=null)
         {
-            _quickDodge.Visible=_quickWard.Visible=available&&_combatRegion;
+            _quickDodge.Visible=_quickWard.Visible=available&&_combatRegion&&_prefs.Current.TouchControls;
             _quickDodge.Disabled=!_combat.CanDodge;_quickWard.Disabled=!_quest.IsFlowRestored||!_combat.CanWard;
             int ds=(int)System.Math.Ceiling(_combat.DodgeCooldown),ws=(int)System.Math.Ceiling(_combat.WardCooldown);
             if(_defenseLanguage!=L.Language||ds!=_dodgeSeconds||ws!=_wardSeconds||_wardUnlocked!=_quest.IsFlowRestored)

@@ -8,7 +8,7 @@ public partial class AdventureVitals : Control
 {
     private CombatModel _combat;
     private PreferenceSession _prefs;
-    private PixelMeter _health, _recovery;
+    private PixelMeter _health, _recovery, _energy;
     private Label _healthLabel, _attackLabel;
     private int _lastHealth = -1;
     private string _lastLanguage, _lastAttack;
@@ -21,6 +21,8 @@ public partial class AdventureVitals : Control
         MouseFilter = MouseFilterEnum.Ignore;
         _healthLabel = Caption("HealthLabel", 0, 0, 94);
         _health = Meter("Health", 0, 0, 94, new Color("e78a76"), CombatModel.MaxHealth);_health.Hearts=true;_health.Size=new Vector2(94,13);_healthLabel.Position=new Vector2(0,15);
+        _energy = Meter("Energy",0,30,94,new Color("9bd77a"),1);
+        _energy.TooltipText=L.T("Dodge energy (Shift)");
         _attackLabel = Caption("AttackLabel", 0, -23, 94);
         _recovery = Meter("AttackRecovery", 0, -9, 94, new Color("78d8ca"), 1);
         SetCombatRegion(false);
@@ -64,6 +66,7 @@ public partial class AdventureVitals : Control
             _healthLabel.Text = L.F("HP {0}/{1}",_combat.Health,CombatModel.MaxHealth);
         }
         _health.SetFraction((float)_combat.Health / CombatModel.MaxHealth,snap);
+        _energy.SetFraction(!_combatRegion?1:_combat.NeedsRetreat?0:1-(float)(_combat.DodgeCooldown/CombatModel.DodgeInterval),true);
         if (_combatRegion)
         {
             float readiness = (float)(1 - _combat.AttackCooldown / CombatModel.AttackInterval);

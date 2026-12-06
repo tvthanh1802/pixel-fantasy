@@ -116,6 +116,11 @@ public partial class Week100ReleaseTest : Node
         token=hud.BeginSlotDrag(false,free);Check(hud.TurnPage(false,1)&&!hud.CanDropSlot(token,false,0),"page change cancels drag");
         world.CloseInventory();pad.SetAvailable(true);pad._Process(0);
         Check(hud.BeginSlotDrag(false,free)==0&&pad.Visible,"bag closure cancels drag");
+        Check(inv.Bag.Swap(free,0),"prepare live hotbar");
+        token=hud.BeginSlotDrag(false,0,true);
+        Check(token>0&&!hud.CanDropSlot(token,false,free)&&!hud.CanDropSlot(token,true,0),"live hotbar restricts destinations");
+        Check(hud.DropSlot(token,false,1)&&inv.Bag.GetSlot(1)?.Item.Id=="wood","live hotbar drop");
+        Check(inv.Bag.Swap(1,free),"restore bag test stack");
         world.OpenInventory(true);int chestFree=Enumerable.Range(0,inv.Chest.Capacity).First(i=>inv.Chest.GetSlot(i)==null);
         token=hud.BeginSlotDrag(false,free);Check(token>0&&hud.DropSlot(token,true,chestFree)&&inv.Chest.GetSlot(chestFree)?.Item.Id=="wood","chest drag");
         token=hud.BeginSlotDrag(true,chestFree);inv.Chest.TryRemoveAt(chestFree,1);
