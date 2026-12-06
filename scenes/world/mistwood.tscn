@@ -1,0 +1,23 @@
+[gd_scene format=3]
+[ext_resource type="Script" path="res://scripts/world/MistwoodWorld.cs" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2"]
+[ext_resource type="TileSet" path="res://resources/tilesets/mistwood_terrain.tres" id="3"]
+[node name="Mistwood" type="Node2D" node_paths=PackedStringArray("Entities","PlayerSpawn")]
+texture_filter = 1
+script = ExtResource("1")
+PlayerScene = ExtResource("2")
+Entities = NodePath("Entities")
+PlayerSpawn = NodePath("SpawnPoints/PlayerSpawn")
+CameraBounds = Rect2i(0,0,768,448)
+[node name="Ground" type="TileMapLayer" parent="."]
+z_index = -3
+collision_enabled = false
+tile_set = ExtResource("3")
+[node name="Water" type="TileMapLayer" parent="."]
+z_index = -2
+tile_set = ExtResource("3")
+[node name="Entities" type="Node2D" parent="."]
+y_sort_enabled = true
+[node name="SpawnPoints" type="Node2D" parent="."]
+[node name="PlayerSpawn" type="Marker2D" parent="SpawnPoints"]
+position = Vector2(80,194)

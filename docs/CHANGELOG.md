@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.20.0-dev · Weeks 101–120
+- Two original playable regions: cottage interior and Mistwood grove.
+- Five unique craftable decorations, four safe display slots, movable/storeable furniture and amber lantern glow.
+- Optional charted trail, three echo stones, daily Mistleaf, restorative tea and a one-time village research reward.
+- Village birds and work accents, two region-specific ambience loops, map and return anchors.
+- Twelve permanent field guide milestones with one-time coin claims; two-page journal UI, H shortcut and bilingual text.
+- Optional schema-3 fields, validation, reset and backward compatibility.
+
 ## 1.00.0-dev · Weeks 96–100
 - Five outfits with eight-direction idle/walk animation (16 clips each).
 - Native bag/chest/hotbar drag-and-drop, bounded stack merges and atomic slot swapping.

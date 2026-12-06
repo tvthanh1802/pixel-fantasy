@@ -13,6 +13,8 @@ public partial class SceneManager : Node
     private bool _notifying;
     private bool _awaitingSceneChanged;
     private string _pendingPath = string.Empty;
+    private string _departurePath=string.Empty;
+    public string ArrivalFrom=>IsTransitioning?_departurePath:string.Empty;
     private GameManager _gameManager;
     // Keep managed PackedScene references alive between visits. Instantiated scene nodes are still freed.
     private readonly Dictionary<string,PackedScene> _sceneCache=new();
@@ -76,6 +78,7 @@ public partial class SceneManager : Node
             _sceneCache.Add(scenePath,scene);
         }
 
+        _departurePath=CurrentScenePath;
         _pendingPath = scenePath;
         Callable.From(() => ApplyChange(scene)).CallDeferred();
         return Error.Ok;

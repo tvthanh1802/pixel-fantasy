@@ -268,3 +268,25 @@ Day 498–504: shared pixel frames, five-segment HP, actual attack recovery, NPC
 - [Week 98: Seasonal outdoor ambience](WEEK_98_PLAN.md).
 - [Week 99: Multi-input comfort](WEEK_99_PLAN.md).
 - [Week 100: Release candidate and acceptance](WEEK_100_PLAN.md).
+
+## Weeks 101–120 — Homestead, Mistwood and field guide
+- [Week 101: Cottage interior](WEEK_101_PLAN.md).
+- [Week 102: Furniture workshop](WEEK_102_PLAN.md).
+- [Week 103: Village life](WEEK_103_PLAN.md).
+- [Week 104: Mistwood grove](WEEK_104_PLAN.md).
+- [Week 105: Trail access](WEEK_105_PLAN.md).
+- [Week 106: Mistleaf gathering](WEEK_106_PLAN.md).
+- [Week 107: Survey delivery](WEEK_107_PLAN.md).
+- [Week 108: Map and journal](WEEK_108_PLAN.md).
+- [Week 109: Quiet region audio](WEEK_109_PLAN.md).
+- [Week 110: Homestead review](WEEK_110_PLAN.md).
+- [Week 111: Milestone model](WEEK_111_PLAN.md).
+- [Week 112: Field guide page](WEEK_112_PLAN.md).
+- [Week 113: Reward transactions](WEEK_113_PLAN.md).
+- [Week 114: Home progress](WEEK_114_PLAN.md).
+- [Week 115: Exploration progress](WEEK_115_PLAN.md).
+- [Week 116: Farm progress](WEEK_116_PLAN.md).
+- [Week 117: Return paths](WEEK_117_PLAN.md).
+- [Week 118: Navigation and locale](WEEK_118_PLAN.md).
+- [Week 119: Persistence audit](WEEK_119_PLAN.md).
+- [Week 120: Release candidate](WEEK_120_PLAN.md).

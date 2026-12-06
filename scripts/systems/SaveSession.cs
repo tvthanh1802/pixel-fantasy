@@ -64,6 +64,9 @@ public partial class SaveSession : Node
     private SessionInventory _inventory;
     private FarmingSession _farming;
     private NpcModel _npc;
+    public FieldGuideModel FieldGuide {get;}=new();
+    public bool TryClaimFieldAchievement(int index,string region)=>RegionPath(region)!=null&&FieldGuide.Claim(index,Capture(region),_npc);
+    private HomeModel _home;private MistwoodModel _mistwood;
     private FriendshipModel _friendship;
     private CommunityRequests _requests;
     private MemoryJournal _memory;
@@ -88,6 +91,7 @@ public partial class SaveSession : Node
         _inventory = GetNode<SessionInventory>("/root/SessionInventory");
         _farming = GetNode<FarmingSession>("/root/FarmingSession");
         _npc = GetNode<NpcSession>("/root/NpcSession").State;
+        _home=GetNode<NpcSession>("/root/NpcSession").Home;_mistwood=GetNode<NpcSession>("/root/NpcSession").Mistwood;
         _orders=GetNode<NpcSession>("/root/NpcSession").IslandOrders;_fishing=GetNode<NpcSession>("/root/NpcSession").Fishing;_livestock=GetNode<NpcSession>("/root/NpcSession").Livestock;_orchard=GetNode<NpcSession>("/root/NpcSession").Orchard;_expeditions=GetNode<NpcSession>("/root/NpcSession").Expeditions;_helper=GetNode<NpcSession>("/root/NpcSession").FarmHelper;
         _teaGarden=GetNode<NpcSession>("/root/NpcSession").TeaGarden;
         _sanctuary=GetNode<NpcSession>("/root/NpcSession").Sanctuary;
@@ -99,16 +103,16 @@ public partial class SaveSession : Node
         _construct=GetNode<CombatSession>("/root/CombatSession").Construct;
         _farming.Farm.SeedBonus=()=>Mastery.Rank(MasteryKind.Farming);_inventory.Gathering.ResourceBonus=()=>Mastery.Rank(MasteryKind.Gathering);_combat.WardBonus=()=>Mastery.Rank(MasteryKind.Adventure);
         _farming.Farm.HarvestSucceeded+=FarmXp;_inventory.Gathering.GatherSucceeded+=GatherXp;_combat.HitLanded+=CombatXp;_construct.HitLanded+=CombatXp;_npc.FlowRestored+=FlowXp;_memory.Discovered+=DiscoveryXp;
-        foreach (string id in new[] { "wood", "stone", "moonroot_seed", "moonroot", "sunberry", "sunberry_seed", "frostbloom", "frostbloom_seed", "moonroot_stew", "sunberry_jam", "frostbloom_tea", "wooden_plank", "stone_fitting", "watering_wand", GatheringModel.AxeId, GatheringModel.PickaxeId, "copper_ore", "aether_crystal", "aether_lantern","copper_ingot",GatheringModel.CopperPickaxeId,"ancient_core","goldenwheat","goldenwheat_seed","wheat_flour","hearth_bread","moon_fluff","fern_feather","aether_thread","jadeleaf_seed","jadeleaf","jade_tea","garden_charm","waystone_shard","sunpear","sunhoney","farm_egg","meadow_milk","meadow_cheese","golden_omelet","silverfin","amberfin","herb_fish","duck_egg","duck_pastry","starleaf","starleaf_seed","starleaf_tonic","sunpear_juice","mooncap","mooncap_soup","tideflower","tide_elixir" })
+        foreach (string id in new[] { "wood", "stone", "moonroot_seed", "moonroot", "sunberry", "sunberry_seed", "frostbloom", "frostbloom_seed", "moonroot_stew", "sunberry_jam", "frostbloom_tea", "wooden_plank", "stone_fitting", "watering_wand", GatheringModel.AxeId, GatheringModel.PickaxeId, "copper_ore", "aether_crystal", "aether_lantern","copper_ingot",GatheringModel.CopperPickaxeId,"ancient_core","goldenwheat","goldenwheat_seed","wheat_flour","hearth_bread","moon_fluff","fern_feather","aether_thread","jadeleaf_seed","jadeleaf","jade_tea","garden_charm","waystone_shard","sunpear","sunhoney","farm_egg","meadow_milk","meadow_cheese","golden_omelet","silverfin","amberfin","herb_fish","duck_egg","duck_pastry","starleaf","starleaf_seed","starleaf_tonic","sunpear_juice","mooncap","mooncap_soup","tideflower","tide_elixir","mistleaf","mistleaf_tea" })
             _items.Add(id, GD.Load<ItemDefinition>($"res://resources/items/{id}.tres"));
     }
 
     public static string RegionPath(string region) => region switch
     {
-        "greenhaven" => GreenwoodWorld.VillagePath, "greenwood" => GreenwoodWorld.Path, "ancientmine" => AncientMineWorld.Path, "greenhouse"=>GreenhouseWorld.Path,"farmisland"=>FarmIslandWorld.Path, _ => null
+        "greenhaven" => GreenwoodWorld.VillagePath, "greenwood" => GreenwoodWorld.Path, "ancientmine" => AncientMineWorld.Path, "greenhouse"=>GreenhouseWorld.Path,"farmisland"=>FarmIslandWorld.Path,"cottage"=>CottageWorld.Path,"mistwood"=>MistwoodWorld.Path, _ => null
     };
 
-    public static string RegionName(string region)=>region switch {"greenhaven"=>"Greenhaven","greenwood"=>"Greenwood","ancientmine"=>"Ancient Mine","greenhouse"=>"Greenhouse","farmisland"=>"Willow Isle",_=>region};
+    public static string RegionName(string region)=>region switch {"greenhaven"=>"Greenhaven","greenwood"=>"Greenwood","ancientmine"=>"Ancient Mine","greenhouse"=>"Greenhouse","farmisland"=>"Willow Isle","cottage"=>"Cottage","mistwood"=>"Mistwood",_=>region};
 
     public SaveData Capture(string region) => new()
     {
@@ -121,7 +125,7 @@ public partial class SaveSession : Node
         Requests=_requests.Capture(),
         ElaraFriendship=_friendship.Get(FriendNpc.Elara),GarrickFriendship=_friendship.Get(FriendNpc.Garrick),
         Coins=_npc.Coins, Quest=_npc.Quest, RestoredDay=_npc.RestoredDay, Runes=_npc.Puzzle.Capture(),
-        Mastery=Mastery.Capture(),Health=_combat.Health, SlimeHealth=_combat.SlimeHealth
+        FieldGuideClaims=FieldGuide.Capture(),Home=_home.Capture(),Mistwood=_mistwood.Capture(),Mastery=Mastery.Capture(),Health=_combat.Health, SlimeHealth=_combat.SlimeHealth
     };
 
     private static SaveSlot[] CaptureSlots(InventoryModel inventory)
@@ -170,6 +174,7 @@ public partial class SaveSession : Node
         if(!OrchardModel.Valid(data.Orchard,data.Day,data.IslandUnlocked)||(data.Schema<3&&data.Orchard!=default))return false;
         if(!TeaGardenModel.Valid(data.TeaGarden,data.ElaraFriendship,data.GarrickFriendship)||(data.Schema<3&&data.TeaGarden!=default))return false;
         if(!SanctuaryModel.Valid(data.Sanctuary,data.Day)||(data.Schema<3&&data.Sanctuary!=default))return false;
+        if(!FieldGuideModel.Valid(data.FieldGuideClaims,data)||(data.Schema<3&&data.FieldGuideClaims!=0))return false;
         if(!MasteryModel.Valid(data.Mastery)||(data.Schema<3&&data.Mastery!=default))return false;
         if(!ConstructModel.Valid(data.Construct)||(data.Schema<3&&data.Construct!=default))return false;
         if(!CartographyModel.Valid(data.Cartography,data.Memories)||(data.Schema<3&&data.Cartography!=default))return false;
@@ -182,6 +187,8 @@ public partial class SaveSession : Node
             data.Collected.Any(id=>id is null || !_pickupIds.Contains(id)) ||
             data.Collected.Distinct(StringComparer.Ordinal).Count()!=data.Collected.Length)return false;
         bool restored=data.Quest is FirstFlowStage.FlowRestored or FirstFlowStage.RewardClaimed;
+        if(!MistwoodModel.Valid(data.Mistwood,data.Day,restored,data.Cartography.Charted)||!HomeModel.Valid(data.Home,data.Mistwood.Delivered)||
+            (data.Region=="mistwood"&&!data.Mistwood.Opened)||(data.Schema<3&&(data.Home!=default||data.Mistwood!=default||data.Region=="cottage"||data.Region=="mistwood")))return false;
         if(restored ? data.RestoredDay<1 || data.RestoredDay>data.Day ||
             !data.Runes.SequenceEqual(new[]{Rune.Leaf,Rune.Water,Rune.Moon}) : data.RestoredDay!=0)return false;
         if(data.Quest is FirstFlowStage.NotStarted or FirstFlowStage.InvestigateGreenwood &&
@@ -204,7 +211,7 @@ public partial class SaveSession : Node
         _requests.Restore(data.Requests);
         _friendship.Restore(data.ElaraFriendship,data.GarrickFriendship);
         _npc.Restore(data.Coins,data.Quest,data.RestoredDay,data.Runes);
-        _combat.Restore(data.Health,data.SlimeHealth);Mastery.Restore(data.Mastery);
+        _combat.Restore(data.Health,data.SlimeHealth);Mastery.Restore(data.Mastery);FieldGuide.Restore(data.FieldGuideClaims);_mistwood.Restore(data.Mistwood);_home.Restore(data.Home);
         if(data.Schema==1)_profile.Restore(ProfileSession.DefaultName,ProfileSession.DefaultOutfit,GuideFlags.None,true);
         else _profile.Restore(data.PlayerName,data.Outfit,data.GuideCompleted,data.GuideHidden);
         return true;

@@ -47,6 +47,9 @@ public sealed class SaveData
     public required FirstFlowStage Quest { get; init; }
     public required int RestoredDay { get; init; }
     public required Rune[] Runes { get; init; }
+    public int FieldGuideClaims {get;init;}
+    public HomeProgress Home {get;init;}
+    public MistwoodProgress Mistwood {get;init;}
     public MasteryProgress Mastery {get;init;}
     public required int Health { get; init; }
     public required int SlimeHealth { get; init; }

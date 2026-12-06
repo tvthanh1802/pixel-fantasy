@@ -61,6 +61,7 @@ public partial class GreenhavenWorld : World
     private Node2D _landBoard;
     private Sprite2D _houseSprite;
     private Texture2D _houseStarter,_houseUpgraded;
+    private Node2D _homeDoor,_mistResearch;private MistwoodModel _mist;private Sprite2D _mistDisplay;
 
     public override void _Ready()
     {
@@ -77,6 +78,13 @@ public partial class GreenhavenWorld : World
         _combat = GetNode<CombatSession>("/root/CombatSession").State;
         _combat.Rest();
         _cottage = Entities.GetNode<Node2D>("Cottage");
+        _homeDoor=new Node2D{Name="HomeDoor",Position=new Vector2(196,239)};Entities.AddChild(_homeDoor);
+        var plaque=new Label{Text=L.T("Home"),Position=new Vector2(-11,-14),MouseFilter=Control.MouseFilterEnum.Ignore};
+        plaque.AddThemeFontSizeOverride("font_size",8);plaque.AddThemeColorOverride("font_color",new Color("f7dc93"));_homeDoor.AddChild(plaque);
+        _mist=GetNode<NpcSession>("/root/NpcSession").Mistwood;
+        _mistResearch=new Node2D{Name="MistResearch",Position=new Vector2(446,83)};Entities.AddChild(_mistResearch);
+        _mistDisplay=new Sprite2D{Name="Sprite2D",Texture=GD.Load<Texture2D>("res://assets/sprites/environment/cottage/mistbloom_vase.png"),Position=new Vector2(0,-12)};
+        _mistResearch.AddChild(_mistDisplay);_mist.Changed+=RefreshMistResearch;RefreshMistResearch();
         _landBoard=Entities.GetNode<Node2D>("LandBoard");
         _hearth=Entities.GetNode<Node2D>("CookingHearth");
         _houseSprite=_cottage.GetNode<Sprite2D>("Sprite2D");
@@ -167,7 +175,19 @@ public partial class GreenhavenWorld : World
         _requests.Closed+=()=>_player.InputLocked=false;
         _requests.Delivered+=()=>_audio.Emit(WorldCue.Pickup,_requestBoard.GlobalPosition);
         RefreshSchedule();
+        var life=new VillageLife{Name="VillageLife",ZIndex=1};AddChild(life);
+        life.Configure(_garrick,_lyra);
+        for(int i=0;i<2;i++)
+        {
+            var sprite=i==0?_hare:_finch;var idle=new AnimalIdle{Name="Idle",DayOnly=true};sprite.AddChild(idle);idle.Configure(sprite,i*2);
+        }
         var chime=new Sprite2D{Name="WindChime",Texture=GD.Load<Texture2D>("res://assets/sprites/environment/greenhaven/wind_chime.png"),Position=new Vector2(23,-40),ZIndex=1};_cottage.AddChild(chime);
+    }
+
+    private void RefreshMistResearch()
+    {
+        _mistResearch.Visible=_mist.Opened;
+        _mistDisplay.Modulate=_mist.Delivered?Colors.White:new Color(.68f,.72f,.75f,.8f);
     }
 
     private void RefreshSanctuary()
@@ -212,6 +232,7 @@ public partial class GreenhavenWorld : World
             _farming.Farm.Changed -= RefreshFarm;
             _farming.Farm.Changed -= RefreshGarden;
         }
+        if(_mist!=null)_mist.Changed-=RefreshMistResearch;
         if(_memory!=null)_memory.Changed-=RefreshResearch;
         if(_cartography!=null)_cartography.Changed-=RefreshResearch;
         if(_construct!=null)_construct.Changed-=RefreshCore;
@@ -306,6 +327,8 @@ public partial class GreenhavenWorld : World
             : nearest == _requestBoard ? "E  Community requests"
             : nearest == _hearth ? "E  Cook meals"
             : nearest == _landBoard ? "E  Manage land"
+            : nearest == _homeDoor ? "E  Enter your cottage"
+            : nearest == _mistResearch ? (_mist.Delivered?"Mistbloom garden restored":_mist.Complete?"E  Deliver Mistwood survey":"Survey three echo stones")
             : nearest == _cottage ? "E  Rest until tomorrow"
             : nearest is FarmPlot plot ? PlotPrompt(plot) : "");
     }
@@ -379,7 +402,7 @@ public partial class GreenhavenWorld : World
         {
             if (child is not Node2D candidate || candidate.IsQueuedForDeletion()) continue;
             if(candidate is FarmPlot locked && !_farming.Farm.IsValid(locked.PlotIndex))continue;
-            if (candidate != _chest && candidate != _cottage && candidate != _elara && candidate != _forestGate && candidate != _mineGate && candidate != _forge && candidate != _mill && candidate != _sanctuarySite && candidate != _teaSite && candidate != _irrigationSite && candidate != _islandDock && candidate != _dispatchBoard && candidate != _helperSite && candidate != _lyra && candidate != _garrick && candidate != _workbench && candidate != _landBoard && candidate != _hearth && candidate != _requestBoard && candidate is not FarmPlot && candidate is not GatheringSite &&
+            if (candidate != _homeDoor && (candidate != _mistResearch || !_mist.Opened) && candidate != _chest && candidate != _cottage && candidate != _elara && candidate != _forestGate && candidate != _mineGate && candidate != _forge && candidate != _mill && candidate != _sanctuarySite && candidate != _teaSite && candidate != _irrigationSite && candidate != _islandDock && candidate != _dispatchBoard && candidate != _helperSite && candidate != _lyra && candidate != _garrick && candidate != _workbench && candidate != _landBoard && candidate != _hearth && candidate != _requestBoard && candidate is not FarmPlot && candidate is not GatheringSite &&
                 (candidate is not ResourcePickup pickup || !pickup.IsAvailable(_session))) continue;
             float distance = position.DistanceSquaredTo(candidate.GlobalPosition);
             if (distance > best || (selected is not null && distance == best)) continue;
@@ -409,6 +432,13 @@ public partial class GreenhavenWorld : World
     {
         if (_player is null || _player.InputLocked || _hud.IsOpen || _elaraHud.IsOpen || !_game.IsPlaying || GetTree().Paused || _scenes.IsTransitioning) return false;
         Node2D nearest = FindNearest(_player.GlobalPosition);
+        if(nearest==_homeDoor)return _scenes.ChangeScene(CottageWorld.Path)==Error.Ok;
+        if(nearest==_mistResearch)
+        {
+            bool ok=_mist.Deliver(_quest);
+            _hud.Notify(ok?"Survey delivered! +15 coins · Mistbloom vase unlocked":_mist.Delivered?"Mistbloom garden restored":"Survey three echo stones");
+            if(ok)_audio.Emit(WorldCue.Restore,_mistResearch.GlobalPosition);return ok;
+        }
         if(nearest==_islandDock&&_farming.Farm.IslandUnlocked)return _scenes.ChangeScene(FarmIslandWorld.Path)==Error.Ok;
         if(nearest==_irrigationSite||nearest==_islandDock){_player.InputLocked=true;_expansionHud.Open();return true;}
         if(nearest==_dispatchBoard||nearest==_helperSite){_player.InputLocked=true;_dispatchHud.Open(nearest==_helperSite);return true;}

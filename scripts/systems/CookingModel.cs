@@ -14,6 +14,7 @@ public sealed class CookingModel
     private readonly ItemStack[] _outputs;
     public static FoodSpec? Food(string id) => id switch
     {
+        "mistleaf_tea" => new FoodSpec(id,3),
         "tide_elixir" => new FoodSpec(id,5),
         "moonroot_stew" => new FoodSpec(id,2),
         "sunberry_jam" => new FoodSpec(id,3),

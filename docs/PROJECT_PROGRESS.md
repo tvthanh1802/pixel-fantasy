@@ -353,3 +353,7 @@ v0.95.0-dev, days 631–665. Five outfits with live wardrobe switching, short to
 
 ## Weeks 96–100 · First Flow release candidate
 v1.00.0-dev, days 666–700. Eight-direction character art for all five outfits, native inventory drag/drop, seasonal accents, optional on-screen movement pad and basic controller bindings. 1,768 assertions PASS (49 new), 56 scene tests plus 2 cold-save probes; all 58 final runs exit zero, no error diagnostics. Week 19 initially crashed after its 39 successful assertions during Godot/.NET finalization; test harness now explicitly disposes active scene and collects managed wrappers. Touch layout reviewed and tested for no save/menu overlap. Debug build zero warnings/errors, Windows release export and ZIP integrity verified. Handheld/Windows visual and frame-pacing acceptance remains pending; not a public demo or the full game. [Review](reviews/WEEK_96_100_REVIEW.md).
+
+## Weeks 101–120 · Homestead, Mistwood and field guide
+
+v1.20.0-dev, days 701–840. Added original cottage interior and Mistwood, five furniture recipes/four slots, optional echo survey and daily Mistleaf/tea, village presentation, entrance return positions, twelve milestone rewards and localized two-page guide. Save schema 3 stays compatible through optional validated progress. Debug build zero warnings/errors; 54 new checks; 1,822 PASS across 57 scene tests and 2 cold-save probes, all 59 exit zero. Windows x64 export and ZIP integrity verified. Actual Windows/device hands-on acceptance still pending. [Review](reviews/WEEK_101_120_REVIEW.md).

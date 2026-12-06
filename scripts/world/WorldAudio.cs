@@ -25,7 +25,7 @@ public partial class WorldAudio : Node2D
     public bool FlowEnabled => _restored;
     public string AmbiencePath { get; private set; }
 
-    public void Configure(PlayerController player,NpcModel quest,bool forest,Vector2 flowPosition,bool mine=false)
+    public void Configure(PlayerController player,NpcModel quest,bool forest,Vector2 flowPosition,bool mine=false,string ambientVariant=null,bool localFlow=true)
     {
         _player=player;_quest=quest;_preferences=GetNode<PreferenceSession>("/root/PreferenceSession");
         foreach(WorldCue cue in System.Enum.GetValues<WorldCue>())
@@ -36,8 +36,9 @@ public partial class WorldAudio : Node2D
             AddChild(_voices[i]);
         }
         if(mine)return; // Underground uses existing local SFX, no surface ambience or water channel.
-        AmbiencePath=$"res://assets/audio/world/{(forest?"forest":"village")}_ambience.ogg";
+        AmbiencePath=$"res://assets/audio/world/{(ambientVariant??(forest?"forest":"village"))}_ambience.ogg";
         _ambience=new AudioStreamPlayer{Name="RegionAmbience",Bus="Ambience",VolumeDb=-12,Stream=Loop(AmbiencePath)};AddChild(_ambience);
+        if(!localFlow){if(!Headless)_ambience.Play();return;}
         _flow=new AudioStreamPlayer2D{Name="FlowAmbience",Bus="Ambience",VolumeDb=-6,Stream=Loop("res://assets/audio/world/flow_ambience.ogg"),MaxDistance=140,Attenuation=1.4f};AddChild(_flow);_flow.GlobalPosition=flowPosition;
         _restored=quest.IsFlowRestored;
         if(!Headless){_ambience.Play();if(_restored)_flow.Play();}

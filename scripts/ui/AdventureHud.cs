@@ -21,6 +21,7 @@ public partial class AdventureHud : CanvasLayer
     private SettingsPanel _settings;
     private EquipmentPanel _equipment;
     private MasteryPanel _mastery;
+    private FieldGuidePanel _guide;
     private RegionMap _map;
     private Label _objective, _schedule, _forecast, _questStage;
     private PixelMeter _questProgress;
@@ -31,17 +32,18 @@ public partial class AdventureHud : CanvasLayer
     public string TrackedLandmark=>_map?.TrackedLandmark;
     private Elara _elara;
     private TextureRect _art;
-    private bool _forest, _mine, _island,_indoor, _ownsPause;
+    private bool _forest, _mine, _island,_indoor,_cottage,_mistwood, _ownsPause;
     public bool IsOpen => _ownsPause;
 
     public void Configure(PixelFantasy.World.World world,PlayerController player,bool forest)
     {
-        _world=world;_player=player;_forest=forest;_mine=world is AncientMineWorld;_island=world is FarmIslandWorld;_indoor=world is GreenhouseWorld;Layer=12;ProcessMode=ProcessModeEnum.Always;
+        _world=world;_player=player;_forest=forest;_mine=world is AncientMineWorld;_island=world is FarmIslandWorld;_indoor=world is GreenhouseWorld;_cottage=world is CottageWorld;_mistwood=world is MistwoodWorld;Layer=12;ProcessMode=ProcessModeEnum.Always;
         _game=GetNode<GameManager>("/root/GameManager");_scenes=GetNode<SceneManager>("/root/SceneManager");
         _quest=GetNode<NpcSession>("/root/NpcSession").State;_farm=GetNode<FarmingSession>("/root/FarmingSession").Farm;
         _buttons=new Control{Name="Buttons",MouseFilter=Control.MouseFilterEnum.Ignore};AddChild(_buttons);_buttons.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         ButtonAt(_buttons,"Equipment","Gear (K)",8,106,139,()=>OpenEquipment());
         ButtonAt(_buttons,"Mastery","Skills (L)",8,134,139,()=>OpenMastery());
+        ButtonAt(_buttons,"FieldGuide","Guide (H)",8,162,139,()=>OpenGuide());
         ButtonAt(_buttons,"Compass","Compass (C)",493,251,139,()=>OpenCartography());
         ButtonAt(_buttons,"Memory","Memory (J)",493,277,139,()=>OpenMemory());
         ButtonAt(_buttons,"Map","Map (M)",493,303,68,()=>OpenJournal());
@@ -50,19 +52,19 @@ public partial class AdventureHud : CanvasLayer
         _waypointLabel=LabelAt(_waypoint,"",7,6,125,42,11);_waypointLabel.Name="Direction";_waypointLabel.AutowrapMode=TextServer.AutowrapMode.WordSmart;
         _journal=new Control{Name="Journal",MouseFilter=Control.MouseFilterEnum.Stop};AddChild(_journal);_journal.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         _journal.AddChild(new Panel{Name="JournalFrame",Position=new Vector2(4,4),Size=new Vector2(632,352),MouseFilter=Control.MouseFilterEnum.Stop});
-        LabelAt(_journal,_indoor?"GREENHOUSE / JOURNAL":_island?"WILLOW ISLE  /  JOURNAL":_mine?"ANCIENT MINE  /  JOURNAL":forest?"GREENWOOD  /  JOURNAL":"GREENHAVEN  /  JOURNAL",20,12,600,29,20);
+        LabelAt(_journal,_cottage?"COTTAGE / JOURNAL":_mistwood?"MISTWOOD / JOURNAL":_indoor?"GREENHOUSE / JOURNAL":_island?"WILLOW ISLE  /  JOURNAL":_mine?"ANCIENT MINE  /  JOURNAL":forest?"GREENWOOD  /  JOURNAL":"GREENHAVEN  /  JOURNAL",20,12,600,29,20);
         _forecast=LabelAt(_journal,"",390,15,230,24,11);
         _forecast.HorizontalAlignment=HorizontalAlignment.Right;
         _map=new RegionMap{Name="RegionMap",Position=new Vector2(20,50),Size=new Vector2(372,207)};_journal.AddChild(_map);_map.Configure(world,player,forest);
         _art=new TextureRect{Name="JournalArt",Position=new Vector2(412,50),Size=new Vector2(208,80),Texture=GD.Load<Texture2D>("res://assets/sprites/ui/journal_art.png"),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCovered,MouseFilter=Control.MouseFilterEnum.Ignore};_journal.AddChild(_art);
-        LabelAt(_journal,_indoor?"1 Island exit\n2 Planters\n3 Emitter\n4 Chest":_island?"1 Village exit | 2 Hut\n3 Chest | 4 Farm\n5 Helper | 6 Orchard\n7 Hive | 8 Coop\n9 Barn | 10 Dock\n11 Pond | 12 Duck\n13 Glasshouse | 14 Orders\n15 Mooncap | 16 Crystal\n17 Lighthouse | 18 Shrine\n19 Tideflower":_mine?"1 Village exit\n2 Copper vein\n3 Copper vein\n4 Aether crystal vein\n5 Inscription\n6 Survey beacon":forest?"1 Village exit\n2 Ancient channel":"1 Cottage\n2 Chest\n3 Farm\n4 Elara\n5 Forest gate\n6 Workshop",412,133,208,124,_island?10:12);
+        LabelAt(_journal,_cottage?"1 Village exit\n2 Bed\n3 Design desk\n4 Chest\n5 Hearth":_mistwood?"1 Greenwood exit\n2–4 Echo stones\n5–6 Mistleaf\n7 Tea shelter":_indoor?"1 Island exit\n2 Planters\n3 Emitter\n4 Chest":_island?"1 Village exit | 2 Hut\n3 Chest | 4 Farm\n5 Helper | 6 Orchard\n7 Hive | 8 Coop\n9 Barn | 10 Dock\n11 Pond | 12 Duck\n13 Glasshouse | 14 Orders\n15 Mooncap | 16 Crystal\n17 Lighthouse | 18 Shrine\n19 Tideflower":_mine?"1 Village exit\n2 Copper vein\n3 Copper vein\n4 Aether crystal vein\n5 Inscription\n6 Survey beacon":forest?"1 Village exit\n2 Ancient channel":"1 Cottage\n2 Chest\n3 Farm\n4 Elara\n5 Forest gate\n6 Workshop",412,133,208,124,_island?10:12);
         if(!forest&&!_mine)
         {
             _elara=world.Entities.GetNode<Elara>("Elara");
             _schedule=LabelAt(_journal,"",412,231,208,27,10);
             _schedule.AutowrapMode=TextServer.AutowrapMode.WordSmart;
         }
-        LabelAt(_journal,_indoor||_island?"Blue: you | Gold: exit":_mine?"Blue: you | Gold: exit | 7 Sentinel":forest?"Blue: you | Gold: goal | 3 Wood, 4 Stone, 5 Inscription, 6 Beacon, 7 Hare, 8 Finch":"7 Wood · 8 Stone · 9 Land · 10 Cook · 11 Board · 12 Mine · 13 Lyra · 14 Forge · 15 Mill · 16 Refuge · 17 Tea · 18 Trips · 19 Helper · 20 Pump · 21 Isle",20,260,600,22,9);
+        LabelAt(_journal,_cottage||_mistwood||_indoor||_island?"Blue: you | Gold: exit":_mine?"Blue: you | Gold: exit | 7 Sentinel":forest?"Blue: you | Gold: goal | 3 Wood, 4 Stone, 5 Inscription, 6 Beacon, 7 Hare, 8 Finch":"7 Wood · 8 Stone · 9 Land · 10 Cook · 11 Board · 12 Mine · 13 Lyra · 14 Forge · 15 Mill · 16 Refuge · 17 Tea · 18 Trips · 19 Helper · 20 Pump · 21 Isle",20,260,600,22,9);
         _map.LandmarkSelected+=label=>{if(label!=null)_objective.Text=L.F("Selected landmark: {0}",L.T(label));UpdateTrackButton();};
         _questStage=LabelAt(_journal,"",20,282,260,23,12);
         _questStage.Name="QuestStage";
@@ -77,6 +79,8 @@ public partial class AdventureHud : CanvasLayer
         _equipment=new EquipmentPanel{Name="EquipmentPanel"};AddChild(_equipment);_equipment.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         _equipment.Configure(GetNode<SessionInventory>("/root/SessionInventory"),world.GetNode<InventoryHud>("InventoryHud"),GetNode<ProfileSession>("/root/ProfileSession"),GetNode<CombatSession>("/root/CombatSession").State);_equipment.Closed+=Close;
         _mastery=new MasteryPanel{Name="MasteryPanel"};AddChild(_mastery);_mastery.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);_mastery.Configure(GetNode<SaveSession>("/root/SaveSession").Mastery,_quest);_mastery.Closed+=Close;
+        _guide=new FieldGuidePanel{Name="FieldGuidePanel"};AddChild(_guide);_guide.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        _guide.Configure(GetNode<SaveSession>("/root/SaveSession"),_cottage?"cottage":_mistwood?"mistwood":_indoor?"greenhouse":_island?"farmisland":_mine?"ancientmine":_forest?"greenwood":"greenhaven");_guide.Closed+=Close;
         _settings=new SettingsPanel{Name="SettingsPanel"};AddChild(_settings);_settings.Closed+=Close;
     }
 
@@ -89,13 +93,16 @@ public partial class AdventureHud : CanvasLayer
     public bool OpenJournal()
     {
         if(!Acquire())return false;
+        _map.RefreshOptionalMarkers();
         _questStage.Text=L.F("The First Flow  •  {0}/4",(int)_quest.Quest);
         _questProgress.SetFraction((int)_quest.Quest/4f,true);
         var objective=QuestJournal.Resolve(_forest,_quest.Quest,_quest.HasNewGarden(_farm.Day));
         _art.Texture=GD.Load<Texture2D>(_quest.Quest==FirstFlowStage.RewardClaimed&&_quest.HasNewGarden(_farm.Day)?"res://assets/sprites/ui/restored_garden_journal.png":"res://assets/sprites/ui/journal_art.png");
         _forecast.Text=_mine?"":L.F("Tomorrow: {0}",_farm.TomorrowWeather is WeatherKind next?L.T(WeatherCalendar.Name(next)):L.T("Calendar limit reached."));
         if(_schedule!=null)_schedule.Text=L.T(ElaraSchedule.Activity(ElaraSchedule.PartAtAnchor(_elara.Position)));
-        _objective.Text=L.T(_indoor?"Grow crops in any season inside the greenhouse.":_island?"Tend the farm, fill deliveries and restore the lighthouse.":_mine?"Gather ore and Aether crystals; return to Garrick to craft a lantern.":objective.Description);_map.SetTarget(_indoor?"IslandExit":_mine||_island?"VillageExit":objective.Target);_map.QueueRedraw();UpdateTrackButton();_journal.Show();return true;
+        _objective.Text=L.T(_indoor?"Grow crops in any season inside the greenhouse.":_island?"Tend the farm, fill deliveries and restore the lighthouse.":_mine?"Gather ore and Aether crystals; return to Garrick to craft a lantern.":objective.Description);_map.SetTarget(_indoor?"IslandExit":_mine||_island?"VillageExit":objective.Target);if(_cottage){_questStage.Text=L.T("Home design");_questProgress.SetFraction(0,true);_objective.Text=L.T("Craft and arrange furniture at the design desk.");_map.SetTarget("DesignDesk");}
+        if(_mistwood){var mist=GetNode<NpcSession>("/root/NpcSession").Mistwood;_questStage.Text=L.F("Echo stones: {0}/3",mist.SurveyCount);_questProgress.SetFraction(mist.SurveyCount/3f,true);_objective.Text=L.T(mist.Complete?"Return to Greenhaven with your survey.":"Survey the three echo stones.");string target="GreenwoodExit";for(int i=0;i<3;i++)if(!mist.Surveyed(i)){target="EchoStone"+i;break;}_map.SetTarget(target);}
+        _map.QueueRedraw();UpdateTrackButton();_journal.Show();return true;
     }
     private void UpdateTrackButton()
     {
@@ -139,12 +146,13 @@ public partial class AdventureHud : CanvasLayer
     }
     public bool OpenEquipment(){if(!Acquire())return false;_equipment.Open();return true;}
     public bool OpenMastery(){if(!Acquire())return false;_mastery.Open();return true;}
+    public bool OpenGuide(){if(!Acquire())return false;_guide.Open();return true;}
     public bool OpenSettings(){if(!Acquire())return false;_settings.Open();return true;}
     public void Close()
     {
         if(!_ownsPause)return;
         _ownsPause=false;
-        _journal.Hide();_memory.Dismiss();_cartography.Dismiss();_settings.Hide();_equipment.Hide();_mastery.Hide();_player.InputLocked=false;
+        _journal.Hide();_memory.Dismiss();_cartography.Dismiss();_settings.Hide();_equipment.Hide();_mastery.Hide();_guide.Hide();_player.InputLocked=false;
         _game.ResumeGame();_buttons.Show();UpdateWaypoint();
     }
     public override void _Process(double delta)
@@ -156,8 +164,8 @@ public partial class AdventureHud : CanvasLayer
         if(_ownsPause&&(input.IsActionPressed("ui_cancel")||input.IsActionPressed(InputActions.Journal))){Close();GetViewport().SetInputAsHandled();return;}
         if(!_ownsPause&&input.IsActionPressed(InputActions.Journal)){if(OpenJournal())GetViewport().SetInputAsHandled();return;}
         if(input is not InputEventKey key || !key.Pressed || key.Echo)return;
-        if(_ownsPause && (key.Keycode is Key.Escape or Key.M or Key.F1 or Key.J or Key.C or Key.K or Key.L)){Close();GetViewport().SetInputAsHandled();}
-        else if(!_ownsPause && (key.Keycode==Key.M?OpenJournal():key.Keycode==Key.J?OpenMemory():key.Keycode==Key.C?OpenCartography():key.Keycode==Key.K?OpenEquipment():key.Keycode==Key.L?OpenMastery():key.Keycode==Key.F1&&OpenSettings()))GetViewport().SetInputAsHandled();
+        if(_ownsPause && (key.Keycode is Key.Escape or Key.M or Key.F1 or Key.J or Key.C or Key.K or Key.L or Key.H)){Close();GetViewport().SetInputAsHandled();}
+        else if(!_ownsPause && (key.Keycode==Key.M?OpenJournal():key.Keycode==Key.J?OpenMemory():key.Keycode==Key.C?OpenCartography():key.Keycode==Key.K?OpenEquipment():key.Keycode==Key.L?OpenMastery():key.Keycode==Key.H?OpenGuide():key.Keycode==Key.F1&&OpenSettings()))GetViewport().SetInputAsHandled();
     }
     public override void _ExitTree(){if(_ownsPause && GodotObject.IsInstanceValid(_game))_game.ResumeGame();}
     private static void ButtonAt(Control parent,string name,string text,int x,int y,int w,System.Action action)

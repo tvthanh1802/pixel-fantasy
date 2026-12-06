@@ -33,7 +33,11 @@ public partial class World : Node2D
             return;
         }
 
-        player.Position = Entities.ToLocal(PlayerSpawn.GlobalPosition);
+        Vector2 spawn=PlayerSpawn.GlobalPosition;
+        string from=GetNode<PixelFantasy.Core.SceneManager>("/root/SceneManager").ArrivalFrom;
+        if(this is GreenhavenWorld&&from==CottageWorld.Path)spawn=new Vector2(196,260);
+        if(this is GreenwoodWorld&&from==MistwoodWorld.Path)spawn=new Vector2(670,369);
+        player.Position = Entities.ToLocal(spawn);
         Entities.AddChild(player);
         var profile=GetNode<ProfileSession>("/root/ProfileSession");
         var animation=player.GetNode<PlayerAnimation>("AnimatedSprite2D");
@@ -53,7 +57,7 @@ public partial class World : Node2D
         player.AddChild(new PlayerMotionEffects{Name="MotionEffects"});
         player.AddChild(new ToolAction{Name="ToolAction"});
         var shadow=new CharacterShadow{Name="ContactShadow"};player.AddChild(shadow);player.MoveChild(shadow,0);
-        if(this is GreenhavenWorld or GreenwoodWorld or FarmIslandWorld or AncientMineWorld)
+        if(this is GreenhavenWorld or GreenwoodWorld or FarmIslandWorld or AncientMineWorld or MistwoodWorld)
         {
             var ground=GetNodeOrNull<TileMapLayer>("Ground")??GetNodeOrNull<TileMapLayer>("Environment/Ground");
             var water=GetNodeOrNull<TileMapLayer>("Water")??GetNodeOrNull<TileMapLayer>("Environment/Water");
@@ -83,6 +87,6 @@ public partial class World : Node2D
             }
         }
         camera.ForceUpdateScroll();
-        if(this is GreenhavenWorld or GreenwoodWorld or FarmIslandWorld)AddChild(new AmbientMotes{Name="AmbientMotes",Bounds=CameraBounds,ZIndex=2});
+        if(this is GreenhavenWorld or GreenwoodWorld or FarmIslandWorld or MistwoodWorld)AddChild(new AmbientMotes{Name="AmbientMotes",Bounds=CameraBounds,ZIndex=2});
     }
 }

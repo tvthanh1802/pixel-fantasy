@@ -41,6 +41,7 @@ public partial class GreenwoodWorld : World
     private EncounterIndicator _enemyIndicator;
     private WorldAudio _audio;
     private DayNightCycle _cycle;
+    private MistwoodModel _mist;private CartographyModel _chart;private Node2D _mistGate;
 
     public override void _Ready()
     {
@@ -54,6 +55,10 @@ public partial class GreenwoodWorld : World
         _player = Entities.GetNode<PlayerController>("Player");
         _exit = Entities.GetNode<Node2D>("VillageExit");
         _ruin = Entities.GetNode<Node2D>("AncientChannel");
+        _mist=GetNode<NpcSession>("/root/NpcSession").Mistwood;_chart=GetNode<NpcSession>("/root/NpcSession").Cartography;
+        _mistGate=new Node2D{Name="MistwoodGate",Position=new Vector2(691,369)};Entities.AddChild(_mistGate);
+        var gate=new Sprite2D{Name="Sprite2D",Texture=GD.Load<Texture2D>("res://assets/sprites/environment/mistwood/trail_gate.png"),Position=new Vector2(0,-15)};
+        _mistGate.AddChild(gate);gate.Modulate=_mist.Opened?Colors.White:new Color("a4a3b0");
         _channelSprite = _ruin.GetNode<Sprite2D>("Sprite2D");
         _dryChannel = _channelSprite.Texture;
         _flowChannel = GD.Load<Texture2D>("res://assets/sprites/aethercraft/channel_flowing.png");
@@ -160,7 +165,7 @@ public partial class GreenwoodWorld : World
         _status.Text = L.F("Slime: {0}/{1}",_combat.SlimeHealth,CombatModel.SlimeMaxHealth);
         _objective.Text = L.T(_quest.IsFlowRestored ? "Water flows - return to Elara" : _quest.Quest == FirstFlowStage.ChannelDiscovered ? "Align the ancient runes" : "Explore: find the ancient channel");
         Node2D near = Nearest();
-        _hud.SetPrompt(near == _exit ? "E  Return to Greenhaven" : near == _ruin ? (_quest.IsFlowRestored ? "E  Inspect flowing channel" : _quest.Quest == FirstFlowStage.ChannelDiscovered ? "E  Align ancient runes" : "E  Inspect ancient channel") :
+        _hud.SetPrompt(near == _exit ? "E  Return to Greenhaven" : near==_mistGate?(_mist.Opened?"E  Enter Mistwood":_mist.CanOpen(_quest,_chart)?"E  Repair trail (2 wood + 1 stone)":"Restore the flow and chart the route"):near == _ruin ? (_quest.IsFlowRestored ? "E  Inspect flowing channel" : _quest.Quest == FirstFlowStage.ChannelDiscovered ? "E  Align ancient runes" : "E  Inspect ancient channel") :
             near is WildCreature wild?wild.Prompt():near is SurveyBeacon beacon ? beacon.Prompt() : near is MemoryTablet tablet ? tablet.Prompt() : near is GatheringSite gathering ? gathering.Prompt() : near is ResourcePickup p ? L.F("E  Pick up {0}",L.T(p.Item.DisplayName)) : "");
     }
 
@@ -171,7 +176,7 @@ public partial class GreenwoodWorld : World
         foreach (Node child in Entities.GetChildren())
         {
             if (child is not Node2D node || node.IsQueuedForDeletion()) continue;
-            if (node != _exit && node != _ruin && node is not GatheringSite && node is not MemoryTablet && node is not SurveyBeacon && (node is not WildCreature wild||!wild.Available) && (node is not ResourcePickup p || !p.IsAvailable(_bag))) continue;
+            if (node != _mistGate && node != _exit && node != _ruin && node is not GatheringSite && node is not MemoryTablet && node is not SurveyBeacon && (node is not WildCreature wild||!wild.Available) && (node is not ResourcePickup p || !p.IsAvailable(_bag))) continue;
             float distance = _player.GlobalPosition.DistanceSquaredTo(node.GlobalPosition);
             if (distance <= best) { best = distance; result = node; }
         }
@@ -183,6 +188,13 @@ public partial class GreenwoodWorld : World
         if (_player.InputLocked || _hud.IsOpen || _puzzle.IsOpen || !_game.IsPlaying || _scenes.IsTransitioning || GetTree().Paused || _combat.NeedsRetreat) return false;
         Node2D near = Nearest();
         if (near == _exit) return _scenes.ChangeScene(VillagePath) == Error.Ok;
+        if(near==_mistGate)
+        {
+            if(_mist.Opened)return _scenes.ChangeScene(MistwoodWorld.Path)==Error.Ok;
+            bool ok=_mist.Open(_quest,_chart,_bag.Bag);
+            _hud.Notify(ok?"Mistwood trail repaired":_mist.CanOpen(_quest,_chart)?"Need 2 wood and 1 stone":"Restore the flow and chart the route");
+            if(ok){_mistGate.GetNode<Sprite2D>("Sprite2D").Modulate=Colors.White;_audio.Emit(WorldCue.Restore,near.GlobalPosition);}return ok;
+        }
         if (near == _ruin)
         {
             if (_quest.IsFlowRestored) { _hud.Notify("Water is flowing towards Greenhaven."); return false; }
