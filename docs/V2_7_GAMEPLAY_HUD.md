@@ -30,3 +30,13 @@ Scope: live HUD only; no inventory save schema, combat rules, art/theme or quest
 
 ## Follow-up
 Dedicated persisted HUD scale, custom pixel interaction icons and world-space item pickup toasts need visual QA and coordination with AI 01/04/06; they are not included in this implementation.
+
+## HUD & gameplay controls follow-up
+
+- Block mouse events inside visible HUD plates; transparent gaps and cinematic mode remain usable.
+- Convert world/screen coordinates into logical HUD coordinates, retaining the 640×360 integer-scaled layout.
+- Move touch combat buttons above vitals, reducing overlapping controls.
+- Show real bag quantity gains beside the player, without reporting reorder operations or inventory modal transfers.
+- Distinguish mastery level-up from XP gain; respect reduced motion.
+- Added seven regression cases to Week72HudTest; actual runtime/visual QA remains pending.
+- No new art assets: the existing palette has not been formally locked in ART_DIRECTION.md.

@@ -65,7 +65,11 @@ public partial class InventoryHud : CanvasLayer
     private Panel _questFrame;
     private Label _heldName, _arrival, _skillStatus, _weatherIcon;
     private double _hotbarIdle, _arrivalTime=3, _xpTime;
-    private Label _xpToast;
+    private Label _xpToast, _itemToast;
+    private double _itemTime;
+    private readonly System.Collections.Generic.Dictionary<string,int> _bagTotals=new();
+    private bool _bagBaseline;
+    private readonly System.Collections.Generic.List<Control> _pointerPlates=new();
     private MasteryModel _mastery;
     private MasteryProgress _lastMastery;
     private bool _hotbarLocked;
@@ -163,6 +167,8 @@ public partial class InventoryHud : CanvasLayer
         _arrival=MakeLabel(_root,"",new Vector2(220,70),new Vector2(200,26),16,true);_arrival.Name="RegionArrival";
         _skillStatus=MakeLabel(_root,"",new Vector2(8,252),new Vector2(103,25),10,true);_skillStatus.Name="SkillStatus";
         _xpToast=MakeLabel(_root,"",new Vector2(220,100),new Vector2(200,24),12,true);_xpToast.Name="XpToast";_xpToast.Hide();
+        _itemToast=MakeLabel(_root,"",new Vector2(180,130),new Vector2(280,24),12,true);
+        _itemToast.Name="ItemReceipt";_itemToast.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;_itemToast.Hide();
         _weatherIcon=MakeLabel(_root,"",new Vector2(432,10),new Vector2(18,20),14,true);_weatherIcon.Name="WeatherIcon";
         _panel = new Panel { Name = "InventoryPanel", Position = new Vector2(56, 65), Size = new Vector2(528, 192), Visible = false };
         _root.AddChild(_panel);
@@ -183,7 +189,7 @@ public partial class InventoryHud : CanvasLayer
         SmallButton(_panel,"ToHotbar",179,130,71,L.T("To hotbar"),()=>{if(IsOpen&&!ChestOpen&&_selectedIndex>=8){int index=0;for(int i=0;i<8;i++)if(_session.Bag.GetSlot(i)==null){index=i;break;}MoveSelectedToHotbar(index);}});
         _panel.GetNode<Button>("ToHotbar").TooltipText=L.T("Move to first empty hotbar slot, or swap slot 1.");
         _detail = MakeLabel(_panel, "", new Vector2(20, 165), new Vector2(492, 24), 12);
-        _session.Bag.Changed += Refresh;
+        _session.Bag.Changed += OnBagChanged;
         _session.Chest.Changed += Refresh;
         _prefs.Changed += Refresh;
         _inspectPanel = new Panel { Name="ItemInspector",Position=new Vector2(267,8),Size=new Vector2(250,151),MouseFilter=Control.MouseFilterEnum.Ignore };
@@ -201,6 +207,12 @@ public partial class InventoryHud : CanvasLayer
         foreach(Node node in _root.GetChildren())
             if(node is Control c&&(c.Name.ToString().StartsWith("Hotbar")||c==_heldName))_hotbarVisuals.Add(c);
         _pack.TooltipText=L.T("Backpack")+" (I) · F4 / F6 / F7";
+        foreach(string name in new[]{"HeaderBackground","QuestFrame","TimeFrame","VitalsFrame","HotbarFrame","PromptFrame","FeedbackFrame"})
+            _pointerPlates.Add(_root.GetNode<Control>(name));
+        // Keep the root transparent outside its actual panels; decorative frames cannot trigger world actions.
+        foreach(Control plate in _pointerPlates)
+            if(plate!=_promptFrame&&plate!=_feedbackFrame)plate.MouseFilter=Control.MouseFilterEnum.Stop;
+        CaptureBagReceipt();
         Refresh();UpdateHub();_arrival.Text=_hubTitle.Text;
     }
 
@@ -228,7 +240,7 @@ public partial class InventoryHud : CanvasLayer
         var frame=_root.GetNode<Panel>("VitalsFrame");frame.Position=_vitals.Position-new Vector2(5,_combatRegion?30:7);frame.Size=new Vector2(103,_combatRegion?71:48);
         if(_promptAnchor is Vector2 anchor&&_promptFrame.Visible)
         {
-            Vector2 screen=GetParent<CanvasItem>().GetCanvasTransform()*anchor;
+            Vector2 screen=_root.GetGlobalTransformWithCanvas().AffineInverse()*(GetParent<CanvasItem>().GetCanvasTransform()*anchor);
             if(_measuredPrompt!=_prompt.Text){_measuredPrompt=_prompt.Text;_promptWidth=Mathf.Clamp(_prompt.GetThemeFont("font").GetStringSize(_prompt.Text,fontSize:12).X+26,100,350);}
             float w=_promptWidth;
             _promptFrame.Position=new Vector2(Mathf.Clamp(screen.X-w/2,8,632-w),Mathf.Clamp(screen.Y-48,82,278));
@@ -247,7 +259,7 @@ public partial class InventoryHud : CanvasLayer
     public override void _ExitTree()
     {
         if (_session is null) return;
-        _session.Bag.Changed -= Refresh;
+        _session.Bag.Changed -= OnBagChanged;
         _session.Chest.Changed -= Refresh;
         _prefs.Changed -= Refresh;
     }
@@ -290,8 +302,23 @@ public partial class InventoryHud : CanvasLayer
         _weatherIcon.Text=_hubFarm.Weather switch{WeatherKind.Rainy?"☂",WeatherKind.Cloudy?"☁",_=>"☀"};
         var now=_mastery.Capture();
         int gain=(now.Farming+now.Gathering+now.Adventure)-(_lastMastery.Farming+_lastMastery.Gathering+_lastMastery.Adventure);
-        if(gain>0){_xpToast.Text=$"+{gain} XP";_xpTime=2.5;}
+        if(gain>0)
+        {
+            bool levelUp=now.Farming/MasteryModel.Step>_lastMastery.Farming/MasteryModel.Step||
+                now.Gathering/MasteryModel.Step>_lastMastery.Gathering/MasteryModel.Step||
+                now.Adventure/MasteryModel.Step>_lastMastery.Adventure/MasteryModel.Step;
+            _xpToast.Text=(levelUp?L.T("Level up!")+" · ":"")+$"+{gain} XP";
+            _xpToast.Modulate=levelUp?new Color("fbe3a6"):Colors.White;
+            _xpTime=levelUp?4:2.5;
+        }
         _lastMastery=now;_xpTime-=delta;_xpToast.Visible=canPlay&&_xpTime>0;
+        _itemTime-=delta;_itemToast.Visible=canPlay&&_itemTime>0;
+        if(_itemToast.Visible&&_player!=null)
+        {
+            Vector2 pos=_root.GetGlobalTransformWithCanvas().AffineInverse()*_player.GetGlobalTransformWithCanvas().Origin;
+            float rise=_prefs.Current.ReducedMotion?0:Mathf.Clamp((float)(3-_itemTime)*8,0,20);
+            _itemToast.Position=new Vector2(Mathf.Clamp(pos.X-140,8,352),Mathf.Clamp(pos.Y-78-rise,104,248));
+        }
         string cd(double remaining)=>remaining>0?System.Math.Ceiling(remaining).ToString():"✓";
         _skillStatus.Text=$"Q {(_quest.IsFlowRestored?cd(_combat.PulseCooldown):"–")}  R {(_quest.IsFlowRestored?cd(_combat.WardCooldown):"–")}  ⇧ {cd(_combat.DodgeCooldown)}";
         _skillStatus.Visible=canPlay&&_combatRegion&&!_prefs.Current.TouchControls;
@@ -319,9 +346,21 @@ public partial class InventoryHud : CanvasLayer
         Select((start+direction+8)%8);return true;
     }
 
+    public bool IsPointerOverHud(Vector2 viewportPosition)
+    {
+        if(_root==null||!_root.IsVisibleInTree())return false;
+        Vector2 local=_root.GetGlobalTransformWithCanvas().AffineInverse()*viewportPosition;
+        foreach(Control plate in _pointerPlates)
+            if(plate.IsVisibleInTree()&&plate.GetRect().HasPoint(local))return true;
+        return IsOpen&&_panel.GetRect().HasPoint(local);
+    }
+
     public override void _UnhandledInput(InputEvent input)
     {
-        if(_root==null||IsOpen||!CanDragInWorld())return;
+        if(_root==null)return;
+        if(input is InputEventMouseButton pointer&&IsPointerOverHud(pointer.Position))
+        {GetViewport().SetInputAsHandled();return;}
+        if(IsOpen||!CanDragInWorld())return;
         if(input is InputEventKey key&&key.Pressed&&!key.Echo)
         {
             if(key.Keycode==Key.F4){if(Mode==GameplayHudMode.Cinematic)SetHudMode(_previousMode);else{_previousMode=Mode;_prefs.SetMeta("gameplay_hud_previous",(int)_previousMode);SetHudMode(GameplayHudMode.Cinematic);}GetViewport().SetInputAsHandled();}
@@ -343,19 +382,19 @@ public partial class InventoryHud : CanvasLayer
         _combatRegion=true;
         if(pulse!=null&&_quickPulse==null)
         {
-            _quickPulse=new Button{Name="QuickPulse",Position=new Vector2(8,162),Size=new Vector2(139,26),FocusMode=Control.FocusModeEnum.None};
+            _quickPulse=new Button{Name="QuickPulse",Position=new Vector2(8,116),Size=new Vector2(139,22),FocusMode=Control.FocusModeEnum.None};
             _quickPulse.AddThemeFontSizeOverride("font_size",11);_root.AddChild(_quickPulse);_quickPulse.Pressed+=()=>pulse();
         }
         if(dodge!=null&&_quickDodge==null)
         {
-            _quickDodge=DefenseButton("QuickDodge",190,dodge);
-            _quickWard=DefenseButton("QuickWard",218,ward);
+            _quickDodge=DefenseButton("QuickDodge",140,dodge);
+            _quickWard=DefenseButton("QuickWard",164,ward);
         }
         UpdateQuickActions();
     }
     private Button DefenseButton(string name,int y,System.Func<bool> action)
     {
-        var b=new Button{Name=name,Position=new Vector2(8,y),Size=new Vector2(139,26),FocusMode=Control.FocusModeEnum.None};
+        var b=new Button{Name=name,Position=new Vector2(8,y),Size=new Vector2(139,22),FocusMode=Control.FocusModeEnum.None};
         b.AddThemeFontSizeOverride("font_size",11);_root.AddChild(b);b.Pressed+=()=>action?.Invoke();return b;
     }
 
@@ -565,6 +604,38 @@ public partial class InventoryHud : CanvasLayer
         button.MouseEntered += () => { _hovered=slot; RefreshInspector(); };
         button.MouseExited += () => { if(_hovered==slot){_hovered=null;RefreshInspector();} };
         return slot;
+    }
+
+    private void OnBagChanged()
+    {
+        CaptureBagReceipt();
+        Refresh();
+    }
+
+    private void CaptureBagReceipt()
+    {
+        var totals=new System.Collections.Generic.Dictionary<string,int>();
+        var names=new System.Collections.Generic.Dictionary<string,string>();
+        for(int i=0;i<_session.Bag.Capacity;i++)
+            if(_session.Bag.GetSlot(i) is ItemStack stack)
+            {
+                totals.TryGetValue(stack.Item.Id,out int count);
+                totals[stack.Item.Id]=count+stack.Quantity;
+                names[stack.Item.Id]=stack.Item.DisplayName;
+            }
+        if(_bagBaseline&&!IsOpen&&_itemToast!=null)
+        {
+            var gains=new System.Collections.Generic.List<string>();
+            foreach(var pair in totals)
+            {
+                _bagTotals.TryGetValue(pair.Key,out int old);
+                if(pair.Value>old)gains.Add($"+{pair.Value-old} {L.T(names[pair.Key])}");
+            }
+            if(gains.Count>0){_itemToast.Text=string.Join(" · ",gains);_itemTime=3;}
+        }
+        _bagTotals.Clear();
+        foreach(var pair in totals)_bagTotals[pair.Key]=pair.Value;
+        _bagBaseline=true;
     }
 
     private void Refresh()
