@@ -50,6 +50,11 @@ public partial class ManagementPanel : Control
             case 0:
                 lines.Add(L.F("Year {0} | {1} {2}",farm.Year,L.T(farm.SeasonName),farm.DayOfSeason));
                 lines.Add(L.F("Lantern Fair: day {0}",LanternFairModel.CelebrationDay));
+                foreach(var birthday in System.Linq.Enumerable.OrderBy(FieldCatalog.Birthdays,b=>FieldCatalog.DaysUntil(b.Season,b.Day,farm.SeasonIndex,farm.DayOfSeason)))
+                {
+                    int days=FieldCatalog.DaysUntil(birthday.Season,birthday.Day,farm.SeasonIndex,farm.DayOfSeason);
+                    lines.Add(L.F("Birthday: {0} — {1} {2}",birthday.Name,L.T(FieldCatalog.Seasons[birthday.Season]),birthday.Day)+" · "+(days==0?L.T("Today"):L.F("In {0} days",days)));
+                }
                 foreach(CropKind kind in System.Enum.GetValues<CropKind>()){var crop=CropCatalog.Get(kind);if(crop.Suitable(farm.SeasonIndex))lines.Add(L.T(crop.Name)+" · "+L.F("Watered days: {0}",crop.Days));}
                 break;
             case 1:

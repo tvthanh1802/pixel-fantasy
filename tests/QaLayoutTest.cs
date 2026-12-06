@@ -104,6 +104,9 @@ public partial class QaLayoutTest : Node
             }
             hud.Close();
             var font = root.GetNode<Label>("RegionTitle").GetThemeFont("font");
+            Check("birthday-wrap",FieldCatalog.DaysUntil(0,1,3,14)==1);
+            Check("birthday-today",FieldCatalog.DaysUntil(0,6,0,6)==0);
+            Check("catalog-seasons",FieldCatalog.CropSeasons(CropCatalog.Get(CropKind.Moonroot)).Split('/').Length==4);
             Check("font", "Tiếng Việt – Đường về Greenhaven ăâêôơưđ ĂÂÊÔƠƯĐ ệ ố ữ ắ ộ".All(c => font.HasChar(c)));
             Check("animation-cache",ReferenceEquals(PlayerAnimation.ResolveAnimation(Vector2.Down,true),PlayerAnimation.ResolveAnimation(Vector2.Down,true)));
             Check("animation-diagonal",PlayerAnimation.ResolveAnimation(Vector2.One,true)=="walk_down_right");

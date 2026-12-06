@@ -579,7 +579,7 @@ public partial class InventoryHud : CanvasLayer
         IsOpen = false;
         ChestOpen = false;
         _hovered=null;
-        PFMotion.Dismiss(_panel);
+        PFMotion.FadeOut(_panel);
         Refresh();
     }
 

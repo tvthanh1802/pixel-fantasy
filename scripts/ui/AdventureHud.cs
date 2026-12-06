@@ -293,7 +293,7 @@ public partial class AdventureHud : CanvasLayer
     {
         if(!_ownsPause)return;
         _ownsPause=false;_pauseFromSettings=false;_pause?.Close();
-        PFMotion.Dismiss(_journal);_atlas.Hide();_memory.Dismiss();_cartography.Dismiss();_settings.Hide();PFMotion.Dismiss(_equipment);PFMotion.Dismiss(_mastery);_guide.Hide();PFMotion.Dismiss(_management);_player.InputLocked=false;
+        PFMotion.FadeOut(_journal);_atlas.Hide();_memory.Dismiss();_cartography.Dismiss();_settings.Hide();PFMotion.FadeOut(_equipment);PFMotion.FadeOut(_mastery);PFMotion.FadeOut(_guide);PFMotion.FadeOut(_management);_player.InputLocked=false;
         _game.ResumeGame();_buttons.Show();UpdateWaypoint();
     }
     public override void _Process(double delta)

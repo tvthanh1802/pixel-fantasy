@@ -75,7 +75,14 @@ public partial class Week120ExpansionTest : Node
         Check(journal.OpenGuide(),"open field guide");
         var guide=journal.GetNode<FieldGuidePanel>("FieldGuidePanel");int coins=npcs.State.Coins;
         Check(guide.ClaimRow(2)&&npcs.State.Coins==coins+3&&!guide.ClaimRow(2),"earned reward once");
-        Check(guide.SetPage(1)&&!guide.ClaimRow(0)&&!guide.SetPage(2)&&guide.SetPage(0),"two-page navigation");journal.Close();
+        Check(guide.SetPage(1)&&!guide.ClaimRow(0)&&!guide.SetPage(2)&&guide.SetPage(0),"two-page navigation");
+        guide.OpenCatalog(false);
+        var catalog=guide.GetNode<Panel>("NatureCatalog");
+        Check(catalog.Visible&&catalog.GetNode<VBoxContainer>("CatalogScroll/CatalogRows").GetChildCount()==7&&!guide.ClaimRow(2),"seven real crop entries, no milestone claim");
+        guide.OpenCatalog(true);
+        Check(catalog.GetNode<VBoxContainer>("CatalogScroll/CatalogRows").GetChildCount()==2,"two creature entries");
+        catalog.GetNode<Button>("Back").EmitSignal(Button.SignalName.Pressed);
+        Check(!catalog.Visible,"catalog back");journal.Close();
         At(cottage,"Bed");int day=farm.Day;Check(cottage.TryInteract()&&farm.Day==day+1,"indoor sleep");
         Check(save.TrySave("cottage",out _)&&save.TryRead(out var loaded,out _)&&loaded.Region=="cottage"&&loaded.Home.Owned!=0&&loaded.FieldGuideClaims==4,"cottage saved");
         At(cottage,"VillageExit");Check(cottage.TryInteract(),"leave cottage");await Wait(tree,GreenwoodWorld.VillagePath);
