@@ -11,7 +11,7 @@ public partial class SeasonalEcosystem : Node2D
     private const int MaxShore = 24, MaxMeadow = 32, MaxInsects = 6;
     private readonly List<Vector2> _shore = new();
     private readonly List<Vector2> _meadow = new();
-    private Texture2D _ripple, _leaf, _snow;
+    private Texture2D _ripple, _leaf, _snow, _rainRipple;
     private readonly Texture2D[] _wings = new Texture2D[2];
     private FarmingModel _farm;
     private PreferenceSession _prefs;
@@ -28,6 +28,7 @@ public partial class SeasonalEcosystem : Node2D
         _farm = GetNode<FarmingSession>("/root/FarmingSession").Farm;
         _prefs = GetNode<PreferenceSession>("/root/PreferenceSession");
         _ripple = GD.Load<Texture2D>(Art + "pond_ripple.png");
+        _rainRipple = GD.Load<Texture2D>("res://assets/sprites/living_seasons/water_rain.png");
         _leaf = GD.Load<Texture2D>(Art + "fallen_leaf.png");
         _snow = GD.Load<Texture2D>(Art + "snow_patch.png");
         for (int i = 0; i < 2; i++)
@@ -86,7 +87,7 @@ public partial class SeasonalEcosystem : Node2D
             float t = ((float)_phase * .4f + i * .31f) % 1;
             Vector2 p = _shore[i] - _ripple.GetSize() / 2;
             float opacity = state.Reduced ? .45f : .25f + .45f * Mathf.Sin(t * Mathf.Pi);
-            DrawTexture(_ripple, p, new Color(1, 1, 1, opacity));
+            DrawTexture(state.Weather == WeatherKind.Rainy ? _rainRipple : _ripple, p, new Color(1, 1, 1, opacity));
         }
 
         if (state.Season >= 2)

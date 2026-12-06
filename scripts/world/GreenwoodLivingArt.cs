@@ -40,6 +40,12 @@ public partial class GreenwoodLivingArt : Node2D
         var ecosystem = new SeasonalEcosystem { Name = "SeasonalEcosystem" };
         water.AddChild(ecosystem);
         ecosystem.Configure(world.GetNode<TileMapLayer>("Ground"), water);
+        var terrain = new SeasonalTerrain { Name = "SeasonalTerrain" };
+        AddChild(terrain);
+        terrain.Configure(world.GetNode<TileMapLayer>("Ground"), water, true);
+        var atmosphere = new WorldAtmosphere { Name = "WorldAtmosphere" };
+        water.AddChild(atmosphere);
+        atmosphere.Configure(world.GetNode<TileMapLayer>("Ground"), water, true);
         _light = new PointLight2D { Name = "RestoredAetherGlow", Texture = AncientMineWorld.GlowTexture(),
             Position = new Vector2(6, -8), Color = new Color("a5d7cf"), TextureScale = 1.25f,
             ShadowEnabled = false };

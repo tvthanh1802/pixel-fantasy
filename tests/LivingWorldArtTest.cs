@@ -21,7 +21,7 @@ public partial class LivingWorldArtTest : Node
             var world = GD.Load<PackedScene>("res://scenes/world/greenhaven.tscn").Instantiate<GreenhavenWorld>();
             AddChild(world);
             await ToSignal(tree, SceneTree.SignalName.ProcessFrame);
-            Check(world.GetNode<TileMapLayer>("Environment/Ground").TileSet.ResourcePath.EndsWith("overhaul_village.tres"), "village terrain");
+            Check(world.GetNode<TileMapLayer>("Environment/Ground").TileSet.ResourcePath.EndsWith("season_village_spring.tres"), "village terrain");
             Check(world.Entities.HasNode("ForestGate/GateArt"), "village gate artwork");
             var art = world.GetNode<LivingWorldArt>("LivingWorldArt");
             Check(art.SmokeCount == 6 && art.WindowCount == 2 && art.FoliageCount > 10 && art.DetailCount > 20, "authored world decorations");
@@ -77,6 +77,26 @@ public partial class LivingWorldArtTest : Node
             farm.Restore(43, plots, 780);
             art._Process(.2);
             Check(sprite.Modulate == LivingWorldArt.FoliagePalette(3), "winter palette");
+            var terrain = art.GetNode<SeasonalTerrain>("SeasonalTerrain");
+            terrain._Process(0);
+            Check(terrain.AppliedSeason == 3 && world.GetNode<TileMapLayer>("Environment/Ground").TileSet.ResourcePath.EndsWith("season_village_winter.tres"), "winter terrain applied");
+            var atmosphere = world.GetNode<WorldAtmosphere>("Environment/Water/WorldAtmosphere");
+            Check(atmosphere.AnchorCount is > 0 and <= 48, "bounded village atmosphere");
+            var ground = world.GetNode<TileMapLayer>("Environment/Ground");
+            int cells = ground.GetUsedCells().Count;
+            var oldTiles = GD.Load<TileSet>("res://resources/tilesets/overhaul_village.tres");
+            var oldAtlas = (TileSetAtlasSource)oldTiles.GetSource(0);
+            foreach (int day in new[] { 1, 15, 29, 43 })
+            {
+                farm.Restore(day, plots, 780);
+                terrain._Process(0);
+                var atlas = (TileSetAtlasSource)ground.TileSet.GetSource(0);
+                Check(ground.GetUsedCells().Count == cells && terrain.AppliedSeason == farm.SeasonIndex &&
+                    atlas.GetTileData(new Vector2I(0, 2), 0).GetCollisionPolygonsCount(0) ==
+                    oldAtlas.GetTileData(new Vector2I(0, 2), 0).GetCollisionPolygonsCount(0), "season terrain preserves cells and collision " + day);
+            }
+            Check(WorldAtmosphere.FogFor(3, WeatherKind.Cloudy, Daypart.Morning, true) > WorldAtmosphere.FogFor(0, WeatherKind.Cloudy, Daypart.Morning, false) &&
+                WorldAtmosphere.FogFor(0, WeatherKind.Rainy, Daypart.Morning, true) == 0, "fog policy");
             Check(AnimalIdle.PoseAt(0) == Vector2.Zero && AnimalIdle.PoseAt(1.9f).Y == -2 &&
                 AnimalIdle.PoseAt(2.8f).X == 3, "animal rest hop settle");
             Check(NpcIdlePose.BreathOffset(.9) == -1 && NpcIdlePose.BreathOffset(3) == 0, "npc breathing cadence");
@@ -87,7 +107,7 @@ public partial class LivingWorldArtTest : Node
             await ToSignal(tree, SceneTree.SignalName.ProcessFrame);
             var forest = GD.Load<PackedScene>(GreenwoodWorld.Path).Instantiate<GreenwoodWorld>();
             AddChild(forest);
-            Check(forest.GetNode<TileMapLayer>("Ground").TileSet.ResourcePath.EndsWith("overhaul_woodland.tres"), "woodland terrain");
+            Check(forest.GetNode<TileMapLayer>("Ground").TileSet.ResourcePath.EndsWith("season_woodland_winter.tres"), "woodland terrain");
             Check(forest.Entities.HasNode("VillageExit/GateArt"), "forest gate artwork");
             Check(GreenwoodWorld.SlimeFrame(.25, true, false) == 2 &&
                 GreenwoodWorld.SlimeFrame(.25, true, true) == 0, "slime rise and reduced motion");

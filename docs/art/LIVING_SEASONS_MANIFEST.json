@@ -1,0 +1,132 @@
+[
+  {
+    "path": "assets/sprites/living_seasons/terrain_village_spring.png",
+    "source": "assets/sprites/world_overhaul/terrain_village.png",
+    "size": [
+      64,
+      64
+    ],
+    "pivot": "16x16 atlas cells",
+    "collision": "none; terrain retains original TileSet polygons"
+  },
+  {
+    "path": "assets/sprites/living_seasons/terrain_village_summer.png",
+    "source": "assets/sprites/world_overhaul/terrain_village.png",
+    "size": [
+      64,
+      64
+    ],
+    "pivot": "16x16 atlas cells",
+    "collision": "none; terrain retains original TileSet polygons"
+  },
+  {
+    "path": "assets/sprites/living_seasons/terrain_village_autumn.png",
+    "source": "assets/sprites/world_overhaul/terrain_village.png",
+    "size": [
+      64,
+      64
+    ],
+    "pivot": "16x16 atlas cells",
+    "collision": "none; terrain retains original TileSet polygons"
+  },
+  {
+    "path": "assets/sprites/living_seasons/terrain_village_winter.png",
+    "source": "assets/sprites/world_overhaul/terrain_village.png",
+    "size": [
+      64,
+      64
+    ],
+    "pivot": "16x16 atlas cells",
+    "collision": "none; terrain retains original TileSet polygons"
+  },
+  {
+    "path": "assets/sprites/living_seasons/terrain_woodland_spring.png",
+    "source": "assets/sprites/world_overhaul/terrain_woodland.png",
+    "size": [
+      64,
+      64
+    ],
+    "pivot": "16x16 atlas cells",
+    "collision": "none; terrain retains original TileSet polygons"
+  },
+  {
+    "path": "assets/sprites/living_seasons/terrain_woodland_summer.png",
+    "source": "assets/sprites/world_overhaul/terrain_woodland.png",
+    "size": [
+      64,
+      64
+    ],
+    "pivot": "16x16 atlas cells",
+    "collision": "none; terrain retains original TileSet polygons"
+  },
+  {
+    "path": "assets/sprites/living_seasons/terrain_woodland_autumn.png",
+    "source": "assets/sprites/world_overhaul/terrain_woodland.png",
+    "size": [
+      64,
+      64
+    ],
+    "pivot": "16x16 atlas cells",
+    "collision": "none; terrain retains original TileSet polygons"
+  },
+  {
+    "path": "assets/sprites/living_seasons/terrain_woodland_winter.png",
+    "source": "assets/sprites/world_overhaul/terrain_woodland.png",
+    "size": [
+      64,
+      64
+    ],
+    "pivot": "16x16 atlas cells",
+    "collision": "none; terrain retains original TileSet polygons"
+  },
+  {
+    "path": "assets/sprites/living_seasons/floor_rug.png",
+    "source": "Original procedural PixelFantasy pixel art",
+    "size": [
+      16,
+      16
+    ],
+    "pivot": "center",
+    "collision": "none; decorative overlay"
+  },
+  {
+    "path": "assets/sprites/living_seasons/garden_petals.png",
+    "source": "Original procedural PixelFantasy pixel art",
+    "size": [
+      16,
+      16
+    ],
+    "pivot": "center",
+    "collision": "none; decorative overlay"
+  },
+  {
+    "path": "assets/sprites/living_seasons/forest_moss.png",
+    "source": "Original procedural PixelFantasy pixel art",
+    "size": [
+      16,
+      16
+    ],
+    "pivot": "center",
+    "collision": "none; decorative overlay"
+  },
+  {
+    "path": "assets/sprites/living_seasons/aether_mote.png",
+    "source": "Original procedural PixelFantasy pixel art",
+    "size": [
+      16,
+      16
+    ],
+    "pivot": "center",
+    "collision": "none; decorative overlay"
+  },
+  {
+    "path": "assets/sprites/living_seasons/water_rain.png",
+    "source": "Original procedural PixelFantasy pixel art",
+    "size": [
+      16,
+      16
+    ],
+    "pivot": "center",
+    "collision": "none; decorative overlay"
+  }
+]

@@ -155,3 +155,6 @@ locks and braid, same clothing options and gameplay collision. Legacy saves
 without Gender default to male; new profiles persist male/female per slot.
 ## V3.7–V3.8 World Art Overhaul (AI05)
 30 runtime PNGs: project-original sprite derivatives, two independently authored terrain atlases, moss-pine variation and Slime rise frame. The source artwork remains intact. See [manifest](WORLD_OVERHAUL_MANIFEST.json) for dimensions, provenance and pivot; visual approval remains pending. Reproduce with `python tools/build_world_overhaul.py` (Pillow).
+
+## V4.6–4.8 Living World (AI05)
+13 original scoped seasonal assets (8 derived terrain atlases, 5 hand-authored procedural overlays). [Manifest](LIVING_SEASONS_MANIFEST.json) records dimensions, pivot, source and collision policy. Generate with `python tools/build_living_seasons.py`. Only grass row palette changes; all other atlas pixels and all physics polygons remain unchanged. Visual approval pending.
