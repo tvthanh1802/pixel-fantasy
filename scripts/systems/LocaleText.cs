@@ -230,6 +230,7 @@ public static class LocaleText
         ["Craft or select furniture, then choose a display slot."]="Chế tạo hoặc chọn đồ, rồi chọn vị trí.",
         ["Select a display slot"]="Chọn vị trí trưng bày",
         ["Selected: {0} · choose a slot"]="Đã chọn: {0} · chọn vị trí",
+        ["Rotate rug"]="Xoay thảm",
         ["Decoration placed"]="Đã đặt nội thất",
         ["Decoration stored"]="Đã cất nội thất",
         ["E  Enter Mistwood"]="E  Vào Mistwood",

@@ -74,6 +74,9 @@ public partial class LivingWorldArt : Node2D
         var atmosphere = new WorldAtmosphere { Name = "WorldAtmosphere" };
         water.AddChild(atmosphere);
         atmosphere.Configure(ground, water, false);
+        var habitat = new HabitatDetails { Name = "HabitatDetails", ZIndex = 1 };
+        water.AddChild(habitat);
+        habitat.Configure(world.Entities, water);
         Refresh();
     }
 

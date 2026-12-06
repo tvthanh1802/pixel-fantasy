@@ -81,6 +81,11 @@ public partial class LivingWorldArtTest : Node
             terrain._Process(0);
             Check(terrain.AppliedSeason == 3 && world.GetNode<TileMapLayer>("Environment/Ground").TileSet.ResourcePath.EndsWith("season_village_winter.tres"), "winter terrain applied");
             var atmosphere = world.GetNode<WorldAtmosphere>("Environment/Water/WorldAtmosphere");
+            var habitat = world.GetNode<HabitatDetails>("Environment/Water/HabitatDetails");
+            Check(habitat.FlowerCount is > 0 and <= 8 && habitat.TreeCount is > 0 and <= 8 && habitat.WaterCount <= 8, "habitat anchor budget");
+            Check(HabitatDetails.Pollinators(0,WeatherKind.Sunny,Daypart.Morning) &&
+                !HabitatDetails.Pollinators(3,WeatherKind.Sunny,Daypart.Morning) &&
+                !HabitatDetails.Pollinators(0,WeatherKind.Rainy,Daypart.Morning), "seasonal pollinator policy");
             Check(atmosphere.AnchorCount is > 0 and <= 48, "bounded village atmosphere");
             var ground = world.GetNode<TileMapLayer>("Environment/Ground");
             int cells = ground.GetUsedCells().Count;

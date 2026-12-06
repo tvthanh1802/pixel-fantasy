@@ -50,6 +50,12 @@ public partial class AncientMineWorld : World
             if(IsFloor(x,y))floor.SetCell(c,0,new Vector2I((x*7+y*13)%3,0));
             else walls.SetCell(c,0,new Vector2I(3,0));
         }
+        var trail = new Node2D { Name = "MineralTrail" };
+        floor.AddChild(trail);
+        var marker = GD.Load<Texture2D>("res://assets/sprites/living_seasons/aether_mote.png");
+        foreach (Vector2I cell in new[] { new Vector2I(14,11), new Vector2I(17,11), new Vector2I(20,10), new Vector2I(23,11), new Vector2I(26,12), new Vector2I(29,12) })
+            if (IsFloor(cell.X,cell.Y))
+                trail.AddChild(new Sprite2D { Texture = marker, Position = floor.MapToLocal(cell), Modulate = new Color(1,1,1,.55f) });
         base._Ready();
         _game=GetNode<GameManager>("/root/GameManager");_scenes=GetNode<SceneManager>("/root/SceneManager");
         _session=GetNode<SessionInventory>("/root/SessionInventory");_player=Entities.GetNode<PlayerController>("Player");

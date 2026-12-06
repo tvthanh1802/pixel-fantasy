@@ -64,6 +64,7 @@ public partial class CottageWorld : QuietRegionWorld
             _decor[i].Visible=visible;_decor[i].Texture=_textures[(int)kind];
             _decor[i].Position=new Vector2(0,kind==DecorKind.WovenRug?0:visible?-_textures[(int)kind].GetHeight()/2+3:0);
             _decor[i].ZIndex=kind==DecorKind.WovenRug?-1:0;
+            _decor[i].Rotation=kind==DecorKind.WovenRug?_home.RugRotation*Mathf.Pi/2:0;
             _colliders[i].SetDeferred("disabled",!visible||kind==DecorKind.WovenRug);
             _lights[i].Enabled=kind==DecorKind.AmberLantern;
         }

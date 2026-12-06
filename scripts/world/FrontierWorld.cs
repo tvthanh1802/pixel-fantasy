@@ -14,7 +14,7 @@ public partial class FrontierWorld : QuietRegionWorld
     private AwakeningModel _awakening;private CombatModel _combat;private AwakeningPanel _panel;
     private Node2D _exit,_chest,_rest,_market,_gate,_guardian,_core,_vaultGate,_forge,_skiff,_loot;
     private AetherBolt _bolt;private Button _skill;private Vector2 _guardianHome;private float _patrolTime;private bool IsVault=>RegionId=="aethervault";private bool IsSky=>RegionId=="skylands";
-    private readonly Node2D[] _decor=new Node2D[6];private readonly Texture2D[] _decorArt=new Texture2D[4];
+    private readonly Node2D[] _decor=new Node2D[6];private readonly CollisionShape2D[] _gardenColliders=new CollisionShape2D[6];private readonly Texture2D[] _decorArt=new Texture2D[4];
     private readonly Node2D[] _fragments=new Node2D[3];private readonly List<Node2D> _targets=new();private readonly List<FarmPlot> _plots=new();
     private Node2D[] _targetArray;private Label _status;private double _charge;private Control _styles;private PointLight2D _glow;
     public (string,string)[] Landmarks=>IsVault?new[]{("Exit","Lost City exit"),("Forge","Aether forge"),("Guardian","Vault sentinel"),("Loot","Reward cache"),("Skiff","Sky skiff")}:IsSky?new[]{("Exit","Vault skiff"),("Core","Sky beacon")}:RegionId=="farmstead"?new[]{("Exit","Greenhaven exit"),("Rest","Rest and save"),("Chest","Shared chest"),("FarmPlot21","Annex plots")}:RegionId=="sunscar"?new[]{("Exit","Frostlands exit"),("Market","Caravan market"),("Gate","Lost City gate")}:new[]{("Exit","Sunscar exit"),("Fragment0","Leaf fragment"),("Fragment1","River fragment"),("Fragment2","Moon fragment"),("Guardian","Aether guardian"),("Core","Restoration core"),("VaultGate","Aether Vault")};
@@ -40,7 +40,11 @@ public partial class FrontierWorld : QuietRegionWorld
             for(int i=0;i<12;i++){var p=new FarmPlot{Name="FarmPlot"+(FarmingModel.FarmsteadStart+i),PlotIndex=FarmingModel.FarmsteadStart+i,Position=new Vector2(200+(i%3)*42,176+(i/3)*42)};p.AddChild(new Sprite2D{Name="Soil",ZIndex=-1});p.AddChild(new Sprite2D{Name="Crop",Visible=false});Entities.AddChild(p);_plots.Add(p);_targets.Add(p);}
             for(int i=0;i<8;i++)Prop("Tree"+i,new Vector2(90+i*78,60+(i%2)*16),Mist+"mist_pine.png",solid:true);
             _decorArt[0]=GD.Load<Texture2D>(Island+"island_sign.png");_decorArt[1]=GD.Load<Texture2D>("res://assets/sprites/environment/greenhaven/garden_lantern.png");_decorArt[2]=GD.Load<Texture2D>(Island+"sunpear_ripe.png");_decorArt[3]=GD.Load<Texture2D>(Island+"beehive.png");
-            for(int i=0;i<6;i++)_decor[i]=Target("Decor"+i,new Vector2(455+(i%3)*78,206+(i/3)*82),Island+"island_sign.png");
+            for(int i=0;i<6;i++)
+            {
+                _decor[i]=Target("Decor"+i,new Vector2(455+(i%3)*78,206+(i/3)*82),Island+"island_sign.png");
+                _gardenColliders[i]=FarmIslandWorld.Footprint(_decor[i],20,false);
+            }
             Prop("WaterChannel",new(490,162),Island+"water_channel.png");
         }
         else if(RegionId=="sunscar")
@@ -89,12 +93,17 @@ public partial class FrontierWorld : QuietRegionWorld
         }
         Farm.Changed+=Refresh;_awakening.Changed+=Refresh;Refresh();
     }
+    public static bool GardenFootprintOverlaps(Vector2 player,Vector2 anchor)
+    {
+        Vector2 delta=player-anchor-new Vector2(0,-17);
+        return Mathf.Abs(delta.X)<15 && Mathf.Abs(delta.Y)<8;
+    }
     private Node2D Target(string name,Vector2 p,string art,bool solid=false){var n=Prop(name,p,art,solid:solid);_targets.Add(n);return n;}
     private void Refresh()
     {
         if(_status==null)return;
         foreach(var p in _plots)p.Render(Farm.GetPlot(p.PlotIndex));
-        for(int i=0;i<6;i++)if(_decor[i]!=null){var sprite=_decor[i].GetNode<Sprite2D>("Sprite2D");sprite.Texture=_decorArt[_awakening.GardenAt(i)];sprite.Position=new Vector2(0,3-sprite.Texture.GetHeight()/2f);}
+        for(int i=0;i<6;i++)if(_decor[i]!=null){var sprite=_decor[i].GetNode<Sprite2D>("Sprite2D");sprite.Texture=_decorArt[_awakening.GardenAt(i)];sprite.Position=new Vector2(0,3-sprite.Texture.GetHeight()/2f);_gardenColliders[i].SetDeferred("disabled",_awakening.GardenAt(i)==0);}
         var s=_awakening.State;
         if(_styles!=null){foreach(var style in Enum.GetValues<AetherStyle>())_styles.GetNode<Button>(style.ToString()).ThemeTypeVariation=style==s.Style?AetherButtonSkin.Selected:"";}
         if(_guardian!=null){_guardian.GetNode<Sprite2D>("Sprite2D").Modulate=(IsVault?s.VaultHits>=AwakeningModel.VaultMaxHits:s.Restored||s.GuardianHits>=6)?new Color("91e4bd"):Colors.White;if(_glow!=null)_glow.Enabled=s.Restored;for(int i=0;i<3;i++)if(_fragments[i]!=null)_fragments[i].GetNode<Sprite2D>("Sprite2D").Modulate=(s.Fragments&(1<<i))!=0?Colors.White:new Color("889aa2");}
@@ -160,7 +169,13 @@ public partial class FrontierWorld : QuietRegionWorld
         if(n==_core){bool ok=_awakening.RestoreCity(Inventory.Bag);Hud.Notify(ok?"Aether restored! Return to the guild board.":"Need three fragments and a calm guardian or offering.");if(ok)Audio.Emit(WorldCue.Restore,n.GlobalPosition);return ok;}
         if(n==_guardian){Strike();return true;}
         for(int i=0;i<3;i++)if(n==_fragments[i]){bool ok=_awakening.Discover(i);Hud.Notify(ok?"Archive fragment discovered":"Fragment already recorded");return ok;}
-        int decor=Array.IndexOf(_decor,n);if(decor>=0)return _awakening.CycleGarden(decor,Farm.FarmsteadUnlocked);
+        int decor=Array.IndexOf(_decor,n);
+        if(decor>=0)
+        {
+            // Keep the player outside the future footprint before changing a slot.
+            if(_awakening.GardenAt(decor)!=3 && GardenFootprintOverlaps(Player.GlobalPosition,n.GlobalPosition))return false;
+            return _awakening.CycleGarden(decor,Farm.FarmsteadUnlocked);
+        }
         if(n is FarmPlot plot)
         {
             int i=plot.PlotIndex;var state=Farm.GetPlot(i);var seed=CropCatalog.BySeed(Hud.SelectedItem?.Id)!=null?Hud.SelectedItem:GetNode<FarmingSession>("/root/FarmingSession").Seed;

@@ -45,6 +45,13 @@ public partial class Week120ExpansionTest : Node
         Check(home.Craft(DecorKind.BookShelf,local,false)&&home.Place(DecorKind.WovenRug,0)&&home.Place(DecorKind.BookShelf,1),"furniture placement");
         Check(home.Place(DecorKind.WovenRug,1)&&home.At(0)==DecorKind.BookShelf&&home.At(1)==DecorKind.WovenRug,"swap existing slots");
         Check(home.Store(1)&&home.Owns(DecorKind.WovenRug)&&home.At(1)==DecorKind.Empty,"store preserves ownership");
+        var rotation = new HomeModel();
+        Check(!rotation.RotateRug(), "unowned rug cannot rotate");
+        rotation.Restore(new HomeProgress(1,1,0,0,0));
+        Check(rotation.RotateRug() && rotation.RugRotation==1 && rotation.Place(DecorKind.WovenRug,2) &&
+            rotation.RugRotation==1 && rotation.At(2)==DecorKind.WovenRug, "rug rotation survives move");
+        Check(HomeModel.Valid(rotation.Capture(),false) && !HomeModel.Valid(new HomeProgress(0,0,0,0,0,1),false) &&
+            !HomeModel.Valid(new HomeProgress(1,1,0,0,0,4),false), "rotation save validation");
         Check(!HomeModel.Valid(new HomeProgress(1,1,1,0,0),false)&&!HomeModel.Valid(new HomeProgress(0,1,0,0,0),false),"invalid decoration slots");
         var save=tree.Root.GetNode<SaveSession>("SaveSession");save.ActivePath=_path;save.NewGame();
         var npcs=tree.Root.GetNode<NpcSession>("NpcSession");var bag=tree.Root.GetNode<SessionInventory>("SessionInventory").Bag;

@@ -11,6 +11,7 @@ public partial class HomePanel : CanvasLayer
     private InventoryModel _bag;
     private Control _root;private Panel _panel;
     private Label _feedback,_selection;
+    private Button _rotate;
     private readonly Button[] _craft=new Button[5],_place=new Button[4],_store=new Button[4];
     private readonly Label[] _cost=new Label[5];
     private DecorKind _selected;
@@ -39,7 +40,8 @@ public partial class HomePanel : CanvasLayer
             _cost[i]=LabelAt("Cost"+i,"",57,y+20,390,17,11);
             _craft[i]=ButtonAt("Craft"+i,"",455,y+5,116,28,()=>CraftOrSelect((DecorKind)(index+1)));
         }
-        _selection=LabelAt("Selection","",16,243,565,20,12);
+        _selection=LabelAt("Selection","",16,243,420,20,12);
+        _rotate=ButtonAt("RotateRug",L.T("Rotate rug"),455,241,116,24,()=>TryRotateRug());
         for(int i=0;i<4;i++)
         {
             int slot=i,x=12+i*144;
@@ -71,6 +73,11 @@ public partial class HomePanel : CanvasLayer
         if(!IsOpen||GetTree().Paused||!_home.Place(_selected,slot))return false;
         _feedback.Text=L.T("Decoration placed");Refresh();return true;
     }
+    public bool TryRotateRug()
+    {
+        if(!IsOpen||GetTree().Paused||!_home.RotateRug())return false;
+        Refresh();return true;
+    }
     public bool TryStore(int slot)
     {
         if(!IsOpen||GetTree().Paused||!_home.Store(slot))return false;
@@ -86,6 +93,8 @@ public partial class HomePanel : CanvasLayer
             _craft[i].Disabled=!owned&&!_home.CanCraft(kind,_bag,_mist.Delivered);
             _craft[i].ThemeTypeVariation=_selected==kind?AetherButtonSkin.Primary:AetherButtonSkin.Secondary;
         }
+        _rotate.Disabled=!_home.Owns(DecorKind.WovenRug);
+        _rotate.Text=L.T("Rotate rug")+" · "+(_home.RugRotation*90)+"°";
         _selection.Text=_selected==DecorKind.Empty?L.T("Craft or select furniture, then choose a display slot."):L.F("Selected: {0} · choose a slot",L.T(HomeModel.Name(_selected)));
         for(int i=0;i<4;i++)
         {
