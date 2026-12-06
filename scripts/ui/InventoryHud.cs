@@ -47,7 +47,10 @@ public partial class InventoryHud : CanvasLayer
     private string _hubRegion,_hubLanguage;private FirstFlowStage? _hubStage;private int _hubDay=-1,_hubCoins=-1;private string _measuredPrompt;private float _promptWidth;
     private AdventureVitals _vitals;
     private MovementPad _movePad;
-    private TextureRect _wateringCan;
+    private TextureRect _wateringCan, _seasonSeal;
+    private ColorRect _seasonAccent;
+    private int _lastSeason=-1,_lastSeasonFrame=-1;
+    private double _seasonElapsed;
     private Panel _promptFrame, _feedbackFrame, _vitalsFrame;
     private Texture2D _normal,_selected,_hover,_pressed,_focus,_disabled;
     private Slot[] _hotbar;
@@ -126,7 +129,8 @@ public partial class InventoryHud : CanvasLayer
         // Keep the legacy region label for scene setup; the visible title is localized independently.
         MakeLabel(_root,"GREENHAVEN  /  "+GetNode<ProfileSession>("/root/ProfileSession").PlayerName,new Vector2(14,8),new Vector2(420,24),15).Hide();
         _hubNpc=_quest;_hubFarm=GetNode<FarmingSession>("/root/FarmingSession").Farm;
-        var icon=new TextureRect{Name="RegionIcon",Position=new Vector2(9,2),Size=new Vector2(26,26),Texture=GD.Load<Texture2D>("res://assets/sprites/environment/homestead/cottage.png"),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCentered,MouseFilter=Control.MouseFilterEnum.Ignore};_root.AddChild(icon);
+        _seasonSeal=new TextureRect{Name="RegionIcon",Position=new Vector2(13,11),Size=new Vector2(16,16),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCentered,MouseFilter=Control.MouseFilterEnum.Ignore,TextureFilter=CanvasItem.TextureFilterEnum.Nearest};_root.AddChild(_seasonSeal);
+        _seasonAccent=new ColorRect{Name="SeasonAccent",Position=new Vector2(35,29),Size=new Vector2(120,1),MouseFilter=Control.MouseFilterEnum.Ignore};_root.AddChild(_seasonAccent);
         _hubTitle=MakeLabel(_root,"Greenhaven",new Vector2(35,7),new Vector2(126,25),14);_hubTitle.Name="RegionTitle";HubSkin.Caption(_hubTitle,14);_hubTitle.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;
         _questFrame=HubSkin.Plate(_root,"ObjectiveFrame",new Vector2(8,37),new Vector2(198,38),"compact");
         AddHubIcon("QuestGem","quest",new Vector2(15,42));
@@ -260,7 +264,7 @@ public partial class InventoryHud : CanvasLayer
         foreach(Control plate in _pointerPlates)
             if(plate!=_promptFrame&&plate!=_feedbackFrame)plate.MouseFilter=Control.MouseFilterEnum.Stop;
         CaptureBagReceipt();
-        Refresh();UpdateHub();_arrival.Text=_hubTitle.Text;
+        UpdateSeasonSeal(0);Refresh();UpdateHub();_arrival.Text=_hubTitle.Text;
     }
 
     private TextureRect AddHubIcon(string name,string icon,Vector2 at)
@@ -356,7 +360,7 @@ public partial class InventoryHud : CanvasLayer
 
     public override void _Process(double delta)
     {
-        UpdateQuickActions();UpdateHub();
+        UpdateQuickActions();UpdateHub();UpdateSeasonSeal(delta);
         bool hoverQuest=new Rect2(8,36,204,42).HasPoint(_root.GetLocalMousePosition());
         if(hoverQuest)_questIdle=0;else _questIdle+=delta;
         bool expanded=_questIdle<4;

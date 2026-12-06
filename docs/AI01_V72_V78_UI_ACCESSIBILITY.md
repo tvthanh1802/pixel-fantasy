@@ -63,3 +63,16 @@ Repeat each main screen above in VI and EN at 1280×720, 1920×1080, 2560×1440,
 
 ## Not yet accepted / risks
 No build, tests or screenshots executed, as requested by owner; no hardware/gameplay certification. The seven reference images do not prove runtime fidelity; runtime UI retains existing themes and actual item/NPC art. Legacy fixed-coordinate screens are not all structurally redesigned: some small touch controls, long conditional/dynamic strings, controller-specific physical routing and the full 720p–4K matrix remain to be checked and repaired if required. Full V7.8 UI/art signoff with AI00/AI03 pending integrated build. This package is a code/asset delivery, not a claim all V7.2 acceptance gates passed.
+
+## Owner art-direction follow-up
+The new V7.2+ art rules are recorded in [ART_DIRECTION](art/ART_DIRECTION.md#v72--original-16-bit-bright-cozy-production-rules-owner-update).
+AI01 adds a palette-locked 16×16 four-season HUD seal with four distinct frames
+each, a brief 600 ms presentation-only animation on season change, and a static
+frame under reduced motion. The region label remains live and localized.
+The original 32×32 character cell/foot pivot remain untouched; 16×32 describes
+the approximate visible silhouette. No character animation or world assets
+changed by AI01. Existing gameplay HUD frame size and input geometry unchanged.
+Owner checks: load each season, verify proper badge and accent, enable Reduced
+Motion to freeze the seal, verify no click capture by the seal/trim and no
+change to simulation time. Added season frame, atlas and palette checks in
+the V7.2 accessibility suite; not executed per owner instructions.

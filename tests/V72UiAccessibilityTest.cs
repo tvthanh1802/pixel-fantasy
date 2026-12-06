@@ -23,6 +23,12 @@ public partial class V72UiAccessibilityTest : Node
         SceneTree tree = GetTree();
         try
         {
+            Check("season-cell", SeasonalUi.Region(3,3) == new Rect2(48,48,16,16));
+            Check("season-animation", SeasonalUi.FrameAt(.31,false) == 2);
+            Check("season-animation-end", SeasonalUi.FrameAt(1,false) == 0);
+            Check("season-reduced-motion", SeasonalUi.FrameAt(.31,true) == 0);
+            Check("season-palette", SeasonalUi.Accent(0) != SeasonalUi.Accent(1));
+            Check("season-atlas", GD.Load<Texture2D>("res://assets/sprites/ui/v72/season_seals.png").GetSize() == new Vector2(64,64));
             Check("search-accents", InventorySearch.Matches("da go", "Đá", "Gỗ"));
             Check("search-case", InventorySearch.Matches("MOON ROOT", "Moonroot"));
             Check("search-id", InventorySearch.Matches("stone_fitting", "Phụ kiện đá", "stone_fitting"));

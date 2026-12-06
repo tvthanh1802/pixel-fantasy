@@ -31,3 +31,42 @@ Ground decals and FX may use small opaque clusters inside transparent 16px cells
 
 ## V4.1 Character system handoff
 Keep 32×32 cells, 8 directional idle/walk clips, foot pivot (16,30). Hair/eyes/skin are semantic masks, not whole-sprite tint. Do not modify their marker palette or dimensions without regenerating and testing both genders and all outfits. Gear anchor is presentation-only; inventory still owns items and combat owns hit logic. The V4.1 title artwork and logo can be assigned to TitleMenu's exported properties by AI03 without touching player state.
+
+## V7.2+ · Original 16-bit Bright Cozy production rules (owner update)
+
+These rules govern **new** illustrations and production assets across branches.
+Genre references: cozy top-down farming RPGs; create PixelFantasy's own motifs,
+silhouettes, composition and UI. Do not trace or reproduce another game's sprites,
+maps, music, characters or exact interface.
+
+- Pure 2D, 16-bit-inspired pixel art: top-down three-quarter camera, 16×16 world
+  tiles, nearest filtering and integer display scaling. Character visible silhouette
+  approximately 16×32 with readable head/face, short limbs and clear tools. Preserve
+  the current 32×32 cell and foot pivot (16,30) until AI00/AI02 explicitly coordinate
+  a migration; silhouette dimensions are not atlas dimensions.
+- Warm, saturated greens, earth browns and sunny gold. Keep the existing approved
+  world and UI palettes. Seasonal accent ramps: spring fresh leaf and blossom;
+  summer emerald and honey sunlight; autumn copper and terra cotta; winter frost
+  and warm indoor wood. Avoid globally tinting text or semantic status colors.
+- Detailed anime-inspired NPC dialogue portraits are separate from the small
+  gameplay sprite. Keep original character canon and silhouette; no baked text.
+- Static artwork has no animation. For new walk art deliver four cardinal
+  directions with at least four distinct frames each; for each supported tool
+  swing deliver 3–4 distinct frames, preserving pivots and overlays. Existing
+  diagonal runtime support stays intact. Document frame order/timing; only code
+  plays frames. Water flow, small tree sway, light and weather may use shaders
+  or code, rather than painting repeated full-screen imagery.
+- UI: native 16×16 icons or exact nearest 32×32 variants; keep touch targets
+  larger than art cells (typically 26–32 logical px). Fixed nine-slice margins,
+  wood/moss/sky panels, gold focus, live bilingual text. UI animation only changes
+  presentation; focus, click targets and gameplay lock are not owned by animation.
+  Respect reduced motion with immediate/still states.
+- Reference illustrations must be shown directly to the owner during generation.
+  Keep references separate from runtime sprites. Record pixel geometry, frames,
+  palette, source/license and runtime binding in the asset manifest.
+
+AI01 implementation: the seasonal HUD seal is a 64×64 atlas of 16 frames,
+spring/summer/autumn/winter rows, frame 0–3 columns, 150 ms per frame once when
+season changes; reduced motion selects frame 0. A one-pixel seasonal trim accent
+uses the same palette, with no changes to game calendar or camera. Character,
+NPC portrait, world and weather implementation remain owned by their respective AI.

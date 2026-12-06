@@ -101,6 +101,19 @@
       "role": "runtime purchase requirements badge",
       "pivot": "center (8,8)",
       "runtime": "scripts/world/MeadowParcel.cs"
+    },
+    {
+      "path": "assets/sprites/ui/v72/season_seals.png",
+      "size": [
+        64,
+        64
+      ],
+      "source": "Original manually authored procedural pixel art via tools/draw_v72_season_seals.py",
+      "license": "Original project contribution; project-use permission, no external art source",
+      "role": "Runtime seasonal HUD seal: 4 seasons (rows) \u00d7 4 frames (columns), 16\u00d716 each, 150ms/frame, once per season change",
+      "pivot": "center (8,8) per cell",
+      "runtime": "scripts/ui/SeasonalUi.cs and InventoryHud.Presentation.cs",
+      "palette": "docs/art/bright_cozy_palette.json"
     }
   ]
 }

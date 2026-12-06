@@ -4,6 +4,26 @@ using L=PixelFantasy.Systems.LocaleText;
 namespace PixelFantasy.UI;
 public partial class InventoryHud
 {
+    private void UpdateSeasonSeal(double delta)
+    {
+        if(_seasonSeal==null||_hubFarm==null)return;
+        int season=_hubFarm.SeasonIndex;
+        if(_lastSeason!=season)
+        {
+            _lastSeason=season;
+            _lastSeasonFrame=-1;
+            _seasonElapsed=0;
+            _seasonAccent.Color=SeasonalUi.Accent(season);
+        }
+        int frame=SeasonalUi.FrameAt(_seasonElapsed,_prefs.Current.ReducedMotion);
+        if(_lastSeasonFrame!=frame)
+        {
+            _seasonSeal.Texture=SeasonalUi.Seal(season,frame);
+            _lastSeasonFrame=frame;
+        }
+        _seasonElapsed=System.Math.Min(1,_seasonElapsed+delta);
+    }
+
     private void UpdatePresentation(double delta)
     {
         bool canPlay=!IsOpen&&_player?.InputLocked!=true&&!GetTree().Paused;
