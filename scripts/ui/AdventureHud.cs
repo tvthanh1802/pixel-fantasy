@@ -127,6 +127,24 @@ public partial class AdventureHud : CanvasLayer
         _pause=new PausePanel{Name="PausePanel"};
         AddChild(_pause);
         _pause.ResumeRequested+=Close;
+        _pause.ToolRequested+=tool=>
+        {
+            if(!_ownsPause)return;
+            Close();
+            // Close/reacquire in this same callback, before any gameplay frame.
+            // Keep the same existing panels and gameplay ownership rules.
+            switch(tool)
+            {
+                case "Journal": OpenJournal();break;
+                case "World atlas": OpenAtlas();break;
+                case "Gear (K)": OpenEquipment();break;
+                case "Skills (L)": OpenMastery();break;
+                case "Guide (H)": OpenGuide();break;
+                case "Compass (C)": OpenCartography();break;
+                case "Memory (J)": OpenMemory();break;
+                case "Management": OpenManagement();break;
+            }
+        };
         _pause.SettingsRequested+=()=>
         {
             if(!_ownsPause)return;

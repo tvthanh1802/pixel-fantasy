@@ -17,6 +17,7 @@ internal static class MenuAccess
     {
         foreach (Node child in parent.GetChildren())
         {
+            if (child is Window) continue; // native popup/window owns its own focus
             if (child is Control control && (!control.IsVisibleInTree() ||
                 control.FocusBehaviorRecursive == Control.FocusBehaviorRecursiveEnum.Disabled)) continue;
             if (child is BaseButton button && !button.Disabled && button.FocusMode == Control.FocusModeEnum.All)

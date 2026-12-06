@@ -45,7 +45,7 @@ public partial class CartographyPanel : Control
     {
         var b=new Button{Name=name,Position=new Vector2(x,y),Size=new Vector2(w,32),FocusMode=FocusModeEnum.All};b.Pressed+=action;b.AddThemeFontSizeOverride("font_size",13);AddChild(b);return b;
     }
-    public void Open(bool withLyra){_withLyra=withLyra;Show();Refresh();}
+    public void Open(bool withLyra){_withLyra=withLyra;Show();Refresh();MenuAccess.FocusFirst(this);}
     public void Dismiss(){_withLyra=false;Hide();}
     public bool TryAdvance()
     {

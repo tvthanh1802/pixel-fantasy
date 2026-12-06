@@ -49,7 +49,7 @@ public partial class HomePanel : CanvasLayer
             _store[i]=ButtonAt("Store"+i,L.T("Store"),x,295,137,24,()=>TryStore(slot));
         }
         _feedback=LabelAt("Feedback","",240,8,224,25,11);_feedback.HorizontalAlignment=HorizontalAlignment.Right;
-        _home.Changed+=Refresh;_mist.Changed+=Refresh;_bag.Changed+=Refresh;_root.Hide();Refresh();
+        _home.Changed+=Refresh;_mist.Changed+=Refresh;_bag.Changed+=Refresh;_root.Hide();Refresh();LegacyMenuFlow.Attach(_panel);
     }
     private Label LabelAt(string name,string text,int x,int y,int w,int h,int size)
     {

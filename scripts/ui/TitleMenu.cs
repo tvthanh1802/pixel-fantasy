@@ -148,6 +148,8 @@ public partial class TitleMenu : Control
     private void FocusPrimary()
     {
         if(!IsInsideTree()||_settings.Visible||_help.Visible||_starting)return;
+        RemoveMeta("menu_access_suspended");
+        MenuAccess.FocusFirst(this);
         (_continue.Disabled?GetNode<Button>("NewGame"):_continue).GrabFocus();
     }
 
@@ -156,6 +158,7 @@ public partial class TitleMenu : Control
         foreach(Node node in GetChildren())
             if(node is Button button)button.FocusMode=(_settings.Visible||_help.Visible)?FocusModeEnum.None:FocusModeEnum.All;
         if(!_settings.Visible&&!_help.Visible)FocusPrimary();
+        else SetMeta("menu_access_suspended",true);
     }
 
     public override void _Process(double delta)

@@ -14,7 +14,7 @@ Owner requested source/assets only: no build, tests, or in-game screenshots run 
 * MenuAccess links every eligible visible enabled button and editable input
   (right/left ring plus nearest vertical neighbor); refreshes on visibility and
   disabled changes. D-pad routing is modal-only; shoulders adjust focused sliders.
-  Native keyboard/touch retained. Pop-up menus and hardware behavior still
+  A new scrollable Tools page in the existing pause panel provides all secondary menu entry points using B (pause), D-pad and A, without relying on gameplay hotkeys or the mouse. Native keyboard/touch retained. Pop-up menus and hardware behavior still
   require owner review. LineEdit editing with controller may require an OS
   virtual keyboard; not a custom on-screen keyboard implementation.
 * MeadowParcel uses the one AI05 placement model (exact AwakeningModel.cs from
@@ -46,7 +46,7 @@ mouse, keyboard, touch and controller-only; no automatic PASS is claimed.
 | Title/new/load/settings/credits | Check | Check | Check | Check | no clipping, all actions reachable, no text baked in art |
 | HUD/guide/save confirmation | Check | Check | Check | Check | world unobstructed, no movement focus capture, usable targets |
 | Inventory/chest/search/filter/tooltip | Check | Check | Check | Check | 32 logical slots, all pages and filters reachable, tooltip fits |
-| Pause/settings | Check | Check | Check | Check | focus ring and selection clear, sliders adjustable, closing unpauses |
+| Pause/settings/tools | Check | Check | Check | Check | focus ring and selection clear, sliders adjustable with LB/RB, Tools reaches all secondary menus, closing unpauses |
 | Elara dialogue and 9 shop pages, qty 1/5/10 | Check | Check | Check | Check | title, speech, balance, item price, feedback fully readable; scroll to last action; one Elara |
 | Garrick crafting/forge 3 pages, qty 1/5/10 | Check | Check | Check | Check | one correctly expressed Garrick, all material shortages and costs readable |
 | Cooking all pages | Check | Check | Check | Check | no overlap, full ingredient/feedback lines and navigation |
@@ -77,12 +77,19 @@ python tools/qa_run.py --godot "C:\path\Godot_v4.7.2-stable_mono_win64_console.e
 python tools/qa_run.py --godot "C:\path\Godot_v4.7.2-stable_mono_win64_console.exe" --match "*"
 ```
 Test suite V72UiAccessibilityTest extends scene-level simulated joypad right
-ring and left/up/down checks for Greenhaven HUDs, shop pages, crafting pages,
-inventory/chest, pause; geometry checks for VI large dialogue; portrait
-identity/atlas and eight-cell model/undo checks. Week200AwakeningTest invalid
-cell assertion now uses MeadowCells. This is not exhaustive hardware or all
-region menu verification: region-specific controls, popup acceptance/cancel,
-touch and settings adjustment require the matrix. Build/test results unknown.
+ring and left/up/down checks for title/settings, Greenhaven HUDs, all Elara
+pages, all crafting pages, inventory/chest (filter popup), pause Tools
+(secondary menu opening via D-pad+A), all eight tool destinations, guide
+catalogs, Greenwood rune puzzle, Cottage home design, FarmIsland livestock
+variants/orders/fishing, Frostlands archive, Farmstead Meadow locked/owned,
+and Sunscar caravan. Also verifies slider shoulder adjustment, VI large
+dialogue geometry, portrait identity/atlas and eight-cell model/undo.
+Week200AwakeningTest invalid cell assertion now uses MeadowCells.
+Fixtures directly open gated gameplay screens and use isolated test state;
+the D-pad/A events exercise actual focus, not mouse/key events. These tests
+are written, not executed. Controller hardware, OS keyboard, all popup types,
+actual touch, and every conditional content/quest state still require the matrix.
+Build/test results unknown.
 Check Meadow on Farmstead with an isolated test profile: buy at exact costs,
 try blocked cell/player/capacity, rotate bench, store, undo, save/close,
 reload and verify exact layout and rotation. No auto-save claim beyond AI05

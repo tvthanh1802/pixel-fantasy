@@ -21,6 +21,32 @@ public partial class V72UiAccessibilityTest : Node
         if (!condition) _failures++;
     }
 
+    private static void Joy(Viewport viewport, JoyButton button)
+    {
+        viewport.PushInput(new InputEventJoypadButton{ButtonIndex=button,Pressed=true});
+        viewport.PushInput(new InputEventJoypadButton{ButtonIndex=button,Pressed=false});
+    }
+    private bool JoyTo(Control root, Control target)
+    {
+        var viewport=root.GetViewport();
+        int count=MenuAccess.Targets(root).Count;
+        for(int i=0;i<count;i++)
+        {
+            if(viewport.GuiGetFocusOwner()==target)return true;
+            Joy(viewport,JoyButton.DpadRight);
+        }
+        return viewport.GuiGetFocusOwner()==target;
+    }
+    private async Task<Node> LoadRegion(SceneManager scenes,string path)
+    {
+        if(scenes.ChangeScene(path)!=Error.Ok)throw new InvalidOperationException("Cannot load "+path);
+        for(int i=0;i<240 && (GetTree().CurrentScene?.SceneFilePath!=path||scenes.IsTransitioning);i++)
+            await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
+        await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
+        if(GetTree().CurrentScene?.SceneFilePath!=path)throw new InvalidOperationException("Scene not loaded "+path);
+        return GetTree().CurrentScene;
+    }
+
     private async Task ControllerRing(string id, Control root)
     {
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
@@ -105,12 +131,23 @@ public partial class V72UiAccessibilityTest : Node
             tree.Root.GetNode<SaveSession>("SaveSession").NewGame();
             tree.Root.GetNode<GameManager>("GameManager").StartGame();
             var scenes = tree.Root.GetNode<SceneManager>("SceneManager");
-            if (scenes.ChangeScene(GreenwoodWorld.VillagePath) != Error.Ok)
-                throw new InvalidOperationException("Cannot load Greenhaven");
-            for (int i = 0; i < 240 && tree.CurrentScene?.SceneFilePath != GreenwoodWorld.VillagePath; i++)
-                await ToSignal(tree, SceneTree.SignalName.ProcessFrame);
-            await ToSignal(tree, SceneTree.SignalName.ProcessFrame);
-            var village = (GreenhavenWorld)tree.CurrentScene;
+            var title=(TitleMenu)await LoadRegion(scenes,SaveSession.MenuPath);
+            await ControllerRing("title",title);
+            var titleSettings=title.GetNode<SettingsPanel>("SettingsPanel");
+            Check("title-settings-reachable",JoyTo(title,title.GetNode<Button>("Settings")));
+            Joy(title.GetViewport(),JoyButton.A);
+            Check("title-settings-open",titleSettings.Visible);
+            await ControllerRing("title-settings",titleSettings);
+            var volume=titleSettings.FindChild("Volume",true,false) as HSlider;
+            Check("volume-reachable",volume!=null&&JoyTo(titleSettings,volume));
+            if(volume!=null)
+            {
+                double previous=volume.Value;
+                Joy(titleSettings.GetViewport(),previous>=volume.MaxValue?JoyButton.LeftShoulder:JoyButton.RightShoulder);
+                Check("volume-joypad-adjust",volume.Value!=previous);
+            }
+            titleSettings.Cancel();
+            var village = (GreenhavenWorld)await LoadRegion(scenes,GreenwoodWorld.VillagePath);
             var hud = village.GetNode<InventoryHud>("InventoryHud");
             var panel = hud.GetNode<Panel>("HUD/InventoryPanel");
             var search = panel.GetNode<LineEdit>("ItemSearch");
@@ -163,7 +200,8 @@ public partial class V72UiAccessibilityTest : Node
             for(int i=0;i<9;i++){
                 await ControllerRing("shop-page-"+i,shop.GetNode<Control>("Root/DialoguePanel"));
                 await LegacyLayout("shop-page-"+i,shop.GetNode<Control>("Root/DialoguePanel"));
-                next.EmitSignal(BaseButton.SignalName.Pressed);
+                Check("shop-next-reachable-"+i,JoyTo(shop.GetNode<Control>("Root/DialoguePanel"),next));
+                Joy(shop.GetViewport(),JoyButton.A);
             }
             shop.Close();
             for(int i=0;i<3;i++){
@@ -190,8 +228,92 @@ public partial class V72UiAccessibilityTest : Node
             var tea=village.GetNode<TeaGardenHud>("TeaGardenHud");tea.Open();await ControllerRing("tea",tea.GetNode<Control>("Root"));tea.Close();
             var fair=village.GetNode<LanternFairHud>("LanternFairHud");fair.Open();await ControllerRing("fair",fair.GetNode<Control>("Root"));fair.Close();
             var guild=village.GetNode<AwakeningPanel>("GuildPanel");guild.Open();await ControllerRing("guild",guild.GetNode<Control>("Root"));guild.Close();
-            hud.Open(false);await ControllerRing("inventory",panel);hud.Close();
+            hud.Open(false);await ControllerRing("inventory",panel);
+            Check("filter-controller-reachable",JoyTo(panel,filter));
+            Joy(panel.GetViewport(),JoyButton.A);
+            var popup=filter.GetPopup();
+            Check("filter-popup-open",popup.Visible);
+            if(popup.Visible)
+            {
+                Joy(popup,JoyButton.DpadDown);Joy(popup,JoyButton.A);
+                Check("filter-popup-accept",!popup.Visible);
+                if(popup.Visible)popup.Hide();
+            }
+            hud.Close();
             hud.Open(true);await ControllerRing("chest",panel);hud.Close();
+
+            // Enter the tools branch from pause using D-pad and A, not shortcuts.
+            string[] toolIds={"Journal","WorldAtlas","EquipmentPanel","MasteryPanel","FieldGuidePanel","CartographyPanel","MemoryPanel","ManagementPanel"};
+            for(int i=0;i<toolIds.Length;i++)
+            {
+                Check("pause-open-"+i,adventure.OpenPause());
+                var pauseRoot=adventure.GetNode<Control>("PausePanel");
+                Check("tools-reachable-"+i,JoyTo(pauseRoot,pauseRoot.GetNode<Button>("Panel/Tools")));
+                Joy(pauseRoot.GetViewport(),JoyButton.A);
+                await ControllerRing("pause-tools-"+i,pauseRoot);
+                Check("tool-reachable-"+i,JoyTo(pauseRoot,pauseRoot.GetNode<Button>($"Panel/Tool{i}")));
+                Joy(pauseRoot.GetViewport(),JoyButton.A);
+                var tool=adventure.GetNode<Control>(toolIds[i]);
+                Check("tool-open-"+i,tool.Visible);
+                await ControllerRing("tool-"+toolIds[i],tool);
+                if(tool is FieldGuidePanel guide)
+                {
+                    guide.OpenCatalog(false);await ControllerRing("catalog-plants",guide);
+                    guide.OpenCatalog(true);await ControllerRing("catalog-creatures",guide);
+                }
+                adventure.Close();
+            }
+            Check("settings-open",adventure.OpenSettings());
+            await ControllerRing("game-settings",adventure.GetNode<Control>("SettingsPanel"));
+            adventure.Close();
+
+            // Test fixtures enter existing region scenes directly; no progression
+            // gates are changed by product code. Navigation within each uses joypad.
+            var npcs=tree.Root.GetNode<NpcSession>("NpcSession");
+            var grove=await LoadRegion(scenes,GreenwoodWorld.Path);
+            npcs.State.AcceptFirstFlow();npcs.State.DiscoverChannel();
+            var aether=grove.GetNode<AetherHud>("AetherHud");aether.Open();
+            await ControllerRing("aether",aether.GetNode<Control>("Root/PuzzlePanel"));aether.Close();
+
+            var cottage=await LoadRegion(scenes,CottageWorld.Path);
+            var home=cottage.GetNode<HomePanel>("HomePanel");home.Open();
+            await ControllerRing("home",home.GetNode<Control>("Root"));
+            await LegacyLayout("home",home.GetNode<Control>("Root/Panel"));home.Close();
+
+            var island=await LoadRegion(scenes,FarmIslandWorld.Path);
+            var livestock=island.GetNode<LivestockHud>("LivestockHud");
+            foreach(var kind in new[]{LivestockKind.Hen,LivestockKind.Cow,LivestockKind.Duck})
+            {
+                livestock.Open(kind);await ControllerRing("livestock-"+kind,livestock.GetNode<Control>("Root"));livestock.Close();
+            }
+            var orders=island.GetNode<IslandOrdersHud>("IslandOrdersHud");orders.Open();
+            await ControllerRing("orders",orders.GetNode<Control>("Root"));orders.Close();
+            npcs.Fishing.Restore(new FishingProgress(true,false,false,0,0));
+            var bag=tree.Root.GetNode<SessionInventory>("SessionInventory").Bag;
+            Check("fishing-fixture",bag.TryAdd(GD.Load<ItemDefinition>("res://resources/items/goldenwheat.tres"),1));
+            var fishing=island.GetNode<FishingHud>("FishingHud");
+            Check("fishing-open",fishing.Open());await ControllerRing("fishing",fishing.GetNode<Control>("Root"));fishing.Close();
+
+            var frost=await LoadRegion(scenes,FrostlandsWorld.Path);
+            var archive=frost.GetNode<FrostArchiveHud>("FrostArchiveHud");
+            foreach(bool atCore in new[]{false,true})
+            {
+                archive.Open(atCore);await ControllerRing("frost-"+atCore,archive.GetNode<Control>("Root"));archive.Close();
+            }
+
+            var farmstead=await LoadRegion(scenes,FrontierWorld.FarmsteadPath);
+            var meadow=farmstead.GetNode<MeadowParcel>("MeadowParcel");
+            meadow.Open();
+            var meadowPanel=(Control)meadow.FindChild("MeadowPanel",true,false);
+            Check("meadow-single-panel",meadowPanel!=null&&meadowPanel.FindChild("PlacementGrid",true,false)!=null);
+            await ControllerRing("meadow-locked",meadowPanel);meadow.Close();
+            npcs.Awakening.Restore(npcs.Awakening.State with{MeadowOwned=true});
+            meadow.Open();Check("meadow-grid-visible",meadow.GridPreviewVisible);
+            await ControllerRing("meadow-owned",meadowPanel);meadow.Close();
+
+            var sunscar=await LoadRegion(scenes,FrontierWorld.SunscarPath);
+            var caravan=sunscar.GetNode<AwakeningPanel>("CaravanPanel");caravan.Open();
+            await ControllerRing("caravan",caravan.GetNode<Control>("Root"));caravan.Close();
         }
         catch (Exception ex) { _failures++; GD.PushError(ex.ToString()); }
         finally { tree.Quit(_failures == 0 ? 0 : 1); }

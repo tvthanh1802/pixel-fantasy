@@ -136,6 +136,7 @@ internal partial class LegacyMenuFlowDriver : Node
             caption = new Label { Name = "WrappedCaption", MouseFilter = Control.MouseFilterEnum.Ignore,
                 AutowrapMode = TextServer.AutowrapMode.WordSmart, HorizontalAlignment = HorizontalAlignment.Center };
             button.AddChild(caption);
+            caption.MinimumSizeChanged += () => { if (!_layingOut) _signature = null; };
             _wrappedButtons[button] = caption;
         }
         caption.Visible = wrap;
