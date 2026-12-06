@@ -44,6 +44,7 @@ public partial class QaLayoutTest : Node
             Check("clock", root.GetNode<Label>("ClockTime").Text == tree.Root.GetNode<FarmingSession>("FarmingSession").Farm.ClockText);
             Check("mouse", root.MouseFilter == Control.MouseFilterEnum.Ignore &&
                 root.GetNode<Button>("QuickBag").MouseFilter == Control.MouseFilterEnum.Stop);
+            Check("gamepad-mappings", new[]{InputActions.MoveUp,InputActions.MoveDown,InputActions.MoveLeft,InputActions.MoveRight,InputActions.Interact,InputActions.Attack,InputActions.Inventory}.All(a=>InputMap.ActionGetEvents(a).Any(e=>e is InputEventJoypadButton || e is InputEventJoypadMotion)));
             Check("keys", InputMap.ActionGetEvents(InputActions.MoveUp).Any(e => e is InputEventKey));
             Check("rmb", InputMap.ActionGetEvents(InputActions.Interact).Any(e => e is InputEventMouseButton b && b.ButtonIndex == MouseButton.Right));
             foreach (int scale in new[]{2,3,4,6})

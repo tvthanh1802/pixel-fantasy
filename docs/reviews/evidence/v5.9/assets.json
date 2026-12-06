@@ -1,0 +1,104 @@
+{
+  "fonts": [
+    "assets/fonts/NotoSans-Regular.ttf",
+    "assets/fonts/NotoSerif-Regular.ttf"
+  ],
+  "textures": 331,
+  "rgba_estimate_bytes": 10209712,
+  "png_bytes": 1062562,
+  "largest": [
+    {
+      "path": "assets/sprites/ui/design_system/icons_32.png",
+      "width": 3200,
+      "height": 128,
+      "rgba_bytes": 1638400,
+      "file_bytes": 19313
+    },
+    {
+      "path": "assets/sprites/ui/design_system/icons_16.png",
+      "width": 1600,
+      "height": 64,
+      "rgba_bytes": 409600,
+      "file_bytes": 14145
+    },
+    {
+      "path": "assets/sprites/player/wanderer/wanderer.png",
+      "width": 128,
+      "height": 512,
+      "rgba_bytes": 262144,
+      "file_bytes": 7985
+    },
+    {
+      "path": "assets/sprites/player/wanderer/wanderer_appearance_mask.png",
+      "width": 128,
+      "height": 512,
+      "rgba_bytes": 262144,
+      "file_bytes": 3648
+    },
+    {
+      "path": "assets/sprites/player/wanderer/wanderer_azure.png",
+      "width": 128,
+      "height": 512,
+      "rgba_bytes": 262144,
+      "file_bytes": 8048
+    },
+    {
+      "path": "assets/sprites/player/wanderer/wanderer_azure_appearance_mask.png",
+      "width": 128,
+      "height": 512,
+      "rgba_bytes": 262144,
+      "file_bytes": 3648
+    },
+    {
+      "path": "assets/sprites/player/wanderer/wanderer_ember.png",
+      "width": 128,
+      "height": 512,
+      "rgba_bytes": 262144,
+      "file_bytes": 8120
+    },
+    {
+      "path": "assets/sprites/player/wanderer/wanderer_ember_appearance_mask.png",
+      "width": 128,
+      "height": 512,
+      "rgba_bytes": 262144,
+      "file_bytes": 3779
+    },
+    {
+      "path": "assets/sprites/player/wanderer/wanderer_female.png",
+      "width": 128,
+      "height": 512,
+      "rgba_bytes": 262144,
+      "file_bytes": 8561
+    },
+    {
+      "path": "assets/sprites/player/wanderer/wanderer_female_appearance_mask.png",
+      "width": 128,
+      "height": 512,
+      "rgba_bytes": 262144,
+      "file_bytes": 4137
+    }
+  ],
+  "identical_groups": [
+    [
+      "assets/sprites/crops/dunemint/mature.png",
+      "assets/sprites/ui/inventory/dunemint.png"
+    ],
+    [
+      "assets/sprites/player/wanderer/wanderer_appearance_mask.png",
+      "assets/sprites/player/wanderer/wanderer_azure_appearance_mask.png",
+      "assets/sprites/player/wanderer/wanderer_sunset_appearance_mask.png",
+      "assets/sprites/player/wanderer/wanderer_violet_appearance_mask.png"
+    ],
+    [
+      "assets/sprites/player/wanderer/wanderer_female_appearance_mask.png",
+      "assets/sprites/player/wanderer/wanderer_female_azure_appearance_mask.png",
+      "assets/sprites/player/wanderer/wanderer_female_sunset_appearance_mask.png",
+      "assets/sprites/player/wanderer/wanderer_female_violet_appearance_mask.png"
+    ],
+    [
+      "assets/sprites/ui/design_system/frame_aether.png",
+      "assets/sprites/ui/design_system/frame_moonlight.png"
+    ]
+  ],
+  "errors": []
+}

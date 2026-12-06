@@ -239,6 +239,21 @@ public partial class SaveSession : Node
         string file=ProjectSettings.GlobalizePath(path), temp=file+".tmp", backupTemp=file+".bak.tmp";
         try
         {
+            // An older build must not overwrite a checkpoint written by a newer schema.
+            if(File.Exists(file))
+            {
+                using var existing=new FileStream(file,FileMode.Open,System.IO.FileAccess.Read,FileShare.Read);
+                if(existing.Length>MaxBytes){message=LocaleText.T("Save file is too large.");return false;}
+                try
+                {
+                    using var header=JsonDocument.Parse(existing);
+                    if(header.RootElement.ValueKind==JsonValueKind.Object &&
+                       header.RootElement.TryGetProperty("Schema",out var schema) &&
+                       schema.ValueKind==JsonValueKind.Number && schema.TryGetInt32(out int version) && version>Schema)
+                    {message=LocaleText.T("Save invalid or incompatible.");return false;}
+                }
+                catch(JsonException) { /* Existing corruption: preserve the last valid backup. */ }
+            }
             string json=JsonSerializer.Serialize(data,JsonOptions);
             byte[] bytes=System.Text.Encoding.UTF8.GetBytes(json);
             // Never commit a checkpoint larger than the reader accepts.
