@@ -15,6 +15,7 @@ public partial class LivingWorldArt : Node2D
     private FarmingModel _farm;
     private double _phase;
     private double _elapsed;
+    private int _lastSeason = -1;
 
     public int SmokeCount => _smoke.Count;
     public int FoliageCount => _foliage.Count;
@@ -64,8 +65,19 @@ public partial class LivingWorldArt : Node2D
         AddChimney(forge, new Vector2(-2, -43), false);
         AddWindow(cottage, new Vector2(-17, -26));
         AddWindow(forge, new Vector2(-1, -18));
+        var ecosystem = new SeasonalEcosystem { Name = "SeasonalEcosystem" };
+        water.AddChild(ecosystem);
+        ecosystem.Configure(ground, water);
         Refresh();
     }
+
+    public static Color FoliagePalette(int season) => season switch
+    {
+        1 => new Color("f2ffdc"),
+        2 => new Color("ffc18b"),
+        3 => new Color("c0d9e5"),
+        _ => Colors.White
+    };
 
     private void AddChimney(Node2D building, Vector2 origin, bool cottage)
     {
@@ -100,11 +112,14 @@ public partial class LivingWorldArt : Node2D
     {
         bool motion = !_preferences.Current.ReducedMotion;
         bool rain = _farm.Weather == WeatherKind.Rainy;
+        bool seasonChanged = _lastSeason != _farm.SeasonIndex;
+        _lastSeason = _farm.SeasonIndex;
         for (int i = 0; i < _foliage.Count; i++)
         {
             var (sprite, anchor) = _foliage[i];
             float sway = motion ? Mathf.Round(Mathf.Sin((float)_phase * (rain ? 3f : 1.5f) + i * .73f)) : 0;
             sprite.Position = anchor + new Vector2(sway, 0);
+            if (seasonChanged) sprite.Modulate = FoliagePalette(_lastSeason);
         }
         foreach (var (sprite, origin, phase) in _smoke)
         {

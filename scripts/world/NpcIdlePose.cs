@@ -22,10 +22,15 @@ public partial class NpcIdlePose : Node
         if(_prefs.Current.ReducedMotion){_sprite.Position=_anchor;SetProcess(false);}
         else SetProcess(true);
     }
+    public static int BreathOffset(double phase)
+    {
+        double t = phase % 4;
+        return (t >= .8 && t < 1.15) || (t >= 2.2 && t < 2.75) ? -1 : 0;
+    }
     public override void _Process(double delta)
     {
         _phase=(_phase+delta)%4;
-        var pos=_anchor+new Vector2(0,_phase>=1.5&&_phase<2.0?-1:0);
+        var pos=_anchor+new Vector2(0,BreathOffset(_phase));
         if(_sprite.Position!=pos)_sprite.Position=pos;
     }
     public override void _ExitTree(){if(_prefs!=null)_prefs.Changed-=Apply;}

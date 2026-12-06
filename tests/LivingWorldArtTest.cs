@@ -23,6 +23,21 @@ public partial class LivingWorldArtTest : Node
             await ToSignal(tree, SceneTree.SignalName.ProcessFrame);
             var art = world.GetNode<LivingWorldArt>("LivingWorldArt");
             Check(art.SmokeCount == 6 && art.WindowCount == 2 && art.FoliageCount > 10 && art.DetailCount > 20, "authored world decorations");
+            var ecosystem = world.GetNode<SeasonalEcosystem>("Environment/Water/SeasonalEcosystem");
+            Check(ecosystem.ShoreCount is > 0 and <= 24 && ecosystem.MeadowCount is > 0 and <= 32, "bounded ecosystem anchors");
+            var farm = tree.Root.GetNode<FarmingSession>("FarmingSession").Farm;
+            var plots = farm.CapturePlots();
+            farm.Restore(1, plots, 780);
+            ecosystem._Process(.2);
+            Check(ecosystem.InsectCount is > 0 and <= 6, "sunny spring insects");
+            farm.Restore(6, plots, 780);
+            ecosystem._Process(.2);
+            Check(ecosystem.InsectCount == 0, "rain suppresses insects");
+            farm.Restore(1, plots, 1260);
+            ecosystem._Process(.2);
+            Check(ecosystem.InsectCount == 0, "night suppresses butterflies");
+            farm.Restore(1, plots, 780);
+            ecosystem._Process(.2);
             var treeBody = world.Entities.GetNode<Node2D>("OakWest");
             var sprite = treeBody.GetNode<Sprite2D>("Sprite2D");
             Vector2 anchor = treeBody.Position;
@@ -36,6 +51,10 @@ public partial class LivingWorldArtTest : Node
             {
                 prefs.TryCommit(old with { ReducedMotion = true });
                 art._Process(.2);
+                ecosystem._Process(.2);
+                int draws = ecosystem.RedrawCount;
+                ecosystem._Process(1);
+                Check(ecosystem.InsectCount == 0 && ecosystem.RedrawCount == draws, "reduced motion stops ecosystem animation");
                 Check(!world.Entities.GetNode<Sprite2D>("Cottage/Smoke0").Visible && sprite.Position.X == 0, "reduced motion");
             }
             finally
@@ -44,6 +63,15 @@ public partial class LivingWorldArtTest : Node
                 prefs.ActivePath = oldPath;
                 System.IO.File.Delete(ProjectSettings.GlobalizePath("user://ai05_test_preferences.json"));
             }
+            farm.Restore(29, plots, 780);
+            art._Process(.2);
+            Check(sprite.Modulate == LivingWorldArt.FoliagePalette(2), "autumn palette");
+            farm.Restore(43, plots, 780);
+            art._Process(.2);
+            Check(sprite.Modulate == LivingWorldArt.FoliagePalette(3), "winter palette");
+            Check(AnimalIdle.PoseAt(0) == Vector2.Zero && AnimalIdle.PoseAt(1.9f).Y == -2 &&
+                AnimalIdle.PoseAt(2.8f).X == 3, "animal rest hop settle");
+            Check(NpcIdlePose.BreathOffset(.9) == -1 && NpcIdlePose.BreathOffset(3) == 0, "npc breathing cadence");
             Check(DayNightCycle.AmbientLanternEnergy(780) == 0 &&
                 DayNightCycle.AmbientLanternEnergy(1260) > .8f &&
                 DayNightCycle.AmbientLanternEnergy(360) > .8f, "dawn/day/night lighting");
