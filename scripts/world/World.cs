@@ -60,6 +60,8 @@ public partial class World : Node2D
         camera.AddChild(new CameraLookAhead{Name="CameraLookAhead"});
         player.AddChild(new PlayerMotionEffects{Name="MotionEffects"});
         player.AddChild(new ToolAction{Name="ToolAction"});
+        if(this is GreenwoodWorld or AncientMineWorld || (this is FrontierWorld combatWorld && (combatWorld.RegionId is "lostcity" or "aethervault")))
+            player.AddChild(new CombatWardVisual{Name="CombatWardVisual"});
         var shadow=new CharacterShadow{Name="ContactShadow"};player.AddChild(shadow);player.MoveChild(shadow,0);
         if(this is GreenhavenWorld or GreenwoodWorld or FarmIslandWorld or AncientMineWorld or MistwoodWorld||this is FrontierWorld farmstead&&farmstead.RegionId=="farmstead")
         {

@@ -29,7 +29,9 @@ public partial class AetherPulse : Node2D
     public override void _Draw()
     {
         float t=_age/Duration;var c=new Color(.45f,.94f,.92f,1-t);
-        DrawLine(Vector2.Zero,End,c,2);
+        DrawLine(Vector2.Zero,End,new Color(.20f,.45f,.47f,(1-t)*.7f),5);
+        DrawLine(Vector2.Zero,End,c,3);
+        DrawLine(Vector2.Zero,End,new Color(.87f,.96f,.92f,1-t),1);
         for(int i=0;i<8;i++)
         {
             float a=Mathf.Tau*i/8;Vector2 p=End+new Vector2(Mathf.Cos(a),Mathf.Sin(a))*(_reduced?7:5+12*t);
