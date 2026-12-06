@@ -98,5 +98,5 @@ public partial class Week72HudTest : Node
         Check("V27-05",energy.Fraction==1);
         Check("TC-1541",!tree.CurrentScene.GetNode<Label>("InventoryHud/HUD/CombatStatus").Text.Contains("HP"));
     }
-    private void Check(string id,bool pass){GD.Print(id+(pass?" PASS":" FAIL"));if(!pass)_failures++;}
+    private void Check(string id,bool pass){GD.Print((id.StartsWith("TC-")?id:"TC-"+id)+(pass?" PASS":" FAIL"));if(!pass)_failures++;}
 }

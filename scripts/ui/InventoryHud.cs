@@ -707,13 +707,13 @@ public partial class InventoryHud : CanvasLayer
         _pack.Visible=available||IsOpen;
         if(!canAct)_promptFrame.Hide();
         _quickEat.Visible=canAct&&food.HasValue;
-        _quickAttack.Visible=canAct&&_combatRegion;
+        _quickAttack.Visible=canAct&&_combatRegion&&_prefs.Current.TouchControls;
         _quickEat.Disabled=!food.HasValue||_combat.Health>=CombatModel.MaxHealth||_combat.NeedsRetreat;
         _quickAttack.Disabled=_combat.NeedsRetreat||_combat.AttackCooldown>0||_combat.DodgeRemaining>0;
         if(_quickPulse!=null)
         {
             bool unlocked=_quest.IsFlowRestored;
-            _quickPulse.Visible=canAct&&_combatRegion;
+            _quickPulse.Visible=canAct&&_combatRegion&&_prefs.Current.TouchControls;
             _quickPulse.Disabled=!unlocked||!_combat.CanPulse;
             int seconds=(int)System.Math.Ceiling(_combat.PulseCooldown);
             if(L.Language!=_pulseLanguage||unlocked!=_pulseUnlocked||seconds!=_pulseSeconds)
@@ -724,7 +724,7 @@ public partial class InventoryHud : CanvasLayer
         }
         if(_quickDodge!=null)
         {
-            _quickDodge.Visible=_quickWard.Visible=canAct&&_combatRegion;
+            _quickDodge.Visible=_quickWard.Visible=canAct&&_combatRegion&&_prefs.Current.TouchControls;
             _quickDodge.Disabled=!_combat.CanDodge;_quickWard.Disabled=!_quest.IsFlowRestored||!_combat.CanWard;
             int ds=(int)System.Math.Ceiling(_combat.DodgeCooldown),ws=(int)System.Math.Ceiling(_combat.WardCooldown);
             if(_defenseLanguage!=L.Language||ds!=_dodgeSeconds||ws!=_wardSeconds||_wardUnlocked!=_quest.IsFlowRestored)
