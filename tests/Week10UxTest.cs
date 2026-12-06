@@ -76,6 +76,12 @@ public partial class Week10UxTest : Node
         Check("TC-379",tools.OpenJournal()&&tools.IsOpen&&game.IsPaused&&tree.Paused&&player.InputLocked);
         Check("TC-380",map.Target=="Elara"&&map.LandmarkCount==21&&map.MapPosition(new Vector2(640,352)).IsEqualApprox(map.Size));
         var filter=tools.GetNode<OptionButton>("Journal/QuestFilter");filter.Select(2);filter.EmitSignal(OptionButton.SignalName.ItemSelected,2);
+        filter.Select(4);filter.EmitSignal(OptionButton.SignalName.ItemSelected,4);
+        var ley=tools.GetNode<Panel>("Journal/LeylinePage");
+        Check("TC-AI04-LEYLINE",ley.Visible&&ley.GetNode<TextureRect>("LeylineBadge0").Texture.GetWidth()==32&&tools.GetNode<Button>("Journal/Track").Disabled);
+        filter.Select(2);filter.EmitSignal(OptionButton.SignalName.ItemSelected,2);
+        Check("TC-AI04-RETURN",!ley.Visible);
+
         Check("TC-V42-JOURNAL",tools.GetNode<Label>("Journal/QuestObjective").Text==LocaleText.T("No matching quests"));
         filter.Select(0);filter.EmitSignal(OptionButton.SignalName.ItemSelected,0);
         Check("TC-V42-MAP",map.CycleLandmark(1)&&map.SelectedLandmark!=null&&map.SetTracked(map.SelectedLandmark));map.SetTracked(null);
@@ -83,6 +89,7 @@ public partial class Week10UxTest : Node
         Check("TC-382",!tools.OpenSettings()&&!village.TryInteract()&&farm.Farm.Day==1);
         tools.Close();Check("TC-V5-MANAGEMENT",tools.OpenManagement());
         var panel=tools.GetNode<Control>("ManagementPanel");var tabs=panel.GetNode<OptionButton>("Panel/Category");
+        Check("TC-V6-OVERVIEW",panel.GetNode<Label>("Panel/Heading").Text==LocaleText.T("Overview")&&panel.GetNode<Panel>("Panel/ManagementHeader").GetThemeStylebox("panel") is StyleBoxTexture);
         for(int i=0;i<tabs.ItemCount;i++){tabs.Select(i);tabs.EmitSignal(OptionButton.SignalName.ItemSelected,i);}
         Check("TC-V5-TABS",tabs.ItemCount==10);
         tabs.Select(4);tabs.EmitSignal(OptionButton.SignalName.ItemSelected,4);
@@ -93,6 +100,7 @@ public partial class Week10UxTest : Node
         Check("TC-383",!tree.Paused&&!player.InputLocked&&game.IsPlaying);
         village.OpenInventory(false);Check("TC-384",!tools.OpenJournal()&&!tools.OpenSettings());var inventory=village.GetNode<InventoryHud>("InventoryHud");
         Check("TC-V42-FOCUS",inventory.GetNode<TextureButton>("HUD/InventoryPanel/BagSlot0").FocusMode==Control.FocusModeEnum.All&&inventory.GetNode<Button>("HUD/InventoryPanel/UseItem").Visible);
+        Check("TC-V6-MANAGEMENT-SKIN",inventory.GetNode<Panel>("HUD/InventoryPanel").GetThemeStylebox("panel") is StyleBoxTexture skin&&skin.Texture.ResourcePath.EndsWith("management/frame_wood.png"));
         village.CloseInventory();
         var dialogue=village.GetNode<ElaraHud>("ElaraHud");
         Check("TC-385",dialogue.GetNode<Label>("Root/DialoguePanel/Dialogue").GetThemeFontSize("font_size")==18);

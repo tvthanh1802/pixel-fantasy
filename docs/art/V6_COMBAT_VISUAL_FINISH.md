@@ -1,0 +1,2 @@
+# V6 combat visual finish
+Based on V6.0 integration. Original Bright Cozy assets: ward and directional arrow, upgraded charge frame, layered sword and spell effects, readable alarm rings. Ward visual reflects the actual timer and is restricted to combat scenes. No changes to damage, collision, save or world/character art. SVG palette validation and git diff check passed; Godot .NET rendering and playtest pending.

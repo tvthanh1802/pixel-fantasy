@@ -49,7 +49,7 @@ public partial class Week09OnboardingTest : Node
         var form=create.GetNode<Control>("Form");
         var preview=form.GetNode<TextureRect>("Preview");
         Check("TC-V33-creation-preview",preview.Size==new Vector2(192,192)&&preview.TextureFilter==CanvasItem.TextureFilterEnum.Nearest);
-        var controls=new[]{"NameInput","Male","Female","classic","azure","ember","violet","sunset","RandomOutfit","HairColor","EyeColor","SkinColor","WalkPreview","Cancel","Confirm","RotatePrevious","Rotate"};
+        var controls=new[]{"NameInput","Male","Female","classic","azure","ember","violet","sunset","RandomOutfit","HairColor","EyeColor","SkinColor","WalkPreview","Cancel","Confirm","RotatePrevious","Rotate","Wardrobe","Season0","Season1","Season2","Season3","Swatch0_0","Swatch0_1","Swatch0_2","Swatch0_3","Swatch1_0","Swatch1_1","Swatch1_2","Swatch1_3","Swatch2_0","Swatch2_1","Swatch2_2","Swatch2_3"};
         bool layout=true;
         for(int i=0;i<controls.Length;i++)
         {
@@ -58,6 +58,11 @@ public partial class Week09OnboardingTest : Node
             for(int j=0;j<i;j++)layout &= !bounds.Intersects(form.GetNode<Control>(controls[j]).GetRect());
         }
         Check("TC-V33-creation-layout",layout);
+        Check("TC-V6-CREATOR-ART",form.GetNode<TextureRect>("CreatorBackplate").Texture?.GetSize()==new Vector2(640,360)&&form.GetNode<TextureRect>("WalkFrame3").Texture!=null);
+        form.GetNode<Button>("Swatch0_2").EmitSignal(BaseButton.SignalName.Pressed);
+        form.GetNode<Button>("Season2").EmitSignal(BaseButton.SignalName.Pressed);
+        Check("TC-V6-CREATOR-SWATCH",form.GetNode<Button>("Swatch0_2").ThemeTypeVariation==AetherButtonSkin.Selected&&form.GetNode<Button>("Season2").ThemeTypeVariation==AetherButtonSkin.Selected);
+        form.GetNode<Button>("Swatch0_0").EmitSignal(BaseButton.SignalName.Pressed);create.CycleAppearance(3);create.CycleAppearance(3);
         form.GetNode<Button>("RotatePrevious").EmitSignal(BaseButton.SignalName.Pressed);
         var rotated=(AtlasTexture)preview.Texture;
         form.GetNode<Button>("Rotate").EmitSignal(BaseButton.SignalName.Pressed);

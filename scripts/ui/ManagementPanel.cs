@@ -6,9 +6,11 @@ namespace PixelFantasy.UI;
 public partial class ManagementPanel : Control
 {
     private VBoxContainer _body;
-    private Label _heading;
+    private Label _heading,_header;
     private ScrollContainer _scroll;
     private readonly Button[] _navigation=new Button[10];
+    private Button _overview;
+    private bool _isOverview;
     private static readonly string[] Categories={"Calendar","Economy","Land & buildings","Spirit creatures","Aether discoveries","Community requests","NPC schedule","Recipes","Trade prices","Skills"};
     private static readonly PFIcon[] Icons={PFIcon.Sun,PFIcon.Coin,PFIcon.Home,PFIcon.Heart,PFIcon.Crystal,PFIcon.Book,PFIcon.Person,PFIcon.Hammer,PFIcon.Chest,PFIcon.Star};
     private OptionButton _tab;
@@ -17,29 +19,33 @@ public partial class ManagementPanel : Control
     public event System.Action Closed;
     public void Configure()
     {
-        var panel=new Panel{Name="Panel",Position=new(52,23),Size=new(536,314),MouseFilter=MouseFilterEnum.Stop};AddChild(panel);PFTheme.Apply(panel);
-        var nav=new Panel{Name="Navigation",Position=new(12,12),Size=new(166,290),MouseFilter=MouseFilterEnum.Ignore};panel.AddChild(nav);nav.AddThemeStyleboxOverride("panel",HubSkin.Frame("wood"));
-        _tab=new OptionButton{Name="Category",Visible=false};panel.AddChild(_tab);_tab.ItemSelected+=_=>Refresh();
+        var panel=new Panel{Name="Panel",Position=new(52,13),Size=new(536,334),MouseFilter=MouseFilterEnum.Stop};AddChild(panel);PFTheme.Apply(panel);panel.AddThemeStyleboxOverride("panel",ManagementSkin.Frame("frame_wood"));
+        _header=ManagementSkin.Header(panel,"ManagementHeader",L.T("Management"),PFIcon.Home,new(12,8),new(315,27));
+        var nav=new Panel{Name="Navigation",Position=new(12,39),Size=new(166,283),MouseFilter=MouseFilterEnum.Ignore};panel.AddChild(nav);nav.AddThemeStyleboxOverride("panel",ManagementSkin.Frame("frame_moss"));
+        _tab=new OptionButton{Name="Category",Visible=false};panel.AddChild(_tab);_tab.ItemSelected+=_=>{_isOverview=false;Refresh();};
         for(int i=0;i<Categories.Length;i++)
         {
-            int index=i;var button=new Button{Name="Nav"+i,Position=new(8,7+i*27),Size=new(150,25),Icon=PFTheme.Icon(Icons[i]),Alignment=HorizontalAlignment.Left,FocusMode=FocusModeEnum.All};
-            button.AddThemeFontSizeOverride("font_size",10);nav.AddChild(button);_navigation[i]=button;button.Pressed+=()=>{_tab.Select(index);Refresh();};
+            int index=i;var button=new Button{Name="Nav"+i,Position=new(8,5+i*27),Size=new(150,25),Icon=PFTheme.Icon(Icons[i]),Alignment=HorizontalAlignment.Left,FocusMode=FocusModeEnum.All};
+            button.AddThemeFontSizeOverride("font_size",10);nav.AddChild(button);_navigation[i]=button;button.Pressed+=()=>{_isOverview=false;_tab.Select(index);Refresh();};
         }
+        _overview=new Button{Name="Overview",Position=new(332,12),Size=new(106,27),Icon=PFTheme.Icon(PFIcon.Home)};_overview.AddThemeFontSizeOverride("font_size",10);panel.AddChild(_overview);_overview.Pressed+=()=>{_isOverview=true;Refresh();};
         var close=new Button{Name="Close",Position=new(444,12),Size=new(78,28),Icon=PFTheme.Icon(PFIcon.Close)};close.AddThemeFontSizeOverride("font_size",10);panel.AddChild(close);close.Pressed+=()=>Closed?.Invoke();
-        _heading=new Label{Name="Heading",Position=new(192,12),Size=new(248,30),ThemeTypeVariation="PFHeading"};panel.AddChild(_heading);
-        _scroll=new ScrollContainer{Name="Rows",Position=new(190,49),Size=new(332,250),HorizontalScrollMode=ScrollContainer.ScrollMode.Disabled};panel.AddChild(_scroll);
+        _heading=new Label{Name="Heading",Position=new(192,39),Size=new(248,26),ThemeTypeVariation="PFHeading"};panel.AddChild(_heading);
+        _scroll=new ScrollContainer{Name="Rows",Position=new(190,69),Size=new(332,253),HorizontalScrollMode=ScrollContainer.ScrollMode.Disabled};panel.AddChild(_scroll);
         _body=new VBoxContainer{SizeFlagsHorizontal=SizeFlags.ExpandFill};_body.AddThemeConstantOverride("separation",6);_scroll.AddChild(_body);Hide();
     }
     public void Open()
     {
+        _header.Text=L.T("Management");
         _tab.Clear();for(int i=0;i<Categories.Length;i++){_tab.AddItem(L.T(Categories[i]));_navigation[i].Text=L.T(Categories[i]);_navigation[i].TooltipText=L.T(Categories[i]);}
-        _tab.Select(0);GetNode<Button>("Panel/Close").Text=L.T("Close");Refresh();PFMotion.Reveal(this);_navigation[0].GrabFocus();
+        _isOverview=true;_overview.Text=L.T("Overview");_tab.Select(0);GetNode<Button>("Panel/Close").Text=L.T("Close");Refresh();PFMotion.Reveal(this);_navigation[0].GrabFocus();
     }
     private void Refresh()
     {
         var npc=GetNode<NpcSession>("/root/NpcSession");var farm=GetNode<FarmingSession>("/root/FarmingSession").Farm;
         var lines=new System.Collections.Generic.List<string>();
-        switch(_tab.Selected)
+        if(_isOverview){lines.Add(L.F("Year {0} | {1} {2}",farm.Year,L.T(farm.SeasonName),farm.DayOfSeason));lines.Add(L.F("Balance: {0} coins",npc.State.Coins));lines.Add(L.F("Recorded income: {0}",npc.State.Income));lines.Add(L.F("Farm plots: {0}",farm.ActivePlotCount));}
+        else switch(_tab.Selected)
         {
             case 0:
                 lines.Add(L.F("Year {0} | {1} {2}",farm.Year,L.T(farm.SeasonName),farm.DayOfSeason));
@@ -75,13 +81,14 @@ public partial class ManagementPanel : Control
                 foreach(MasteryKind kind in System.Enum.GetValues<MasteryKind>())lines.Add(L.F("{0}  |  Lv {1}  |  {2} XP",L.T(kind.ToString()),mastery.Level(kind),mastery.Xp(kind)));break;
         }
         int selected=_tab.Selected;
-        _heading.Text=L.T(Categories[selected]);
-        for(int i=0;i<_navigation.Length;i++)_navigation[i].ThemeTypeVariation=i==selected?AetherButtonSkin.Selected:AetherButtonSkin.Secondary;
+        _heading.Text=L.T(_isOverview?"Overview":Categories[selected]);
+        for(int i=0;i<_navigation.Length;i++)_navigation[i].ThemeTypeVariation=!_isOverview&&i==selected?AetherButtonSkin.Selected:AetherButtonSkin.Secondary;
+        _overview.ThemeTypeVariation=_isOverview?AetherButtonSkin.Selected:AetherButtonSkin.Secondary;
         // Reuse controls on tab changes instead of churning native Godot refs and pending frees.
         while(_rows.Count<lines.Count)
         {
             var card=new PanelContainer{SizeFlagsHorizontal=SizeFlags.ExpandFill,MouseFilter=MouseFilterEnum.Ignore};
-            card.AddThemeStyleboxOverride("panel",HubSkin.Frame("moss"));
+            card.AddThemeStyleboxOverride("panel",ManagementSkin.Frame("card_moss"));
             var row=new HBoxContainer();card.AddChild(row);row.AddThemeConstantOverride("separation",8);
             var icon=new TextureRect{CustomMinimumSize=new(20,20),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCentered,MouseFilter=MouseFilterEnum.Ignore};
             row.AddChild(icon);
@@ -94,7 +101,7 @@ public partial class ManagementPanel : Control
             var row=_rows[i];
             row.Card.Visible=i<lines.Count;
             if(i>=lines.Count)continue;
-            row.Icon.Texture=PFTheme.Icon(Icons[selected]);row.Text.Text=lines[i];
+            row.Icon.Texture=PFTheme.Icon(_isOverview?PFIcon.Home:Icons[selected]);row.Text.Text=lines[i];
         }
         _scroll.ScrollVertical=0;
     }

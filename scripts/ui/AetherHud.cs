@@ -34,6 +34,8 @@ public partial class AetherHud : CanvasLayer
         _shade.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         _panel = new Panel { Name = "PuzzlePanel", Position = new Vector2(64,47), Size = new Vector2(512,266), Visible = false };
         _root.AddChild(_panel);
+        _panel.AddThemeStyleboxOverride("panel",HubSkin.Frame("sky"));
+        HubSkin.Plate(_panel,"RunePlinth",new Vector2(42,86),new Vector2(428,87),"moss");
         MakeLabel("Title", "AETHERCRAFT / THE FIRST FLOW", 18, 12, 476, 20);
         MakeLabel("Clue", "Inscription: Roots drink rain beneath the night sky.", 18, 41, 476, 14);
         MakeLabel("Hint", "From source to garden: leaf  -  water  -  moon.", 18, 62, 476, 13);

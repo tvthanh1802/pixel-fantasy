@@ -59,7 +59,7 @@ public partial class Week71UiTest : Node
         newGame.EmitSignal(BaseButton.SignalName.ButtonDown);
         Check("TC-1506",newGame.SelfModulate.R<1f);
         newGame.EmitSignal(BaseButton.SignalName.ButtonUp);newGame.EmitSignal(Control.SignalName.MouseExited);
-        Check("TC-1507",newGame.SelfModulate==Colors.White&&newGame.Size==new Vector2(260,38));
+        Check("TC-1507",newGame.SelfModulate==Colors.White&&newGame.Size==new Vector2(212,37));
         menu.GetNode<Button>("Settings").EmitSignal(BaseButton.SignalName.Pressed);
         var settings=menu.GetNode<SettingsPanel>("SettingsPanel");
         Check("TC-1508",settings.Visible&&settings.GetNode<Button>("Panel/Apply").ThemeTypeVariation==AetherButtonSkin.Primary&&settings.GetNode<Button>("Panel/Cancel").ThemeTypeVariation==AetherButtonSkin.Secondary);

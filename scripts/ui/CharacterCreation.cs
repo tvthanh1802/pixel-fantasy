@@ -70,7 +70,7 @@ public partial class CharacterCreation : Control
             for(int j=0;j<4;j++)
             {
                 int choice=j;var swatch=ButtonAt(_form,$"Swatch{i}_{j}","",93+j*24,y,22,20,()=>SelectColor(index,choice));
-                swatch.Icon=ColorSwatch(Shades[i][j]);swatch.IconAlignment=HorizontalAlignment.Center;_swatches[i,j]=swatch;
+                swatch.Icon=ColorSwatch(Shades[i][j]);swatch.TooltipText=L.T((i==0?CharacterAppearance.HairNames:i==1?CharacterAppearance.EyeNames:CharacterAppearance.SkinNames)[j]);swatch.IconAlignment=HorizontalAlignment.Center;_swatches[i,j]=swatch;
             }
         }
         for(int i=0;i<4;i++)
@@ -80,9 +80,9 @@ public partial class CharacterCreation : Control
         }
         ButtonAt(_form,"Cancel","Back",35,311,100,27,()=>Cancel());
         ButtonAt(_form,"Confirm","Continue",142,311,154,27,()=>ConfirmProfile());
-        _preview=new TextureRect{Name="Preview",Position=new Vector2(370,25),Size=new Vector2(192,192),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCentered,TextureFilter=TextureFilterEnum.Nearest,MouseFilter=MouseFilterEnum.Ignore};_form.AddChild(_preview);
-        _previewSummary=LabelAt(_form,"",380,230,200,18,11);_previewSummary.HorizontalAlignment=HorizontalAlignment.Center;
-        for(int i=0;i<4;i++){_walkFrames[i]=new TextureRect{Name=$"WalkFrame{i}",Position=new Vector2(367+i*49,257),Size=new Vector2(32,32),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCentered,TextureFilter=TextureFilterEnum.Nearest,MouseFilter=MouseFilterEnum.Ignore};_form.AddChild(_walkFrames[i]);}
+        _preview=new TextureRect{Name="Preview",Position=new Vector2(370,54),Size=new Vector2(192,192),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCentered,TextureFilter=TextureFilterEnum.Nearest,MouseFilter=MouseFilterEnum.Ignore};_form.AddChild(_preview);
+        _previewSummary=LabelAt(_form,"",330,249,270,17,11);_previewSummary.HorizontalAlignment=HorizontalAlignment.Center;_previewSummary.AddThemeColorOverride("font_color",new Color("492C1F"));
+        for(int i=0;i<4;i++){_walkFrames[i]=new TextureRect{Name=$"WalkFrame{i}",Position=new Vector2(367+i*49,267),Size=new Vector2(32,32),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCentered,TextureFilter=TextureFilterEnum.Nearest,MouseFilter=MouseFilterEnum.Ignore};_form.AddChild(_walkFrames[i]);}
         ButtonAt(_form,"RotatePrevious","Previous view",337,306,114,25,()=>RotatePreview(-1));
         ButtonAt(_form,"Rotate","Next view",492,306,114,25,RotatePreview);
         _directionLabel=LabelAt(_form,"",337,333,110,18,10);_directionLabel.HorizontalAlignment=HorizontalAlignment.Center;
@@ -116,12 +116,12 @@ public partial class CharacterCreation : Control
     private void RefreshAppearanceLabels()
     {
         _wardrobe.Text=L.T(CharacterAppearance.WardrobeNames[_appearance.Wardrobe]);
-        _wardrobe.TooltipText=_wardrobe.Text;
+        _wardrobe.TooltipText=_wardrobe.Text;_wardrobe.Size=new Vector2(103,21);
         string[] labels={"Hair","Eyes","Skin"};string[] names={CharacterAppearance.HairNames[_appearance.Hair],CharacterAppearance.EyeNames[_appearance.Eyes],CharacterAppearance.SkinNames[_appearance.Skin]};
         int[] choices={_appearance.Hair,_appearance.Eyes,_appearance.Skin};
         for(int i=0;i<3;i++)
         {
-            _appearanceButtons[i].Text=L.T(labels[i]);_appearanceButtons[i].TooltipText=L.T(names[i]);
+            _appearanceButtons[i].Text=L.T(labels[i]);_appearanceButtons[i].Size=new Vector2(55,20);_appearanceButtons[i].TooltipText=L.T(names[i]);
             for(int j=0;j<4;j++)_swatches[i,j].ThemeTypeVariation=choices[i]==j?AetherButtonSkin.Selected:AetherButtonSkin.Secondary;
         }
         for(int i=0;i<4;i++)_seasons[i].ThemeTypeVariation=_appearance.Wardrobe==i+4?AetherButtonSkin.Selected:AetherButtonSkin.Secondary;

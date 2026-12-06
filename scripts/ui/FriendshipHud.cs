@@ -27,9 +27,12 @@ public partial class FriendshipHud : CanvasLayer
         _root=new Control{Name="Root",MouseFilter=Control.MouseFilterEnum.Stop};AddChild(_root);_root.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         _root.AddChild(new ColorRect{Size=new Vector2(640,360),Color=new Color(0,0,0,.45f),MouseFilter=Control.MouseFilterEnum.Stop});
         _panel=new Panel{Name="Panel",Position=new Vector2(28,25),Size=new Vector2(584,310)};
-        _panel.AddThemeStyleboxOverride("panel",new StyleBoxFlat{BgColor=new Color("20382d"),BorderColor=new Color("d5b077"),BorderWidthLeft=2,BorderWidthRight=2,BorderWidthTop=2,BorderWidthBottom=2});_root.AddChild(_panel);
+        _panel.AddThemeStyleboxOverride("panel",HubSkin.Frame("moss"));_root.AddChild(_panel);
         Icon("Emblem","res://assets/sprites/ui/friendship/emblem.png",14,10,42);
         _title=LabelAt("Title",66,13,495,28,19);
+        HubSkin.Plate(_panel,"ElaraCard",new Vector2(8,48),new Vector2(280,54),"wood");
+        HubSkin.Plate(_panel,"GarrickCard",new Vector2(294,48),new Vector2(280,54),"wood");
+        HubSkin.Plate(_panel,"DialogueCard",new Vector2(8,103),new Vector2(568,69),"moss");
         Icon("ElaraPortrait","res://assets/sprites/npc/elara/portrait.png",14,54,44);
         Icon("GarrickPortrait","res://assets/sprites/npc/garrick/portrait.png",300,54,44);
         _elara=LabelAt("Elara",66,54,222,44,13);_garrick=LabelAt("Garrick",352,54,218,44,13);

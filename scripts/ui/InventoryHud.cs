@@ -23,7 +23,7 @@ public partial class InventoryHud : CanvasLayer
     private Control _chestArea;
     private Panel _inspectPanel;
     private TextureRect _inspectIcon;
-    private Label _inspectName, _inspectType, _inspectDetail, _capacity;
+    private Label _inspectName, _inspectType, _inspectDetail, _capacity,_bagHeader,_chestHeader;
     private Slot _hovered;
     private Button _quickEat,_quickAttack,_quickPulse,_quickDodge,_quickWard;
     private NpcModel _quest;
@@ -110,10 +110,10 @@ public partial class InventoryHud : CanvasLayer
         _quest=GetNode<NpcSession>("/root/NpcSession").State;
         _lastQuestStage=_quest.Quest;
         _player=GetParent().GetNodeOrNull<PixelFantasy.Player.PlayerController>("Entities/Player");
-        _normal = GD.Load<Texture2D>("res://assets/sprites/ui/aether/slot_normal.png");
-        _selected = GD.Load<Texture2D>("res://assets/sprites/ui/aether/slot_selected.png");
-        _hover=GD.Load<Texture2D>("res://assets/sprites/ui/aether/slot_hover.png");
-        _pressed=GD.Load<Texture2D>("res://assets/sprites/ui/aether/slot_pressed.png");
+        _normal = GD.Load<Texture2D>("res://assets/sprites/ui/management/slot_normal.png");
+        _selected = GD.Load<Texture2D>("res://assets/sprites/ui/management/slot_selected.png");
+        _hover=GD.Load<Texture2D>("res://assets/sprites/ui/management/slot_hover.png");
+        _pressed=GD.Load<Texture2D>("res://assets/sprites/ui/management/slot_pressed.png");
         Layer = 4;
         _root = new Control { Name = "HUD", MouseFilter = Control.MouseFilterEnum.Ignore, TextureFilter = CanvasItem.TextureFilterEnum.Nearest };
         AddChild(_root);
@@ -185,9 +185,9 @@ public partial class InventoryHud : CanvasLayer
         _heldName=MakeLabel(_root,"",new Vector2(152,279),new Vector2(324,18),11,true);
         _heldName.Name="HeldItem";_heldName.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;
         _arrival=MakeLabel(_root,"",new Vector2(220,70),new Vector2(200,26),16,true);_arrival.Name="RegionArrival";
-        _chargeFrame=new TextureRect{Name="CombatChargeFrame",Position=new Vector2(264,291),Size=new Vector2(112,12),Texture=GD.Load<Texture2D>("res://assets/sprites/combat/charge_frame.svg"),MouseFilter=Control.MouseFilterEnum.Ignore,TextureFilter=CanvasItem.TextureFilterEnum.Nearest,Visible=false};
+        _chargeFrame=new TextureRect{Name="CombatChargeFrame",Position=new Vector2(256,288),Size=new Vector2(128,16),Texture=GD.Load<Texture2D>("res://assets/sprites/combat/charge_frame.svg"),MouseFilter=Control.MouseFilterEnum.Ignore,TextureFilter=CanvasItem.TextureFilterEnum.Nearest,Visible=false};
         _root.AddChild(_chargeFrame);
-        _chargeFill=new ColorRect{Name="ChargeFill",Position=new Vector2(4,4),Size=new Vector2(0,4),Color=new Color("E8B85D"),MouseFilter=Control.MouseFilterEnum.Ignore};
+        _chargeFill=new ColorRect{Name="ChargeFill",Position=new Vector2(6,5),Size=new Vector2(0,6),Color=new Color("E8B85D"),MouseFilter=Control.MouseFilterEnum.Ignore};
         _chargeFrame.AddChild(_chargeFill);
         _skillStatus=MakeLabel(_root,"",new Vector2(8,252),new Vector2(103,25),10,true);_skillStatus.Name="SkillStatus";
         _xpToast=MakeLabel(_root,"",new Vector2(220,100),new Vector2(200,24),12,true);_xpToast.Name="XpToast";_xpToast.Hide();
@@ -197,19 +197,19 @@ public partial class InventoryHud : CanvasLayer
         _itemToast.Name="ItemReceipt";_itemToast.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;_itemToast.Hide();
         _panel = new Panel { Name = "InventoryPanel", Position = new Vector2(56, 65), Size = new Vector2(528, 222), Visible = false };
         _root.AddChild(_panel);
-        _panel.AddThemeStyleboxOverride("panel", HubSkin.Frame("wood"));
-        HubSkin.Plate(_panel,"BagInset",new Vector2(12,30),new Vector2(152,133),"moss");
+        _panel.AddThemeStyleboxOverride("panel", ManagementSkin.Frame("frame_wood"));
+        HubSkin.Plate(_panel,"BagInset",new Vector2(12,30),new Vector2(152,133),"moss").AddThemeStyleboxOverride("panel",ManagementSkin.Frame("card_moss"));
         _categoryFilter = new OptionButton { Name = "CategoryFilter", Position = new Vector2(179, 95), Size = new Vector2(71, 26) };
         _categoryFilter.AddThemeFontSizeOverride("font_size", 10);
         _panel.AddChild(_categoryFilter);
         _categoryFilter.ItemSelected += _ => { _hovered = null; Refresh(); };
         RefreshCategories();
-        MakeLabel(_panel, "Backpack", new Vector2(20, 7), new Vector2(90, 25), 14);
+        _bagHeader=ManagementSkin.Header(_panel,"BagHeader",L.T("Backpack"),PFIcon.Bag,new Vector2(13,5),new Vector2(162,25));
         _bag = MakeGrid(_panel, 20, 35, false);
         _chestArea = new Control { Name = "Chest", Position = new Vector2(260, 0), Size = new Vector2(250, 192) };
         _panel.AddChild(_chestArea);
-        MakeLabel(_chestArea, "Storage chest", new Vector2(14, 7), new Vector2(230, 25), 16);
-        HubSkin.Plate(_chestArea,"ChestInset",new Vector2(6,30),new Vector2(152,133),"moss");
+        _chestHeader=ManagementSkin.Header(_chestArea,"ChestHeader",L.T("Storage chest"),PFIcon.Chest,new Vector2(6,5),new Vector2(235,25));
+        HubSkin.Plate(_chestArea,"ChestInset",new Vector2(6,30),new Vector2(152,133),"moss").AddThemeStyleboxOverride("panel",ManagementSkin.Frame("card_moss"));
         _chest = MakeGrid(_chestArea, 14, 35, true);
         _bagPageLabel=MakeLabel(_panel,"",new Vector2(179,36),new Vector2(75,22),12,true);
         _bagPrev=SmallButton(_panel,"BagPrev",179,60,34,"<",()=>TurnPage(false,-1));
@@ -236,14 +236,14 @@ public partial class InventoryHud : CanvasLayer
         _prefs.Changed += Refresh;
         _inspectPanel = new Panel { Name="ItemInspector",Position=new Vector2(267,8),Size=new Vector2(250,151),MouseFilter=Control.MouseFilterEnum.Ignore };
         _panel.AddChild(_inspectPanel);
-        _inspectPanel.AddThemeStyleboxOverride("panel",HubSkin.Frame("moss"));
+        _inspectPanel.AddThemeStyleboxOverride("panel",ManagementSkin.Frame("frame_moss"));
         _inspectIcon = new TextureRect { Name="Icon",Position=new Vector2(12,13),Size=new Vector2(44,44),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCentered,MouseFilter=Control.MouseFilterEnum.Ignore };
         _inspectPanel.AddChild(_inspectIcon);
         _inspectName=MakeLabel(_inspectPanel,"",new Vector2(64,10),new Vector2(174,40),14);
         _inspectName.Name="ItemName";_inspectName.AutowrapMode=TextServer.AutowrapMode.WordSmart;
         _inspectType=MakeLabel(_inspectPanel,"",new Vector2(13,60),new Vector2(222,23),12);_inspectType.Name="ItemType";
         _inspectDetail=MakeLabel(_inspectPanel,"",new Vector2(13,84),new Vector2(222,52),12);_inspectDetail.Name="ItemDetail";_inspectDetail.AddThemeFontSizeOverride("font_size",10);_inspectDetail.AutowrapMode=TextServer.AutowrapMode.WordSmart;
-        _capacity=MakeLabel(_panel,"",new Vector2(110,8),new Vector2(65,22),11,true);_capacity.Name="BagCapacity";
+        _capacity=MakeLabel(_panel,"",new Vector2(179,36),new Vector2(65,22),11,true);_capacity.Name="BagCapacity";
         SmallButton(_panel,"CloseBag",179,130,71,L.T("Close"),()=>QuickAction(PixelFantasy.Core.InputActions.Inventory)).Visible=false;
         _movePad=new MovementPad{Name="MovementPad",Position=new Vector2(8,250),Size=new Vector2(100,100)};
         _root.AddChild(_movePad);_movePad.Configure(_player,_prefs);
@@ -438,8 +438,8 @@ public partial class InventoryHud : CanvasLayer
         if(_chargeFrame.Visible)
         {
             float fraction=(float)System.Math.Clamp(_combat.ChargeTime/CombatModel.ChargeDuration,0,1);
-            _chargeFill.Size=new Vector2(Mathf.Round(104*fraction),4);
-            _chargeFill.Color=new Color(fraction>=1?"FFF0D2":"E8B85D");
+            _chargeFill.Size=new Vector2(Mathf.Round(116*fraction),6);
+            _chargeFill.Color=new Color(fraction>=1?"DDF5EA":"75B7B7");
             _heldName.Hide();
         }
         bool showVitals=Mode!=GameplayHudMode.Minimal||_combatRegion||_combat.Health<CombatModel.MaxHealth;
@@ -663,6 +663,7 @@ public partial class InventoryHud : CanvasLayer
     private void Refresh()
     {
         RefreshCategories();
+        _bagHeader.Text=L.T("Backpack");_chestHeader.Text=L.T("Storage chest");
         _search.PlaceholderText=L.T("Search items");
         _transferMode.Visible=ChestOpen;
         var favorite=_panel.GetNode<Button>("Favorite");favorite.Visible=!ChestOpen;favorite.Disabled=SelectedItem==null;favorite.Text=_session.Management.IsFavorite(SelectedItem?.Id)?"★":"☆";favorite.TooltipText=L.T("Favorite item");
@@ -695,10 +696,12 @@ public partial class InventoryHud : CanvasLayer
         _panel.GetNode<Button>("ToHotbar").Visible=!ChestOpen&&_selectedIndex>=8&&SelectedItem!=null;
         int occupied=0;for(int i=0;i<_session.Bag.Capacity;i++)if(_session.Bag.GetSlot(i)!=null)occupied++;
         _capacity.Text=$"{occupied}/{_session.Bag.Capacity}";
+        _capacity.Position=new Vector2(179,154);_capacity.Visible=false;
+        _bagPageLabel.TooltipText=_capacity.Text;
         RefreshInspector();
         UpdateQuickActions();
-        _detail.Text = ChestOpen ? L.T("Click to transfer · Drag to a slot · I / Esc: close.")
-            : (selection is ItemStack stack ? L.T(stack.Item.DisplayName) + " x" + stack.Quantity : L.T("Empty slot")) + "   |   "+L.T("Drag to move · I / Esc: close");
+        _detail.Text = _capacity.Text+"  |  "+(ChestOpen ? L.T("Click to transfer · Drag to a slot · I / Esc: close.")
+            : (selection is ItemStack stack ? L.T(stack.Item.DisplayName) + " x" + stack.Quantity : L.T("Empty slot")) + "   |   "+L.T("Drag to move · I / Esc: close"));
     }
 
     private void Render(Slot slot, ItemStack? stack, bool selected)

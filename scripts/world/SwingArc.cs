@@ -21,6 +21,7 @@ public partial class SwingArc : Node2D
         float angle=Facing.Angle()+(_prefs.Current.ReducedMotion?0:sign*(t-.5f)*.45f);
         DrawSetTransform(Vector2.Zero,angle,Vector2.One);
         float size=ComboStep==3?48:40;
+        if(_arc!=null&&!_prefs.Current.ReducedMotion)DrawTextureRect(_arc,new Rect2(-size/2-2,-size/2-2,size+4,size+4),false,new Color(1,.74f,.35f,(1-t)*.28f));
         if(_arc!=null)DrawTextureRect(_arc,new Rect2(-size/2,-size/2,size,size),false,new Color(1,1,1,1-t));
         DrawSetTransform(Vector2.Zero,0,Vector2.One);
     }

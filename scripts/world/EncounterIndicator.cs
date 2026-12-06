@@ -33,7 +33,15 @@ public partial class EncounterIndicator : Node2D
         }
         if(_charge>0&&_radius>0)
         {
-            DrawArc(Vector2.Zero,_radius,0,Mathf.Tau,32,new Color(1,.72f,.36f,.65f),1,false);
+            DrawCircle(Vector2.Zero,_radius,new Color(1,.72f,.36f,.08f));
+            DrawArc(Vector2.Zero,_radius,0,Mathf.Tau,64,new Color("AE794C"),3,false);
+            DrawArc(Vector2.Zero,_radius,0,Mathf.Tau,64,new Color("E8B85D"),1,false);
+            for(int i=0;i<8;i++)
+            {
+                float angle=i*Mathf.Tau/8;
+                Vector2 direction=new(Mathf.Cos(angle),Mathf.Sin(angle));
+                DrawLine(direction*(_radius-4),direction*_radius,new Color("F6D889"),1);
+            }
             DrawArc(Vector2.Zero,_radius-2,-Mathf.Pi/2,-Mathf.Pi/2+Mathf.Tau*_charge,32,new Color("f6d890"),2,false);
         }
     }

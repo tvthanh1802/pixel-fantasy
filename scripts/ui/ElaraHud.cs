@@ -61,18 +61,18 @@ public partial class ElaraHud : CanvasLayer
         _shield.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         _panel = new Panel { Name = "DialoguePanel", Position = new Vector2(40, 44), Size = new Vector2(560, 308), Visible = false, MouseFilter = Control.MouseFilterEnum.Stop };
         _root.AddChild(_panel);
-        _panel.AddChild(new Panel { Name="PortraitFrame", Position=new Vector2(9,10),Size=new Vector2(120,120),MouseFilter=Control.MouseFilterEnum.Ignore });
-        _panel.AddChild(new Panel { Name="SpeechFrame", Position=new Vector2(132,36),Size=new Vector2(416,108),MouseFilter=Control.MouseFilterEnum.Ignore });
+        HubSkin.Plate(_panel,"PortraitFrame",new Vector2(9,10),new Vector2(120,120),"wood");
+        HubSkin.Plate(_panel,"SpeechFrame",new Vector2(132,36),new Vector2(416,108),"moss");
         TextureRect portrait = new() { Name = "Portrait", Position = new Vector2(14, 15), Size = new Vector2(110, 110),
             Texture = GD.Load<Texture2D>("res://assets/sprites/npc/elara/portrait.png"),
             ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
             MouseFilter = Control.MouseFilterEnum.Ignore };
         _panel.AddChild(portrait);
         MakeLabel(_panel, "Title", new Vector2(138, 12), new Vector2(300, 25), 19).Text = "ELARA  /  Seed Keeper";
-        _dialogue = MakeLabel(_panel, "Dialogue", new Vector2(138, 42), new Vector2(404, 100), 15);
+        _dialogue = MakeLabel(_panel, "Dialogue", new Vector2(144, 46), new Vector2(392, 94), 15);
         _dialogue.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         _dialogue.VerticalAlignment=VerticalAlignment.Top;
-        _panel.AddThemeStyleboxOverride("panel", HubSkin.Frame());
+        _panel.AddThemeStyleboxOverride("panel", HubSkin.Frame("moss"));
         _skipSpeech = MakeButton("SkipSpeech", "Show full text", 398, 144, 150, RevealSpeech);
         _shopCategory = MakeLabel(_panel, "ShopCategory", new Vector2(400, 147), new Vector2(148, 24), 12);
         _shopCategory.HorizontalAlignment = HorizontalAlignment.Right;

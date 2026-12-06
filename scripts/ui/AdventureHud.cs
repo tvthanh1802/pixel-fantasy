@@ -39,6 +39,9 @@ public partial class AdventureHud : CanvasLayer
     public string TrackedLandmark=>_map?.TrackedLandmark;
     private Elara _elara;
     private TextureRect _art;
+    private Panel _leylinePage;
+    private readonly TextureRect[] _leylineIcons=new TextureRect[5];
+    private readonly Label[] _leylineDescriptions=new Label[5];
     private bool _forest, _mine, _island,_indoor,_cottage,_mistwood,_frostlands, _ownsPause;
     public bool IsOpen => _ownsPause;
 
@@ -92,6 +95,20 @@ public partial class AdventureHud : CanvasLayer
         ButtonAt(_journal,"Atlas","World atlas (T)",516,250,104,()=>{PFMotion.Dismiss(_journal);_atlas.Open(_region,GetNode<SaveSession>("/root/SaveSession").Capture(_region));});
         ButtonAt(_journal,"Track","Track pin",516,278,104,()=>ToggleTracking());
         _track=_journal.GetNode<Button>("Track");UpdateTrackButton();
+        // Dedicated page instead of covering the map during normal navigation.
+        _leylinePage=HubSkin.Plate(_journal,"LeylinePage",new Vector2(12,46),new Vector2(616,232),"sky");
+        _leylinePage.MouseFilter=Control.MouseFilterEnum.Stop;
+        var atlas=GD.Load<Texture2D>("res://assets/sprites/ui/leyline_badges.png");
+        for(int i=0;i<5;i++)
+        {
+            int y=8+i*43;
+            HubSkin.Plate(_leylinePage,"LeylineRow"+i,new Vector2(8,y),new Vector2(600,42),"moss");
+            _leylineIcons[i]=new TextureRect{Name="LeylineBadge"+i,Position=new Vector2(16,y+5),Size=new Vector2(32,32),Texture=new AtlasTexture{Atlas=atlas,Region=new Rect2(i*32,0,32,32)},ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,TextureFilter=CanvasItem.TextureFilterEnum.Nearest,MouseFilter=Control.MouseFilterEnum.Ignore};
+            _leylinePage.AddChild(_leylineIcons[i]);
+            _leylineDescriptions[i]=LabelAt(_leylinePage,"",58,y+3,530,36,12);
+            _leylineDescriptions[i].AutowrapMode=TextServer.AutowrapMode.WordSmart;
+        }
+        _leylinePage.Hide();
         _journal.Hide();
         _memory=new MemoryPanel{Name="MemoryPanel"};AddChild(_memory);_memory.Configure(GetNode<NpcSession>("/root/NpcSession").Memory);_memory.Closed+=Close;
         _cartography=new CartographyPanel{Name="CartographyPanel"};AddChild(_cartography);_cartography.Configure(GetNode<NpcSession>("/root/NpcSession"),world,player);_cartography.Closed+=Close;
@@ -189,7 +206,7 @@ public partial class AdventureHud : CanvasLayer
         if(_mistwood){var mist=GetNode<NpcSession>("/root/NpcSession").Mistwood;_questStage.Text=L.F("Echo stones: {0}/3",mist.SurveyCount);_questProgress.SetFraction(mist.SurveyCount/3f,true);_objective.Text=L.T(mist.Complete?"Return to Greenhaven with your survey.":"Survey the three echo stones.");string target="GreenwoodExit";for(int i=0;i<3;i++)if(!mist.Surveyed(i)){target="EchoStone"+i;break;}_map.SetTarget(target);}
         if(_frostlands){var archive=GetNode<NpcSession>("/root/NpcSession").FrostArchive;_questStage.Text=L.F("Archive pages: {0}/3",archive.PageCount);_questProgress.SetFraction(archive.PageCount/3f,true);_objective.Text=L.T(archive.Restored?"Return to the Lantern Fair.":archive.PageCount==3?"Align the runes at the archive core.":"Find and read the three archive pages.");string target=archive.Restored?"MistwoodExit":"ArchiveCore";for(int i=0;i<3;i++)if(!archive.Found(i)){target="ArchivePage"+i;break;}_map.SetTarget(target);}
         if(_world is FrontierWorld frontier){_questStage.Text=SaveSession.RegionName(_region);_objective.Text=frontier.JournalObjective;_map.SetTarget(frontier.JournalTarget);_questProgress.SetFraction(0,true);}
-        _localStage=_questStage.Text;_localObjective=_objective.Text;_journalFilter.Clear();foreach(string filter in new[]{"Current region","Main quest","Active requests","Completed quests"})_journalFilter.AddItem(L.T(filter));_journalFilter.Select(0);ApplyJournalFilter();
+        _localStage=_questStage.Text;_localObjective=_objective.Text;_journalFilter.Clear();foreach(string filter in new[]{"Current region","Main quest","Active requests","Completed quests","Aether leylines"})_journalFilter.AddItem(L.T(filter));_journalFilter.Select(0);ApplyJournalFilter();
         _map.QueueRedraw();UpdateTrackButton();PFMotion.Reveal(_journal);_journal.GetNode<Button>("Close").GrabFocus();return true;
     }
     private void ApplyJournalFilter()
@@ -197,6 +214,22 @@ public partial class AdventureHud : CanvasLayer
         if(_localStage==null)return;
         int filter=_journalFilter.Selected;
         _questProgress.Visible=filter==0;
+        _leylinePage.Visible=filter==4;
+        _track.Disabled=filter==4;
+        if(filter==4)
+        {
+            var npc=GetNode<NpcSession>("/root/NpcSession");
+            _questStage.Text=L.F("Aether · {0}/5",LeylineProgress.RestoredCount(npc));
+            _objective.Text=L.T(LeylineProgress.StoryLead(npc));
+            for(int i=0;i<5;i++)
+            {
+                var info=LeylineProgress.Get(npc,(LeylineKind)i);
+                _leylineIcons[i].Modulate=info.Restored?Colors.White:new Color(.62f,.62f,.62f);
+                _leylineDescriptions[i].Text=L.T("Leyline "+info.Kind)+" · "+L.T(info.Restored?"Restored":"Dormant")+"  /  "+L.T(info.Restored?info.Visual:info.Next)+"\n"+L.T(info.Benefit);
+            }
+            return;
+        }
+        UpdateTrackButton();
         if(filter==0){_questStage.Text=_localStage;_objective.Text=_localObjective;return;}
         if(filter==1){_questStage.Text=L.T("Main quest");_objective.Text=L.T(QuestJournal.Resolve(_forest,_quest.Quest,_quest.HasNewGarden(_farm.Day)).Description);return;}
         var requests=GetNode<NpcSession>("/root/NpcSession").Requests;
@@ -210,13 +243,14 @@ public partial class AdventureHud : CanvasLayer
     private void UpdateTrackButton()
     {
         if(_track==null)return;
+        if(_leylinePage?.Visible==true){_track.Disabled=true;return;}
         bool clear=_map.TrackedLandmark!=null&&(_map.SelectedLandmark==null||_map.SelectedLandmark==_map.TrackedLandmark);
         _track.Text=L.T(clear?"Clear pin":"Track pin");
         _track.Disabled=!clear&&_map.SelectedLandmark==null;
     }
     public bool ToggleTracking()
     {
-        if(!_ownsPause||!_journal.Visible)return false;
+        if(!_ownsPause||!_journal.Visible||_leylinePage.Visible)return false;
         string selected=_map.SelectedLandmark;
         string next=selected==_map.TrackedLandmark||selected==null?null:selected;
         if(selected==null&&_map.TrackedLandmark==null)return false;
