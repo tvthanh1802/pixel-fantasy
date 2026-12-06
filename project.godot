@@ -26,6 +26,7 @@ CombatSession="*res://scripts/systems/CombatSession.cs"
 ProfileSession="*res://scripts/systems/ProfileSession.cs"
 PreferenceSession="*res://scripts/systems/PreferenceSession.cs"
 SaveSession="*res://scripts/systems/SaveSession.cs"
+AudioManager="*res://scripts/systems/AudioManager.cs"
 
 [display]
 

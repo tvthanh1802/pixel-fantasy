@@ -5,10 +5,10 @@ using Godot;
 
 namespace PixelFantasy.Systems;
 
-public sealed record PlayerPreferences(int MasterVolume, bool ReducedMotion, bool LargeDialogue, bool HighContrastMap, int SfxVolume=70, int AmbienceVolume=45, string Language="en", int DisplayScale=3, bool TouchControls=false, bool Fullscreen=false, bool Vsync=true)
+public sealed record PlayerPreferences(int MasterVolume, bool ReducedMotion, bool LargeDialogue, bool HighContrastMap, int SfxVolume=70, int AmbienceVolume=45, string Language="en", int DisplayScale=3, bool TouchControls=false, bool Fullscreen=false, bool Vsync=true, int MusicVolume=55, int UiVolume=70, int DialogueSpeed=48)
 {
     public static PlayerPreferences Defaults => new(80, false, false, false);
-    public bool IsValid => MasterVolume is >= 0 and <= 100 && SfxVolume is >= 0 and <= 100 && AmbienceVolume is >= 0 and <= 100 && LocaleText.ValidLanguage(Language) && DisplayScale is >= 1 and <= 6;
+    public bool IsValid => DialogueSpeed is >= 0 and <= 96 && MusicVolume is >= 0 and <= 100 && UiVolume is >= 0 and <= 100 && MasterVolume is >= 0 and <= 100 && SfxVolume is >= 0 and <= 100 && AmbienceVolume is >= 0 and <= 100 && LocaleText.ValidLanguage(Language) && DisplayScale is >= 1 and <= 6;
 }
 
 public partial class PreferenceSession : Node
@@ -20,7 +20,7 @@ public partial class PreferenceSession : Node
 
     public override void _Ready()
     {
-        EnsureBus("SFX");EnsureBus("Ambience");
+        EnsureBus("SFX");EnsureBus("Ambience");EnsureBus("Music");EnsureBus("UI");
         Load();
     }
 
@@ -36,7 +36,7 @@ public partial class PreferenceSession : Node
                 using JsonDocument document = JsonDocument.Parse(File.ReadAllText(local));
                 var root = document.RootElement;
                 int schema=root.GetProperty("Schema").GetInt32();
-                if (schema is 1 or 2 or 3 or 4 or 5 or 6)
+                if (schema is 1 or 2 or 3 or 4 or 5 or 6 or 7 or 8)
                 {
                     var candidate = new PlayerPreferences(root.GetProperty("MasterVolume").GetInt32(),
                         root.GetProperty("ReducedMotion").GetBoolean(), root.GetProperty("LargeDialogue").GetBoolean(),
@@ -47,7 +47,10 @@ public partial class PreferenceSession : Node
                         schema>=4?root.GetProperty("DisplayScale").GetInt32():3,
                         schema>=5&&root.GetProperty("TouchControls").GetBoolean(),
                         schema>=6&&root.GetProperty("Fullscreen").GetBoolean(),
-                        schema<6||root.GetProperty("Vsync").GetBoolean());
+                        schema<6||root.GetProperty("Vsync").GetBoolean(),
+                        schema>=7?root.GetProperty("MusicVolume").GetInt32():55,
+                        schema>=7?root.GetProperty("UiVolume").GetInt32():70,
+                        schema>=8?root.GetProperty("DialogueSpeed").GetInt32():48);
                     if (candidate.IsValid) { next = candidate; loaded = true; }
                 }
             }
@@ -63,7 +66,7 @@ public partial class PreferenceSession : Node
         string file = ProjectSettings.GlobalizePath(ActivePath), temp = file + ".tmp";
         try
         {
-            string json = JsonSerializer.Serialize(new {Schema=6, value.MasterVolume, value.ReducedMotion, value.LargeDialogue, value.HighContrastMap,value.SfxVolume,value.AmbienceVolume,value.Language,value.DisplayScale,value.TouchControls,value.Fullscreen,value.Vsync});
+            string json = JsonSerializer.Serialize(new {Schema=8, value.MasterVolume, value.ReducedMotion, value.LargeDialogue, value.HighContrastMap,value.SfxVolume,value.AmbienceVolume,value.Language,value.DisplayScale,value.TouchControls,value.Fullscreen,value.Vsync,value.MusicVolume,value.UiVolume,value.DialogueSpeed});
             using (var stream = new FileStream(temp, FileMode.Create, System.IO.FileAccess.Write, FileShare.None))
             {
                 stream.Write(System.Text.Encoding.UTF8.GetBytes(json));
@@ -96,7 +99,7 @@ public partial class PreferenceSession : Node
     {
         Current = value;
         LocaleText.SetLanguage(value.Language);
-        SetBus("Master",value.MasterVolume);SetBus("SFX",value.SfxVolume);SetBus("Ambience",value.AmbienceVolume);
+        SetBus("Music",value.MusicVolume);SetBus("UI",value.UiVolume);SetBus("Master",value.MasterVolume);SetBus("SFX",value.SfxVolume);SetBus("Ambience",value.AmbienceVolume);
         if(DisplayServer.GetName()!="headless")
         {
             var screen=DisplayServer.ScreenGetUsableRect();

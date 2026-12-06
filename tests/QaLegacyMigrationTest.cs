@@ -56,7 +56,7 @@ public partial class QaLegacyMigrationTest : Node
                 if(schema>=5)legacy["TouchControls"]=true;
                 File.WriteAllText(local+".prefs",legacy.ToJsonString());
                 Check("prefs-read-"+schema,prefs.Load()&&prefs.Current.MasterVolume==37&&!prefs.Current.Fullscreen&&prefs.Current.Vsync);
-                Check("prefs-upgrade-"+schema,prefs.TryCommit(prefs.Current)&&JsonNode.Parse(File.ReadAllText(local+".prefs"))["Schema"].GetValue<int>()==6);
+                Check("prefs-upgrade-"+schema,prefs.TryCommit(prefs.Current)&&JsonNode.Parse(File.ReadAllText(local+".prefs"))["Schema"].GetValue<int>()==8);
             }
         }
         catch(Exception ex){_failures++;GD.PushError(ex.ToString());}

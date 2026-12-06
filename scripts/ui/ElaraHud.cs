@@ -298,7 +298,7 @@ public partial class ElaraHud : CanvasLayer
     public override void _Process(double delta)
     {
         if (!IsOpen || _shopping || _dialogue.VisibleRatio >= 1) return;
-        _revealed += delta * 48;
+        _revealed += delta * _preferences.Current.DialogueSpeed;
         _dialogue.VisibleCharacters = (int)_revealed;
         if (_dialogue.VisibleCharacters >= _dialogue.GetTotalCharacterCount()) RevealSpeech();
     }
@@ -325,7 +325,7 @@ public partial class ElaraHud : CanvasLayer
             _revealed = 0;
             _dialogue.VisibleCharacters = 0;
         }
-        if (_shopping || !IsOpen || _preferences.Current.ReducedMotion) RevealSpeech();
+        if (_shopping || !IsOpen || (_preferences.Current.ReducedMotion || _preferences.Current.DialogueSpeed==0)) RevealSpeech();
         _skipSpeech.Text = L.T("Show full text");
         _skipSpeech.Visible = IsOpen && !_shopping && _dialogue.VisibleRatio < 1;
         _quantityButton.Visible = _shopping;

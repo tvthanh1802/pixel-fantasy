@@ -60,7 +60,7 @@ public partial class ButtonFeedback : Node
     {
         if (DisplayServer.GetName() == "headless") return;
         _click.Stream ??= GD.Load<AudioStream>("res://assets/audio/ui_click.wav");
-        if (AudioServer.GetBusIndex("SFX") >= 0) _click.Bus = "SFX";
+        if (AudioServer.GetBusIndex("UI") >= 0) _click.Bus = "UI";
         _click.Play();
     }
 

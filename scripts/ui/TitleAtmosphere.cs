@@ -35,6 +35,8 @@ public partial class TitleAtmosphere : Control
     {
         if (_preferences == null || _preferences.Current.ReducedMotion || Size.X <= 0 || Size.Y <= 0) return;
         // Warm, stepped light bands and drifting leaf silhouettes; no new raster assets.
+        float day=(Mathf.Sin((float)_time/45f)+1)*.5f;
+        DrawRect(new Rect2(Vector2.Zero,Size),new Color(.15f,.25f,.48f,.10f*(1-day)));
         float glow = 0.025f + 0.012f * Mathf.Sin((float)_time * 0.35f);
         for (int i = 0; i < 3; i++)
             DrawRect(new Rect2(0, i * 24, Size.X, 24), new Color(1, .82f, .48f, glow * (3-i)));
