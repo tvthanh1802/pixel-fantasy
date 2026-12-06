@@ -40,6 +40,7 @@ public partial class CottageWorld : QuietRegionWorld
         _hearth=Prop("IndoorHearth",new Vector2(450,224),"res://assets/sprites/environment/homestead/cooking_hearth.png",solid:true);
         Prop("WindowLeft",new Vector2(255,99),Art+"window.png");
         Prop("WindowRight",new Vector2(385,99),Art+"window.png");
+        Prop("FruitBasket",new Vector2(215,105),"res://assets/sprites/environment/meadow/basket.png");
         _targets=new[]{_exit,_bed,_desk,_chest,_hearth};
         Vector2[] spots={new(260,143),new(380,143),new(260,220),new(380,220)};
         for(int i=1;i<_textures.Length;i++)_textures[i]=GD.Load<Texture2D>(HomePanel.Art((DecorKind)i));
@@ -52,6 +53,12 @@ public partial class CottageWorld : QuietRegionWorld
             _lights[i]=new PointLight2D{Name="Glow",Texture=glow,Color=new Color("ffc681"),Energy=.6f,Position=new Vector2(0,-12),Enabled=false};anchor.AddChild(_lights[i]);
         }
         base._Ready();SetupRegion("cottage","Cottage",true);
+        if(Farm.Tier != LandTier.Homestead)
+        {
+            Prop("UpgradedShelf",new Vector2(320,99),Art+"bookshelf.png",solid:true);
+            Prop("UpgradedLamp",new Vector2(414,99),Art+"amber_lantern.png");
+        }
+        if(Farm.FarmsteadUnlocked)Prop("FarmsteadHerbPot",new Vector2(145,99),Art+"herb_pot.png");
         _home=Npcs.Home;_home.Changed+=RefreshDecor;
         _design=new HomePanel{Name="HomePanel"};AddChild(_design);_design.Configure(_home,Npcs.Mistwood,Inventory.Bag);_design.Closed+=()=>Player.InputLocked=false;
         _cooking=new CookingHud{Name="CookingHud"};AddChild(_cooking);_cooking.Configure(Inventory.Bag);_cooking.Closed+=()=>Player.InputLocked=false;

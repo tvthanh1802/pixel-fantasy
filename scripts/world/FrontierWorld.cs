@@ -11,6 +11,7 @@ public partial class FrontierWorld : QuietRegionWorld
     public const string FarmsteadPath="res://scenes/world/farmstead.tscn",SunscarPath="res://scenes/world/sunscar.tscn",LostCityPath="res://scenes/world/lostcity.tscn",VaultPath="res://scenes/world/aethervault.tscn",SkyPath="res://scenes/world/skylands.tscn";
     private const string Art="res://assets/sprites/environment/awakening/",Island="res://assets/sprites/environment/island/",Mist="res://assets/sprites/environment/mistwood/",Frost="res://assets/sprites/environment/frostlands/";
     [Export] public string RegionId {get;set;}="farmstead";
+    private MeadowParcel _meadow; private Node2D _meadowBoard;
     private AwakeningModel _awakening;private CombatModel _combat;private AwakeningPanel _panel;
     private Node2D _exit,_chest,_rest,_market,_gate,_guardian,_core,_vaultGate,_forge,_skiff,_loot;
     private AetherBolt _bolt;private Button _skill;private Vector2 _guardianHome;private float _patrolTime;private bool IsVault=>RegionId=="aethervault";private bool IsSky=>RegionId=="skylands";
@@ -46,6 +47,7 @@ public partial class FrontierWorld : QuietRegionWorld
                 _gardenColliders[i]=FarmIslandWorld.Footprint(_decor[i],20,false);
             }
             Prop("WaterChannel",new(490,162),Island+"water_channel.png");
+            _meadowBoard=Target("MeadowBoard",MeadowParcel.BoardPosition,Island+"island_sign.png");
         }
         else if(RegionId=="sunscar")
         {
@@ -80,6 +82,11 @@ public partial class FrontierWorld : QuietRegionWorld
         }
         _targetArray=_targets.ToArray();base._Ready();_awakening=GetNode<NpcSession>("/root/NpcSession").Awakening;
         SetupRegion(RegionId,SaveSession.RegionName(RegionId),false,RegionId=="farmstead"?"village":"mistwood");
+        if (RegionId=="farmstead")
+        {
+            _meadow=new MeadowParcel{Name="MeadowParcel",ZIndex=-1};AddChild(_meadow);
+            _meadow.Configure(Entities,Player,_awakening,Inventory.Bag,Npcs.State,Farm);
+        }
         _combat=GetNode<CombatSession>("/root/CombatSession").State;if(_guardian!=null){Hud.SetCombatRegion();_bossIndicator=new EncounterIndicator{Name="BossIndicator",ZIndex=4};_guardian.AddChild(_bossIndicator);}
         if(RegionId=="sunscar"){_panel=new AwakeningPanel{Name="CaravanPanel"};AddChild(_panel);_panel.Configure(Npcs,Farm,Inventory.Bag,false);_panel.Closed+=()=>Player.InputLocked=false;}
         _status=new Label{Name="FrontierStatus",Position=new Vector2(155,55),Size=new Vector2(330,23),MouseFilter=Control.MouseFilterEnum.Ignore};_status.AddThemeFontSizeOverride("font_size",12);Hud.GetNode<Control>("HUD").AddChild(_status);
@@ -113,7 +120,7 @@ public partial class FrontierWorld : QuietRegionWorld
     public override void _Process(double delta)
     {
         if(Hud==null)return;Cycle.Tick(delta);
-        var n=Nearest(_targetArray);string prompt=n==null?"":n==_exit?"E  Return":n==_chest?"E  Shared storage":n==_rest?"E  Rest + recovery autosave":n==_market?"E  Caravan contracts":n==_gate?"E  Lost City (2 contracts + 2 fittings + 1 crystal)":n==_vaultGate?"E  Aether Vault (deliver archive first)":n==_forge?$"E  Upgrade {_awakening.State.Style} ({_awakening.UpgradeCost(_awakening.State.Style)} crystal + fittings)":n==_loot?"E  Collect sentinel cache":n==_skiff?"E  Skylands skiff (3 planks + 2 crystals)":n==_core?IsSky?(_awakening.State.SkyRestored?"Sky beacon restored":"E  Restore sky beacon"):_awakening.State.Restored?"Network restored":"E  Restore (3 fragments; calm guardian or 2 crystals + 2 fittings)":n==_guardian?"Select style and strike / LMB":Array.IndexOf(_decor,n)>=0?"E  Change decoration (free)":n is FarmPlot p?Farm.GetPlot(p.PlotIndex).Stage switch{CropStage.Empty=>"E  Plant selected seed",CropStage.Mature=>"E  Harvest",_=>"E  Water"}:"E  Read fragment";
+        var n=Nearest(_targetArray);string prompt=n==null?"":n==_exit?"E  Return":n==_meadowBoard?"E  Preview / manage meadow parcel":n==_chest?"E  Shared storage":n==_rest?"E  Rest + recovery autosave":n==_market?"E  Caravan contracts":n==_gate?"E  Lost City (2 contracts + 2 fittings + 1 crystal)":n==_vaultGate?"E  Aether Vault (deliver archive first)":n==_forge?$"E  Upgrade {_awakening.State.Style} ({_awakening.UpgradeCost(_awakening.State.Style)} crystal + fittings)":n==_loot?"E  Collect sentinel cache":n==_skiff?"E  Skylands skiff (3 planks + 2 crystals)":n==_core?IsSky?(_awakening.State.SkyRestored?"Sky beacon restored":"E  Restore sky beacon"):_awakening.State.Restored?"Network restored":"E  Restore (3 fragments; calm guardian or 2 crystals + 2 fittings)":n==_guardian?"Select style and strike / LMB":Array.IndexOf(_decor,n)>=0?"E  Change decoration (free)":n is FarmPlot p?Farm.GetPlot(p.PlotIndex).Stage switch{CropStage.Empty=>"E  Plant selected seed",CropStage.Mature=>"E  Harvest",_=>"E  Water"}:"E  Read fragment";
         Hud.SetPrompt(prompt,n?.GlobalPosition);
         if(_styles!=null)_styles.Visible=Active;
         if(_guardian==null||!Active)return;
@@ -162,6 +169,7 @@ public partial class FrontierWorld : QuietRegionWorld
     {
         if(!Active)return false;var n=Nearest(_targetArray);if(n==null)return false;
         if(n==_exit)return Scenes.ChangeScene(IsSky?VaultPath:IsVault?LostCityPath:RegionId=="farmstead"?GreenwoodWorld.VillagePath:RegionId=="sunscar"?FrostlandsWorld.Path:SunscarPath)==Error.Ok;
+        if(n==_meadowBoard){_meadow.Open();return true;}
         if(n==_chest){ToggleBag(true);return true;}
         if(n==_rest){if(Farm.Day==int.MaxValue)return false;Farm.AdvanceDay();_combat.Rest();var save=GetNode<SaveSession>("/root/SaveSession");bool ok=save.TrySaveRecovery(RegionId,out string message);Hud.Notify(ok?"Rested • recovery snapshot saved":message);Audio.Emit(WorldCue.Rest,n.GlobalPosition);return true;}
         if(n==_market){Player.InputLocked=true;_panel.Open();return true;}
@@ -190,6 +198,6 @@ public partial class FrontierWorld : QuietRegionWorld
         }
         return false;
     }
-    protected override bool HandleModal(InputEvent input){if(_panel?.IsOpen!=true)return false;if(input.IsActionPressed("ui_cancel"))_panel.Close();return true;}
+    protected override bool HandleModal(InputEvent input){if(_meadow?.IsOpen==true){if(input.IsActionPressed("ui_cancel"))_meadow.Close();return true;}if(_panel?.IsOpen!=true)return false;if(input.IsActionPressed("ui_cancel"))_panel.Close();return true;}
     public override void _ExitTree(){if(Farm!=null)Farm.Changed-=Refresh;if(_awakening!=null)_awakening.Changed-=Refresh;}
 }

@@ -69,6 +69,8 @@ public partial class GreenhavenWorld : World
     public override void _Ready()
     {
         base._Ready();
+        var v67Anchor=Entities.GetNode<Node2D>("VillageWell");
+        v67Anchor.AddChild(new Sprite2D{Name="V67TrailDetail",Texture=GD.Load<Texture2D>("res://assets/sprites/environment/meadow/basket.png"),Position=new Vector2(21,5)});
         _profile=GetNode<ProfileSession>("/root/ProfileSession");
         _game = GetNode<GameManager>("/root/GameManager");
         _scenes = GetNode<SceneManager>("/root/SceneManager");

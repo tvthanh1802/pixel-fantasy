@@ -46,6 +46,8 @@ public partial class GreenwoodWorld : World
     public override void _Ready()
     {
         base._Ready();
+        var v67Anchor=Entities.GetNode<Node2D>("AncientChannel");
+        v67Anchor.AddChild(new Sprite2D{Name="V67TrailDetail",Texture=GD.Load<Texture2D>("res://assets/sprites/environment/meadow/waystone.png"),Position=new Vector2(-22,8)});
         _game = GetNode<GameManager>("/root/GameManager");
         _prefs=GetNode<PreferenceSession>("/root/PreferenceSession");
         _scenes = GetNode<SceneManager>("/root/SceneManager");

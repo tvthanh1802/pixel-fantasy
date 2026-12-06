@@ -57,6 +57,8 @@ public partial class AncientMineWorld : World
             if (IsFloor(cell.X,cell.Y))
                 trail.AddChild(new Sprite2D { Texture = marker, Position = floor.MapToLocal(cell), Modulate = new Color(1,1,1,.55f) });
         base._Ready();
+        var v67Anchor=Entities.GetNode<Node2D>("AncientSentinel");
+        v67Anchor.AddChild(new Sprite2D{Name="V67TrailDetail",Texture=GD.Load<Texture2D>("res://assets/sprites/environment/meadow/waystone.png"),Position=new Vector2(-28,10)});
         _game=GetNode<GameManager>("/root/GameManager");_scenes=GetNode<SceneManager>("/root/SceneManager");
         _session=GetNode<SessionInventory>("/root/SessionInventory");_player=Entities.GetNode<PlayerController>("Player");
         _combat=GetNode<CombatSession>("/root/CombatSession").State;
