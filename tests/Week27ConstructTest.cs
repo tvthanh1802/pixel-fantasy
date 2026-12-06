@@ -63,8 +63,9 @@ public partial class Week27ConstructTest : Node
         Check("TC-1051",art.Texture.ResourcePath.Contains("dormant")&&AncientMineWorld.IsFloor((int)sentinel.Position.X/16,(int)sentinel.Position.Y/16)&&!mine.TryAttack());
         p.GlobalPosition=sentinel.GlobalPosition;Check("TC-1052",mine.TryInteract()&&c.Awake&&art.Texture.ResourcePath.Contains("awake"));
         var hud=mine.GetNode<AdventureHud>("AdventureHud");Check("TC-1053",hud.OpenJournal()&&!mine.TryAttack()&&!mine.TryInteract());hud.Close();
-        Check("TC-1054",mine.TryAttack()&&c.Health==3&&!mine.TryAttack());
-        for(int i=0;i<3;i++){combat.Tick(1);mine.TryAttack();}
+        Check("TC-1054a",mine.TryAttack()&&c.Health==4&&!mine.TryAttack());
+        combat.Action.Advance(.16);Check("TC-1054",c.Health==3);
+        for(int i=0;i<3;i++){combat.Tick(1);mine.TryAttack();combat.Action.Advance(.16);}
         Check("TC-1055",c.Defeated&&!c.Awake&&art.Texture.ResourcePath.Contains("dormant"));
         Check("TC-1056",mine.TryInteract()&&c.Claimed&&inv.Bag.Count("ancient_core")==1&&!mine.TryInteract());
         Check("TC-1057",save.TrySave("ancientmine",out _)&&save.TryRead(out var snap,out _)&&snap.Construct==new ConstructProgress(4,true));
@@ -80,3 +81,4 @@ public partial class Week27ConstructTest : Node
     }
     private void Check(string id,bool pass){GD.Print(id+(pass?" PASS":" FAIL"));if(!pass)_failures++;}
 }
+

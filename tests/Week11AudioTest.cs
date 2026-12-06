@@ -94,8 +94,9 @@ public partial class Week11AudioTest : Node
         Check("TC-421",audio.AmbiencePath.EndsWith("forest_ambience.ogg")&&!audio.FlowEnabled);
         player.GlobalPosition=new Vector2(74,248);Check("TC-422",forest.TryAttack()&&audio.LastCue==WorldCue.Swing);
         count=audio.CueCount;Check("TC-423",!forest.TryAttack()&&audio.CueCount==count);
-        combat.Tick(1);player.GlobalPosition=forest.GetNode<Node2D>("Entities/Slime").GlobalPosition;
-        Check("TC-424",forest.TryAttack()&&audio.LastCue==WorldCue.Hit&&combat.SlimeHealth==2);
+        combat.Action.Advance(.16);combat.Tick(1);player.GlobalPosition=forest.GetNode<Node2D>("Entities/Slime").GlobalPosition;
+        Check("TC-424a",forest.TryAttack()&&audio.LastCue==WorldCue.Swing&&combat.SlimeHealth==3);
+        combat.Action.Advance(.16);Check("TC-424",audio.LastCue==WorldCue.Hit&&combat.SlimeHealth==2);
         var tools=forest.GetNode<AdventureHud>("AdventureHud");count=audio.CueCount;
         Check("TC-425",tools.OpenJournal()&&!forest.TryAttack()&&audio.CueCount==count&&game.IsPaused);tools.Close();
         player.GlobalPosition=forest.GetNode<Node2D>("Entities/AncientChannel").GlobalPosition+new Vector2(0,20);
@@ -119,3 +120,4 @@ public partial class Week11AudioTest : Node
     }
     private void Check(string id,bool ok){GD.Print(id+(ok?": PASS":": FAIL"));if(!ok)_failures++;}
 }
+

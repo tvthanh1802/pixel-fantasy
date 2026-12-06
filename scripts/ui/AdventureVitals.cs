@@ -70,7 +70,7 @@ public partial class AdventureVitals : Control
         _energy.SetFraction(!_combatRegion?1:_combat.NeedsRetreat?0:_combat.EncounterStamina?(float)(_combat.Stamina/CombatModel.MaxStamina):1-(float)(_combat.DodgeCooldown/CombatModel.DodgeInterval),true);
         if (_combatRegion)
         {
-            float readiness = (float)(1 - _combat.AttackCooldown / CombatModel.AttackInterval);
+            float readiness = (float)(1 - _combat.AttackCooldown / _combat.LastAttackInterval);
             // The meter tracks authoritative cooldown directly, not an invented stamina resource.
             _recovery.SetFraction(_combat.NeedsRetreat ? 0 : readiness,true);
             string key = _combat.NeedsRetreat ? "Unavailable" : _combat.AttackCooldown > 0 ? "Recovering" : "Attack ready";
@@ -83,3 +83,4 @@ public partial class AdventureVitals : Control
         _lastLanguage = L.Language;
     }
 }
+

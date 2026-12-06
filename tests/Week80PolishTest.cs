@@ -134,10 +134,12 @@ public partial class Week80PolishTest : Node
         var forestHud=forest.GetNode<InventoryHud>("InventoryHud");attack=forestHud.GetNode<Button>("HUD/QuickAttack");
         Check("TC-1581",attack.Visible==prefs.Current.TouchControls&&!attack.Disabled&&forest.Entities.GetNode<WildCreature>("WildMoonhare").HasNode("Idle"));
         var slime=forest.Entities.GetNode<CharacterBody2D>("Slime");player.GlobalPosition=new Vector2(74,248);
-        Check("TC-1582",forest.TryAttack()&&combat.SlimeHealth==CombatModel.SlimeMaxHealth&&forest.GetChildren().OfType<SwingArc>().Count()==1);
+        Check("TC-1582",forest.TryAttack()&&combat.SlimeHealth==CombatModel.SlimeMaxHealth&&forest.GetChildren().OfType<SwingArc>().Count()==0);
+        combat.Action.Advance(.16);
         Check("TC-1583",!forest.TryAttack()&&forest.GetChildren().OfType<SwingArc>().Count()==1);
         combat.Tick(1);player.GlobalPosition=slime.GlobalPosition+new Vector2(0,-20);
-        Check("TC-1584",forest.TryAttack()&&combat.SlimeHealth==CombatModel.SlimeMaxHealth-1);
+        Check("TC-1584a",forest.TryAttack()&&combat.SlimeHealth==CombatModel.SlimeMaxHealth);
+        combat.Action.Advance(.16);Check("TC-1584",combat.SlimeHealth==CombatModel.SlimeMaxHealth-1);
         var spark=forest.GetChildren().OfType<ImpactSpark>().Single();Check("TC-1585",spark.Direction==player.FacingDirection);
         foreach(var arc in forest.GetChildren().OfType<SwingArc>())arc._Process(SwingArc.Lifetime+1);
         Check("TC-1586",forest.GetChildren().OfType<SwingArc>().All(a=>a.IsQueuedForDeletion()));
@@ -145,3 +147,4 @@ public partial class Week80PolishTest : Node
     }
     private void Check(string id,bool pass){GD.Print(id+(pass?" PASS":" FAIL"));if(!pass)_failures++;}
 }
+

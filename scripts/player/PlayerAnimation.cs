@@ -2,7 +2,7 @@ using Godot;
 
 namespace PixelFantasy.Player;
 
-public enum CharacterAction { Attack, Chop, Mine, Water, Plant, Fish, Harvest, Craft, Sit, Sleep, Interact, Dodge, Hit }
+public enum CharacterAction { Attack, Chop, Mine, Water, Plant, Fish, Harvest, Craft, Sit, Sleep, Interact, Dodge, Hit, Bow, Magic, MineCopper, WaterWand }
 
 // Presentation only: physics retains ownership of movement and facing.
 public partial class PlayerAnimation : AnimatedSprite2D
@@ -11,7 +11,7 @@ public partial class PlayerAnimation : AnimatedSprite2D
     private Vector2 _anchor;
     private float _actionTime,_actionDuration;
     public CharacterAction CurrentAction {get;private set;}
-    public bool ActionActive=>_actionTime>0;
+    public bool ActionActive=>_actionTime>0||_combat?.Action.Active==true;
     private Sprite2D _held, _poseArt;
     private CharacterAction? _displayedPose;
     private int _displayedPhase=-1;
@@ -19,6 +19,7 @@ public partial class PlayerAnimation : AnimatedSprite2D
     private bool _displayedLeft;
     private PixelFantasy.Systems.CombatModel _combat;
     private int _lastHealth;
+    private bool _authoritativeCombat;
     private float _hurtTime;
     private Vector2 _facing=Vector2.Down;
     private Vector2 _actionDirection;
@@ -64,6 +65,30 @@ public partial class PlayerAnimation : AnimatedSprite2D
     {
         if(_combat!=null){if(_combat.Health<_lastHealth)_hurtTime=.22f;_lastHealth=_combat.Health;}
         if(_hurtTime>0){_hurtTime=Mathf.Max(0,_hurtTime-(float)delta);SelfModulate=_hurtTime>0&&_prefs?.Current.ReducedMotion!=true?new Color(1,.65f,.65f):Colors.White;}
+        // No presentation timer controls the impact; the physics clock is the sole authority.
+        if (_combat?.Action.Active == true)
+        {
+            var action = _combat.Action;
+            CharacterAction pose = action.Style switch {
+                PixelFantasy.Systems.AetherStyle.Bow => CharacterAction.Bow,
+                PixelFantasy.Systems.AetherStyle.Staff => CharacterAction.Magic,
+                _ => CharacterAction.Attack
+            };
+            if (!_authoritativeCombat) PlayAction(action.Direction, pose);
+            _authoritativeCombat = true;
+            if (_held != null) _held.Hide();
+            Position = _anchor;
+            ShowPose(pose, action.Direction, _prefs?.Current.ReducedMotion == true ? 0 : action.Frame);
+            return;
+        }
+        if (_authoritativeCombat)
+        {
+            _authoritativeCombat = false;
+            _actionTime = 0;
+            Position = _anchor;
+            if (_held != null) _held.Visible = _held.Texture != null;
+            HidePose();
+        }
         if(_actionTime<=0)
         {
             if(GetParentOrNull<PlayerController>()?.IsDodging==true)ShowPose(CharacterAction.Dodge,_facing,1);
@@ -76,8 +101,6 @@ public partial class PlayerAnimation : AnimatedSprite2D
         else
         {
             int phase=Mathf.Min(3,(int)((1-_actionTime/_actionDuration)*4));
-            if(CurrentAction==CharacterAction.Attack&&GetParent()?.GetParent()?.GetParent() is PixelFantasy.World.FrontierWorld frontier&&frontier.CombatActionActive)
-                phase=frontier.ActionFrame;
             ShowPose(CurrentAction,_actionDirection,_prefs?.Current.ReducedMotion==true?(CurrentAction==CharacterAction.Attack?2:0):phase);
         }
         if(_actionTime<=0||_prefs?.Current.ReducedMotion==true)Position=_anchor;
@@ -138,3 +161,4 @@ public partial class PlayerAnimation : AnimatedSprite2D
         }
     }
 }
+

@@ -27,7 +27,10 @@ public partial class AncientMineWorld : World
     private Texture2D _awakeArt,_dormantArt;
     private Label _status;
     private Sprite2D _sword;
-    private double _swingTime;
+    private AetherBolt _bolt;
+    private Sprite2D _restoredSeal;
+    public bool CombatActionActive => _combat?.Action.Active == true;
+    public int ActionFrame => _combat?.Action.Frame ?? 0;
     public const float PulseRadius=38, Reach=30;
 
     // Two chambers with a wide connecting passage and irregular stone walls.
@@ -62,9 +65,13 @@ public partial class AncientMineWorld : World
         _game=GetNode<GameManager>("/root/GameManager");_scenes=GetNode<SceneManager>("/root/SceneManager");
         _session=GetNode<SessionInventory>("/root/SessionInventory");_player=Entities.GetNode<PlayerController>("Player");
         _combat=GetNode<CombatSession>("/root/CombatSession").State;
+        _combat.SetEncounterStamina(true);
+        _bolt=new AetherBolt{Name="AetherBolt",Visible=false,ZIndex=6};AddChild(_bolt);
         _construct=GetNode<CombatSession>("/root/CombatSession").Construct;_sentinel=Entities.GetNode<Node2D>("AncientSentinel");
         _sentinelArt=_sentinel.GetNode<Sprite2D>("Sprite2D");_awakeArt=GD.Load<Texture2D>("res://assets/sprites/environment/mine/sentinel_awake.png");_dormantArt=GD.Load<Texture2D>("res://assets/sprites/environment/mine/sentinel_dormant.png");
         _indicator=new EncounterIndicator{Name="EncounterIndicator",ZIndex=4};_sentinel.AddChild(_indicator);
+        _restoredSeal=new Sprite2D{Name="RestoredSeal",Texture=GD.Load<Texture2D>("res://assets/sprites/combat/guardian_restored.svg"),Position=new Vector2(0,-40),Visible=false};
+        _sentinel.AddChild(_restoredSeal);
         _construct.Changed+=RefreshSentinel;RefreshSentinel();
         _sword=new Sprite2D{Name="SentinelSwing",Texture=GD.Load<Texture2D>("res://assets/sprites/greenwood/sword.png"),Visible=false,ZIndex=2};_player.AddChild(_sword);_exit=Entities.GetNode<Node2D>("VillageExit");
         _hud=new InventoryHud{Name="InventoryHud"};AddChild(_hud);_hud.Configure(_session);_hud.SetCombatRegion(TryAetherPulse,TryDodge,TryWard);
@@ -102,6 +109,7 @@ public partial class AncientMineWorld : World
         _cycle.Tick(delta);
         _status.Text=L.F("Sentinel: {0}/{1}",_construct.Health,ConstructModel.MaxHealth)
             +(_construct.Charge>0?"  ·  "+L.T("Pulse charging!"):"");
+        _indicator.SetIntent(_construct.Recovering?3:_construct.Awake?1:0);
         _indicator.UpdateState(_construct.Health,ConstructModel.MaxHealth,_construct.Awake,_construct.Charge>0?(float)(1-_construct.Charge/ConstructModel.Windup+.01):0,PulseRadius);
         _sentinelArt.Modulate=_construct.Charge>0?new Color("ffc785"):Colors.White;
         var near=Nearest();_hud.SetPrompt(near==_exit?"E  Return to Greenhaven":near==_sentinel?(_construct.Claimed?"Sentinel at peace":_construct.Defeated?"E  Claim sentinel core":_construct.Awake?"Space  Strike | Step away from pulse":"E  Awaken sentinel (optional)"):near is SurveyBeacon beacon?beacon.Prompt():near is MemoryTablet tablet?tablet.Prompt():near is GatheringSite site?site.Prompt():"",near?.GlobalPosition);
@@ -125,15 +133,17 @@ public partial class AncientMineWorld : World
         if(near is MemoryTablet tablet)return tablet.Inspect(_hud,_audio);
         return near is GatheringSite site&&site.Interact(_hud,_audio);
     }
-    private void RefreshSentinel(){_sentinelArt.Texture=_construct.Awake?_awakeArt:_dormantArt;}
+    private void RefreshSentinel(){_sentinelArt.Texture=_construct.Awake?_awakeArt:_dormantArt;_restoredSeal.Visible=_construct.Defeated;}
     public override void _PhysicsProcess(double delta)
     {
-        if(!Active)return;
+        if(!Active){_combat?.Action.Cancel();_combat?.CancelCharge();_bolt?.Cancel();return;}
         _combat.Tick(delta);
-        if(_swingTime>0){_swingTime-=delta;_sword.Visible=_swingTime>0;}
+        _bolt.Advance(delta);
+        _combat.Action.Advance(delta);
+        _sword.Visible=_combat.Action.Active&&_combat.Action.Style==AetherStyle.Blade&&_combat.Action.Frame>=2;
         float d=_player.GlobalPosition.DistanceTo(_sentinel.GlobalPosition);
         if(_construct.Awake&&d>110)_construct.Sleep();
-        if(_construct.Tick(delta,d<=PulseRadius,_combat)){_hud.Notify("Sentinel pulse! Step away.");_audio.Emit(WorldCue.Hit,_player.GlobalPosition);}
+        if(_construct.Tick(delta,d<=PulseRadius&&AetherPulse.CanReach(_player,_sentinel,PulseRadius,false),_combat)){_hud.Notify("Sentinel pulse! Step away.");_audio.Emit(WorldCue.Hit,_player.GlobalPosition);}
         if(_combat.NeedsRetreat){_player.InputLocked=true;if(_scenes.ChangeScene(GreenwoodWorld.VillagePath)!=Error.Ok)_player.InputLocked=false;}
     }
     public bool TryDodge()
@@ -147,33 +157,63 @@ public partial class AncientMineWorld : World
         _hud.Notify("Aether Ward!");_audio.Emit(WorldCue.Restore,_player.GlobalPosition);return true;
     }
 
-    public bool TryAetherPulse()
+    public bool TryAetherPulse() =>
+        GetNode<NpcSession>("/root/NpcSession").State.IsFlowRestored && BeginAttack(AetherStyle.Staff,false);
+
+    public bool TryAttack() => BeginAttack(_combat.FieldStyle,false);
+
+    private bool BeginAttack(AetherStyle style,bool charged)
     {
-        if(!Active||!_construct.Awake||!_combat.CanPulse||!GetNode<NpcSession>("/root/NpcSession").State.IsFlowRestored)return false;
-        if(!AetherPulse.CanReach(_player,_sentinel)){_hud.Notify("Face a nearby enemy to cast.");return false;}
-        if(!_construct.Strike(_combat,true,true))return false;
-        Vector2 origin=_player.GlobalPosition+new Vector2(0,-8);
-        AddChild(new AetherPulse{Position=ToLocal(origin),End=_sentinel.GlobalPosition+new Vector2(0,-8)-origin});
-        _player.GetNode<PlayerAnimation>("AnimatedSprite2D").PlayAction(_player.FacingDirection);
-        _audio.Emit(WorldCue.Restore,origin);_hud.Notify("Aether Pulse!");return true;
+        if(!Active||!_construct.Awake||_construct.Defeated||_bolt.InFlight)return false;
+        bool spell=style==AetherStyle.Staff;
+        bool ranged=style!=AetherStyle.Blade;
+        if(spell&&!GetNode<NpcSession>("/root/NpcSession").State.IsFlowRestored)return false;
+        float reach=spell?AetherPulse.Reach:style==AetherStyle.Bow?84:Reach;
+        if(ranged&&!AetherPulse.CanReach(_player,_sentinel,reach))return false;
+        if(!_combat.TryAttackAction(spell,style,charged))return false;
+        Vector2 direction=_player.FacingDirection.Normalized();
+        int combo=_combat.ComboStep;
+        _audio.Emit(WorldCue.Swing,_player.GlobalPosition);
+        void Hit()
+        {
+            if(!Active)return;
+            int before=_construct.Health;
+            int damage=charged||(style==AetherStyle.Blade&&_construct.Recovering)?2:1;
+            if(!_construct.ResolveStrike(damage,spell?(charged?1.2:.6):0))return;
+            var spark=new ImpactSpark{Direction=direction,Damage=before-_construct.Health,Style=style};
+            AddChild(spark);spark.GlobalPosition=_sentinel.GlobalPosition+new Vector2(0,-8);
+            _audio.Emit(WorldCue.Hit,_sentinel.GlobalPosition);
+            _hud.Notify(_construct.Defeated?"Sentinel rests. Claim its core.":"Hit!");
+        }
+        return _combat.Action.Begin(style,direction,charged,() =>
+        {
+            Vector2 offset=_sentinel.GlobalPosition-_player.GlobalPosition;
+            bool hit=AetherPulse.CanReach(_player,_sentinel,reach,false)&&(offset.IsZeroApprox()||direction.Dot(offset.Normalized())>=.35f);
+            if(ranged)
+            {
+                if(hit) _bolt.LaunchAt(_player,_sentinel,style,Hit,charged);
+            }
+            else
+            {
+                _sword.Position=direction*15+new Vector2(0,-9);_sword.Rotation=direction.Angle()+Mathf.Pi/2;
+                var arc=new SwingArc{Facing=direction,ComboStep=charged?3:combo,Charged=charged};AddChild(arc);
+                arc.GlobalPosition=_player.GlobalPosition+new Vector2(0,-9);
+                if(hit)Hit();else _combat.ResetCombo();
+            }
+        });
+    }
+    public override void _ExitTree(){_combat?.ClearDefense();_combat?.SetEncounterStamina(false);if(_construct!=null){_construct.Changed-=RefreshSentinel;_construct.Sleep();}}
+    public bool TryEat()=>Active&&_hud.TryEatSelected(_combat);
+    public override void _Notification(int what)
+    {
+        if (what == NotificationApplicationFocusOut || what == NotificationPaused)
+        {
+            _combat?.CancelCharge();
+            _combat?.Action.Cancel();
+            _bolt?.Cancel();
+        }
     }
 
-    public bool TryAttack()
-    {
-        if(!Active)return false;
-        bool hit=AetherPulse.CanReach(_player,_sentinel,Reach);
-        int before=_construct.Health;
-        if(!_construct.Strike(_combat,hit))return false;
-        _sword.Position=_player.FacingDirection*15+new Vector2(0,-9);_sword.Rotation=_player.FacingDirection.Angle()+Mathf.Pi/2;_sword.Visible=true;_swingTime=.16;
-        _player.GetNode<PlayerAnimation>("AnimatedSprite2D").PlayAction(_player.FacingDirection);
-        var arc=new SwingArc{Facing=_player.FacingDirection,ComboStep=_combat.ComboStep};AddChild(arc);arc.GlobalPosition=_player.GlobalPosition+new Vector2(0,-9);
-        _audio.Emit(before!=_construct.Health?WorldCue.Hit:WorldCue.Swing,_player.GlobalPosition);
-        if(before!=_construct.Health)AddChild(new ImpactSpark{Position=_sentinel.GlobalPosition+new Vector2(0,-8),Direction=_player.FacingDirection,Damage=before-_construct.Health});
-        if(before!=_construct.Health)_hud.Notify(_construct.Defeated?"Sentinel rests. Claim its core.":"Hit!");
-        return true;
-    }
-    public override void _ExitTree(){_combat?.ClearDefense();if(_construct!=null){_construct.Changed-=RefreshSentinel;_construct.Sleep();}}
-    public bool TryEat()=>Active&&_hud.TryEatSelected(_combat);
     public override void _UnhandledInput(InputEvent input)
     {
         if(!_game.IsPlaying||GetTree().Paused||_scenes.IsTransitioning)return;
@@ -183,6 +223,8 @@ public partial class AncientMineWorld : World
             else if(!_player.InputLocked){_hud.Open(false);_player.InputLocked=true;}
         }
         else if(input.IsActionPressed(InputActions.Interact))TryInteract();
+        else if(input.IsActionPressed(InputActions.ChargeAttack)){if(Active&&_construct.Awake&&!_bolt.InFlight&&_combat.BeginCharge(_combat.FieldStyle))_hud.Notify("Charging...");}
+        else if(input.IsActionReleased(InputActions.ChargeAttack)){var style=_combat.ChargeStyle;if(_combat.ReleaseCharge()&&style==_combat.FieldStyle)BeginAttack(style,true);}
         else if(input.IsActionPressed(InputActions.Attack))TryAttack();
         else if(input.IsActionPressed(InputActions.Pulse))TryAetherPulse();
         else if(input.IsActionPressed(InputActions.Dodge))TryDodge();
@@ -193,3 +235,4 @@ public partial class AncientMineWorld : World
         GetViewport().SetInputAsHandled();
     }
 }
+

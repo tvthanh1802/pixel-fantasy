@@ -29,6 +29,12 @@ public sealed class SlimeBehavior
         if(_recovery<=0&&distance<14)_windup=Windup;
         return false;
     }
+    public void Interrupt(double recovery)
+    {
+        if (!double.IsFinite(recovery) || recovery <= 0) return;
+        _windup=0;
+        _recovery=Math.Max(_recovery,recovery);
+    }
     private double _patrolClock;
     public Vector2 PatrolTarget(Vector2 home,Vector2 actor,Vector2 player,double delta,bool visible)
     {
@@ -53,3 +59,4 @@ public sealed class SlimeBehavior
         return Intent==SlimeIntent.Pursue?player:home;
     }
 }
+

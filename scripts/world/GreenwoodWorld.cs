@@ -35,7 +35,15 @@ public partial class GreenwoodWorld : World
     private Texture2D _slimeIdle;
     private Texture2D _slimeSquash, _slimeRise;
     private double _time;
-    private double _swingTime;
+    private Node2D _training;
+    private Sprite2D _practiceIcon;
+    private AetherBolt _bolt;
+    private AetherStyle _practiceStyle => _combat.FieldStyle;
+    private int _practiceHits;
+    public int PracticeHits => _practiceHits;
+    public bool CombatActionActive => _combat?.Action.Active == true;
+    public int ActionFrame => _combat?.Action.Frame ?? 0;
+    public const string PracticeLabel = "Combat practice (no rewards)";
     private Vector2 _slimeHome;
     private readonly SlimeBehavior _behavior=new();
     private EncounterIndicator _enemyIndicator;
@@ -55,6 +63,13 @@ public partial class GreenwoodWorld : World
         _quest = GetNode<NpcSession>("/root/NpcSession").State;
         _combat = GetNode<CombatSession>("/root/CombatSession").State;
         _player = Entities.GetNode<PlayerController>("Player");
+        _combat.SetEncounterStamina(true);
+        _bolt = new AetherBolt { Name="AetherBolt", ZIndex=6, Visible=false }; AddChild(_bolt);
+        _training = new Node2D { Name="TrainingDummy", Position=new Vector2(112,200) }; Entities.AddChild(_training);
+        _training.AddChild(new Sprite2D { Name="PracticeFloor", Texture=GD.Load<Texture2D>("res://assets/sprites/combat/practice_floor.svg"), ZIndex=-1 });
+        _training.AddChild(new Sprite2D { Name="DummyArt", Texture=GD.Load<Texture2D>("res://assets/sprites/combat/practice_dummy.svg"), Position=new Vector2(0,-14) });
+        _practiceIcon=new Sprite2D{Name="PracticeStyle",Texture=GD.Load<Texture2D>($"res://assets/sprites/combat/style_{_practiceStyle.ToString().ToLowerInvariant()}.svg"),Position=new Vector2(0,-40),ZIndex=3};
+        _training.AddChild(_practiceIcon);
         _exit = Entities.GetNode<Node2D>("VillageExit");
         _ruin = Entities.GetNode<Node2D>("AncientChannel");
         _mist=GetNode<NpcSession>("/root/NpcSession").Mistwood;_chart=GetNode<NpcSession>("/root/NpcSession").Cartography;
@@ -108,6 +123,7 @@ public partial class GreenwoodWorld : World
     {
         if (_quest is not null) _quest.Changed -= RefreshChannel;
         _combat?.ClearDefense();
+        _combat?.SetEncounterStamina(false);
     }
 
     private void RefreshChannel()
@@ -142,15 +158,13 @@ public partial class GreenwoodWorld : World
 
     public override void _PhysicsProcess(double delta)
     {
-        if (_player is null || !_game.IsPlaying || _scenes.IsTransitioning || GetTree().Paused || _hud.IsOpen || _puzzle.IsOpen) { _combat?.CancelCharge(); return; }
-        if(_player.InputLocked||!Input.IsActionPressed(InputActions.ChargeAttack))_combat.CancelCharge();
+        if (_combat?.NeedsRetreat==true&&_game.IsPlaying&&!_scenes.IsTransitioning&&!GetTree().Paused) { _player.InputLocked=true; if (_scenes.ChangeScene(VillagePath)!=Error.Ok) _player.InputLocked=false; return; }
+        if (!Active) { _combat?.CancelCharge(); _combat?.Action.Cancel(); _bolt?.Cancel(); return; }
         _combat.Tick(delta);
+        _bolt.Advance(delta);
+        _combat.Action.Advance(delta);
         _time += delta;
-        if (_swingTime > 0)
-        {
-            _swingTime -= delta;
-            _sword.Visible = _swingTime > 0;
-        }
+        _sword.Visible = _combat.Action.Active && _combat.Action.Style == AetherStyle.Blade && _combat.Action.Frame >= 2;
 
         if (!_combat.IsDefeated && !_combat.NeedsRetreat)
         {
@@ -179,9 +193,10 @@ public partial class GreenwoodWorld : World
         _cycle.Tick(delta);
         if (_status is null) SetupLabels();
         _status.Text = L.F("Slime: {0}/{1}",_combat.SlimeHealth,CombatModel.SlimeMaxHealth);
+        _status.TooltipText=L.T(CurrentStyle.ToString());
         _objective.Text = L.T(_quest.IsFlowRestored ? "Water flows - return to Elara" : _quest.Quest == FirstFlowStage.ChannelDiscovered ? "Align the ancient runes" : "Explore: find the ancient channel");
         Node2D near = Nearest();
-        _hud.SetPrompt(near == _exit ? "E  Return to Greenhaven" : near==_mistGate?(_mist.Opened?"E  Enter Mistwood":_mist.CanOpen(_quest,_chart)?"E  Repair trail (2 wood + 1 stone)":"Restore the flow and chart the route"):near == _ruin ? (_quest.IsFlowRestored ? "E  Inspect flowing channel" : _quest.Quest == FirstFlowStage.ChannelDiscovered ? "E  Align ancient runes" : "E  Inspect ancient channel") :
+        _hud.SetPrompt(near == _training ? L.F("E  Switch practice style: {0}", L.T(_practiceStyle.ToString())) : near == _exit ? "E  Return to Greenhaven" : near==_mistGate?(_mist.Opened?"E  Enter Mistwood":_mist.CanOpen(_quest,_chart)?"E  Repair trail (2 wood + 1 stone)":"Restore the flow and chart the route"):near == _ruin ? (_quest.IsFlowRestored ? "E  Inspect flowing channel" : _quest.Quest == FirstFlowStage.ChannelDiscovered ? "E  Align ancient runes" : "E  Inspect ancient channel") :
             near is WildCreature wild?wild.Prompt():near is SurveyBeacon beacon ? beacon.Prompt() : near is MemoryTablet tablet ? tablet.Prompt() : near is GatheringSite gathering ? gathering.Prompt() : near is ResourcePickup p ? L.F("E  Pick up {0}",L.T(p.Item.DisplayName)) : "",near?.GlobalPosition);
     }
 
@@ -192,7 +207,7 @@ public partial class GreenwoodWorld : World
         foreach (Node child in Entities.GetChildren())
         {
             if (child is not Node2D node || node.IsQueuedForDeletion()) continue;
-            if (node != _mistGate && node != _exit && node != _ruin && node is not GatheringSite && node is not MemoryTablet && node is not SurveyBeacon && (node is not WildCreature wild||!wild.Available) && (node is not ResourcePickup p || !p.IsAvailable(_bag))) continue;
+            if (node != _training && node != _mistGate && node != _exit && node != _ruin && node is not GatheringSite && node is not MemoryTablet && node is not SurveyBeacon && (node is not WildCreature wild||!wild.Available) && (node is not ResourcePickup p || !p.IsAvailable(_bag))) continue;
             float distance = _player.GlobalPosition.DistanceSquaredTo(node.GlobalPosition);
             if (distance <= best) { best = distance; result = node; }
         }
@@ -203,6 +218,14 @@ public partial class GreenwoodWorld : World
     {
         if (_player.InputLocked || _hud.IsOpen || _puzzle.IsOpen || !_game.IsPlaying || _scenes.IsTransitioning || GetTree().Paused || _combat.NeedsRetreat) return false;
         Node2D near = Nearest();
+        if (near == _training)
+        {
+            if (_combat.Action.Active || _bolt.InFlight) return false;
+            _combat.CancelCharge(); _combat.ResetCombo();
+            _combat.SetFieldStyle((AetherStyle)(((int)_practiceStyle+1)%3));
+            _practiceIcon.Texture=GD.Load<Texture2D>($"res://assets/sprites/combat/style_{_practiceStyle.ToString().ToLowerInvariant()}.svg");
+            _hud.Notify(L.F("Practice: {0}", L.T(_practiceStyle.ToString()))); return true;
+        }
         if (near == _exit) return _scenes.ChangeScene(VillagePath) == Error.Ok;
         if(near==_mistGate)
         {
@@ -257,39 +280,73 @@ public partial class GreenwoodWorld : World
         _hud.Notify("Aether Ward!");_audio.Emit(WorldCue.Restore,_player.GlobalPosition);return true;
     }
 
-    public bool TryAetherPulse()
+    private bool Active => _player != null && !_player.InputLocked && !_hud.IsOpen && !_puzzle.IsOpen
+        && _game.IsPlaying && !_scenes.IsTransitioning && !GetTree().Paused && !_combat.NeedsRetreat;
+
+    private bool NearPractice => _training != null && _player.GlobalPosition.DistanceTo(_training.GlobalPosition) <= 96
+        && _player.GlobalPosition.DistanceTo(_training.GlobalPosition) < _player.GlobalPosition.DistanceTo(_slime.GlobalPosition);
+    private AetherStyle CurrentStyle => _combat.FieldStyle;
+    public bool TryAetherPulse() => _quest.IsFlowRestored && BeginAttack(AetherStyle.Staff,false,true);
+    public bool TryAttack() => BeginAttack(CurrentStyle,false,false);
+    private bool TryAttack(bool charged) => BeginAttack(CurrentStyle,charged,false);
+
+    private bool BeginAttack(AetherStyle style, bool charged, bool pulse)
     {
-        if(_player.InputLocked||_hud.IsOpen||_puzzle.IsOpen||!_game.IsPlaying||_scenes.IsTransitioning||GetTree().Paused||!_quest.IsFlowRestored||_combat.IsDefeated||!_combat.CanPulse)return false;
-        if(!AetherPulse.CanReach(_player,_slime)){_hud.Notify("Face a nearby enemy to cast.");return false;}
-        if(!_combat.TrySwing(true,true))return false;
-        var origin=_player.GlobalPosition+new Vector2(0,-8);
-        AddChild(new AetherPulse{Position=ToLocal(origin),End=_slime.GlobalPosition+new Vector2(0,-8)-origin});
-        _player.GetNode<PlayerAnimation>("AnimatedSprite2D").PlayAction(_player.FacingDirection);
-        _audio.Emit(WorldCue.Restore,origin);_slime.Visible=!_combat.IsDefeated;_hud.Notify("Aether Pulse!");
-        return true;
+        if (!Active || _bolt.InFlight) return false;
+        bool practice = NearPractice && !pulse && AetherPulse.CanReach(_player,_training,
+            style == AetherStyle.Blade ? Reach : style == AetherStyle.Bow ? 84 : 62);
+        Node2D target = practice ? _training : _slime;
+        if (!practice && style == AetherStyle.Staff && !_quest.IsFlowRestored) { _hud.Notify(L.T("Restore the flow to cast outside practice.")); return false; }
+        float reach = style == AetherStyle.Blade ? Reach : style == AetherStyle.Bow ? 84 : AetherPulse.Reach;
+        if (pulse && (_combat.IsDefeated || !AetherPulse.CanReach(_player,target,reach))) return false;
+        if (!_combat.TryAttackAction(style == AetherStyle.Staff,style,charged)) return false;
+        Vector2 direction = _player.FacingDirection.Normalized();
+        int combo = _combat.ComboStep;
+        _audio.Emit(WorldCue.Swing,_player.GlobalPosition);
+        void Hit()
+        {
+            if (!Active) return;
+            int damage = charged || (style==AetherStyle.Blade && !practice && _behavior.Recovering) ? 2 : 1;
+            if (practice) { _practiceHits++; _hud.Notify(L.F("Practice hits: {0} (no rewards)", _practiceHits)); }
+            else
+            {
+                if (!_combat.ResolveSlimeHit(damage)) return;
+                if (style == AetherStyle.Staff) _behavior.Interrupt(charged ? 1.2 : .6);
+                _slime.Visible = !_combat.IsDefeated;
+                _hud.Notify(_combat.IsDefeated ? "Slime retreats into the forest!" : "Hit!");
+            }
+            _audio.Emit(WorldCue.Hit,target.GlobalPosition);
+            var spark = new ImpactSpark { Direction=direction, Damage=damage, Style=style };
+            AddChild(spark); spark.GlobalPosition=target.GlobalPosition+new Vector2(0,-8);
+        }
+        return _combat.Action.Begin(style,direction,charged,() =>
+        {
+            if (!Active) return;
+            Vector2 offset=target.GlobalPosition-_player.GlobalPosition;
+            if (style == AetherStyle.Blade)
+            {
+                _sword.Position=direction*15+new Vector2(0,-9); _sword.Rotation=direction.Angle()+Mathf.Pi/2;
+                var arc=new SwingArc { Facing=direction, ComboStep=charged?3:combo, Charged=charged };
+                AddChild(arc); arc.GlobalPosition=_player.GlobalPosition+new Vector2(0,-9);
+                if (AetherPulse.CanReach(_player,target,reach,false) && (offset.IsZeroApprox()||direction.Dot(offset.Normalized())>=.35f))
+                    Hit();
+                else _combat.ResetCombo();
+            }
+            else if (AetherPulse.CanReach(_player,target,reach,false) && (offset.IsZeroApprox()||direction.Dot(offset.Normalized())>=.35f))
+            {
+                _bolt.LaunchAt(_player,target,style,Hit,charged);
+            }
+        });
     }
 
-    public bool TryAttack()=>TryAttack(false);
-    private bool TryAttack(bool charged)
+    public override void _Notification(int what)
     {
-        if (_player.InputLocked || _hud.IsOpen || _puzzle.IsOpen || !_game.IsPlaying || _scenes.IsTransitioning || GetTree().Paused) return false;
-        bool hit = AetherPulse.CanReach(_player,_slime,Reach);
-        int prior = _combat.SlimeHealth;
-        if (!_combat.TrySwing(hit,false,charged)) return false;
-        _sword.Position = _player.FacingDirection * 15 + new Vector2(0, -9);
-        _sword.Rotation = _player.FacingDirection.Angle() + Mathf.Pi / 2;
-        _sword.Visible = true;
-        _swingTime = 0.16;
-        _player.GetNode<PlayerAnimation>("AnimatedSprite2D").PlayAction(_player.FacingDirection);
-        var arc=new SwingArc{Facing=_player.FacingDirection,ComboStep=charged?3:_combat.ComboStep,Charged=charged};AddChild(arc);arc.GlobalPosition=_player.GlobalPosition+new Vector2(0,-9);
-        _audio.Emit(prior!=_combat.SlimeHealth?WorldCue.Hit:WorldCue.Swing,_player.GlobalPosition);
-        if (prior != _combat.SlimeHealth)
+        if (what == NotificationApplicationFocusOut || what == NotificationPaused)
         {
-            AddChild(new ImpactSpark{Position=_slime.GlobalPosition+new Vector2(0,-8),Direction=_player.FacingDirection,Damage=prior-_combat.SlimeHealth});
-            _slime.Visible = !_combat.IsDefeated;
-            _hud.Notify(_combat.IsDefeated ? "Slime retreats into the forest!" : _combat.ComboStep>1?$"Combo ×{_combat.ComboStep}":"Hit!");
+            _combat?.CancelCharge();
+            _combat?.Action.Cancel();
+            _bolt?.Cancel();
         }
-        return true;
     }
 
     public override void _UnhandledInput(InputEvent input)
@@ -310,8 +367,8 @@ public partial class GreenwoodWorld : World
         else if (input.IsActionPressed(InputActions.Eat)) TryEat();
         else if (input is InputEventKey select && select.Pressed && !select.Echo && (long)select.PhysicalKeycode>=49 && (long)select.PhysicalKeycode<=56) _hud.Select((int)select.PhysicalKeycode-49);
         else if (input.IsActionPressed(InputActions.Interact)) TryInteract();
-        else if(input.IsActionPressed(InputActions.ChargeAttack)){if(!_hud.IsOpen&&!_player.InputLocked&&_combat.BeginCharge())_hud.Notify("Charging...");}
-        else if(input.IsActionReleased(InputActions.ChargeAttack)){if(_combat.ReleaseCharge())TryAttack(true);}
+        else if(input.IsActionPressed(InputActions.ChargeAttack)){if(Active&&!_bolt.InFlight&&_combat.BeginCharge(CurrentStyle))_hud.Notify("Charging...");}
+        else if(input.IsActionReleased(InputActions.ChargeAttack)){var style=_combat.ChargeStyle;if(_combat.ReleaseCharge()&&style==CurrentStyle)TryAttack(true);}
         else if (input.IsActionPressed(InputActions.Attack)) TryAttack();
         else if(input.IsActionPressed(InputActions.Pulse))TryAetherPulse();
         else if(input.IsActionPressed(InputActions.Dodge))TryDodge();
@@ -320,3 +377,4 @@ public partial class GreenwoodWorld : World
         GetViewport().SetInputAsHandled();
     }
 }
+

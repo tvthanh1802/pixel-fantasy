@@ -12,6 +12,7 @@ public sealed class ConstructModel
     private ConstructProgress _progress;
     public int Health=>MaxHealth-_progress.Hits;
     public bool Defeated=>Health==0;
+    public bool Recovering => _recovery > 0;
     public bool Claimed=>_progress.Claimed;
     public bool Awake{get;private set;}
     public double Charge{get;private set;}
@@ -25,7 +26,16 @@ public sealed class ConstructModel
     public bool Strike(CombatModel combat,bool inReach,bool pulse=false)
     {
         if(!Awake||Defeated||(pulse&&!inReach)||!combat.TryAttackAction(pulse))return false;
-        if(inReach){_progress=_progress with{Hits=_progress.Hits+1};HitLanded?.Invoke();if(Defeated)Sleep();else Changed?.Invoke();}
+        if(inReach)ResolveStrike(1);
+        return true;
+    }
+    public bool ResolveStrike(int damage, double interrupt = 0)
+    {
+        if (!Awake || Defeated || damage <= 0) return false;
+        _progress = _progress with { Hits=Math.Min(MaxHealth,_progress.Hits+damage) };
+        if (interrupt>0) { Charge=0; _recovery=Math.Max(_recovery,interrupt); }
+        HitLanded?.Invoke();
+        if(Defeated)Sleep();else Changed?.Invoke();
         return true;
     }
     public bool Tick(double dt,bool near,CombatModel combat)
@@ -46,3 +56,4 @@ public sealed class ConstructModel
     }
     internal void Restore(ConstructProgress p){_progress=p;Sleep();}
 }
+

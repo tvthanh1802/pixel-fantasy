@@ -124,8 +124,8 @@ public partial class Week200AwakeningTest : Node
         combat.Tick(5);a.SelectStyle(AetherStyle.Bow);
         int trainingCoins=quest.Coins;
         var trainingBolt=frontier.GetNode<AetherBolt>("AetherBolt");
-        Check(frontier.TryInteract()&&trainingBolt.InFlight&&frontier.PracticeHits==0,"training launch");
-        trainingBolt.Advance(1);
+        Check(frontier.TryInteract()&&!trainingBolt.InFlight&&frontier.PracticeHits==0,"training launch");
+        combat.Action.Advance(.16);Check(trainingBolt.InFlight,"training release frame");trainingBolt.Advance(1);
         Check(frontier.PracticeHits==1&&a.State.GuardianHits==0&&quest.Coins==trainingCoins,"training no progression or reward");
         combat.Tick(5);
         Check(!WorldAtlas.CanTravel("lostcity","greenhaven",save.Capture("lostcity")),"unsafe origin cannot teleport");
@@ -155,7 +155,8 @@ public partial class Week200AwakeningTest : Node
         At(frontier,"Loot");Check(!frontier.TryInteract(),"locked cache");
         var player=frontier.Entities.GetNode<PlayerController>("Player");player.GlobalPosition=frontier.Entities.GetNode<Node2D>("Guardian").GlobalPosition+new Vector2(0,45);combat.Tick(5);
         var styles=frontier.GetNode<Control>("InventoryHud/HUD/StyleButtons");var bolt=frontier.GetNode<AetherBolt>("AetherBolt");
-        styles.GetNode<Button>("VaultSkill").EmitSignal(BaseButton.SignalName.Pressed);Check(bolt.InFlight&&a.State.VaultHits==0,"skill projectile flight before hit");
+        styles.GetNode<Button>("VaultSkill").EmitSignal(BaseButton.SignalName.Pressed);Check(!bolt.InFlight&&a.State.VaultHits==0,"skill windup");
+        combat.Action.Advance(.16);Check(bolt.InFlight&&a.State.VaultHits==0,"skill projectile flight before hit");
         bolt.Advance(1);Check(!bolt.InFlight&&a.State.VaultHits==3,"pooled projectile resolves once");bolt.Advance(1);Check(a.State.VaultHits==3,"no duplicate hit");
         for(int i=0;i<12&&a.CanVaultAttack;i++){combat.Tick(5);Check(a.BeginVaultAttack(10,combat,true)&&a.ResolveVaultHit(AetherStyle.Staff,true),"sentinel hit");}
         At(frontier,"Loot");Check(frontier.TryInteract()&&a.State.VaultLoot&&!frontier.TryInteract(),"atomic cache");
@@ -182,3 +183,4 @@ public partial class Week200AwakeningTest : Node
         Check(GameInfo.Version=="7.0.0-alpha","version");
     }
 }
+

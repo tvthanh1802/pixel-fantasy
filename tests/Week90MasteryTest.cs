@@ -104,17 +104,21 @@ public partial class Week90MasteryTest : Node
         player.GlobalPosition=slime.GlobalPosition+new Vector2(0,40);
         Check("TC-1647",!forest.TryAetherPulse()&&combat.PulseCooldown==0);
         player.GlobalPosition=slime.GlobalPosition+new Vector2(0,-40);
-        Check("TC-1648",AetherPulse.CanReach(player,slime)&&forest.TryAetherPulse()&&combat.SlimeHealth==2&&xp.Xp(MasteryKind.Adventure)==14);
+        Check("TC-1648",AetherPulse.CanReach(player,slime)&&forest.TryAetherPulse()&&combat.SlimeHealth==3);
+        combat.Action.Advance(.16);var pulse=forest.GetNode<AetherBolt>("AetherBolt");
+        Check("V73-pulse-flight",pulse.InFlight&&combat.SlimeHealth==3);pulse.Advance(1);
+        Check("V73-pulse-impact",combat.SlimeHealth==2&&xp.Xp(MasteryKind.Adventure)==14);
         hud._Process(0);Check("TC-1649",quick.Disabled&&quick.Text.Contains("3s")&&!forest.TryAetherPulse());
-        var pulse=forest.GetChildren().OfType<AetherPulse>().Single();
-        pulse._Process(AetherPulse.Duration+1);Check("TC-1650",pulse.IsQueuedForDeletion());
+        pulse.Advance(1);Check("TC-1650",!pulse.InFlight&&combat.SlimeHealth==2);
         combat.Tick(3);hud._Process(0);Check("TC-1651",!quick.Disabled&&combat.CanPulse);
         player.InputLocked=true;Check("TC-1652",!forest.TryAetherPulse());player.InputLocked=false;
         tree.ChangeSceneToFile(AncientMineWorld.Path);await Wait(tree,AncientMineWorld.Path);var mine=(AncientMineWorld)tree.CurrentScene;
         player=mine.Entities.GetNode<PlayerController>("Player");var sentinel=mine.Entities.GetNode<Node2D>("AncientSentinel");
         player.GlobalPosition=sentinel.GlobalPosition+new Vector2(0,-40);
         Check("TC-1653",!mine.TryAetherPulse());
-        combatSession.Construct.Awaken();Check("TC-1654",mine.TryAetherPulse()&&combatSession.Construct.Health==3&&xp.Xp(MasteryKind.Adventure)==15);
+        combatSession.Construct.Awaken();Check("TC-1654",mine.TryAetherPulse()&&combatSession.Construct.Health==4);
+        combat.Action.Advance(.16);mine.GetNode<AetherBolt>("AetherBolt").Advance(1);
+        Check("V73-mine-impact",combatSession.Construct.Health==3&&xp.Xp(MasteryKind.Adventure)==15);
         Check("TC-1655",!mine.TryAetherPulse()&&combatSession.Construct.Health==3);
         combat.Tick(3);
         // A physical obstacle between the actor and target blocks the pulse without consuming cooldown.
@@ -125,6 +129,7 @@ public partial class Week90MasteryTest : Node
         wall.QueueFree();await Frames(tree,2);
         var mineHud=mine.GetNode<InventoryHud>("InventoryHud");mineHud._Process(0);
         mineHud.GetNode<Button>("HUD/QuickPulse").EmitSignal(BaseButton.SignalName.Pressed);
+        combat.Action.Advance(.16);mine.GetNode<AetherBolt>("AetherBolt").Advance(1);
         Check("TC-1662",combatSession.Construct.Health==2&&combat.PulseCooldown>0);
         combat.Tick(3);player.GlobalPosition=sentinel.GlobalPosition+new Vector2(0,-40);
         mine._UnhandledInput(new InputEventKey{Keycode=Key.Q,Pressed=true});
@@ -142,3 +147,4 @@ public partial class Week90MasteryTest : Node
     }
     private void Check(string id,bool pass){GD.Print(id+(pass?" PASS":" FAIL"));if(!pass)_failures++;}
 }
+

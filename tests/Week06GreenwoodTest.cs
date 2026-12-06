@@ -64,6 +64,23 @@ public partial class Week06GreenwoodTest : Node
         Check("V67-07",patrol.PatrolTarget(Vector2.Zero,new Vector2(20,0),new Vector2(40,0),1,false)==Vector2.Zero&&patrol.Intent==SlimeIntent.Return);
         Check("V67-08",CameraLookAhead.HitKick(CameraLookAhead.HitDuration).Length()==2&&CameraLookAhead.HitKick(0)==Vector2.Zero);
         CombatModel m = new();
+        var clock=new CombatActionClock();int impacts=0;
+        Check("V73-01",clock.Begin(AetherStyle.Blade,Vector2.Down,false,()=>impacts++)&&clock.Frame==0);
+        clock.Advance(.079);Check("V73-02",impacts==0&&clock.Frame==1);
+        clock.Advance(.001);Check("V73-03",impacts==1&&clock.Frame==2);
+        clock.Advance(1);Check("V73-04",!clock.Active&&impacts==1);
+        Check("V73-05",clock.Begin(AetherStyle.Bow,Vector2.Right,true,()=>impacts++));
+        clock.Cancel();clock.Advance(1);Check("V73-06",impacts==1&&!clock.Active);
+        Check("V73-07",AetherBolt.SweptHit(Vector2.Zero,new Vector2(60,0),new Vector2(30,2),8));
+        Check("V73-08",!AetherBolt.SweptHit(Vector2.Zero,new Vector2(60,0),new Vector2(30,12),8));
+        var endurance=new CombatModel();endurance.SetEncounterStamina(true);
+        Check("V73-09",endurance.TryAttackAction(false,AetherStyle.Bow,true)&&endurance.Stamina==76);
+        endurance.Tick(.75);Check("V73-10",endurance.TryAttackAction(true,AetherStyle.Staff,true)&&endurance.Stamina==42);
+        endurance.Tick(1);Check("V73-11",endurance.TryAttackAction(false,AetherStyle.Blade,true)&&endurance.Stamina==20);
+        endurance.Tick(.75);Check("V73-12",!endurance.TryAttackAction(false,AetherStyle.Bow,true)&&endurance.Stamina==20);
+        endurance.Tick(5);Check("V73-13",endurance.Stamina==100);
+        var foe=new SlimeBehavior();foe.TickStrike(.01,10,true);foe.Interrupt(.6);
+        Check("V73-14",!foe.Telegraphing&&foe.Recovering&&!foe.TickStrike(.1,10,true));
         Check("TC-223", m.Health == 5 && m.SlimeHealth == 3);
         Check("TC-224", m.TrySwing(false) && m.SlimeHealth == 3);
         Check("TC-225", !m.TrySwing(true));
@@ -111,15 +128,26 @@ public partial class Week06GreenwoodTest : Node
         Check("TC-242", forest.TryInteract() && bag.Count("wood") == 2);
         Check("TC-243", !forest.TryInteract());
         var slime = forest.GetNode<CharacterBody2D>("Entities/Slime");
+        var dummy=forest.GetNode<Node2D>("Entities/TrainingDummy");
+        player.GlobalPosition=dummy.GlobalPosition;
+        int beforeHealth=combat.SlimeHealth;
+        Check("V73-15",forest.TryInteract()&&combat.FieldStyle==AetherStyle.Bow&&forest.TryAttack());
+        combat.Action.Advance(.16);forest.GetNode<AetherBolt>("AetherBolt").Advance(1);
+        Check("V73-16",forest.PracticeHits==1&&combat.SlimeHealth==beforeHealth);
+        combat.Tick(2);combat.SetFieldStyle(AetherStyle.Blade);
+
         player.GlobalPosition = new Vector2(74,248);
         Check("TC-244", forest.TryAttack() && combat.SlimeHealth == 3);
         Check("TC-245", !forest.TryAttack());
-        combat.Tick(1.0);
+        combat.Action.Advance(.16); combat.Tick(1.0);
         player.GlobalPosition = slime.GlobalPosition + new Vector2(0,-20);
-        Check("TC-246", forest.TryAttack() && combat.SlimeHealth == 2);
-        combat.Tick(1.0);
+        Check("TC-246a", forest.TryAttack() && combat.SlimeHealth == 3);
+        combat.Action.Advance(.079); Check("V73-preimpact",combat.SlimeHealth==3);
+        combat.Action.Advance(.001); Check("TC-246",combat.SlimeHealth==2);
+        combat.Action.Advance(.16); combat.Tick(1.0);
         player.GlobalPosition = slime.GlobalPosition + new Vector2(0,20);
-        Check("TC-247", forest.TryAttack() && combat.SlimeHealth == 2);
+        Check("TC-247a", forest.TryAttack() && combat.SlimeHealth == 2);
+        combat.Action.Advance(.16); Check("TC-247",combat.SlimeHealth==2);
         combat.Tick(1); combat.TrySwing(true); combat.Tick(1); combat.TrySwing(true);
         Check("TC-248", combat.IsDefeated);
         var channel = forest.GetNode<Node2D>("Entities/AncientChannel");
@@ -151,3 +179,4 @@ public partial class Week06GreenwoodTest : Node
     }
     private void Check(string id, bool ok) { GD.Print(id + (ok ? ": PASS" : ": FAIL")); if (!ok) _failures++; }
 }
+

@@ -84,7 +84,7 @@ public partial class Week85AdventureTest : Node
         Check("TC-1613",behavior.Target(zero,zero,new Vector2(20,0))==new Vector2(20,0)&&behavior.Intent==SlimeIntent.Pursue);
         var slime=forest.Entities.GetNode<CharacterBody2D>("Slime");player=forest.Entities.GetNode<PlayerController>("Player");
         var indicator=slime.GetNode<EncounterIndicator>("EncounterIndicator");
-        player.GlobalPosition=slime.GlobalPosition+new Vector2(0,-20);combat.Tick(1);forest.TryAttack();forest._PhysicsProcess(.001);
+        player.GlobalPosition=slime.GlobalPosition+new Vector2(0,-20);combat.Tick(1);forest.TryAttack();forest._PhysicsProcess(.08);
         Check("TC-1614",indicator.Health==combat.SlimeHealth&&combat.SlimeHealth==CombatModel.SlimeMaxHealth-1);
         tree.ChangeSceneToFile(AncientMineWorld.Path);await Wait(tree,AncientMineWorld.Path);var mine=(AncientMineWorld)tree.CurrentScene;
         var sentinel=mine.Entities.GetNode<Node2D>("AncientSentinel");indicator=sentinel.GetNode<EncounterIndicator>("EncounterIndicator");
@@ -97,3 +97,4 @@ public partial class Week85AdventureTest : Node
     }
     private void Check(string id,bool pass){GD.Print(id+(pass?" PASS":" FAIL"));if(!pass)_failures++;}
 }
+
