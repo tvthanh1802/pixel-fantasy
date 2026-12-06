@@ -161,8 +161,17 @@ public partial class AdventureHud : CanvasLayer
         var objective=QuestJournal.Resolve(_forest,_quest.Quest,_quest.HasNewGarden(_farm.Day));
         _art.Texture=GD.Load<Texture2D>(_quest.Quest==FirstFlowStage.RewardClaimed&&_quest.HasNewGarden(_farm.Day)?"res://assets/sprites/ui/restored_garden_journal.png":"res://assets/sprites/ui/journal_art.png");
         _forecast.Text=_mine?"":L.F("Tomorrow: {0}",_farm.TomorrowWeather is WeatherKind next?L.T(WeatherCalendar.Name(next)):L.T("Calendar limit reached."));
-        if(_schedule!=null)_schedule.Text=L.T(ElaraSchedule.Activity(ElaraSchedule.PartAtAnchor(_elara.Position),_farm.Weather,_quest.IsFlowRestored));
+        if(_schedule!=null)_schedule.Text=L.T(ElaraSchedule.SeasonalActivity(_farm,_elara.Position,_quest.IsFlowRestored));
         _objective.Text=L.T(_indoor?"Grow crops in any season inside the greenhouse.":_island?"Tend the farm, fill deliveries and restore the lighthouse.":_mine?"Gather ore and Aether crystals; return to Garrick to craft a lantern.":objective.Description);_map.SetTarget(_indoor?"IslandExit":_mine||_island?"VillageExit":objective.Target);if(_cottage){_questStage.Text=L.T("Home design");_questProgress.SetFraction(0,true);_objective.Text=L.T("Craft and arrange furniture at the design desk.");_map.SetTarget("DesignDesk");}
+        if(_elara!=null && _quest.HasNewGarden(_farm.Day) && _quest.Quest==FirstFlowStage.RewardClaimed)
+        {
+            var npcs=GetNode<NpcSession>("/root/NpcSession");
+            if(LanternFairModel.IsCelebration(_farm))
+            { _objective.Text=L.T("Celebrate the Lantern Fair at the village pavilion.");_map.SetTarget("LanternFair"); }
+            else if(npcs.Requests.Status(0)!=RequestStatus.Completed)
+            { _objective.Text=L.T("Deliver garden supplies at the request board to water two plots each morning.");_map.SetTarget("CommunityBoard"); }
+            else _objective.Text=L.T("The improved channel waters two dry farm plots each morning.");
+        }
         if(_forest && !_mistwood && _quest.Quest==FirstFlowStage.ChannelDiscovered)
             _objective.Text=L.F("Align the runes at the channel ({0}/3 correct).",_quest.Puzzle.AlignedCount);
         if(_mistwood){var mist=GetNode<NpcSession>("/root/NpcSession").Mistwood;_questStage.Text=L.F("Echo stones: {0}/3",mist.SurveyCount);_questProgress.SetFraction(mist.SurveyCount/3f,true);_objective.Text=L.T(mist.Complete?"Return to Greenhaven with your survey.":"Survey the three echo stones.");string target="GreenwoodExit";for(int i=0;i<3;i++)if(!mist.Surveyed(i)){target="EchoStone"+i;break;}_map.SetTarget(target);}

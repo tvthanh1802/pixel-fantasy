@@ -69,8 +69,9 @@ public sealed class NpcModel
     public const int RewardSeeds = 3;
     public bool HasNewGarden(int day) => IsFlowRestored && day > RestoredDay;
     // Local channel supplies one dry homestead plot each morning; no extra growth.
-    internal int WaterFromRestoredChannel(FarmingModel farm) =>
-        farm != null && HasNewGarden(farm.Day) ? farm.WaterDryPlots(1,0,FarmingModel.PlotCount) : 0;
+    public int ChannelCapacity(CommunityRequests requests) => requests?.Status(0)==RequestStatus.Completed ? 2 : 1;
+    internal int WaterFromRestoredChannel(FarmingModel farm, CommunityRequests requests=null) =>
+        farm != null && HasNewGarden(farm.Day) ? farm.WaterDryPlots(ChannelCapacity(requests),0,FarmingModel.PlotCount) : 0;
 
     public string GardenDialogue(FarmingModel farm) => Quest switch
     {
@@ -142,6 +143,18 @@ public sealed class NpcModel
         return true;
     }
 
+    public int MaximumBuy(InventoryModel bag,ItemDefinition item)
+    {
+        if(bag==null||CropCatalog.BySeed(item?.Id) is not CropSpec spec)return 0;
+        for(int count=Math.Min(99,Coins/spec.SeedPrice);count>0;count--)
+            if(bag.CanAdd(item,count))return count;
+        return 0;
+    }
+    public int MaximumSell(InventoryModel bag,string id)
+    {
+        int price=SellPrice(id);
+        return bag==null||price<=0?0:Math.Min(99,Math.Min(bag.Count(id),(int.MaxValue-Coins)/price));
+    }
     public TradeResult BuySeed(InventoryModel bag, ItemDefinition item, int quantity = 1)
     {
         if (quantity is < 1 or > 99 || bag is null || CropCatalog.BySeed(item?.Id) is not CropSpec spec) return TradeResult.Unavailable;

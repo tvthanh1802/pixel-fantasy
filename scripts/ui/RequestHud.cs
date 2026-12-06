@@ -83,6 +83,7 @@ public partial class RequestHud : CanvasLayer
             _details[i].AddThemeFontSizeOverride("font_size",_prefs.Current.LargeDialogue?15:13);
             _details[i].Text=spec.Npc+": "+L.T(spec.Title)+"\n"+L.F("{0} {1}/{2} · {3} coins · +{4} friendship",L.T(item.DisplayName),progress,spec.Quantity,spec.Coins,spec.Friendship);
             _actions[i].Text=L.T(state switch{RequestStatus.Available=>"Accept request",RequestStatus.Completed=>"Delivered",_=>_model.Preview(i,_farm.Day,_bag,_npc.State,_npc.Friendship)==RequestResult.Success?"Deliver":"Gather items"});
+            if(i==0)_actions[i].TooltipText=L.T("After restoring the channel, garden supplies let it water two dry plots each morning.");
             _actions[i].Disabled=state==RequestStatus.Completed||state==RequestStatus.Accepted&&_model.Preview(i,_farm.Day,_bag,_npc.State,_npc.Friendship)!=RequestResult.Success;
         }
     }

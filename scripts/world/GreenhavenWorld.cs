@@ -196,7 +196,7 @@ public partial class GreenhavenWorld : World
         }
         _archiveDisplay=new Sprite2D{Name="ArchiveDisplay",Texture=GD.Load<Texture2D>("res://assets/sprites/environment/frostlands/lectern.png"),Position=new Vector2(30,-9)};_fairSite.AddChild(_archiveDisplay);
         _fairHud=new LanternFairHud{Name="LanternFairHud"};AddChild(_fairHud);_fairHud.Configure(npcSession,_farming.Farm,_session.Bag);_fairHud.Closed+=()=>_player.InputLocked=false;_fairHud.Rewarded+=()=>_audio.Emit(WorldCue.Restore,_fairSite.GlobalPosition);
-        _fair.Changed+=RefreshFair;_archive.Changed+=RefreshFair;_quest.Changed+=RefreshFair;RefreshFair();
+        _fair.Changed+=RefreshFair;_archive.Changed+=RefreshFair;_quest.Changed+=RefreshFair;_farming.Farm.Changed+=RefreshFair;RefreshFair();
         RefreshSchedule();
         var life=new VillageLife{Name="VillageLife",ZIndex=1};AddChild(life);
         life.Configure(_garrick,_lyra);
@@ -213,7 +213,11 @@ public partial class GreenhavenWorld : World
     private void RefreshFair()
     {
         _fairSite.Visible=_quest.IsFlowRestored;
-        for(int i=0;i<4;i++){_fairLights[i].Modulate=_fair.Lit(i)?Colors.White:new Color("66717b");_fairGlow[i].Enabled=_fair.Lit(i)&&_quest.IsFlowRestored;}
+        for(int i=0;i<4;i++)
+        {
+            bool lit=_fair.Lit(i)||LanternFairModel.IsCelebration(_farming.Farm)&&i==_farming.Farm.SeasonIndex;
+            _fairLights[i].Modulate=lit?Colors.White:new Color("66717b");_fairGlow[i].Enabled=lit&&_quest.IsFlowRestored;
+        }
         _archiveDisplay.Visible=_archive.Delivered;
     }
 
@@ -268,7 +272,7 @@ public partial class GreenhavenWorld : World
             _farming.Farm.Changed -= RefreshGarden;
         }
         if(_mist!=null)_mist.Changed-=RefreshMistResearch;
-        if(_fair!=null)_fair.Changed-=RefreshFair;if(_archive!=null)_archive.Changed-=RefreshFair;if(_quest!=null)_quest.Changed-=RefreshFair;
+        if(_fair!=null)_fair.Changed-=RefreshFair;if(_archive!=null)_archive.Changed-=RefreshFair;if(_quest!=null)_quest.Changed-=RefreshFair;if(_farming!=null)_farming.Farm.Changed-=RefreshFair;
         if(_memory!=null)_memory.Changed-=RefreshResearch;
         if(_cartography!=null)_cartography.Changed-=RefreshResearch;
         if(_construct!=null)_construct.Changed-=RefreshCore;
@@ -304,7 +308,7 @@ public partial class GreenhavenWorld : World
 
     private void RefreshSchedule()
     {
-        Vector2 target=ElaraSchedule.Anchor(_farming.Farm.Part,_farming.Farm.Weather);
+        Vector2 target=ElaraSchedule.Anchor(_farming.Farm);
         if(_elara.Position.IsEqualApprox(target) || _player.InputLocked) return;
         // Discreetly relocate between anchor points only when the player is not
         // close enough to interact or standing on the destination collider.
@@ -355,17 +359,17 @@ public partial class GreenhavenWorld : World
             : nearest == _sanctuarySite ? "E  Living sanctuary"
             : nearest == _mill ? "E  Grind 2 Goldenwheat into flour"
             : nearest == _forge ? "E  Use forge"
-            : nearest == _lyra ? "E  " + L.T(ElaraSchedule.LyraActivity(_farming.Farm.Part,_quest.IsFlowRestored))
+            : nearest == _lyra ? "E  " + L.T(ElaraSchedule.LyraActivity(_farming.Farm,_quest.IsFlowRestored))
             : nearest == _mineGate ? "E  Enter Ancient Mine"
             : nearest == _forestGate ? "E  Enter Greenwood"
             : nearest == _elara ? "E  Talk to Elara  |  G  Friendship"
-            : nearest == _garrick ? "E  " + L.T(ElaraSchedule.GarrickActivity(_farming.Farm.Part)) + "  |  G"
+            : nearest == _garrick ? "E  " + L.T(ElaraSchedule.GarrickActivity(_farming.Farm)) + "  |  G"
             : nearest == _workbench ? "E  Open workshop"
             : nearest == _chest ? "E  Open storage chest"
             : nearest == _requestBoard ? "E  Community requests"
             : nearest == _hearth ? "E  Cook meals"
             : nearest == _landBoard ? "E  Manage land"
-            : nearest == _fairSite ? "E  Spirit Lantern Fair"
+            : nearest == _fairSite ? (LanternFairModel.IsCelebration(_farming.Farm)?"E  Lantern celebration today":"E  Spirit Lantern Fair")
             : nearest == _homeDoor ? "E  Enter your cottage"
             : nearest == _mistResearch ? (_mist.Delivered?"Mistbloom garden restored":_mist.Complete?"E  Deliver Mistwood survey":"Survey three echo stones")
             : nearest == _cottage ? "E  Rest until tomorrow"

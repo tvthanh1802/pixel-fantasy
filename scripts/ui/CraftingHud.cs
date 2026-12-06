@@ -115,7 +115,7 @@ public partial class CraftingHud : CanvasLayer
             _panel.GetNode<Panel>("RecipeFrame"+i).Visible=visible;
             _names[i].Text=L.T(_model.Output(i).Item.DisplayName);
             _requirements[i].Text=string.Join("  |  ",_model.Costs(i).Select(c=>L.F("{0}: {1}/{2}",L.T(c.Item.DisplayName),_bag.Count(c.Item.Id),c.Quantity*_quantity)));
-            var result=_model.Preview(i,_quantity);_craft[i].Text=L.T(Status(result))+(result==CraftResult.Success&&_quantity>1?$" ×{_quantity}":"");_craft[i].Disabled=result!=CraftResult.Success;
+            var result=_model.Preview(i,_quantity);_craft[i].Text=L.T(Status(result))+(result==CraftResult.Success&&_quantity>1?$" ×{_quantity}":"");_craft[i].Disabled=result!=CraftResult.Success;_craft[i].TooltipText=L.F("Maximum craftable: {0}",_model.MaximumCraftable(i));
             _craft[i].ThemeTypeVariation=AetherButtonSkin.Primary;
             _names[i].AddThemeColorOverride("font_color",ItemPresentation.ColorFor(ItemPresentation.Rarity(_model.Output(i).Item.Id)));
             _requirements[i].AddThemeColorOverride("font_color",result==CraftResult.MissingMaterials?new Color("f2ab91"):new Color("c4e7b8"));

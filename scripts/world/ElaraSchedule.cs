@@ -17,6 +17,16 @@ public static class ElaraSchedule
     public static Vector2 Anchor(Daypart part, WeatherKind weather) =>
         weather == WeatherKind.Rainy && part == Daypart.Afternoon ? Anchor(Daypart.Evening) : Anchor(part);
 
+    public static Vector2 Anchor(FarmingModel farm) =>
+        farm.SeasonIndex==3 && farm.Part==Daypart.Morning ? Anchor(Daypart.Evening) : Anchor(farm.Part,farm.Weather);
+
+    public static string SeasonalActivity(FarmingModel farm, Vector2 actualAnchor, bool restored)
+    {
+        var part=PartAtAnchor(actualAnchor);
+        if(farm.SeasonIndex==3 && part==Daypart.Evening) return "Elara: protecting seeds from frost";
+        if(farm.SeasonIndex==2 && part==Daypart.Afternoon) return "Elara: storing autumn seeds";
+        return Activity(part,farm.Weather,restored);
+    }
     public static Daypart PartAtAnchor(Vector2 position) => position.IsEqualApprox(Anchor(Daypart.Morning))?Daypart.Morning
         : position.IsEqualApprox(Anchor(Daypart.Afternoon))?Daypart.Afternoon:Daypart.Evening;
 
@@ -25,6 +35,14 @@ public static class ElaraSchedule
         : restored && part == Daypart.Morning ? "Elara: checking the restored channel"
         : Activity(part);
     // Craftspeople remain reachable at their service stations throughout the day.
+    public static string GarrickActivity(FarmingModel farm) =>
+        farm.Weather==WeatherKind.Rainy ? "Garrick: repairing tools indoors"
+        : farm.SeasonIndex==3 && farm.Part==Daypart.Morning ? "Garrick: preparing winter tools"
+        : GarrickActivity(farm.Part);
+    public static string LyraActivity(FarmingModel farm,bool restored) =>
+        farm.Weather==WeatherKind.Rainy ? "Lyra: studying sheltered records"
+        : farm.SeasonIndex==2 && farm.Part==Daypart.Morning ? "Lyra: recording autumn changes"
+        : LyraActivity(farm.Part,restored);
     public static string GarrickActivity(Daypart part) => part switch
     {
         Daypart.Morning => "Garrick: preparing tools",

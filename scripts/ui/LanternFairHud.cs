@@ -61,7 +61,9 @@ public partial class LanternFairHud : CanvasLayer
     private string ItemName(string id)=>L.T(_items[id].DisplayName);
     private void Refresh()
     {
-        _title.Text=L.T("SPIRIT LANTERN FAIR");_summary.Text=L.F("Year {0} · {1} · Offer once each season",_farm.Year,L.T(_farm.SeasonName));
+        _title.Text=L.T("SPIRIT LANTERN FAIR");_summary.Text=LanternFairModel.IsCelebration(_farm)
+            ? L.T("Celebration today! Bring an offering or enjoy the lanterns.")
+            : L.F("Year {0} · {1} · Festival on day 14",_farm.Year,L.T(_farm.SeasonName));
         for(int i=0;i<4;i++)
         {
             var spec=LanternFairModel.Spec(i);bool current=i==_farm.SeasonIndex,paid=_fair.LastYear(i)==_farm.Year;

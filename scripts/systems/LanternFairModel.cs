@@ -17,6 +17,8 @@ public sealed class LanternFairModel
     public LanternFairProgress Capture()=>_state;
     public int LastYear(int i)=>i switch{0=>_state.Spring,1=>_state.Summer,2=>_state.Autumn,3=>_state.Winter,_=>0};
     public bool Lit(int i)=>LastYear(i)>0;
+    public const int CelebrationDay=14;
+    public static bool IsCelebration(FarmingModel farm) => farm!=null && farm.DayOfSeason==CelebrationDay;
     public bool Delivered(FarmingModel farm)=>farm!=null&&LastYear(farm.SeasonIndex)==farm.Year;
     public RequestResult Deliver(FarmingModel farm,NpcModel npc,InventoryModel bag)
     {
