@@ -110,7 +110,7 @@ public partial class InventoryHud : CanvasLayer
         _root.AddChild(interact);interact.Pressed+=()=>QuickAction(PixelFantasy.Core.InputActions.Interact);
         var pack=_pack=new Button{Name="QuickBag",Text="I",Position=new Vector2(493,325),Size=new Vector2(32,29),FocusMode=Control.FocusModeEnum.None,TooltipText=L.T("Backpack")};
         pack.AddThemeFontSizeOverride("font_size",11);
-        _root.AddChild(pack);pack.AddThemeStyleboxOverride("normal",HubSkin.Frame());pack.Pressed+=()=>QuickAction(PixelFantasy.Core.InputActions.Inventory);
+        _root.AddChild(pack);pack.Pressed+=()=>QuickAction(PixelFantasy.Core.InputActions.Inventory);
         _quickEat=new Button{Name="QuickEat",Text="F",Position=new Vector2(493,249),Size=new Vector2(139,24),FocusMode=Control.FocusModeEnum.None};
         _quickEat.AddThemeFontSizeOverride("font_size",11);_root.AddChild(_quickEat);_quickEat.Pressed+=()=>QuickAction(PixelFantasy.Core.InputActions.Eat);
         _quickAttack=new Button{Name="QuickAttack",Text=L.T("Attack (LMB)"),Position=new Vector2(493,219),Size=new Vector2(139,24),FocusMode=Control.FocusModeEnum.None,Visible=false};

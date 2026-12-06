@@ -53,7 +53,7 @@ public partial class AdventureHud : CanvasLayer
         ButtonAt(_buttons,"Map","M",531,325,42,()=>OpenJournal());
         ButtonAt(_buttons,"HubMenu","≡",579,325,53,()=>SetHubMenu(!_menuExpanded));
         _hubMenu=_buttons.GetNode<Button>("HubMenu");_hubMenu.TooltipText="Menu / Gear / Skills / Settings";
-        foreach(var name in new[]{"Map","HubMenu"}){var b=_buttons.GetNode<Button>(name);b.Size=new Vector2(b.Size.X,29);b.AddThemeStyleboxOverride("normal",HubSkin.Frame());}
+        foreach(var name in new[]{"Map","HubMenu"}){var b=_buttons.GetNode<Button>(name);b.Size=new Vector2(b.Size.X,29);}
         _waypoint=new Panel{Name="Waypoint",Position=new Vector2(493,60),Size=new Vector2(139,54),Visible=false,MouseFilter=Control.MouseFilterEnum.Ignore};_buttons.AddChild(_waypoint);
         _waypointLabel=LabelAt(_waypoint,"",7,6,125,42,11);_waypointLabel.Name="Direction";_waypointLabel.AutowrapMode=TextServer.AutowrapMode.WordSmart;
         _journal=new Control{Name="Journal",MouseFilter=Control.MouseFilterEnum.Stop};AddChild(_journal);_journal.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
