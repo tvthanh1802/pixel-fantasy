@@ -33,7 +33,7 @@ def run_job(job, args, output, tmp, baseline):
     except subprocess.TimeoutExpired as error:
         log = (error.stdout or b"").decode("utf-8", errors="replace") + "\nQA TIMEOUT\n"
         code = 124
-    cases = CASE.findall(log) + re.findall(r"(?m)^V75-[^\r\n]+?[ \t]+(PASS|FAIL)[ \t]*\r?$", log)
+    cases = CASE.findall(log) + re.findall(r"(?m)^V(?:73|75)-[^\r\n]+?[ \t]+(PASS|FAIL)[ \t]*\r?$", log)
     passed, failed = cases.count("PASS"), cases.count("FAIL")
     minimum = baseline.get(label, 1)
     ok = code == 0 and passed >= minimum and failed == 0 and not ERROR.search(log)

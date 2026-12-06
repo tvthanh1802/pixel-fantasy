@@ -324,6 +324,11 @@ public static class LocaleText
         ["Select a project to deliver its listed materials."]="Chọn dự án để giao nguyên liệu.",
         ["Delivery complete! Your contribution is recorded."]="Giao hàng xong! Đã ghi nhận đóng góp.",
         ["Unavailable or missing materials in your bag."]="Chưa mở hoặc thiếu nguyên liệu trong túi.",
+        ["Stamina"]="Thể lực",
+        ["E  Switch practice style: {0}"]="E  Đổi kiểu luyện tập: {0}",
+        ["Practice: {0}"]="Luyện tập: {0}",
+        ["Practice hits: {0} (no rewards)"]="Đã trúng bia {0} lần (không thưởng)",
+        ["Restore the flow to cast outside practice."]="Khôi phục nguồn nước để dùng phép ngoài khu tập.",
         ["Blade"]="Kiếm",
         ["Bow"]="Cung",
         ["Staff"]="Trượng",
@@ -1346,3 +1351,4 @@ public static class LocaleText
         ["Drag to move · I / Esc: close"]="Kéo thả để chuyển · I / Esc: đóng",
     };
 }
+

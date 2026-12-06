@@ -66,10 +66,11 @@ public partial class AdventureVitals : Control
             _healthLabel.AddThemeColorOverride("font_color",_combat.Health<=1?new Color("ff8975"):new Color("fbe3a6"));
         }
         _health.SetFraction((float)_combat.Health / CombatModel.MaxHealth,snap);
-        _energy.SetFraction(!_combatRegion?1:_combat.NeedsRetreat?0:1-(float)(_combat.DodgeCooldown/CombatModel.DodgeInterval),true);
+        _energy.TooltipText=_combat.EncounterStamina?L.T("Stamina"):L.T("Dodge energy (Shift)");
+        _energy.SetFraction(!_combatRegion?1:_combat.NeedsRetreat?0:_combat.EncounterStamina?(float)(_combat.Stamina/CombatModel.MaxStamina):1-(float)(_combat.DodgeCooldown/CombatModel.DodgeInterval),true);
         if (_combatRegion)
         {
-            float readiness = (float)(1 - _combat.AttackCooldown / CombatModel.AttackInterval);
+            float readiness = (float)(1 - _combat.AttackCooldown / _combat.LastAttackInterval);
             // The meter tracks authoritative cooldown directly, not an invented stamina resource.
             _recovery.SetFraction(_combat.NeedsRetreat ? 0 : readiness,true);
             string key = _combat.NeedsRetreat ? "Unavailable" : _combat.AttackCooldown > 0 ? "Recovering" : "Attack ready";
@@ -82,3 +83,4 @@ public partial class AdventureVitals : Control
         _lastLanguage = L.Language;
     }
 }
+

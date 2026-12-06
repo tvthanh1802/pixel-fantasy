@@ -11,7 +11,7 @@ public partial class PlayerAnimation : AnimatedSprite2D
     private Vector2 _anchor;
     private float _actionTime,_actionDuration;
     public CharacterAction CurrentAction {get;private set;}
-    public bool ActionActive=>_actionTime>0;
+    public bool ActionActive=>_actionTime>0||_combat?.Action.Active==true;
     private Sprite2D _held, _poseArt;
     private CharacterAction? _displayedPose;
     private int _displayedPhase=-1;
@@ -20,6 +20,7 @@ public partial class PlayerAnimation : AnimatedSprite2D
     private int _displayedDirection=-1, _displayedGender=-1, _displayedWardrobe=-1;
     private PixelFantasy.Systems.CombatModel _combat;
     private int _lastHealth;
+    private bool _authoritativeCombat;
     private float _hurtTime;
     private Vector2 _facing=Vector2.Down;
     private Vector2 _actionDirection;
@@ -71,6 +72,52 @@ public partial class PlayerAnimation : AnimatedSprite2D
     {
         if(_combat!=null){if(_combat.Health<_lastHealth)_hurtTime=.22f;_lastHealth=_combat.Health;}
         if(_hurtTime>0){_hurtTime=Mathf.Max(0,_hurtTime-(float)delta);SelfModulate=_hurtTime>0&&_prefs?.Current.ReducedMotion!=true?new Color(1,.65f,.65f):Colors.White;}
+        // CombatActionClock is the sole combat timing authority.
+        if (_combat?.Action.Active == true)
+        {
+            var action = _combat.Action;
+            CharacterAction pose = action.Style switch
+            {
+                PixelFantasy.Systems.AetherStyle.Bow => CharacterAction.Bow,
+                PixelFantasy.Systems.AetherStyle.Staff => CharacterAction.Magic,
+                _ => CharacterAction.Attack
+            };
+
+            if (!_authoritativeCombat || CurrentAction != pose ||
+                _actionDirection != action.Direction)
+            {
+                Play(ResolveAnimation(action.Direction, false));
+                Pause();
+                Frame = 0;
+            }
+
+            _authoritativeCombat = true;
+            _actionTime = 0;
+            CurrentAction = pose;
+            _actionDirection = action.Direction;
+
+            if (_held != null) _held.Hide();
+
+            Position = _anchor;
+
+            ShowPose(
+                pose,
+                action.Direction,
+                _prefs?.Current.ReducedMotion == true ? 0 : action.Frame
+            );
+
+            return;
+        }
+
+        if (_authoritativeCombat)
+        {
+            _authoritativeCombat = false;
+            _actionTime = 0;
+            Position = _anchor;
+            HidePose();
+            RefreshHeldGear();
+        }
+
         if(_actionTime<=0)
         {
             if(GetParentOrNull<PlayerController>() is PlayerController player&&player.IsDodging)ShowPose(CharacterAction.Dodge,_facing,_prefs?.Current.ReducedMotion==true?0:Mathf.Min(3,(int)((1-player.DodgeRemaining/PixelFantasy.Systems.CombatModel.DodgeDuration)*4)));

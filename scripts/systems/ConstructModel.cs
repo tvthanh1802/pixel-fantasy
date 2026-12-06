@@ -12,10 +12,12 @@ public sealed class ConstructModel
     private ConstructProgress _progress;
     public int Health=>MaxHealth-_progress.Hits;
     public bool Defeated=>Health==0;
+    public bool Recovering => _recovery > 0;
+    public double RecoveryProgress=>Recovering?Math.Clamp(1-_recovery/Math.Max(_recoveryDuration,.001),0,1):0;
     public bool Claimed=>_progress.Claimed;
     public bool Awake{get;private set;}
     public double Charge{get;private set;}
-    private double _recovery;
+    private double _recovery,_recoveryDuration;
     public event Action Changed;
     public event Action HitLanded;
     public ConstructProgress Capture()=>_progress;
@@ -25,14 +27,23 @@ public sealed class ConstructModel
     public bool Strike(CombatModel combat,bool inReach,bool pulse=false)
     {
         if(!Awake||Defeated||(pulse&&!inReach)||!combat.TryAttackAction(pulse))return false;
-        if(inReach){_progress=_progress with{Hits=_progress.Hits+1};HitLanded?.Invoke();if(Defeated)Sleep();else Changed?.Invoke();}
+        if(inReach)ResolveStrike(1);
+        return true;
+    }
+    public bool ResolveStrike(int damage, double interrupt = 0)
+    {
+        if (!Awake || Defeated || damage <= 0) return false;
+        _progress = _progress with { Hits=Math.Min(MaxHealth,_progress.Hits+damage) };
+        if (interrupt>0) { Charge=0; _recovery=Math.Max(_recovery,interrupt); _recoveryDuration=_recovery; }
+        HitLanded?.Invoke();
+        if(Defeated)Sleep();else Changed?.Invoke();
         return true;
     }
     public bool Tick(double dt,bool near,CombatModel combat)
     {
         if(!Awake||Defeated||!double.IsFinite(dt)||dt<=0)return false;
         if(_recovery>0){_recovery=Math.Max(0,_recovery-dt);return false;}
-        if(Charge>0){Charge=Math.Max(0,Charge-dt);if(Charge==0){_recovery=Recovery;return near&&combat.TryDamage();}return false;}
+        if(Charge>0){Charge=Math.Max(0,Charge-dt);if(Charge==0){_recovery=_recoveryDuration=Recovery;return near&&combat.TryDamage();}return false;}
         if(near)Charge=Windup;
         return false;
     }
@@ -46,3 +57,5 @@ public sealed class ConstructModel
     }
     internal void Restore(ConstructProgress p){_progress=p;Sleep();}
 }
+
+
