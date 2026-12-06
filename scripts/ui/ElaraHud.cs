@@ -244,7 +244,7 @@ public partial class ElaraHud : CanvasLayer
         if (!IsOpen) return;
         _shopping = true;
         _shopPage=0;
-        _feedback.Text = L.T("Trade one item at a time.");
+        _feedback.Text = L.T("Click: trade one · Shift + click: up to 5");
         Refresh();
     }
 
@@ -269,13 +269,23 @@ public partial class ElaraHud : CanvasLayer
     private void Trade(Func<TradeResult> action, int page = 0)
     {
         if (!IsShopping || _shopPage != page) return;
-        _feedback.Text = L.T(action() switch {
+        int limit=Input.IsKeyPressed(Key.Shift)?5:1;
+        int completed=0;
+        TradeResult result=TradeResult.Unavailable;
+        for(int i=0;i<limit;i++)
+        {
+            result=action();
+            if(result!=TradeResult.Success)break;
+            completed++;
+        }
+        _feedback.Text = L.T(result switch {
             TradeResult.Success => "Trade complete!",
             TradeResult.InsufficientCoins => "Not enough coins.",
             TradeResult.BackpackFull => "Backpack is full.",
             TradeResult.MissingItem => "You don't have that item.",
             _ => "Trade unavailable."
         });
+        if(limit>1 && completed>0) _feedback.Text=L.F("Traded {0} items",completed);
         Refresh();
     }
 
@@ -304,8 +314,12 @@ public partial class ElaraHud : CanvasLayer
             button.Icon=item.Icon;
             button.ExpandIcon=true;
             button.AddThemeConstantOverride("icon_max_width",20);
-            button.TooltipText=L.F("Owned: {0}",owned);
-            button.Disabled=seed.HasValue ? _model.Coins<seed.Value.SeedPrice || !_bag.CanAdd(item,1) : owned==0;
+            button.TooltipText=L.F("Owned: {0}",owned)+"\n"+L.T("Shift + click: up to 5");
+            string blocked=seed.HasValue
+                ? (_model.Coins<seed.Value.SeedPrice?"Not enough coins.":!_bag.CanAdd(item,1)?"Backpack is full.":"")
+                : (owned==0?"You don't have that item.":"");
+            button.Disabled=blocked.Length>0;
+            if(button.Disabled)button.TooltipText+="\n"+L.T(blocked);
             button.ThemeTypeVariation=seed.HasValue?AetherButtonSkin.Primary:AetherButtonSkin.Secondary;
         }
     }

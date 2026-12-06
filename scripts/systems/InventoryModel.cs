@@ -151,6 +151,25 @@ public sealed class InventoryModel
         return true;
     }
 
+    // Store only items already represented in the destination; preserve the hotbar.
+    public int TransferMatchingTo(InventoryModel destination, int keepFirst = 0)
+    {
+        if (destination == null || ReferenceEquals(this,destination) || keepFirst < 0 || keepFirst > Capacity) return 0;
+        int moved = 0;
+        for (int i = keepFirst; i < Capacity; i++)
+        {
+            if (_slots[i] is not ItemStack stack || destination.Count(stack.Item.Id) == 0) continue;
+            int amount = stack.Quantity;
+            while (amount > 0 && !destination.CanAdd(stack.Item,amount)) amount--;
+            if (amount == 0) continue;
+            destination.AddUnchecked(stack.Item,amount);
+            RemoveUnchecked(i,stack,amount);
+            moved += amount;
+        }
+        if (moved > 0) { Changed?.Invoke(); destination.Changed?.Invoke(); }
+        return moved;
+    }
+
     // Move to an explicit slot, merge as much as fits, or swap different stacks.
     // Validate before changing either inventory; observers see the committed pair.
     public bool CanMoveToSlot(int source, InventoryModel destination, int target)

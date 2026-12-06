@@ -14,6 +14,15 @@ public static class LocaleText
     public static int TranslationCount => Vietnamese.Count;
     private static readonly Dictionary<string,string> Vietnamese = new()
     {
+        ["Find item"]="Tìm vật phẩm",
+        ["Store matching"]="Cất đồ cùng loại",
+        ["Move matching stacks to chest, keep hotbar."]="Cất vật phẩm đã có trong rương, giữ thanh nhanh.",
+        ["Stored {0} items"]="Đã cất {0} vật phẩm",
+        ["Made {0} items"]="Đã làm {0} vật phẩm",
+        ["Traded {0} items"]="Đã giao dịch {0} vật phẩm",
+        ["Shift + click: up to 5"]="Shift + bấm: tối đa 5",
+        ["Click: trade one · Shift + click: up to 5"]="Bấm: 1 món · Shift + bấm: tối đa 5",
+        ["Click: transfer · Shift: one · Drag: move · Esc: close"]="Bấm: chuyển · Shift: 1 · Kéo: di chuyển · Esc: đóng",
         ["All items"]="Tất cả",
         ["Click to reveal"]="Bấm để hiện hết",
         ["Owned: {0}"]="Đang có: {0}",

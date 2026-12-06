@@ -43,7 +43,7 @@ public partial class CookingHud : CanvasLayer
             _icons[i]=new TextureRect{Name="Icon"+i,Position=new Vector2(14,y+3),Size=new Vector2(33,33),Texture=_model.Output(i).Item.Icon,ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCentered,TextureFilter=CanvasItem.TextureFilterEnum.Nearest,MouseFilter=Control.MouseFilterEnum.Ignore};_panel.AddChild(_icons[i]);
             _names[i]=LabelAt("Recipe"+i,65,y,390,22,15);
             _costs[i]=LabelAt("Costs"+i,65,y+19,395,21,12);
-            _cook[i]=ButtonAt("Cook"+i,465,y+3,104,()=>TryCook(idx));
+            _cook[i]=ButtonAt("Cook"+i,465,y+3,104,()=>RunBatch(idx));
         }
         _ready=LabelAt("ReadyCount",397,10,165,26,12);_ready.HorizontalAlignment=HorizontalAlignment.Right;
         _pageButton=ButtonAt("Page",14,269,136,()=>{if(IsOpen){_page=(_page+1)%3;Refresh();}});
@@ -66,6 +66,18 @@ public partial class CookingHud : CanvasLayer
     }
     public void Open(){_page=0;_feedback.Text="";_root.Show();Refresh();}
     public void Close(){if(!IsOpen)return;_root.Hide();Closed?.Invoke();}
+    private void RunBatch(int index)
+    {
+        int limit=Input.IsKeyPressed(Key.Shift)?5:1;
+        int done=0;
+        for (int i=0;i<limit;i++)
+        {
+            if (TryCook(index)!=CraftResult.Success) break;
+            done++;
+        }
+        if(limit>1 && done>0) _feedback.Text=L.F("Made {0} items",done);
+    }
+
     public CraftResult TryCook(int index)
     {
         if(!IsOpen||GetTree().Paused||index<0||index>=CookingModel.RecipeCount||index/4!=_page)return CraftResult.Unavailable;
@@ -99,7 +111,7 @@ public partial class CookingHud : CanvasLayer
             _cook[i].ThemeTypeVariation=AetherButtonSkin.Primary;
             _names[i].AddThemeColorOverride("font_color",ItemPresentation.ColorFor(ItemPresentation.Rarity(item.Id)));
             _costs[i].AddThemeColorOverride("font_color",result==CraftResult.MissingMaterials?new Color("f2ab91"):new Color("c4e7b8"));
-            _cook[i].TooltipText=ItemPresentation.Tooltip(_model.Output(i))+"\n"+_costs[i].Text;
+            _cook[i].TooltipText=ItemPresentation.Tooltip(_model.Output(i))+"\n"+_costs[i].Text+"\n"+L.T("Shift + click: up to 5");
             if(visible){visibleCount++;if(result==CraftResult.Success)ready++;}
 
         }

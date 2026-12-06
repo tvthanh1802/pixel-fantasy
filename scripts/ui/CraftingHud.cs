@@ -45,7 +45,7 @@ public partial class CraftingHud : CanvasLayer
             _panel.AddChild(new TextureRect{Name="Icon"+i,Position=new Vector2(14,y+3),Size=new Vector2(38,38),Texture=_model.Output(i).Item.Icon,ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCentered,TextureFilter=CanvasItem.TextureFilterEnum.Nearest,MouseFilter=Control.MouseFilterEnum.Ignore});
             _names[i]=LabelAt("Recipe"+i,65,y,390,22,15);
             _requirements[i]=LabelAt("Costs"+i,65,y+23,390,25,12);
-            _craft[i]=ButtonAt("Craft"+i,465,y+6,104,()=>TryCraft(idx));
+            _craft[i]=ButtonAt("Craft"+i,465,y+6,104,()=>RunBatch(idx));
         }
         _ready=LabelAt("ReadyCount",397,10,165,26,12);_ready.HorizontalAlignment=HorizontalAlignment.Right;
         _feedback=LabelAt("Feedback",14,273,205,30,12);_feedback.AddThemeColorOverride("font_color",new Color("f7dc93"));
@@ -68,6 +68,18 @@ public partial class CraftingHud : CanvasLayer
     public void Open(int page=0){_page=Math.Clamp(page,0,2);_feedback.Text="";_root.Show();Refresh();}
     public void SetPage(int page){if(!IsOpen||page<0||page>2)return;_page=page;_feedback.Text="";Refresh();}
     public void Close(){if(!IsOpen)return;_root.Hide();Closed?.Invoke();}
+    private void RunBatch(int index)
+    {
+        int limit=Input.IsKeyPressed(Key.Shift)?5:1;
+        int done=0;
+        for (int i=0;i<limit;i++)
+        {
+            if (TryCraft(index)!=CraftResult.Success) break;
+            done++;
+        }
+        if(limit>1 && done>0) _feedback.Text=L.F("Made {0} items",done);
+    }
+
     public CraftResult TryCraft(int index)
     {
         if(!IsOpen||GetTree().Paused||index<0||index>=CraftingModel.RecipeCount||index/3!=_page)return CraftResult.Unavailable;
@@ -104,7 +116,7 @@ public partial class CraftingHud : CanvasLayer
             _craft[i].ThemeTypeVariation=AetherButtonSkin.Primary;
             _names[i].AddThemeColorOverride("font_color",ItemPresentation.ColorFor(ItemPresentation.Rarity(_model.Output(i).Item.Id)));
             _requirements[i].AddThemeColorOverride("font_color",result==CraftResult.MissingMaterials?new Color("f2ab91"):new Color("c4e7b8"));
-            _craft[i].TooltipText=ItemPresentation.Tooltip(_model.Output(i))+"\n"+_requirements[i].Text;
+            _craft[i].TooltipText=ItemPresentation.Tooltip(_model.Output(i))+"\n"+_requirements[i].Text+"\n"+L.T("Shift + click: up to 5");
             if(visible){visibleCount++;if(result==CraftResult.Success)ready++;}
 
         }
