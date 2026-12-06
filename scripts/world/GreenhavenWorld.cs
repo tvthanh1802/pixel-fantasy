@@ -61,6 +61,8 @@ public partial class GreenhavenWorld : World
     private Node2D _landBoard;
     private Sprite2D _houseSprite;
     private Texture2D _houseStarter,_houseUpgraded;
+    private Node2D _fairSite;private LanternFairHud _fairHud;private LanternFairModel _fair;private FrostArchiveModel _archive;
+    private readonly Sprite2D[] _fairLights=new Sprite2D[4];private readonly PointLight2D[] _fairGlow=new PointLight2D[4];private Sprite2D _archiveDisplay;
     private Node2D _homeDoor,_mistResearch;private MistwoodModel _mist;private Sprite2D _mistDisplay;
 
     public override void _Ready()
@@ -174,6 +176,18 @@ public partial class GreenhavenWorld : World
         _requests.Configure(GetNode<NpcSession>("/root/NpcSession"),_session.Bag,_farming.Farm);
         _requests.Closed+=()=>_player.InputLocked=false;
         _requests.Delivered+=()=>_audio.Emit(WorldCue.Pickup,_requestBoard.GlobalPosition);
+        var npcSession=GetNode<NpcSession>("/root/NpcSession");_fair=npcSession.LanternFair;_archive=npcSession.FrostArchive;
+        _fairSite=new Node2D{Name="LanternFair",Position=new Vector2(310,111)};Entities.AddChild(_fairSite);
+        _fairSite.AddChild(new Sprite2D{Name="Pavilion",Texture=GD.Load<Texture2D>("res://assets/sprites/environment/fair/pavilion.png"),Position=new Vector2(0,-19)});
+        for(int i=0;i<4;i++)
+        {
+            _fairLights[i]=new Sprite2D{Name="Lantern"+i,Texture=GD.Load<Texture2D>($"res://assets/sprites/environment/fair/lantern{i}.png"),Position=new Vector2(-20+i*13,-16)};
+            _fairSite.AddChild(_fairLights[i]);
+            _fairGlow[i]=new PointLight2D{Name="Glow"+i,Texture=AncientMineWorld.GlowTexture(),Color=new Color(new[]{"87dca1","f3ce73","ed9865","8ee4ee"}[i]),Energy=.2f,Position=_fairLights[i].Position};_fairSite.AddChild(_fairGlow[i]);
+        }
+        _archiveDisplay=new Sprite2D{Name="ArchiveDisplay",Texture=GD.Load<Texture2D>("res://assets/sprites/environment/frostlands/lectern.png"),Position=new Vector2(30,-9)};_fairSite.AddChild(_archiveDisplay);
+        _fairHud=new LanternFairHud{Name="LanternFairHud"};AddChild(_fairHud);_fairHud.Configure(npcSession,_farming.Farm,_session.Bag);_fairHud.Closed+=()=>_player.InputLocked=false;_fairHud.Rewarded+=()=>_audio.Emit(WorldCue.Restore,_fairSite.GlobalPosition);
+        _fair.Changed+=RefreshFair;_archive.Changed+=RefreshFair;_quest.Changed+=RefreshFair;RefreshFair();
         RefreshSchedule();
         var life=new VillageLife{Name="VillageLife",ZIndex=1};AddChild(life);
         life.Configure(_garrick,_lyra);
@@ -182,6 +196,13 @@ public partial class GreenhavenWorld : World
             var sprite=i==0?_hare:_finch;var idle=new AnimalIdle{Name="Idle",DayOnly=true};sprite.AddChild(idle);idle.Configure(sprite,i*2);
         }
         var chime=new Sprite2D{Name="WindChime",Texture=GD.Load<Texture2D>("res://assets/sprites/environment/greenhaven/wind_chime.png"),Position=new Vector2(23,-40),ZIndex=1};_cottage.AddChild(chime);
+    }
+
+    private void RefreshFair()
+    {
+        _fairSite.Visible=_quest.IsFlowRestored;
+        for(int i=0;i<4;i++){_fairLights[i].Modulate=_fair.Lit(i)?Colors.White:new Color("66717b");_fairGlow[i].Enabled=_fair.Lit(i)&&_quest.IsFlowRestored;}
+        _archiveDisplay.Visible=_archive.Delivered;
     }
 
     private void RefreshMistResearch()
@@ -233,6 +254,7 @@ public partial class GreenhavenWorld : World
             _farming.Farm.Changed -= RefreshGarden;
         }
         if(_mist!=null)_mist.Changed-=RefreshMistResearch;
+        if(_fair!=null)_fair.Changed-=RefreshFair;if(_archive!=null)_archive.Changed-=RefreshFair;if(_quest!=null)_quest.Changed-=RefreshFair;
         if(_memory!=null)_memory.Changed-=RefreshResearch;
         if(_cartography!=null)_cartography.Changed-=RefreshResearch;
         if(_construct!=null)_construct.Changed-=RefreshCore;
@@ -327,6 +349,7 @@ public partial class GreenhavenWorld : World
             : nearest == _requestBoard ? "E  Community requests"
             : nearest == _hearth ? "E  Cook meals"
             : nearest == _landBoard ? "E  Manage land"
+            : nearest == _fairSite ? "E  Spirit Lantern Fair"
             : nearest == _homeDoor ? "E  Enter your cottage"
             : nearest == _mistResearch ? (_mist.Delivered?"Mistbloom garden restored":_mist.Complete?"E  Deliver Mistwood survey":"Survey three echo stones")
             : nearest == _cottage ? "E  Rest until tomorrow"
@@ -336,6 +359,7 @@ public partial class GreenhavenWorld : World
     public override void _UnhandledInput(InputEvent input)
     {
         if (_player is null || _hud is null || !_game.IsPlaying || GetTree().Paused || _scenes.IsTransitioning) return;
+        if(_fairHud.IsOpen){if(input.IsActionPressed("ui_cancel"))_fairHud.Close();GetViewport().SetInputAsHandled();return;}
         if(_expansionHud.IsOpen){if(input.IsActionPressed("ui_cancel"))_expansionHud.Close();GetViewport().SetInputAsHandled();return;}
         if(_dispatchHud.IsOpen){if(input.IsActionPressed("ui_cancel"))_dispatchHud.Close();GetViewport().SetInputAsHandled();return;}
         if(_teaHud.IsOpen){if(input.IsActionPressed("ui_cancel"))_teaHud.Close();GetViewport().SetInputAsHandled();return;}
@@ -402,7 +426,7 @@ public partial class GreenhavenWorld : World
         {
             if (child is not Node2D candidate || candidate.IsQueuedForDeletion()) continue;
             if(candidate is FarmPlot locked && !_farming.Farm.IsValid(locked.PlotIndex))continue;
-            if (candidate != _homeDoor && (candidate != _mistResearch || !_mist.Opened) && candidate != _chest && candidate != _cottage && candidate != _elara && candidate != _forestGate && candidate != _mineGate && candidate != _forge && candidate != _mill && candidate != _sanctuarySite && candidate != _teaSite && candidate != _irrigationSite && candidate != _islandDock && candidate != _dispatchBoard && candidate != _helperSite && candidate != _lyra && candidate != _garrick && candidate != _workbench && candidate != _landBoard && candidate != _hearth && candidate != _requestBoard && candidate is not FarmPlot && candidate is not GatheringSite &&
+            if ((candidate != _fairSite || !_quest.IsFlowRestored) && candidate != _homeDoor && (candidate != _mistResearch || !_mist.Opened) && candidate != _chest && candidate != _cottage && candidate != _elara && candidate != _forestGate && candidate != _mineGate && candidate != _forge && candidate != _mill && candidate != _sanctuarySite && candidate != _teaSite && candidate != _irrigationSite && candidate != _islandDock && candidate != _dispatchBoard && candidate != _helperSite && candidate != _lyra && candidate != _garrick && candidate != _workbench && candidate != _landBoard && candidate != _hearth && candidate != _requestBoard && candidate is not FarmPlot && candidate is not GatheringSite &&
                 (candidate is not ResourcePickup pickup || !pickup.IsAvailable(_session))) continue;
             float distance = position.DistanceSquaredTo(candidate.GlobalPosition);
             if (distance > best || (selected is not null && distance == best)) continue;
@@ -432,6 +456,7 @@ public partial class GreenhavenWorld : World
     {
         if (_player is null || _player.InputLocked || _hud.IsOpen || _elaraHud.IsOpen || !_game.IsPlaying || GetTree().Paused || _scenes.IsTransitioning) return false;
         Node2D nearest = FindNearest(_player.GlobalPosition);
+        if(nearest==_fairSite){_player.InputLocked=true;_fairHud.Open();return true;}
         if(nearest==_homeDoor)return _scenes.ChangeScene(CottageWorld.Path)==Error.Ok;
         if(nearest==_mistResearch)
         {

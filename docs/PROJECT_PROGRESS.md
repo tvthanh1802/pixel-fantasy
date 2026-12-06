@@ -357,3 +357,7 @@ v1.00.0-dev, days 666–700. Eight-direction character art for all five outfits,
 ## Weeks 101–120 · Homestead, Mistwood and field guide
 
 v1.20.0-dev, days 701–840. Added original cottage interior and Mistwood, five furniture recipes/four slots, optional echo survey and daily Mistleaf/tea, village presentation, entrance return positions, twelve milestone rewards and localized two-page guide. Save schema 3 stays compatible through optional validated progress. Debug build zero warnings/errors; 54 new checks; 1,822 PASS across 57 scene tests and 2 cold-save probes, all 59 exit zero. Windows x64 export and ZIP integrity verified. Actual Windows/device hands-on acceptance still pending. [Review](reviews/WEEK_101_120_REVIEW.md).
+
+## Weeks 121–130 · Spirit Lantern Fair and Frostlands
+
+v1.30.0-dev, days 841–910. Four seasonal offerings and permanent lantern art, optional northern region, three archive fragments and rune puzzle, visible restored archive exhibit in Greenhaven. Original pixel tiles/sprites, local wind and reduced-motion snowfall; map, bilingual HUD and schema-3 optional save progress. Debug build 0 warnings/errors; 61 new assertions, 1,883 PASS across 58 scene tests and two cold probes; all 60 exit zero. Windows export and ZIP integrity verified. Hands-on acceptance remains pending. [Review](reviews/WEEK_121_130_REVIEW.md).

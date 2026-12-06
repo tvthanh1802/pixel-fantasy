@@ -149,6 +149,6 @@ public partial class Week100ReleaseTest : Node
         saveHud._Process(0);pad.SetAvailable(true);pad._Process(0);
         Check(!pad.GetGlobalRect().Intersects(saveHud.GetNode<Button>("Root/Save").GetGlobalRect())&&
               !pad.GetGlobalRect().Intersects(saveHud.GetNode<Button>("Root/Menu").GetGlobalRect()),"touch pad does not overlap save buttons");
-        Check(GameInfo.Version=="1.20.0-dev"&&save.TrySave("greenhaven",out _)&&save.TryRead(out _,out _),"version and save round trip");
+        Check(GameInfo.Version=="1.30.0-dev"&&save.TrySave("greenhaven",out _)&&save.TryRead(out _,out _),"version and save round trip");
     }
 }

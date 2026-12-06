@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.30.0-dev · Weeks 121–130
+- Spirit Lantern Fair after First Flow, four seasonal offerings, permanent colored lanterns and annual renewal.
+- New Frostlands region, northern pass, original snow art and ambient wind.
+- Three archive pages and a clue-based rune sequence, harmless wrong-answer reset, persistent partial progress.
+- Return the archive copy to Greenhaven and unlock a visible exhibit; one-time reward.
+- Region map tracking, bilingual panels, reduced-motion snowfall and backward-compatible schema-3 save extensions.
+
 ## 1.20.0-dev · Weeks 101–120
 - Two original playable regions: cottage interior and Mistwood grove.
 - Five unique craftable decorations, four safe display slots, movable/storeable furniture and amber lantern glow.

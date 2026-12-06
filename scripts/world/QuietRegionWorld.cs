@@ -20,7 +20,7 @@ public partial class QuietRegionWorld : World
     protected WorldAudio Audio;
     protected bool Active=>Game.IsPlaying&&!Scenes.IsTransitioning&&!GetTree().Paused&&!Player.InputLocked&&!Hud.IsOpen;
 
-    protected void SetupRegion(string region,string name,bool indoor)
+    protected void SetupRegion(string region,string name,bool indoor,string ambience=null)
     {
         Player=Entities.GetNode<PlayerController>("Player");
         Inventory=GetNode<SessionInventory>("/root/SessionInventory");Npcs=GetNode<NpcSession>("/root/NpcSession");
@@ -30,7 +30,7 @@ public partial class QuietRegionWorld : World
         var save=new SaveHud{Name="SaveHud"};AddChild(save);save.Configure(Player,region);
         var tools=new AdventureHud{Name="AdventureHud"};AddChild(tools);tools.Configure(this,Player,true);
         Cycle=new DayNightCycle{Name="DayNightCycle"};AddChild(Cycle);Cycle.Configure(Player,Hud,true,indoor:indoor);
-        Audio=new WorldAudio{Name="WorldAudio"};AddChild(Audio);Audio.Configure(Player,Npcs.State,true,Vector2.Zero,ambientVariant:indoor?"cottage":"mistwood",localFlow:false);
+        Audio=new WorldAudio{Name="WorldAudio"};AddChild(Audio);Audio.Configure(Player,Npcs.State,true,Vector2.Zero,ambientVariant:ambience??(indoor?"cottage":"mistwood"),localFlow:false);
     }
     protected Node2D Prop(string name,Vector2 p,string art,int height=0,bool solid=false)
     {

@@ -37,6 +37,7 @@ public partial class World : Node2D
         string from=GetNode<PixelFantasy.Core.SceneManager>("/root/SceneManager").ArrivalFrom;
         if(this is GreenhavenWorld&&from==CottageWorld.Path)spawn=new Vector2(196,260);
         if(this is GreenwoodWorld&&from==MistwoodWorld.Path)spawn=new Vector2(670,369);
+        if(this is MistwoodWorld&&from==FrostlandsWorld.Path)spawn=new Vector2(682,345);
         player.Position = Entities.ToLocal(spawn);
         Entities.AddChild(player);
         var profile=GetNode<ProfileSession>("/root/ProfileSession");

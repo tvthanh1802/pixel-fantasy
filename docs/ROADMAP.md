@@ -290,3 +290,15 @@ Day 498–504: shared pixel frames, five-segment HP, actual attack recovery, NPC
 - [Week 118: Navigation and locale](WEEK_118_PLAN.md).
 - [Week 119: Persistence audit](WEEK_119_PLAN.md).
 - [Week 120: Release candidate](WEEK_120_PLAN.md).
+
+## Weeks 121–130 — Frostlands and Spirit Lantern Fair
+- [Week 121: Spirit Lantern Fair](WEEK_121_PLAN.md).
+- [Week 122: Seasonal offerings](WEEK_122_PLAN.md).
+- [Week 123: Living festival](WEEK_123_PLAN.md).
+- [Week 124: Frostlands access](WEEK_124_PLAN.md).
+- [Week 125: Frostlands environment](WEEK_125_PLAN.md).
+- [Week 126: Archive clues](WEEK_126_PLAN.md).
+- [Week 127: Rune sequence](WEEK_127_PLAN.md).
+- [Week 128: Research return](WEEK_128_PLAN.md).
+- [Week 129: Presentation and navigation](WEEK_129_PLAN.md).
+- [Week 130: Technical release](WEEK_130_PLAN.md).

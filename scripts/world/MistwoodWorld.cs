@@ -12,7 +12,8 @@ public partial class MistwoodWorld : QuietRegionWorld
     public const string Path="res://scenes/world/mistwood.tscn";
     private const string Art="res://assets/sprites/environment/mistwood/";
     private MistwoodModel _mist;
-    private Node2D _exit,_shelter;
+    private Node2D _exit,_shelter,_frostGate;
+    private FrostArchiveModel _archive;
     private readonly Node2D[] _stones=new Node2D[3],_herbs=new Node2D[2];
     private readonly PointLight2D[] _glows=new PointLight2D[3];
     private Node2D[] _targets;
@@ -47,9 +48,10 @@ public partial class MistwoodWorld : QuietRegionWorld
         for(int i=0;i<trees.Length;i++)Prop("MistPine"+i,trees[i],Art+"mist_pine.png",solid:true);
         Prop("Fernfinch",new Vector2(462,321),"res://assets/sprites/creatures/fernfinch_awake.png");
         var bird=Entities.GetNode<Node2D>("Fernfinch");var idle=new AnimalIdle{Name="Idle"};bird.AddChild(idle);idle.Configure(bird.GetNode<Sprite2D>("Sprite2D"),2);
-        var targets=new List<Node2D>{_exit,_shelter};targets.AddRange(_stones);targets.AddRange(_herbs);_targets=targets.ToArray();
+        _frostGate=Prop("FrostGate",new Vector2(705,345),"res://assets/sprites/environment/frostlands/snow_gate.png");
+        var targets=new List<Node2D>{_exit,_shelter,_frostGate};targets.AddRange(_stones);targets.AddRange(_herbs);_targets=targets.ToArray();
         base._Ready();SetupRegion("mistwood","Mistwood",false);
-        _mist=Npcs.Mistwood;_mist.Changed+=Refresh;
+        _mist=Npcs.Mistwood;_mist.Changed+=Refresh;_archive=Npcs.FrostArchive;_archive.Changed+=Refresh;
         _ripe=GD.Load<Texture2D>(Art+"mistleaf.png");_empty=GD.Load<Texture2D>(Art+"mistleaf_empty.png");
         _status=new Label{Name="SurveyStatus",Position=new Vector2(12,76),Size=new Vector2(615,24),MouseFilter=Control.MouseFilterEnum.Ignore};
         _status.AddThemeFontSizeOverride("font_size",12);Hud.GetNode<Control>("HUD").AddChild(_status);
@@ -59,6 +61,7 @@ public partial class MistwoodWorld : QuietRegionWorld
     private void Refresh()
     {
         _lastDay=Farm.Day;
+        _frostGate.Visible=_mist.Delivered;_frostGate.GetNode<Sprite2D>("Sprite2D").Modulate=_archive.Opened?Colors.White:new Color("8397a8");
         for(int i=0;i<3;i++)
         {
             bool found=_mist.Surveyed(i);_glows[i].Enabled=found;
@@ -70,7 +73,7 @@ public partial class MistwoodWorld : QuietRegionWorld
     public override void _Process(double delta)
     {
         if(Hud==null)return;Cycle.Tick(delta);if(_lastDay!=Farm.Day)Refresh();
-        var near=Nearest(_targets);string prompt=near==_exit?"E  Return to Greenwood":near==_shelter?"E  Brew Mistleaf tea (2 leaves)":"";
+        var near=Nearest(_targets);string prompt=near==_exit?"E  Return to Greenwood":near==_shelter?"E  Brew Mistleaf tea (2 leaves)":near==_frostGate&&_mist.Delivered?(_archive.Opened?"E  Enter Frostlands":"E  Repair Frostlands pass (2 Mistleaf + 3 stone)"):"";
         for(int i=0;i<3;i++)if(near==_stones[i])prompt=_mist.Surveyed(i)?"Echo stone recorded":"E  Record echo stone";
         for(int i=0;i<2;i++)if(near==_herbs[i])prompt=_mist.CanHarvest(i,Farm.Day)?"E  Gather Mistleaf":"Mistleaf regrows tomorrow";
         Hud.SetPrompt(prompt);
@@ -80,6 +83,13 @@ public partial class MistwoodWorld : QuietRegionWorld
         if(!Active)return false;var near=Nearest(_targets);
         if(near==_exit)return Scenes.ChangeScene(GreenwoodWorld.Path)==Error.Ok;
         if(!_mist.Opened)return false;
+        if(near==_frostGate)
+        {
+            if(!_mist.Delivered)return false;
+            if(_archive.Opened)return Scenes.ChangeScene(FrostlandsWorld.Path)==Error.Ok;
+            bool opened=_archive.Open(_mist,Inventory.Bag);Hud.Notify(opened?"Frostlands pass opened":"Need 2 Mistleaf and 3 stone");
+            if(opened)Audio.Emit(WorldCue.Restore,near.GlobalPosition);return opened;
+        }
         for(int i=0;i<3;i++)if(near==_stones[i])
         {
             bool ok=_mist.Survey(i);Hud.Notify(ok?L.F("Echo recorded: {0}/3",_mist.SurveyCount):"Echo stone recorded");
@@ -98,5 +108,5 @@ public partial class MistwoodWorld : QuietRegionWorld
         }
         return false;
     }
-    public override void _ExitTree(){if(_mist!=null)_mist.Changed-=Refresh;}
+    public override void _ExitTree(){if(_mist!=null)_mist.Changed-=Refresh;if(_archive!=null)_archive.Changed-=Refresh;}
 }

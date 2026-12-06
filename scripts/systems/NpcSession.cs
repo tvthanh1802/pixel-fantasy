@@ -4,6 +4,8 @@ namespace PixelFantasy.Systems;
 
 public partial class NpcSession : Node
 {
+    public LanternFairModel LanternFair {get;}=new();
+    public FrostArchiveModel FrostArchive {get;}=new();
     public HomeModel Home {get;}=new();
     public MistwoodModel Mistwood {get;}=new();
     public NpcModel State { get; } = new();
