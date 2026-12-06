@@ -254,3 +254,10 @@ Day 498–504: shared pixel frames, five-segment HP, actual attack recovery, NPC
 - [Week 88: Mastery sheet](WEEK_88_PLAN.md).
 - [Week 89: Aether pulse](WEEK_89_PLAN.md).
 - [Week 90: Performance and validation](WEEK_90_PLAN.md).
+
+## Weeks 91–95 — Aether guardian
+- [Week 91: Wanderer wardrobe](WEEK_91_PLAN.md).
+- [Week 92: Tool action presentation](WEEK_92_PLAN.md).
+- [Week 93: Skill branches](WEEK_93_PLAN.md).
+- [Week 94: Guardian defense](WEEK_94_PLAN.md).
+- [Week 95: Terrain and acceptance](WEEK_95_PLAN.md).

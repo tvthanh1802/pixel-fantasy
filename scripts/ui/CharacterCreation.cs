@@ -9,7 +9,7 @@ namespace PixelFantasy.UI;
 public partial class CharacterCreation : Control
 {
     public const string Path = "res://scenes/main/character_creation.tscn";
-    private static readonly string[] Outfits = {"classic","azure","ember"};
+    private static readonly string[] Outfits = ProfileSession.Outfits;
     private static readonly string[] Story =
     {
         "Each spring, the Travelling Season brings wanderers to new homes. Your caravan follows the forest road into Greenhaven.",
@@ -38,9 +38,9 @@ public partial class CharacterCreation : Control
         for(int i=0;i<Outfits.Length;i++)
         {
             int index=i;
-            ButtonAt(_form,Outfits[i],new[]{"Moss green","Azure blue","Ember red"}[i],136,155+i*31,152,28,()=>SelectOutfit(index));
+            ButtonAt(_form,Outfits[i],ProfileSession.OutfitNames[i],136,151+i*26,152,24,()=>SelectOutfit(index));
         }
-        _status=LabelAt(_form,"",28,254,260,35,12);_status.AutowrapMode=TextServer.AutowrapMode.WordSmart;
+        _status=LabelAt(_form,"",28,283,260,19,12);_status.AutowrapMode=TextServer.AutowrapMode.WordSmart;
         ButtonAt(_form,"Cancel","Back",28,304,110,29,()=>Cancel());
         ButtonAt(_form,"Confirm","Continue",150,304,138,29,()=>ConfirmProfile());
         _prologue=new Control{Name="Prologue",Size=new Vector2(640,360),Visible=false};AddChild(_prologue);
@@ -56,7 +56,7 @@ public partial class CharacterCreation : Control
         if(index<0 || index>=Outfits.Length || _page>=0)return;
         _outfit=index;
         _preview.Texture=ProfileSession.Frames(Outfits[index]).GetFrameTexture("idle_down",0);
-        _status.Text=L.F("Selected: {0}",L.T(new[]{"Moss green","Azure blue","Ember red"}[index]));
+        _status.Text=L.F("Selected: {0}",L.T(ProfileSession.OutfitNames[index]));
     }
 
     public bool ConfirmProfile()

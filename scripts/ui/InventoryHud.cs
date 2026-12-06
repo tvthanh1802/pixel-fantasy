@@ -23,11 +23,14 @@ public partial class InventoryHud : CanvasLayer
     private TextureRect _inspectIcon;
     private Label _inspectName, _inspectType, _inspectDetail, _capacity;
     private Slot _hovered;
-    private Button _quickEat,_quickAttack,_quickPulse;
+    private Button _quickEat,_quickAttack,_quickPulse,_quickDodge,_quickWard;
     private NpcModel _quest;
     private string _pulseLanguage;
     private int _pulseSeconds=-1;
     private bool _pulseUnlocked;
+    private int _dodgeSeconds=-1,_wardSeconds=-1;
+    private string _defenseLanguage;
+    private bool _wardUnlocked;
     private PixelFantasy.Player.PlayerController _player;
     private CombatModel _combat;
     private bool _combatRegion;
@@ -173,7 +176,7 @@ public partial class InventoryHud : CanvasLayer
     public void SetCalendar(FarmingModel farm) =>
         _calendar.Text = L.F("Year {0} | {1} {2}",farm.Year,L.T(farm.SeasonName),farm.DayOfSeason);
 
-    public void SetCombatRegion(System.Func<bool> pulse=null)
+    public void SetCombatRegion(System.Func<bool> pulse=null,System.Func<bool> dodge=null,System.Func<bool> ward=null)
     {
         _calendar.Hide();
         _vitals.SetCombatRegion(true);
@@ -183,7 +186,17 @@ public partial class InventoryHud : CanvasLayer
             _quickPulse=new Button{Name="QuickPulse",Position=new Vector2(8,162),Size=new Vector2(139,26),FocusMode=Control.FocusModeEnum.None};
             _quickPulse.AddThemeFontSizeOverride("font_size",11);_root.AddChild(_quickPulse);_quickPulse.Pressed+=()=>pulse();
         }
+        if(dodge!=null&&_quickDodge==null)
+        {
+            _quickDodge=DefenseButton("QuickDodge",190,dodge);
+            _quickWard=DefenseButton("QuickWard",218,ward);
+        }
         UpdateQuickActions();
+    }
+    private Button DefenseButton(string name,int y,System.Func<bool> action)
+    {
+        var b=new Button{Name=name,Position=new Vector2(8,y),Size=new Vector2(139,26),FocusMode=Control.FocusModeEnum.None};
+        b.AddThemeFontSizeOverride("font_size",11);_root.AddChild(b);b.Pressed+=()=>action?.Invoke();return b;
     }
 
     public void SetPrompt(string text)
@@ -206,6 +219,10 @@ public partial class InventoryHud : CanvasLayer
         return result==FoodResult.Success;
     }
 
+    public void PlayTool(PixelFantasy.Player.ToolPose pose,Vector2 target)
+    {
+        _player?.GetNodeOrNull<PixelFantasy.Player.ToolAction>("ToolAction")?.Play(pose,target);
+    }
     public void Notify(string text)
     {
         _feedback.Text = L.T(text);
@@ -378,7 +395,7 @@ public partial class InventoryHud : CanvasLayer
         _quickEat.Visible=available;
         _quickAttack.Visible=available&&_combatRegion;
         _quickEat.Disabled=!food.HasValue||_combat.Health>=CombatModel.MaxHealth||_combat.NeedsRetreat;
-        _quickAttack.Disabled=_combat.NeedsRetreat||_combat.AttackCooldown>0;
+        _quickAttack.Disabled=_combat.NeedsRetreat||_combat.AttackCooldown>0||_combat.DodgeRemaining>0;
         if(_quickPulse!=null)
         {
             bool unlocked=_quest.IsFlowRestored;
@@ -391,6 +408,18 @@ public partial class InventoryHud : CanvasLayer
                 _quickPulse.TooltipText=L.T(unlocked?"Face a nearby enemy to cast.":"Restore the ancient channel first.");
             }
         }
+        if(_quickDodge!=null)
+        {
+            _quickDodge.Visible=_quickWard.Visible=available&&_combatRegion;
+            _quickDodge.Disabled=!_combat.CanDodge;_quickWard.Disabled=!_quest.IsFlowRestored||!_combat.CanWard;
+            int ds=(int)System.Math.Ceiling(_combat.DodgeCooldown),ws=(int)System.Math.Ceiling(_combat.WardCooldown);
+            if(_defenseLanguage!=L.Language||ds!=_dodgeSeconds||ws!=_wardSeconds||_wardUnlocked!=_quest.IsFlowRestored)
+            {
+                _defenseLanguage=L.Language;_dodgeSeconds=ds;_wardSeconds=ws;_wardUnlocked=_quest.IsFlowRestored;
+                SetDefenseText(_quickDodge,L.T("Dodge (Shift)"),_combat.DodgeCooldown);
+                SetDefenseText(_quickWard,L.T(_wardUnlocked?"Aether Ward (R)":"Ward locked"),_combat.WardCooldown);
+            }
+        }
         string state=(food?.Healing.ToString()??"-")+L.Language;
         if(_quickState!=state)
         {
@@ -399,6 +428,12 @@ public partial class InventoryHud : CanvasLayer
             _quickEat.TooltipText=food.HasValue?L.T("Use selected food"):L.T("Select a cooked meal first.");
             _quickAttack.Text=L.T("Attack (LMB)");
         }
+    }
+
+    private static void SetDefenseText(Button button,string title,double cooldown)
+    {
+        string next=cooldown>0?L.F("{0} · {1}s",title,(int)System.Math.Ceiling(cooldown)):title;
+        if(button.Text!=next)button.Text=next;
     }
 
     private void RefreshInspector()

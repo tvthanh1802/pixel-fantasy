@@ -137,6 +137,7 @@ public partial class FarmIslandWorld : World
         if(n==_mooncap||n==_crystal)
         {
             string id=n==_mooncap?"farmisland/mooncap":"farmisland/crystal";var r=_session.Gathering.Gather(id,_farm.Day,out int count,_farm);RenderGather(n,id);
+            if(r==GatherResult.Success)_hud.PlayTool(n==_mooncap?PixelFantasy.Player.ToolPose.Harvest:PixelFantasy.Player.ToolPose.Mine,n.GlobalPosition);
             _hud.Notify(r==GatherResult.Success?L.F("Gathered x{0}",count):r==GatherResult.BackpackFull?"Backpack is full":"Not ready yet");return r==GatherResult.Success;
         }
         if(n==_dock||n==_pond)
@@ -172,9 +173,10 @@ public partial class FarmIslandWorld : World
         if(n is not FarmPlot plot)return false;
         var state=_farm.GetPlot(plot.PlotIndex);bool ok;string message;
         if(state.Stage==CropStage.Empty){ok=_farm.TryPlant(plot.PlotIndex,_session.Bag,Seed);message=ok?"Seed planted":"Need seeds or suitable season";}
-        else if(state.Stage==CropStage.Mature){var spec=CropCatalog.Get(state.Kind);ok=_farm.TryHarvest(plot.PlotIndex,_session.Bag,GD.Load<ItemDefinition>($"res://resources/items/{spec.Id}.tres"),GD.Load<ItemDefinition>($"res://resources/items/{spec.SeedId}.tres"));message=ok?L.F("+1 {0}  +1 seed",L.T(spec.Name)):"Backpack is full";}
+        else if(state.Stage==CropStage.Mature){var spec=CropCatalog.Get(state.Kind);ok=_farm.TryHarvest(plot.PlotIndex,_session.Bag,GD.Load<ItemDefinition>($"res://resources/items/{spec.Id}.tres"),GD.Load<ItemDefinition>($"res://resources/items/{spec.SeedId}.tres"));message=ok?L.F("+1 {0}  +{1} seed",L.T(spec.Name),_farm.HarvestSeedCount):"Backpack is full";}
         else{ok=_session.Bag.Count(CraftingModel.WandId)>0?_farm.TryWaterWithWand(plot.PlotIndex,_session.Bag)>0:_farm.TryWater(plot.PlotIndex);message=ok?"Plot watered":"Already watered today";}
         if(ok&&state.Stage is CropStage.Sprout or CropStage.Young)AddChild(new WaterSplash{Position=plot.GlobalPosition});
+        if(ok)_hud.PlayTool(state.Stage==CropStage.Empty?PixelFantasy.Player.ToolPose.Plant:state.Stage==CropStage.Mature?PixelFantasy.Player.ToolPose.Harvest:PixelFantasy.Player.ToolPose.Water,plot.GlobalPosition);
         if(ok)_audio.Emit(state.Stage==CropStage.Empty?WorldCue.Plant:state.Stage==CropStage.Mature?WorldCue.Harvest:WorldCue.Water,plot.GlobalPosition);
         _hud.Notify(message);return ok;
     }

@@ -1,11 +1,22 @@
 using Godot;
 using PixelFantasy.Core;
+using PixelFantasy.Systems;
 
 namespace PixelFantasy.Player;
 
 public partial class PlayerController : CharacterBody2D
 {
     private PlayerAnimation _animation;
+    private ProfileSession _profile;
+    private string _outfit;
+    private double _dodgeTime;
+    private Vector2 _dodgeDirection;
+    public bool IsDodging=>_dodgeTime>0;
+    public void BeginDodge()
+    {
+        _dodgeDirection=(MoveDirection.IsZeroApprox()?FacingDirection:MoveDirection).Normalized();
+        _dodgeTime=CombatModel.DodgeDuration;
+    }
     private float _moveSpeed = 80.0f;
 
     [Export(PropertyHint.Range, "0,400,1,or_greater")]
@@ -29,11 +40,22 @@ public partial class PlayerController : CharacterBody2D
     public override void _Ready()
     {
         _animation = GetNode<PlayerAnimation>("AnimatedSprite2D");
+        _profile=GetNodeOrNull<ProfileSession>("/root/ProfileSession");
+        if(_profile!=null){_outfit=_profile.Outfit;_profile.Changed+=RefreshOutfit;}
     }
+
+    private void RefreshOutfit()
+    {
+        if(_outfit==_profile.Outfit)return;
+        _outfit=_profile.Outfit;_animation.SpriteFrames=ProfileSession.Frames(_outfit);_animation.UpdatePose(FacingDirection,IsMoving);
+    }
+    public override void _ExitTree(){if(_profile!=null)_profile.Changed-=RefreshOutfit;}
 
     public override void _PhysicsProcess(double delta)
     {
-        MoveDirection = InputLocked ? Vector2.Zero : Input.GetVector(
+        if(InputLocked)_dodgeTime=0;
+        bool dodging=IsDodging;
+        MoveDirection = dodging?_dodgeDirection:InputLocked ? Vector2.Zero : Input.GetVector(
             InputActions.MoveLeft, InputActions.MoveRight,
             InputActions.MoveUp, InputActions.MoveDown);
 
@@ -42,7 +64,8 @@ public partial class PlayerController : CharacterBody2D
             FacingDirection = MoveDirection;
         }
 
-        Velocity = MoveDirection * MoveSpeed;
+        Velocity = MoveDirection * (dodging?190:MoveSpeed);
+        if(dodging)_dodgeTime=System.Math.Max(0,_dodgeTime-delta);
         MoveAndSlide();
         _animation.UpdatePose(FacingDirection, GetRealVelocity().LengthSquared() > 0.01f);
     }

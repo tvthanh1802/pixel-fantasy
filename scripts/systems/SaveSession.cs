@@ -75,7 +75,7 @@ public partial class SaveSession : Node
     private void CombatXp()=>Mastery.Award(MasteryKind.Adventure);
     private void DiscoveryXp()=>Mastery.Award(MasteryKind.Adventure,3);
     private void FlowXp()=>Mastery.Award(MasteryKind.Adventure,10);
-    public override void _ExitTree(){if(_farming!=null)_farming.Farm.HarvestSucceeded-=FarmXp;if(_inventory!=null)_inventory.Gathering.GatherSucceeded-=GatherXp;if(_combat!=null)_combat.HitLanded-=CombatXp;if(_construct!=null)_construct.HitLanded-=CombatXp;if(_npc!=null)_npc.FlowRestored-=FlowXp;if(_memory!=null)_memory.Discovered-=DiscoveryXp;}
+    public override void _ExitTree(){if(_farming!=null){_farming.Farm.HarvestSucceeded-=FarmXp;_farming.Farm.SeedBonus=null;}if(_inventory!=null){_inventory.Gathering.GatherSucceeded-=GatherXp;_inventory.Gathering.ResourceBonus=null;}if(_combat!=null){_combat.HitLanded-=CombatXp;_combat.WardBonus=null;}if(_construct!=null)_construct.HitLanded-=CombatXp;if(_npc!=null)_npc.FlowRestored-=FlowXp;if(_memory!=null)_memory.Discovered-=DiscoveryXp;}
     private ConstructModel _construct;
     private SanctuaryModel _sanctuary;
     private TeaGardenModel _teaGarden;
@@ -97,6 +97,7 @@ public partial class SaveSession : Node
         _friendship=GetNode<NpcSession>("/root/NpcSession").Friendship;
         _combat = GetNode<CombatSession>("/root/CombatSession").State;
         _construct=GetNode<CombatSession>("/root/CombatSession").Construct;
+        _farming.Farm.SeedBonus=()=>Mastery.Rank(MasteryKind.Farming);_inventory.Gathering.ResourceBonus=()=>Mastery.Rank(MasteryKind.Gathering);_combat.WardBonus=()=>Mastery.Rank(MasteryKind.Adventure);
         _farming.Farm.HarvestSucceeded+=FarmXp;_inventory.Gathering.GatherSucceeded+=GatherXp;_combat.HitLanded+=CombatXp;_construct.HitLanded+=CombatXp;_npc.FlowRestored+=FlowXp;_memory.Discovered+=DiscoveryXp;
         foreach (string id in new[] { "wood", "stone", "moonroot_seed", "moonroot", "sunberry", "sunberry_seed", "frostbloom", "frostbloom_seed", "moonroot_stew", "sunberry_jam", "frostbloom_tea", "wooden_plank", "stone_fitting", "watering_wand", GatheringModel.AxeId, GatheringModel.PickaxeId, "copper_ore", "aether_crystal", "aether_lantern","copper_ingot",GatheringModel.CopperPickaxeId,"ancient_core","goldenwheat","goldenwheat_seed","wheat_flour","hearth_bread","moon_fluff","fern_feather","aether_thread","jadeleaf_seed","jadeleaf","jade_tea","garden_charm","waystone_shard","sunpear","sunhoney","farm_egg","meadow_milk","meadow_cheese","golden_omelet","silverfin","amberfin","herb_fish","duck_egg","duck_pastry","starleaf","starleaf_seed","starleaf_tonic","sunpear_juice","mooncap","mooncap_soup","tideflower","tide_elixir" })
             _items.Add(id, GD.Load<ItemDefinition>($"res://resources/items/{id}.tres"));

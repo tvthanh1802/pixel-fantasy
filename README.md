@@ -1,6 +1,6 @@
 # PixelFantasy
 
-Game nhập vai sinh tồn đời sống fantasy 2D, góc nhìn top-down, đồ họa pixel art. **v0.90.0-dev** là Aether Mastery candidate của The First Flow, có tạo nhân vật, prologue, guide, Save/Load, Settings, Journey Journal và âm thanh môi trường. Chưa phải public demo; Windows standalone và playtest còn chờ nghiệm thu.
+Game nhập vai sinh tồn đời sống fantasy 2D, góc nhìn top-down, đồ họa pixel art. **v0.95.0-dev** là Aether Guardian candidate của The First Flow, có tạo nhân vật, prologue, guide, Save/Load, Settings, Journey Journal và âm thanh môi trường. Chưa phải public demo; Windows standalone và playtest còn chờ nghiệm thu.
 
 Prototype hiện có bản đồ cỏ, đường và hồ 40×22 ô, Player di chuyển tám hướng, idle/walk bốn hướng, camera 2× có giới hạn, collision môi trường và nút debug đổi World/TestWorld/Art Playground. GameManager, SceneManager, SessionInventory, FarmingSession, NpcSession, CombatSession, ProfileSession, PreferenceSession và SaveSession là chín Autoload. World sở hữu Player, TileMapLayer và vật thể. Player đọc Input Map và di chuyển bằng physics.
 
@@ -128,3 +128,5 @@ Elara → Trade → trang 4 mua Lá Ngọc, trồng xuân/thu 3 ngày tưới. X
 **Tuần 81–85:** chi tiết địa hình pixel tĩnh, bóng chân và tư thế ra đòn; thanh căn chỉnh phù văn, hiệu ứng Aether khi khôi phục; bảng Nhân vật / Trang bị (K hoặc nút Gear), đưa công cụ đang mang vào ô nhanh còn trống; Slime có trạng thái đuổi/quay về, thanh máu và vòng báo đòn Sentinel. Không đổi định dạng save.
 
 **Tuần 86–90:** bóng mây, mưa và NPC sinh động hơn; L hoặc nút Kỹ năng mở bảng XP (Nông nghiệp, Khai thác, Hành trình), cấp 1–10. Sau khi khôi phục dòng chảy cổ, nhấn Q hoặc nút Xung Aether trong Greenwood/Ancient Mine để đánh xa theo hướng nhìn, không xuyên địa hình, hồi 3 giây. Save phiên bản trước vẫn đọc được; XP chưa có mặc định 0.
+
+**Tuần 91–95:** 5 trang phục, đổi ngay tại bảng Gear (K); hiệu ứng trồng, tưới, thu hoạch và khai thác; bảng Skills (L) có hai bậc cho mỗi nhánh, điểm từ cấp XP. Shift né tránh, R tạo khiên Aether sau khôi phục dòng chảy cổ; nút nhấn chuột trong vùng phiêu lưu. Chi tiết bờ nước và nền công trình. Save cũ tương thích (bậc kỹ năng mặc định 0).

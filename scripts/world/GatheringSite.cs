@@ -42,6 +42,7 @@ public partial class GatheringSite : Node2D
         {
             hud.Notify(L.F("Gathered: {0} x{1}",L.T(GD.Load<ItemDefinition>($"res://resources/items/{GatheringModel.ItemId(_kind)}.tres").DisplayName),quantity));
             audio.Emit(WorldCue.Pickup,GlobalPosition);
+            hud.PlayTool(_kind==GatherKind.Wood?PixelFantasy.Player.ToolPose.Chop:PixelFantasy.Player.ToolPose.Mine,GlobalPosition);
             return true;
         }
         hud.Notify(result==GatherResult.Recovering?Prompt():result==GatherResult.BackpackFull?"Backpack is full":"Unavailable");

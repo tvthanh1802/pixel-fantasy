@@ -23,13 +23,14 @@ public sealed class GatheringModel
     private readonly Dictionary<string,int> _last=new();
     private readonly InventoryModel _bag;
     public event Action GatherSucceeded;
+    internal Func<int> ResourceBonus {get;set;}
     public GatheringModel(InventoryModel bag)=>_bag=bag;
     public static bool TryKind(string id,out GatherKind kind) => Sites.TryGetValue(id??"",out kind);
     public static int RecoveryDays(GatherKind kind)=>kind switch {GatherKind.Wood=>2,GatherKind.Mooncap=>2,GatherKind.Tideflower=>3,GatherKind.Aether=>4,_=>3};
     public static string ItemId(GatherKind kind)=>kind switch {GatherKind.Wood=>"wood",GatherKind.Copper=>"copper_ore",GatherKind.Aether=>"aether_crystal",GatherKind.Mooncap=>"mooncap",GatherKind.Tideflower=>"tideflower",_=>"stone"};
     public static string SiteName(GatherKind kind)=>kind switch {GatherKind.Wood=>"Deadwood",GatherKind.Stone=>"Slate deposit",GatherKind.Copper=>"Copper vein",GatherKind.Mooncap=>"Mooncap patch",GatherKind.Tideflower=>"Tideflower",_=>"Aether crystal vein"};
     public static string ToolId(GatherKind kind)=>kind==GatherKind.Wood?AxeId:PickaxeId;
-    public int Yield(GatherKind kind)=>kind==GatherKind.Mooncap?2:kind==GatherKind.Tideflower?1:kind!=GatherKind.Wood&&_bag.Count(CopperPickaxeId)>0?4:_bag.Count(ToolId(kind))>0?3:1;
+    public int Yield(GatherKind kind)=>kind==GatherKind.Mooncap?2:kind==GatherKind.Tideflower?1:(kind!=GatherKind.Wood&&_bag.Count(CopperPickaxeId)>0?4:_bag.Count(ToolId(kind))>0?3:1)+Math.Clamp(ResourceBonus?.Invoke()??0,0,2);
     public int Remaining(string id,int day)
     {
         if(day<1||!TryKind(id,out var kind))return -1;

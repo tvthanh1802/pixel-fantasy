@@ -9,9 +9,9 @@ namespace PixelFantasy.UI;
 public partial class EquipmentPanel : Control
 {
     private static readonly (string Id,string Effect)[] Gear={
-        (GatheringModel.AxeId,"Wood gathering: x3 while carried"),
-        (GatheringModel.PickaxeId,"Minerals: x3 while carried"),
-        (GatheringModel.CopperPickaxeId,"Minerals: x4 while carried"),
+        (GatheringModel.AxeId,"Wood gathering: base x3 while carried"),
+        (GatheringModel.PickaxeId,"Minerals: base x3 while carried"),
+        (GatheringModel.CopperPickaxeId,"Minerals: base x4 while carried"),
         (CraftingModel.WandId,"Water adjacent plots while carried"),
         ("aether_lantern","Lights the village display when owned"),
         ("garden_charm","Friendship keepsake; no stat bonus")
@@ -21,6 +21,7 @@ public partial class EquipmentPanel : Control
     private ProfileSession _profile;
     private CombatModel _combat;
     private Label _summary,_title;
+    private Button _outfit;
     private TextureRect _portrait;
     private readonly Label[] _names=new Label[Gear.Length],_states=new Label[Gear.Length];
     private readonly Button[] _ready=new Button[Gear.Length];
@@ -47,6 +48,7 @@ public partial class EquipmentPanel : Control
             _ready[i]=new Button{Name="Ready"+i,Position=new Vector2(467,y+3),Size=new Vector2(100,24),FocusMode=FocusModeEnum.None};
             _ready[i].AddThemeFontSizeOverride("font_size",10);panel.AddChild(_ready[i]);_ready[i].Pressed+=()=>ReadyGear(index);
         }
+        _outfit=new Button{Name="Outfit",Position=new Vector2(13,289),Size=new Vector2(280,26)};panel.AddChild(_outfit);_outfit.Pressed+=()=>CycleOutfit();
         var close=new Button{Name="Close",Position=new Vector2(455,289),Size=new Vector2(119,26),Text=L.T("Close (Esc)")};panel.AddChild(close);close.Pressed+=()=>Closed?.Invoke();
         Hide();
     }
@@ -61,9 +63,17 @@ public partial class EquipmentPanel : Control
         if(!Visible||index<0||index>=Gear.Length||!_inventory.ReadyCarriedItem(Gear[index].Id))return false;
         Refresh();return true;
     }
+    public bool CycleOutfit()
+    {
+        if(!Visible)return false;
+        int index=Array.IndexOf(ProfileSession.Outfits,_profile.Outfit);
+        if(!_profile.TrySetOutfit(ProfileSession.Outfits[(index+1)%ProfileSession.Outfits.Length]))return false;
+        Refresh();return true;
+    }
     public void Refresh()
     {
         _title.Text=L.T("Character / Equipment");
+        _outfit.Text=L.F("Outfit: {0}",L.T(ProfileSession.OutfitNames[Math.Max(0,Array.IndexOf(ProfileSession.Outfits,_profile.Outfit))]));
         _portrait.Texture=ProfileSession.Frames(_profile.Outfit).GetFrameTexture("idle_down",0);
         _summary.Text=_profile.PlayerName+"  |  "+L.F("HP {0}/{1}",_combat.Health,CombatModel.MaxHealth)+"\n"+L.T("Carry tools in your bag to activate their effects.");
         for(int i=0;i<Gear.Length;i++)

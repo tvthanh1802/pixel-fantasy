@@ -70,8 +70,9 @@ public partial class GreenhouseWorld : World
         if(n is not FarmPlot plot)return false;
         var state=_farm.GetPlot(plot.PlotIndex);bool ok;string message;
         if(state.Stage==CropStage.Empty){ok=_farm.TryPlant(plot.PlotIndex,_inventory.Bag,Seed);message=ok?"Seed planted":"Need seeds or suitable season";}
-        else if(state.Stage==CropStage.Mature){var spec=CropCatalog.Get(state.Kind);ok=_farm.TryHarvest(plot.PlotIndex,_inventory.Bag,GD.Load<ItemDefinition>($"res://resources/items/{spec.Id}.tres"),GD.Load<ItemDefinition>($"res://resources/items/{spec.SeedId}.tres"));message=ok?L.F("+1 {0}  +1 seed",L.T(spec.Name)):"Backpack is full";}
+        else if(state.Stage==CropStage.Mature){var spec=CropCatalog.Get(state.Kind);ok=_farm.TryHarvest(plot.PlotIndex,_inventory.Bag,GD.Load<ItemDefinition>($"res://resources/items/{spec.Id}.tres"),GD.Load<ItemDefinition>($"res://resources/items/{spec.SeedId}.tres"));message=ok?L.F("+1 {0}  +{1} seed",L.T(spec.Name),_farm.HarvestSeedCount):"Backpack is full";}
         else{ok=_inventory.Bag.Count(CraftingModel.WandId)>0?_farm.TryWaterWithWand(plot.PlotIndex,_inventory.Bag)>0:_farm.TryWater(plot.PlotIndex);message=ok?"Plot watered":"Already watered today";}
+        if(ok)_hud.PlayTool(state.Stage==CropStage.Empty?PixelFantasy.Player.ToolPose.Plant:state.Stage==CropStage.Mature?PixelFantasy.Player.ToolPose.Harvest:PixelFantasy.Player.ToolPose.Water,plot.GlobalPosition);
         if(ok)_audio.Emit(state.Stage==CropStage.Empty?WorldCue.Plant:state.Stage==CropStage.Mature?WorldCue.Harvest:WorldCue.Water,plot.GlobalPosition);
         if(ok&&state.Stage is CropStage.Sprout or CropStage.Young)AddChild(new WaterSplash{Position=plot.GlobalPosition});
         _hud.Notify(message);return ok;

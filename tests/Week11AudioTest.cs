@@ -22,7 +22,20 @@ public partial class Week11AudioTest : Node
         SceneTree tree=GetTree();
         try{if(tree.CurrentScene==this)tree.CurrentScene=null;await Cases(tree);}
         catch(Exception ex){_failures++;GD.PushError(ex.ToString());}
-        finally{File.Delete(ProjectSettings.GlobalizePath(_path));File.Delete(ProjectSettings.GlobalizePath(_savePath));tree.Quit(_failures==0?0:1);}
+        finally
+        {
+            File.Delete(ProjectSettings.GlobalizePath(_path));File.Delete(ProjectSettings.GlobalizePath(_savePath));
+            // Dispose the world and managed resource wrappers before the audio engine shuts down.
+            if(tree.CurrentScene is Node current&&current!=this)
+            {
+                tree.CurrentScene=null;current.QueueFree();
+                await ToSignal(tree,SceneTree.SignalName.ProcessFrame);
+                await ToSignal(tree,SceneTree.SignalName.ProcessFrame);
+            }
+            GC.Collect();GC.WaitForPendingFinalizers();GC.Collect();
+            await ToSignal(tree,SceneTree.SignalName.ProcessFrame);
+            tree.Quit(_failures==0?0:1);
+        }
     }
     private async Task Cases(SceneTree tree)
     {

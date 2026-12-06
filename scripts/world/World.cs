@@ -51,6 +51,7 @@ public partial class World : Node2D
         camera.ResetSmoothing();
         camera.AddChild(new CameraLookAhead{Name="CameraLookAhead"});
         player.AddChild(new PlayerMotionEffects{Name="MotionEffects"});
+        player.AddChild(new ToolAction{Name="ToolAction"});
         var shadow=new CharacterShadow{Name="ContactShadow"};player.AddChild(shadow);player.MoveChild(shadow,0);
         if(this is GreenhavenWorld or GreenwoodWorld or FarmIslandWorld or AncientMineWorld)
         {
@@ -66,6 +67,13 @@ public partial class World : Node2D
         }
         if(this is GreenhavenWorld)
         {
+            foreach(string name in new[]{"Cottage","Forge","Windmill"})
+            {
+                var building=Entities.GetNodeOrNull<Node2D>(name);
+                if(building?.GetNodeOrNull<Sprite2D>("Sprite2D") is not Sprite2D art)continue;
+                var baseArt=new BuildingFootprint{Name="Foundation",Width=Mathf.Clamp((int)art.Texture.GetWidth()-12,24,58)};
+                building.AddChild(baseArt);building.MoveChild(baseArt,0);
+            }
             foreach(string name in new[]{"Garrick","Lyra"})
             {
                 var npc=Entities.GetNodeOrNull<Node2D>(name);

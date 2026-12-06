@@ -347,3 +347,6 @@ v0.85.0-dev, days 561–595. Static terrain details, character shadow and short 
 
 ## Weeks 86–90 · Aether mastery
 v0.90.0-dev, days 596–630. Drifting cloud shadows, weather splashes, capped redraw, NPC idle animation, persistent three-category XP, conditional directional Aether pulse and central button tint scheduler. 1,671 assertions PASS (48 new); 54 scene tests plus 2 cold-save probes. Week 01 initially failed on Godot/.NET finalization after its 20 checks; explicit scene teardown and managed cleanup while engine is alive enabled a clean isolated rerun. Windows visual, FPS and physical touch-device acceptance pending.
+
+## Weeks 91–95 · Aether guardian
+v0.95.0-dev, days 631–665. Five outfits with live wardrobe switching, short tool action effects, persistent two-rank mastery branches, optional dodge and one-hit Aether ward, shoreline details and building foundations. 1,719 assertions PASS (48 new), 55 scene tests and 2 cold-save probes. Week 11 initially failed during engine resource finalization after all 32 assertions; clean isolated rerun after explicit world teardown and managed cleanup. Debug and Windows export succeeded; ZIP integrity verified. Windows visual, physical touch and frame pacing acceptance pending. [Review](reviews/WEEK_91_95_REVIEW.md).

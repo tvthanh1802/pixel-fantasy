@@ -115,6 +115,8 @@ public sealed class FarmingModel
 
     public event Action Changed;
     public event Action HarvestSucceeded;
+    internal Func<int> SeedBonus {get;set;}
+    public int HarvestSeedCount=>1+Math.Clamp(SeedBonus?.Invoke()??0,0,2);
     public int Day { get; private set; } = 1;
     public int Year => (Day - 1) / (DaysPerSeason * SeasonsPerYear) + 1;
     public int SeasonIndex => (Day - 1) / DaysPerSeason % SeasonsPerYear;
@@ -187,7 +189,7 @@ public sealed class FarmingModel
         if (crop?.Id != spec.Id || seed?.Id != spec.SeedId) return false;
         FarmPlotState previous = _plots[index];
         _plots[index] = default;
-        if (!bag.TryAddBatch(new ItemStack(crop, 1), new ItemStack(seed, 1)))
+        if (!bag.TryAddBatch(new ItemStack(crop, 1), new ItemStack(seed, HarvestSeedCount)))
         {
             _plots[index] = previous;
             return false;

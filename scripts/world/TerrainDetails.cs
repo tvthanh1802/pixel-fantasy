@@ -13,6 +13,12 @@ public partial class TerrainDetails : Node2D
         if(ground==null)return;
         foreach(Vector2I cell in ground.GetUsedCells())
         {
+            if(!mine&&excluded!=null&&excluded.GetCellSourceId(cell)<0&&
+                (excluded.GetCellSourceId(cell+Vector2I.Up)>=0||excluded.GetCellSourceId(cell+Vector2I.Down)>=0||excluded.GetCellSourceId(cell+Vector2I.Left)>=0||excluded.GetCellSourceId(cell+Vector2I.Right)>=0))
+            {
+                int edgeHash=unchecked(cell.X*73856093^cell.Y*19349663)&int.MaxValue;
+                if(edgeHash%3==0)_marks.Add((ToLocal(ground.ToGlobal(ground.MapToLocal(cell))).Round(),3));
+            }
             if(!mine&&ground.GetCellAtlasCoords(cell).Y!=0)continue;
             if(excluded!=null&&excluded.GetCellSourceId(cell)>=0)continue;
             int hash=unchecked(cell.X*73856093^cell.Y*19349663)&int.MaxValue;
@@ -27,7 +33,12 @@ public partial class TerrainDetails : Node2D
         foreach(var mark in _marks)
         {
             Vector2 p=mark.Point;
-            if(mark.Kind==2)
+            if(mark.Kind==3)
+            {
+                DrawRect(new Rect2(p+new Vector2(-2,0),new Vector2(4,2)),new Color("b6b39a"));
+                DrawRect(new Rect2(p+new Vector2(2,-2),new Vector2(1,3)),new Color("6c9a6f"));
+            }
+            else if(mark.Kind==2)
             {
                 DrawRect(new Rect2(p,new Vector2(3,1)),new Color("4a5269"));
                 DrawRect(new Rect2(p+Vector2.Down,new Vector2(2,1)),new Color("9199a9"));

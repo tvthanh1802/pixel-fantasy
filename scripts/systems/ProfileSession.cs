@@ -21,12 +21,21 @@ public partial class ProfileSession : Node
     public static bool ValidName(string name) => name is not null && name.Length is >= 1 and <= 20 &&
         name == name.Trim() && name.Any(char.IsLetterOrDigit) &&
         name.All(c => char.IsLetterOrDigit(c) || c is ' ' or '-' or '\'' || char.GetUnicodeCategory(c) == System.Globalization.UnicodeCategory.NonSpacingMark);
-    public static bool ValidOutfit(string outfit) => outfit is "classic" or "azure" or "ember";
+    public static readonly string[] Outfits={"classic","azure","ember","violet","sunset"};
+    public static readonly string[] OutfitNames={"Moss green","Azure blue","Ember red","Moon violet","Sun gold"};
+    public static bool ValidOutfit(string outfit) => System.Array.IndexOf(Outfits,outfit)>=0;
+    public bool TrySetOutfit(string outfit)
+    {
+        if(!ValidOutfit(outfit)||outfit==Outfit)return false;
+        Outfit=outfit;Changed?.Invoke();return true;
+    }
     public static bool ValidFlags(GuideFlags flags) => (flags & ~GuideFlags.Complete) == 0;
     public static SpriteFrames Frames(string outfit) => GD.Load<SpriteFrames>(outfit switch
     {
         "azure" => "res://resources/player/wanderer_azure_frames.tres",
         "ember" => "res://resources/player/wanderer_ember_frames.tres",
+        "violet" => "res://resources/player/wanderer_violet_frames.tres",
+        "sunset" => "res://resources/player/wanderer_sunset_frames.tres",
         _ => "res://resources/player/wanderer_frames.tres"
     });
 

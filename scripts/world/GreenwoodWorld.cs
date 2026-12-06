@@ -77,7 +77,8 @@ public partial class GreenwoodWorld : World
         AddChild(_hud);
         _hud.Configure(_bag);
         SetupLabels();
-        _hud.SetCombatRegion(TryAetherPulse);
+        _hud.SetCombatRegion(TryAetherPulse,TryDodge,TryWard);
+        _player.AddChild(new DefenseAura{Name="DefenseAura"});
         _puzzle = new AetherHud { Name = "AetherHud" };
         AddChild(_puzzle);
         _puzzle.Configure(_quest, GetNode<FarmingSession>("/root/FarmingSession").Farm);
@@ -95,6 +96,7 @@ public partial class GreenwoodWorld : World
     public override void _ExitTree()
     {
         if (_quest is not null) _quest.Changed -= RefreshChannel;
+        _combat?.ClearDefense();
     }
 
     private void RefreshChannel()
@@ -216,6 +218,17 @@ public partial class GreenwoodWorld : World
         return _hud.TryEatSelected(_combat);
     }
 
+    public bool TryDodge()
+    {
+        if(!(!_player.InputLocked&&!_hud.IsOpen&&!_puzzle.IsOpen&&_game.IsPlaying&&!_scenes.IsTransitioning&&!GetTree().Paused)||!_combat.TryDodge())return false;
+        _player.BeginDodge();_hud.Notify("Dodge!");return true;
+    }
+    public bool TryWard()
+    {
+        if(!(!_player.InputLocked&&!_hud.IsOpen&&!_puzzle.IsOpen&&_game.IsPlaying&&!_scenes.IsTransitioning&&!GetTree().Paused)||!_quest.IsFlowRestored||!_combat.TryWard())return false;
+        _hud.Notify("Aether Ward!");_audio.Emit(WorldCue.Restore,_player.GlobalPosition);return true;
+    }
+
     public bool TryAetherPulse()
     {
         if(_player.InputLocked||_hud.IsOpen||_puzzle.IsOpen||!_game.IsPlaying||_scenes.IsTransitioning||GetTree().Paused||!_quest.IsFlowRestored||_combat.IsDefeated||!_combat.CanPulse)return false;
@@ -271,6 +284,8 @@ public partial class GreenwoodWorld : World
         else if (input.IsActionPressed(InputActions.Interact)) TryInteract();
         else if (input.IsActionPressed(InputActions.Attack)) TryAttack();
         else if(input is InputEventKey pulse&&pulse.Pressed&&!pulse.Echo&&pulse.Keycode==Key.Q)TryAetherPulse();
+        else if(input is InputEventKey dodge&&dodge.Pressed&&!dodge.Echo&&dodge.Keycode==Key.Shift)TryDodge();
+        else if(input is InputEventKey ward&&ward.Pressed&&!ward.Echo&&ward.Keycode==Key.R)TryWard();
         else return;
         GetViewport().SetInputAsHandled();
     }

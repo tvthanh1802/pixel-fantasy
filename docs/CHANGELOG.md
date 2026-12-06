@@ -291,3 +291,10 @@
 - Aether Pulse Q or mouse, quest unlock, directional range and terrain obstruction, three-second recovery and visual feedback.
 - Reduced motion and bilingual controls.
 - Central button-color interpolation avoids per-click Tween allocation and idles when no active transitions.
+
+## 0.95.0-dev · Weeks 91–95
+- Moon violet and Sun gold original palette variants; five outfits and live wardrobe.
+- Plant, harvest, water, chop and mine presentation, successful action only.
+- Six earnable skill ranks across three branches and validated persistent points.
+- Dodge and Aether Ward, keyboard and mouse action buttons, cooldown feedback.
+- Shoreline detail and architectural foundation accents.

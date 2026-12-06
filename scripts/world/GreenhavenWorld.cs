@@ -487,7 +487,7 @@ public partial class GreenhavenWorld : World
                 var crop = GD.Load<ItemDefinition>($"res://resources/items/{spec.Id}.tres");
                 var seed = GD.Load<ItemDefinition>($"res://resources/items/{spec.SeedId}.tres");
                 success = _farming.Farm.TryHarvest(plot.PlotIndex, _session.Bag, crop, seed);
-                feedback = success ? L.F("+1 {0}  +1 seed", L.T(spec.Name)) : "Backpack is full";
+                feedback = success ? L.F("+1 {0}  +{1} seed", L.T(spec.Name),_farming.Farm.HarvestSeedCount) : "Backpack is full";
             }
             else
             {
@@ -505,7 +505,8 @@ public partial class GreenhavenWorld : World
             }
             if(success && state.Stage==CropStage.Empty)_profile.Observe(GuideFlags.Plant);
             else if(success && state.Stage!=CropStage.Mature)_profile.Observe(GuideFlags.Water);
-            if(success)_audio.Emit(state.Stage==CropStage.Empty?WorldCue.Plant:state.Stage==CropStage.Mature?WorldCue.Harvest:WorldCue.Water,plot.GlobalPosition);
+            if(success)_hud.PlayTool(state.Stage==CropStage.Empty?PixelFantasy.Player.ToolPose.Plant:state.Stage==CropStage.Mature?PixelFantasy.Player.ToolPose.Harvest:PixelFantasy.Player.ToolPose.Water,plot.GlobalPosition);
+        if(success)_audio.Emit(state.Stage==CropStage.Empty?WorldCue.Plant:state.Stage==CropStage.Mature?WorldCue.Harvest:WorldCue.Water,plot.GlobalPosition);
             _hud.Notify(feedback);
             return success;
         }
