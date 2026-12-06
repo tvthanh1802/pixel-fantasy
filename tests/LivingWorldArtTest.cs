@@ -75,6 +75,23 @@ public partial class LivingWorldArtTest : Node
             Check(DayNightCycle.AmbientLanternEnergy(780) == 0 &&
                 DayNightCycle.AmbientLanternEnergy(1260) > .8f &&
                 DayNightCycle.AmbientLanternEnergy(360) > .8f, "dawn/day/night lighting");
+            world.QueueFree();
+            await ToSignal(tree, SceneTree.SignalName.ProcessFrame);
+            var forest = GD.Load<PackedScene>(GreenwoodWorld.Path).Instantiate<GreenwoodWorld>();
+            AddChild(forest);
+            var forestArt = forest.GetNode<GreenwoodLivingArt>("GreenwoodLivingArt");
+            Check(forestArt.PineCount > 20 && !forestArt.AetherLit, "forest pines and dormant aether");
+            Check(forest.GetNode<SeasonalEcosystem>("Water/SeasonalEcosystem").ShoreCount > 0, "forest shore coverage");
+            Check(forest.Entities.HasNode("WildMoonhare/Sprite2D/ForestIdle") &&
+                forest.Entities.HasNode("WildFernfinch/Sprite2D/ForestIdle"), "forest animal poses");
+            var pine = forest.Entities.GetNode<Node2D>("Pine0");
+            Vector2 basePosition = pine.Position;
+            forestArt._Process(.5);
+            Check(pine.Position == basePosition && Mathf.Abs(pine.GetNode<Sprite2D>("Sprite2D").Position.X) <= 1, "forest collision unchanged");
+            var quest = tree.Root.GetNode<NpcSession>("NpcSession").State;
+            quest.Restore(12, FirstFlowStage.FlowRestored, 1, new[] { Rune.Water, Rune.Leaf, Rune.Moon });
+            forestArt._Process(.2);
+            Check(forestArt.AetherLit && forestArt.AetherEnergy > 0, "restored source glows");
         }
         catch (Exception e) { GD.PushError(e.ToString()); result = 1; }
         tree.Quit(result);

@@ -16,3 +16,12 @@ Giữ top-down 2D, tile 16×16 và sprite 32×32, viewport 640×360, integer sca
 | [Runtime sprite](references/wanderer_sprite_preview.png) | So idle/walk 4 hướng, chưa là production art |
 
 Art Playground dùng map cũ làm đối chứng, tông tối xanh và hai vùng sáng ấm. F5 → Art Playground để xem. Chất lượng art production vẫn cần duyệt và thay bộ tileset/props ở milestone art riêng; không dùng concept toàn cảnh làm bản đồ có collision.
+
+## V3 · Bright Cozy × Magical Wilderness
+AI 05 uses the approved 32-color [palette](PALETTE_BRIGHT_COZY.json) for authored
+sprite pixels (runtime lighting/tint excluded). Existing legacy generated artwork
+is grandfathered until individual art replacement is reviewed; do not globally
+quantize the whole game without comparing readability. Tile 16×16, sprite canvases
+multiples of 16, top-down 3/4, upper-left light, lower-right shadow, 1px dark
+chromatic outline, flat 2–3-level shading, binary alpha, nearest and integer scale.
+Ground decals and FX may use small opaque clusters inside transparent 16px cells.

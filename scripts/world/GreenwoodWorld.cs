@@ -66,6 +66,9 @@ public partial class GreenwoodWorld : World
         _ruin.AddChild(_glints);
         _quest.Changed += RefreshChannel;
         RefreshChannel();
+        var livingArt = new GreenwoodLivingArt { Name = "GreenwoodLivingArt" };
+        AddChild(livingArt);
+        livingArt.Configure(this, _ruin);
         _slime = Entities.GetNode<CharacterBody2D>("Slime");
         _slimeHome = _slime.Position;
         _enemyIndicator=new EncounterIndicator{Name="EncounterIndicator",ZIndex=4};_slime.AddChild(_enemyIndicator);

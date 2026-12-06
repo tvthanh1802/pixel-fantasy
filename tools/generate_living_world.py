@@ -1,14 +1,26 @@
 """Author original small pixel sprites; run from repository root with Pillow."""
 from pathlib import Path
 from PIL import Image, ImageDraw
-import random
+import json
+from PIL import ImageColor
+
+PALETTE = [ImageColor.getrgb(c) for c in json.loads(Path("docs/art/PALETTE_BRIGHT_COZY.json").read_text())]
 
 OUT = Path("assets/sprites/environment/living_world")
 OUT.mkdir(parents=True, exist_ok=True)
 def sprite(name, size, paint):
     im = Image.new("RGBA", size)
     paint(ImageDraw.Draw(im))
-    im.save(OUT / (name + ".png"))
+    # Quantize only opaque pixels; centered padding preserves the original visual anchor.
+    for y in range(im.height):
+        for x in range(im.width):
+            r,g,b,a = im.getpixel((x,y))
+            if a:
+                rgb = min(PALETTE, key=lambda c: sum((v-w)**2 for v,w in zip(c,(r,g,b))))
+                im.putpixel((x,y),(*rgb,255))
+    canvas = Image.new("RGBA", tuple((n+15)//16*16 for n in size))
+    canvas.paste(im, ((canvas.width-im.width)//2,(canvas.height-im.height)//2))
+    canvas.save(OUT / (name + ".png"))
 
 def fence(d):
     for y in (5, 10):

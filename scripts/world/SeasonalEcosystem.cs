@@ -84,21 +84,21 @@ public partial class SeasonalEcosystem : Node2D
         for (int i = 0; i < _shore.Count; i++)
         {
             float t = ((float)_phase * .4f + i * .31f) % 1;
-            Vector2 p = _shore[i] - new Vector2(6, 3);
+            Vector2 p = _shore[i] - _ripple.GetSize() / 2;
             float opacity = state.Reduced ? .45f : .25f + .45f * Mathf.Sin(t * Mathf.Pi);
             DrawTexture(_ripple, p, new Color(1, 1, 1, opacity));
         }
 
         if (state.Season >= 2)
             foreach (Vector2 p in _meadow)
-                DrawTexture(state.Season == 2 ? _leaf : _snow, p - new Vector2(4, 3));
+                { var texture = state.Season == 2 ? _leaf : _snow; DrawTexture(texture, p - texture.GetSize() / 2); }
 
         for (int i = 0; i < InsectCount; i++)
         {
             float t = (float)_phase + i * 1.7f;
             Vector2 p = _meadow[i * _meadow.Count / InsectCount] +
                 new Vector2(Mathf.Round(Mathf.Sin(t) * 5), Mathf.Round(Mathf.Cos(t * 2) * 3 - 5));
-            DrawTexture(_wings[(int)(_phase * 8 + i) % 2], p - new Vector2(6, 4));
+            DrawTexture(_wings[(int)(_phase * 8 + i) % 2], p - _wings[0].GetSize() / 2);
         }
     }
 }
