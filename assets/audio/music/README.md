@@ -10,4 +10,6 @@ candidates**, not a certified final soundtrack. See
 `docs/art/V74_AUDIO_ASSET_MANIFEST.json` and the reproducible generator.
 
 
-AI03 V7.4 update: licensed MP3 preferred for village, caravan, forest; existing OGGs are fallback originals. The other 15 OGG arrangements are explicitly placeholders pending approval/replacement. See THIRD_PARTY_AUDIO_LICENSES.md. No claim of seamless MP3 loops prior to listening QA.
+Initial AI03 V7.4 update preferred licensed MP3 for village, caravan, forest; the continuation below supersedes that mapping. See THIRD_PARTY_AUDIO_LICENSES.md. No claim of seamless MP3 loops prior to listening QA.
+
+Continuation: all 18 context keys now prefer six shared CC0 MP3 candidates (see manifest). Adjacent contexts sharing the same loaded MP3 preserve playback position. Original procedural/OGG tracks remain explicitly placeholder fallbacks. No track has final listening or loop approval yet.

@@ -62,6 +62,7 @@ public partial class Week60QualityTest : Node
         Check("TC-1448",farm.RestoreTideShrine(inv.Bag)==CareResult.Unavailable&&inv.Gathering.Gather("farmisland/tideflower",farm.Day,out _,farm)==GatherResult.Unavailable);
         tree.ChangeSceneToFile(FarmIslandWorld.Path);await Wait(tree,scenes,FarmIslandWorld.Path);
         var island=(FarmIslandWorld)tree.CurrentScene;var player=island.Entities.GetNode<PlayerController>("Player");var hud=island.GetNode<InventoryHud>("InventoryHud");
+        Check("TC-V74-ISLAND-FLOW",island.GetNodeOrNull<AudioStreamPlayer2D>("WorldAudio/FlowAmbience")==null && !island.GetNode<WorldAudio>("WorldAudio").FlowEnabled);
         inv.Bag.TryAdd(wood,3);int woodIndex=0;while(inv.Bag.GetSlot(woodIndex)?.Item.Id!="wood")woodIndex++;
         inv.Bag.Swap(woodIndex,16);hud.Open(false);
         Check("TC-1449",hud.TurnPage(false,1)&&hud.BagPage==1&&!hud.TurnPage(false,1));hud.Select(16);
@@ -85,6 +86,7 @@ public partial class Week60QualityTest : Node
         await ToSignal(tree,SceneTree.SignalName.ProcessFrame);
         Check("TC-1464",!gh.GetNode<CollisionShape2D>("Footprint/Shape").Disabled&&island.TryInteract());await Wait(tree,scenes,GreenhouseWorld.Path);
         var indoor=(GreenhouseWorld)tree.CurrentScene;player=indoor.Entities.GetNode<PlayerController>("Player");
+        Check("TC-V74-GREENHOUSE-FLOW",indoor.GetNodeOrNull<AudioStreamPlayer2D>("WorldAudio/FlowAmbience")==null && !indoor.GetNode<WorldAudio>("WorldAudio").FlowEnabled && indoor.GetNode<WorldAudio>("WorldAudio").AmbiencePath.EndsWith("cottage_ambience.ogg"));
         Check("TC-1465",indoor.GetNodeOrNull<Node>("WeatherPresentation")==null&&indoor.Entities.GetNodeOrNull<StaticBody2D>("Bench/Footprint")!=null);
         var plot=indoor.Entities.GetNode<FarmPlot>("FarmPlot18");player.GlobalPosition=plot.GlobalPosition;
         Check("TC-1466",indoor.TryInteract()&&farm.GetPlot(18).Stage==CropStage.Sprout);

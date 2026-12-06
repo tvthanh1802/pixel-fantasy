@@ -16,7 +16,10 @@ public partial class WeatherPresentation : Node2D
     private Tween _rainFade;
     private WeatherKind? _previous;
     public bool RainAudioEnabled => _previous == WeatherKind.Rainy;
-    public bool RainMotionVisible => _streaks.Visible;
+    public bool RainMotionVisible => _streaks.Visible && !_streaks.Snow;
+    public bool SnowMotionVisible => _streaks.Visible && _streaks.Snow;
+    // Cosmetic winter flurries on cloudy days; does not affect crop watering or the calendar.
+    public static bool HasFlurries(int season, WeatherKind weather) => season == 3 && weather == WeatherKind.Cloudy;
     public bool PuddlesVisible => _puddles.Visible;
     public int PuddleCount => _puddles.GetChildCount();
 
@@ -50,7 +53,9 @@ public partial class WeatherPresentation : Node2D
     {
         bool rainy=_farm.Weather==WeatherKind.Rainy;
         _streaks.SeasonIndex=_farm.SeasonIndex;
-        bool moving=rainy&&!_prefs.Current.ReducedMotion;
+        bool snow=HasFlurries(_farm.SeasonIndex,_farm.Weather);
+        _streaks.Snow=snow;
+        bool moving=(rainy||snow)&&!_prefs.Current.ReducedMotion;
         if(_streaks.Visible!=moving)_streaks.Visible=moving;
         if(_streaks.IsProcessing()!=moving)_streaks.SetProcess(moving);
         _puddles.Visible=rainy;

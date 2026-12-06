@@ -53,13 +53,20 @@ public partial class AudioManager : Node
         };
     }
 
+    // Intentional shared themes for the beta; the original OGGs remain emergency fallbacks.
     public static string LicensedTrackPath(string track) => track switch
     {
-        "village" => "res://assets/audio/music/licensed/town_theme.mp3",
-        "caravan" => "res://assets/audio/music/licensed/bards_tale.mp3",
-        "forest" => "res://assets/audio/music/licensed/medieval_exploration.mp3",
+        "village" or "farm" or "cottage" => "res://assets/audio/music/licensed/town_theme.mp3",
+        "caravan" or "festival" => "res://assets/audio/music/licensed/bards_tale.mp3",
+        "forest" or "mistwood" or "island" => "res://assets/audio/music/licensed/medieval_exploration.mp3",
+        "menu" or "evening" or "rain" or "forest_night" or "island_night" or "frostlands" or "restore" => "res://assets/audio/music/licensed/at_home.mp3",
+        "mine" or "ancient" => "res://assets/audio/music/licensed/cave_theme.mp3",
+        "combat" => "res://assets/audio/music/licensed/medieval_battle.mp3",
         _ => ""
     };
+
+    public static bool ShouldDeferRefresh(double elapsed, bool headless) =>
+        !headless && elapsed < FadeSeconds;
 
     public void Refresh()
     {
@@ -73,9 +80,16 @@ public partial class AudioManager : Node
             else if (track is "village" or "evening" or "rain" && _npc.State.IsFlowRestored && LanternFairModel.IsCelebration(farm)) track="festival";
         }
         if (track == CurrentTrack) return;
-        // Coalesce rapid weather/scene requests while a crossfade is active.\n        // Refresh polls again after the fade, so the latest authoritative state wins.\n        if (DisplayServer.GetName() != "headless" && CurrentTrack.Length > 0 && _elapsed < FadeSeconds) return;
+        // Do not interrupt either side of an active fade, including a fade to silence.
+        // Refresh polls again after the fade, so the latest authoritative state wins.
+        bool headless = DisplayServer.GetName() == "headless";
+        if (ShouldDeferRefresh(_elapsed, headless)) return;
         CurrentTrack = track;
-        if (DisplayServer.GetName() == "headless") return;
+        if (headless) return;
+        string licensed = LicensedTrackPath(track);
+        // Adjacent contexts can share a licensed theme: keep playback position.
+        if (licensed.Length > 0 && _players[_active].Playing &&
+            _players[_active].Stream?.ResourcePath == licensed) return;
         int previous = _active;
         _active = 1 - _active;
         var incoming = _players[_active];
@@ -86,7 +100,6 @@ public partial class AudioManager : Node
         if (track.Length > 0)
         {
             string path = $"res://assets/audio/music/{track}.ogg";
-            string licensed=LicensedTrackPath(track);
             if (licensed.Length>0 && ResourceLoader.Exists(licensed) && GD.Load<AudioStreamMP3>(licensed) is AudioStreamMP3 music)
             {
                 music.Loop=true;
@@ -117,7 +130,8 @@ public partial class AudioManager : Node
         if (_elapsed >= FadeSeconds) return;
         _elapsed = System.Math.Min(FadeSeconds, _elapsed + delta);
         float t = (float)(_elapsed / FadeSeconds);
-        _players[_active].VolumeDb = Mathf.LinearToDb(Mathf.Max(.0001f, Mathf.Lerp(_inStart, .40f, Mathf.Sin(t*Mathf.Pi/2))));
+        if (_players[_active].Playing)
+            _players[_active].VolumeDb = Mathf.LinearToDb(Mathf.Max(.0001f, Mathf.Lerp(_inStart, .40f, Mathf.Sin(t*Mathf.Pi/2))));
         var outgoing = _players[1-_active];
         outgoing.VolumeDb = Mathf.LinearToDb(Mathf.Max(.0001f, _outStart * Mathf.Cos(t*Mathf.Pi/2)));
         if (t >= 1) { outgoing.Stop(); outgoing.Stream = null; }

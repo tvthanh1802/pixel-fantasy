@@ -52,7 +52,7 @@ public partial class FarmIslandWorld : World
         _farm.Changed+=Refresh;_orchard.Changed+=Refresh;_livestock.Changed+=Refresh;_fishing.Changed+=Refresh;Refresh();
         var save=new SaveHud{Name="SaveHud"};AddChild(save);save.Configure(_player,"farmisland");
         var tools=new AdventureHud{Name="AdventureHud"};AddChild(tools);tools.Configure(this,_player,true);
-        _audio=new WorldAudio{Name="WorldAudio"};AddChild(_audio);_audio.Configure(_player,GetNode<NpcSession>("/root/NpcSession").State,true,Vector2.Zero);
+        _audio=new WorldAudio{Name="WorldAudio"};AddChild(_audio);_audio.Configure(_player,GetNode<NpcSession>("/root/NpcSession").State,true,Vector2.Zero,localFlow:false);
         _cycle=new DayNightCycle{Name="DayNightCycle"};AddChild(_cycle);_cycle.Configure(_player,_hud,true);
         var weather=new WeatherPresentation{Name="WeatherPresentation"};AddChild(weather);weather.Configure(this,_hud,true);
     }

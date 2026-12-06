@@ -9,6 +9,7 @@ public partial class RainStreaks : Control
     public int RedrawCount {get;private set;}
     public const int DropCount = 92;
     public int SeasonIndex {get;set;}
+    public bool Snow {get;set;}
     public static float WindFor(int season)=>season switch {0=>14,1=>23,2=>34,_=>18};
     public override void _Process(double delta)
     {
@@ -20,6 +21,17 @@ public partial class RainStreaks : Control
     public override void _Draw()
     {
         if (!Visible || Size.X<1 || Size.Y<1) return;
+        if (Snow)
+        {
+            // Sparse, low-speed pixel clusters; no full-screen flash or collision.
+            for (int i=0;i<36;i++)
+            {
+                float y=Mathf.Floor((float)((i*73+_time*(11+i%4*3))%(Size.Y+4))-2);
+                float x=Mathf.Floor((float)((i*137+_time*5)%(Size.X+4))-2 + Mathf.Sin((float)_time*.6f+i)*2);
+                DrawRect(new Rect2(x,y,i%5==0?2:1,1),new Color(.94f,.98f,1f,.64f));
+            }
+            return;
+        }
         for(int i=0;i<DropCount;i++)
         {
             float speed=80+i%5*15;

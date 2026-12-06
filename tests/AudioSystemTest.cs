@@ -66,12 +66,19 @@ public partial class AudioSystemTest : Node
         }
         Check(PixelFantasy.UI.CharacterCreation.CinematicArtPath(-1)=="" &&
             PixelFantasy.UI.CharacterCreation.CinematicArtPath(3)=="","Cinematic page bounds");
-        foreach(string key in new[]{"village","caravan","forest"})
+        foreach(string key in System.Linq.Enumerable.Append(CozyScore.Tracks,"caravan"))
         {
             var licensed=GD.Load<AudioStreamMP3>(AudioManager.LicensedTrackPath(key));
             Check(licensed!=null && licensed.GetLength()>30, "Licensed music "+key);
         }
-        Check(AudioManager.LicensedTrackPath("mine")=="","Unlicensed track uses original candidate");
+        Check(AudioManager.LicensedTrackPath("unknown")=="","Unknown track has no licensed override");
+        Check(AudioManager.LicensedTrackPath("forest")!=AudioManager.LicensedTrackPath("forest_night") &&
+            AudioManager.LicensedTrackPath("combat")!=AudioManager.LicensedTrackPath("mine"),"Distinct day/night and combat themes");
+        Check(AudioManager.ShouldDeferRefresh(.4,false) && !AudioManager.ShouldDeferRefresh(AudioManager.FadeSeconds,false) &&
+            !AudioManager.ShouldDeferRefresh(.4,true),"Rapid crossfade requests coalesced; headless state updates immediately");
+        Check(PixelFantasy.World.WeatherPresentation.HasFlurries(3,WeatherKind.Cloudy) &&
+            !PixelFantasy.World.WeatherPresentation.HasFlurries(3,WeatherKind.Rainy) &&
+            !PixelFantasy.World.WeatherPresentation.HasFlurries(2,WeatherKind.Cloudy),"Cosmetic winter flurries only");
         Check(AudioServer.GetBusIndex("Music") >= 0, "Music bus");
         Check(AudioServer.GetBusIndex("UI") >= 0, "UI bus");
         Check(!(PlayerPreferences.Defaults with { UiVolume = -1 }).IsValid, "UI bounds");

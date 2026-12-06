@@ -11,3 +11,9 @@ V6.8 completion: FootstepScore generates distinct original grass, dirt, stone an
 - `assets/audio/music/licensed/town_theme.mp3` — Town Theme RPG, cynicmusic (https://cynicmusic.com, https://pixelsphere.org), https://opengameart.org/content/town-theme-rpg ; CC0 1.0 Universal.
 - `assets/audio/music/licensed/medieval_exploration.mp3` — Medieval: Exploration, RandomMind, https://opengameart.org/content/medieval-exploration ; CC0 1.0 Universal.
 License text: https://creativecommons.org/publicdomain/zero/1.0/ . Exact mirror, source metadata, byte identity and trim info in docs/art/V74_AUDIO_ASSET_MANIFEST.json. No paid assets. These are licensed runtime candidates, not yet approved for listening/loop seam. Original generated OGGs remain placeholders (including fallback). Inherited assets are documented against their originating provenance/review and commit in the manifest; owner release sign-off remains pending.
+
+### V7.4 continuation — additional CC0 music candidates
+- `assets/audio/music/licensed/at_home.mp3` — At Home – Orchestral, Wolfgang_, https://opengameart.org/content/at-home-orchestral ; CC0 1.0. Mirror excerpt (0–62s, +7.5 dB).
+- `assets/audio/music/licensed/cave_theme.mp3` — Cave Theme, Brandon75689 (submitted by HaelDB), https://opengameart.org/content/cave-theme ; publisher offers CC0 and OGA-BY 3.0, this project uses CC0. Mirror excerpt (6–74s, −1.5 dB); mirror author metadata differs from publisher; publisher credit used.
+- `assets/audio/music/licensed/medieval_battle.mp3` — Medieval: Battle, RandomMind, https://opengameart.org/content/medieval-battle ; CC0 1.0 confirmed by composer https://www.youtube.com/watch?v=VlTyakIApkE .
+- Exact pinned mirror paths and SHA-256 in V74_AUDIO_ASSET_MANIFEST.json. Six shared themes now cover all 18 contexts; no synth fallback is approved final, no listening/seam certification.

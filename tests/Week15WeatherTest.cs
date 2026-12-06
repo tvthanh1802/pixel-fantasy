@@ -103,6 +103,12 @@ public partial class Week15WeatherTest : Node
         Check("TC-581",village.TryInteract()&&farm.Day==8&&farm.Weather==WeatherKind.Rainy);
         weather.Refresh();Check("TC-582",weather.RainAudioEnabled&&weather.PuddlesVisible&&weather.RainMotionVisible);
         Check("TC-583",save.TrySave("greenhaven",out _)&&save.TryReadBackup(out var backup,out _)&&backup.Day==6&&WeatherCalendar.ForDay(backup.Day)==WeatherKind.Rainy);
+        farm.Restore(43,new FarmPlotState[6],780);
+        weather.Refresh();
+        Check("TC-V74-SNOW-01",weather.SnowMotionVisible&&!weather.RainMotionVisible&&!weather.RainAudioEnabled&&!weather.PuddlesVisible);
+        prefs.TryCommit(prefs.Current with{ReducedMotion=true});weather.Refresh();
+        Check("TC-V74-SNOW-02",!weather.SnowMotionVisible&&!weather.RainAudioEnabled);
+        prefs.TryCommit(prefs.Current with{ReducedMotion=false});
         save.NewGame();Check("TC-584",farm.Day==1&&farm.Weather==WeatherKind.Sunny&&farm.TomorrowWeather==WeatherKind.Sunny);
     }
     private static async Task Wait(SceneTree tree,SceneManager scenes,string path)

@@ -32,7 +32,7 @@ public partial class GreenhouseWorld : World
         var save=new SaveHud{Name="SaveHud"};AddChild(save);save.Configure(_player,"greenhouse");
         var tools=new AdventureHud{Name="AdventureHud"};AddChild(tools);tools.Configure(this,_player,true);
         _cycle=new DayNightCycle{Name="DayNightCycle"};AddChild(_cycle);_cycle.Configure(_player,_hud,true,indoor:true);
-        _audio=new WorldAudio{Name="WorldAudio"};AddChild(_audio);_audio.Configure(_player,GetNode<NpcSession>("/root/NpcSession").State,true,Vector2.Zero);
+        _audio=new WorldAudio{Name="WorldAudio"};AddChild(_audio);_audio.Configure(_player,GetNode<NpcSession>("/root/NpcSession").State,true,Vector2.Zero,ambientVariant:"cottage",localFlow:false);
         FarmIslandWorld.Footprint(Entities.GetNode<Node2D>("ShelfLeft"),30);
         FarmIslandWorld.Footprint(Entities.GetNode<Node2D>("ShelfRight"),30);
         FarmIslandWorld.Footprint(Entities.GetNode<Node2D>("Bench"),54);

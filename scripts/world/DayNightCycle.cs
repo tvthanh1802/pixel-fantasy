@@ -115,7 +115,7 @@ public partial class DayNightCycle : Node2D
         {
         _lightMinute=lightingMinute;_lightWeather=_farm.Weather;LightUpdates++;
         _tint.Color=_indoor?new Color("f5f1db"):_mine?new Color("8e99b0"):WeatherTint(TintAt(_farm.MinuteOfDay),_farm.Weather);
-        float energy=Mathf.Clamp((float)(_farm.MinuteOfDay-1020)/120f,0,1)*.95f;
+        float energy=AmbientLanternEnergy(_farm.MinuteOfDay);
         foreach(var light in _lights)
         {
             light.Energy=energy;
