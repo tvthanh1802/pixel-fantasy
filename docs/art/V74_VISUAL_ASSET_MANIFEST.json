@@ -83,6 +83,26 @@
       "height": 270,
       "pivot": "not applicable",
       "status": "concept reference only, not a runtime screenshot or map"
+    },
+    {
+      "path": "docs/art/references/v74/gameplay_dusk.png",
+      "source": "AI-generated gameplay-scale Bright Cozy reference following owner steering",
+      "license": "Project-specific original generated artwork, subject to applicable generation service and project terms; no separate third-party asset license identified. Art approval pending.",
+      "sha256": "256b148b27a7a3223c7387078d4666a100e2d5515139979923c825e07fa5c898",
+      "width": 480,
+      "height": 270,
+      "pivot": "not applicable",
+      "status": "concept reference only; seasonal comparison labels are illustrative, never imported in game"
+    },
+    {
+      "path": "docs/art/references/v74/gameplay_seasons.png",
+      "source": "AI-generated gameplay-scale Bright Cozy reference following owner steering",
+      "license": "Project-specific original generated artwork, subject to applicable generation service and project terms; no separate third-party asset license identified. Art approval pending.",
+      "sha256": "f6e518fecf4fa58d84a3fdb17502a9ccfef1cce2a243beaa6fb7b470a7995ca2",
+      "width": 480,
+      "height": 270,
+      "pivot": "not applicable",
+      "status": "concept reference only; seasonal comparison labels are illustrative, never imported in game"
     }
   ]
 }

@@ -11,7 +11,7 @@ Baseline `6ff0a81cb88d5ce9265db2f6e9f722109c46c41a` (integration/v7.0-playable-d
 
 ## Source and licensing
 - [Audio manifest](art/V74_AUDIO_ASSET_MANIFEST.json): file-specific original and CC0 entries, legacy source references, explicit placeholder/approval status and hashes.
-- [Visual manifest](art/V74_VISUAL_ASSET_MANIFEST.json): 3 cinematic panels + 5 atmosphere visual references; dimensions, native locked 32-color palette, source and runtime/reference distinctions.
+- [Visual manifest](art/V74_VISUAL_ASSET_MANIFEST.json): 3 cinematic panels + 7 atmosphere visual references (including two gameplay-scale references after owner steering); dimensions, native locked 32-color palette, source and runtime/reference distinctions.
 - [Third-party audio licenses](../THIRD_PARTY_AUDIO_LICENSES.md), [asset registry](art/ASSET_REGISTRY.md). No external audio in original Foley generator; no claim of field recordings. CC0 MP3 assets copied from identified mirrors with recorded provenance; loop seams must be heard by owner. Reference art under docs/art/references/v74 is not a runtime screenshot; no collision.
 
 ## Acceptance on owner's machine (not run by AI03)

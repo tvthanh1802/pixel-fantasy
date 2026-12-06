@@ -202,4 +202,4 @@ Meadow sprites and Alden are mapped to the existing locked world palette, withou
 
 ## V7.4 AI03
 - [Audio manifest](V74_AUDIO_ASSET_MANIFEST.json): per-file source, license, status, and hashes; original authored candidates plus CC0 licensed replacements.
-- [Visual manifest](V74_VISUAL_ASSET_MANIFEST.json): three runtime cinematic illustrations and five non-runtime atmosphere references, palette/geometry/provenance.
+- [Visual manifest](V74_VISUAL_ASSET_MANIFEST.json): three runtime cinematic illustrations and seven non-runtime atmosphere references, palette/geometry/provenance.
