@@ -162,3 +162,6 @@ without Gender default to male; new profiles persist male/female per slot.
 - `assets/sprites/ui/title_background_v41.png`: warm color grade of the existing project-original title artwork; original retained. Reproduce both with `tools/draw_v41_identity.py`.
 ## V4.6–4.8 Living World (AI05)
 13 original scoped seasonal assets (8 derived terrain atlases, 5 hand-authored procedural overlays). [Manifest](LIVING_SEASONS_MANIFEST.json) records dimensions, pivot, source and collision policy. Generate with `python tools/build_living_seasons.py`. Only grass row palette changes; all other atlas pixels and all physics polygons remain unchanged. Visual approval pending.
+
+## V5.7 art polish — generated runtime replacements
+Original six-object OpenAI image generation atlas: cottage, forge, well, oak, pine and stone arch. Cropped, alpha-thresholded, nearest-resized and mapped to locked 32-color palette; moss pine is a derived variant. Existing canvas sizes and bottom anchors retained. [Source hash, crop and bounds](V57_GENERATED_WORLD_ART.json); importer `tools/import_v57_world_art.py`. Concept mockup is not a playable scene texture. No third-party asset.
