@@ -115,7 +115,7 @@ public partial class DayNightCycle : Node2D
         {
         _lightMinute=lightingMinute;_lightWeather=_farm.Weather;LightUpdates++;
         _tint.Color=_indoor?new Color("f5f1db"):_mine?new Color("8e99b0"):WeatherTint(TintAt(_farm.MinuteOfDay),_farm.Weather);
-        float energy=Mathf.Clamp((float)(_farm.MinuteOfDay-1020)/120f,0,1)*.95f;
+        float energy=AmbientLanternEnergy(_farm.MinuteOfDay);
         foreach(var light in _lights)
         {
             light.Energy=energy;
@@ -140,12 +140,18 @@ public partial class DayNightCycle : Node2D
         else _hud.SetCalendar(_farm);
     }
 
-    public static Color WeatherTint(Color tint,WeatherKind weather) => tint * (weather switch
+    public static Color WeatherTint(Color tint, WeatherKind weather)
     {
-        WeatherKind.Cloudy => new Color("c7d3dc"),
-        WeatherKind.Rainy => new Color("9fb6ce"),
-        _ => Colors.White
-    });
+        Color result = tint * (weather switch
+        {
+            WeatherKind.Cloudy => new Color("d5e0e7"),
+            WeatherKind.Rainy => new Color("b0c5dc"),
+            _ => Colors.White
+        });
+        // Night and weather stack, but must never hide paths and silhouettes.
+        return new Color(Mathf.Max(.48f, result.R), Mathf.Max(.52f, result.G),
+            Mathf.Max(.64f, result.B), result.A);
+    }
 
     public static float AmbientLanternEnergy(double minute)
     {
@@ -155,7 +161,7 @@ public partial class DayNightCycle : Node2D
 
     public static Color TintAt(double minute)
     {
-        Color dawn=new("f0cc9d"), noon=Colors.White, sunset=new("efad87"), night=new("6477a5");
+        Color dawn=new("f0cc9d"), noon=Colors.White, sunset=new("efad87"), night=new("8495bd");
         if(minute<480)return dawn.Lerp(noon,Mathf.Clamp((float)(minute-360)/120,0,1));
         if(minute<960)return noon;
         if(minute<1080)return noon.Lerp(sunset,(float)(minute-960)/120);

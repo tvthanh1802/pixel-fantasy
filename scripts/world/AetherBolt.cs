@@ -10,7 +10,7 @@ public partial class AetherBolt : Node2D
     private Vector2 _from,_to;
     private Texture2D _orb,_arrow,_chargedOrb,_chargedArrow;
     private CombatSpriteSheet _projectileFrames; private PreferenceSession _prefs;
-    public override void _Ready(){_projectileFrames=CombatSpriteSheet.Load("res://assets/sprites/combat/projectile_frames.png",32,4);_prefs=GetNode<PreferenceSession>("/root/PreferenceSession");_chargedOrb=GD.Load<Texture2D>("res://assets/sprites/combat/charged_orb.svg");_chargedArrow=GD.Load<Texture2D>("res://assets/sprites/combat/charged_arrow.svg");TextureFilter=TextureFilterEnum.Nearest;_orb=GD.Load<Texture2D>("res://assets/sprites/combat/aether_orb.svg");_arrow=GD.Load<Texture2D>("res://assets/sprites/combat/arrow.svg");}
+    public override void _Ready(){_projectileFrames=CombatSpriteSheet.Load("res://assets/sprites/combat/projectile_frames.png",32,4);_prefs=GetNode<PreferenceSession>("/root/PreferenceSession");_chargedOrb=RuntimeTextureCache.Load("res://assets/sprites/combat/charged_orb.svg");_chargedArrow=RuntimeTextureCache.Load("res://assets/sprites/combat/charged_arrow.svg");TextureFilter=TextureFilterEnum.Nearest;_orb=RuntimeTextureCache.Load("res://assets/sprites/combat/aether_orb.svg");_arrow=RuntimeTextureCache.Load("res://assets/sprites/combat/arrow.svg");}
     private float _progress;
     private Action _hit;
     private Color _color;
@@ -40,6 +40,7 @@ public partial class AetherBolt : Node2D
     public void Launch(Vector2 from,Vector2 to,Color color,Action hit,bool charged=false)
     {
         _target=null;_shooter=null;_charged=charged;_from=from;_to=to;_color=color;_hit=hit;_progress=0;GlobalPosition=from;Show();QueueRedraw();
+        if(InFlight)GetParent()?.GetNodeOrNull<WorldAudio>("WorldAudio")?.EmitWeaponRelease(color.R>color.B?AetherStyle.Bow:AetherStyle.Staff);
     }
     public void LaunchAt(PlayerController shooter,Node2D target,AetherStyle style,Action hit,bool charged=false)
     {
@@ -100,5 +101,3 @@ public partial class AetherBolt : Node2D
         else if(_orb!=null)DrawTextureRect(_charged?_chargedOrb:_orb,_charged?new Rect2(-10,-10,20,20):new Rect2(-6,-6,12,12),false,Colors.White);
     }
 }
-
-

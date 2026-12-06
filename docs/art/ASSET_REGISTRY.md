@@ -248,3 +248,10 @@ Eight neutral/happy production PNGs and their Godot import sidecars copied byte-
 
 ## V7.5 follow-up — AI00 Concerned / Curious portraits
 Eight additional canonical production PNGs are integrated byte-for-byte from AI00 commit `90ddd03cda2341348bb657af04c7324ffa0515f4` on `feature/v7.1-7.8-production-character-art`: `production_concerned.png` and `production_curious.png` for Elara/Garrick (96×96) and Lyra/Alden (64×64). AI00 authored native-pixel facial expression strokes from each NPC's canonical neutral portrait, retaining the original silhouette, colors, hair and clothing. Provenance, per-file SHA-256 and Git blob SHA are recorded in [V75_SHARED_PORTRAIT_MANIFEST.json](V75_SHARED_PORTRAIT_MANIFEST.json). The source commit has no matching `.import` sidecars for these eight PNGs; Godot editor import generates those locally. All 16 expressions (neutral/happy/concerned/curious) are routed through `NpcDialoguePortrait`; unavailable expression art falls back to neutral, and unavailable neutral art returns null without throwing. No third-party artwork or independent new license is introduced.
+
+## V7.4 AI03
+- [Audio manifest](V74_AUDIO_ASSET_MANIFEST.json): per-file source, license, status, and hashes; original authored candidates plus CC0 licensed replacements.
+- [Visual manifest](V74_VISUAL_ASSET_MANIFEST.json): three runtime cinematic illustrations and seven non-runtime atmosphere references, palette/geometry/provenance.
+
+### V7.4 continuation
+Six shared CC0 music candidates cover 18 context keys; all synthesized OGG scores remain placeholder backups. Three new MP3s, exact source/license/checksum and context map: [audio manifest](V74_AUDIO_ASSET_MANIFEST.json). Code-only flurries use no additional texture; all new lighting concept references in [visual manifest](V74_VISUAL_ASSET_MANIFEST.json) remain reference-only.

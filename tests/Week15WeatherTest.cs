@@ -30,6 +30,11 @@ public partial class Week15WeatherTest : Node
     }
     private async Task Cases(SceneTree tree)
     {
+        foreach(string scene in new[]{"seed_study","village_archive","council_lodge","forge_interior","mill_interior"})
+            Check("TC-V74-WX-"+scene, AudioManager.SelectTrack(scene+".tscn",720,false)==AudioManager.SelectTrack(scene+".tscn",720,true));
+        Check("TC-V74-WX-fallback",AudioManager.SelectTrack("unknown.tscn",1200,true)==AudioManager.DefaultTrack &&
+            AudioManager.SelectTrack("greenhaven.tscn",1200,true)=="rain");
+
         Check("TC-549",Enumerable.Range(1,5).All(d=>WeatherCalendar.ForDay(d)!=WeatherKind.Rainy));
         Check("TC-550",WeatherCalendar.ForDay(6)==WeatherKind.Rainy&&WeatherCalendar.Tomorrow(5)==WeatherKind.Rainy);
         Check("TC-551",Enumerable.Range(1,14).Count(d=>WeatherCalendar.ForDay(d)==WeatherKind.Rainy)==4);
@@ -79,6 +84,11 @@ public partial class Week15WeatherTest : Node
         Check("TC-572",clock.WorldTint==DayNightCycle.WeatherTint(DayNightCycle.TintAt(farm.MinuteOfDay),WeatherKind.Rainy)&&village.GetNode<Label>("InventoryHud/HUD/Clock").Text.Contains("Mưa"));
         prefs.TryCommit(prefs.Current with{ReducedMotion=true});weather.Refresh();
         Check("TC-573",!weather.RainMotionVisible&&weather.PuddlesVisible&&weather.RainAudioEnabled);
+        var overlay=village.GetNode<AtmosphereOverlay>("AtmosphereOverlay");
+        overlay._Process(0);int drawCount=overlay.RedrawCount;overlay._Process(1);
+        Check("TC-V74-MOTION-01",overlay.RedrawCount==drawCount);
+        var shadows=village.GetNodeOrNull<TileMapLayer>("Ground")??village.GetNode<TileMapLayer>("Environment/Ground");
+        Check("TC-V74-MOTION-02",!shadows.GetNode<SkyShadows>("SkyShadows").Visible&&shadows.GetNode<SkyShadows>("SkyShadows").TreeAnchorCount>0);
         prefs.TryCommit(prefs.Current with{ReducedMotion=false});weather.Refresh();
         Check("TC-574",weather.RainMotionVisible);
         var journal=village.GetNode<AdventureHud>("AdventureHud");
@@ -98,6 +108,12 @@ public partial class Week15WeatherTest : Node
         Check("TC-581",village.TryInteract()&&farm.Day==8&&farm.Weather==WeatherKind.Rainy);
         weather.Refresh();Check("TC-582",weather.RainAudioEnabled&&weather.PuddlesVisible&&weather.RainMotionVisible);
         Check("TC-583",save.TrySave("greenhaven",out _)&&save.TryReadBackup(out var backup,out _)&&backup.Day==6&&WeatherCalendar.ForDay(backup.Day)==WeatherKind.Rainy);
+        farm.Restore(43,new FarmPlotState[6],780);
+        weather.Refresh();
+        Check("TC-V74-SNOW-01",weather.SnowMotionVisible&&!weather.RainMotionVisible&&!weather.RainAudioEnabled&&!weather.PuddlesVisible);
+        prefs.TryCommit(prefs.Current with{ReducedMotion=true});weather.Refresh();
+        Check("TC-V74-SNOW-02",!weather.SnowMotionVisible&&!weather.RainAudioEnabled);
+        prefs.TryCommit(prefs.Current with{ReducedMotion=false});
         save.NewGame();Check("TC-584",farm.Day==1&&farm.Weather==WeatherKind.Sunny&&farm.TomorrowWeather==WeatherKind.Sunny);
     }
     private static async Task Wait(SceneTree tree,SceneManager scenes,string path)

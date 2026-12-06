@@ -13,6 +13,10 @@ public partial class SwingArc : Node2D
     private Texture2D _arc;
     private PreferenceSession _prefs;
     public const float Lifetime=.16f;
+    public override void _EnterTree()
+    {
+        GetParent()?.GetNodeOrNull<WorldAudio>("WorldAudio")?.EmitWeaponRelease(AetherStyle.Blade);
+    }
     public override void _Ready(){ZIndex=4;TextureFilter=TextureFilterEnum.Nearest;_arc=GD.Load<Texture2D>(Charged?"res://assets/sprites/combat/charged_slash.svg":$"res://assets/sprites/combat/slash_{Mathf.Clamp(ComboStep,1,3)}.svg");_prefs=GetNode<PreferenceSession>("/root/PreferenceSession");}
     public override void _Process(double delta){_age+=(float)delta;if(_age>=Lifetime)QueueFree();else QueueRedraw();}
     public override void _Draw()

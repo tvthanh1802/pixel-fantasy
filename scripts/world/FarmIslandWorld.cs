@@ -52,7 +52,7 @@ public partial class FarmIslandWorld : World
         _farm.Changed+=Refresh;_orchard.Changed+=Refresh;_livestock.Changed+=Refresh;_fishing.Changed+=Refresh;Refresh();
         var save=new SaveHud{Name="SaveHud"};AddChild(save);save.Configure(_player,"farmisland");
         var tools=new AdventureHud{Name="AdventureHud"};AddChild(tools);tools.Configure(this,_player,true);
-        _audio=new WorldAudio{Name="WorldAudio"};AddChild(_audio);_audio.Configure(_player,GetNode<NpcSession>("/root/NpcSession").State,true,Vector2.Zero);
+        _audio=new WorldAudio{Name="WorldAudio"};AddChild(_audio);_audio.Configure(_player,GetNode<NpcSession>("/root/NpcSession").State,true,Vector2.Zero,localFlow:false);
         _cycle=new DayNightCycle{Name="DayNightCycle"};AddChild(_cycle);_cycle.Configure(_player,_hud,true);
         var weather=new WeatherPresentation{Name="WeatherPresentation"};AddChild(weather);weather.Configure(this,_hud,true);
     }
@@ -143,7 +143,11 @@ public partial class FarmIslandWorld : World
         if(n==_dock||n==_pond)
         {
             bool dock=n==_dock;bool wasBuilt=_fishing.DockBuilt;var r=dock?(!_fishing.DockBuilt?_fishing.Build(_farm,_session.Bag,false):_fishing.Cast(_farm,_session.Bag)):!_fishing.PondBuilt?_fishing.Build(_farm,_session.Bag,true):!_fishing.Stocked?_fishing.Stock(_farm,_session.Bag):_fishing.FeedDay==0?_fishing.Feed(_farm,_session.Bag):_fishing.Harvest(_farm,_session.Bag);
-            if(dock&&wasBuilt&&r==CareResult.Success)_player.GetNode<PlayerAnimation>("AnimatedSprite2D").PlayAction(_player.FacingDirection,CharacterAction.Fish,.45f);
+            if(dock&&wasBuilt&&r==CareResult.Success)
+            {
+                _player.GetNode<PlayerAnimation>("AnimatedSprite2D").PlayAction(_player.FacingDirection,CharacterAction.Fish,.45f);
+                _audio.Emit(WorldCue.Water,n.GlobalPosition,"fishing");
+            }
             _hud.Notify(r==CareResult.Success?"Order completed":r==CareResult.BackpackFull?"Backpack is full":r==CareResult.AlreadyDone?"Done today":r==CareResult.NotReady?"Not ready yet":r==CareResult.MissingMaterials?"Need materials":"Unavailable");return r==CareResult.Success;
         }
         if(n==_coop||n==_barn||n==_duck){_player.InputLocked=true;_livestockHud.Open(n==_coop?LivestockKind.Hen:n==_barn?LivestockKind.Cow:LivestockKind.Duck);return true;}

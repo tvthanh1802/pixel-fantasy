@@ -11,7 +11,11 @@ public partial class ImpactSpark : Node2D
     public AetherStyle Style {get;set;}=AetherStyle.Blade;
     public int Damage {get;set;}
     public Vector2 Direction {get;set;}=Vector2.Zero;
-    public override void _Ready(){ZIndex=5;TextureFilter=TextureFilterEnum.Nearest;_spark=GD.Load<Texture2D>(Style switch{AetherStyle.Bow=>"res://assets/sprites/combat/bow_impact.svg",AetherStyle.Staff=>"res://assets/sprites/combat/aether_impact.svg",_=>"res://assets/sprites/combat/impact.svg"});_prefs=GetNode<PreferenceSession>("/root/PreferenceSession");_impactFrames=CombatSpriteSheet.Load("res://assets/sprites/combat/combat_impact_frames.png",16,3);_cues=CombatSpriteSheet.Load("res://assets/sprites/combat/combat_cue_frames.png",32,4);}
+    public override void _EnterTree()
+    {
+        if(Damage>0)GetParent()?.GetNodeOrNull<WorldAudio>("WorldAudio")?.EmitWeaponImpact(Style);
+    }
+    public override void _Ready(){ZIndex=5;TextureFilter=TextureFilterEnum.Nearest;_spark=RuntimeTextureCache.Load(Style switch{AetherStyle.Bow=>"res://assets/sprites/combat/bow_impact.svg",AetherStyle.Staff=>"res://assets/sprites/combat/aether_impact.svg",_=>"res://assets/sprites/combat/impact.svg"});_prefs=GetNode<PreferenceSession>("/root/PreferenceSession");_impactFrames=CombatSpriteSheet.Load("res://assets/sprites/combat/combat_impact_frames.png",16,3);_cues=CombatSpriteSheet.Load("res://assets/sprites/combat/combat_cue_frames.png",32,4);}
     public override void _Process(double delta){_age+=(float)delta;if(_age>=(Damage>0?.65f:.22f))QueueFree();else QueueRedraw();}
     public override void _Draw()
     {
@@ -39,4 +43,3 @@ public partial class ImpactSpark : Node2D
         for(int i=0;i<(_reduced?3:5);i++){float a=i*Mathf.Tau/5;Vector2 v=new(Mathf.Cos(a),Mathf.Sin(a));float d=_reduced?6:4+12*t;DrawRect(new Rect2((v*d+(_reduced?Vector2.Zero:Direction*7*t)).Round(),new Vector2(2,2)),new Color(1,.83f,.35f,1-t));}
     }
 }
-

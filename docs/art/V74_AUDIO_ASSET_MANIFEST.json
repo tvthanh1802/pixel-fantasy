@@ -1,0 +1,679 @@
+{
+  "version": "V7.4",
+  "source": "docs/art/generate_v74_audio.py",
+  "license": "Original synth assets: project-specific work with no third-party samples/compositions; project distribution terms apply. Third-party CC0 assets have independent entries; no claim that synth music is final.",
+  "assets": [
+    {
+      "path": "assets/audio/music/ancient.ogg",
+      "sha256": "f59cde7e95fd4efe9387a9a19725c61a67ce926893f1cc2707bca66a254e5fb1",
+      "status": "placeholder_backup; CC0 loop OGG preferred; not final",
+      "source": "docs/art/generate_v74_audio.py",
+      "license": "Original project synthesis; no external samples"
+    },
+    {
+      "path": "assets/audio/music/caravan.ogg",
+      "sha256": "19b6aacd32ce7057bb45bf667c36ea30fc24ba5bd79edf79ce33e74222060758",
+      "status": "placeholder_backup; CC0 loop OGG preferred; not final",
+      "source": "docs/art/generate_v74_audio.py",
+      "license": "Original project synthesis; no external samples"
+    },
+    {
+      "path": "assets/audio/music/combat.ogg",
+      "sha256": "27f2becafc52357d3190b6224505a9b1fe84e43d9272910973ca533f0df224ea",
+      "status": "placeholder_backup; CC0 loop OGG preferred; not final",
+      "source": "docs/art/generate_v74_audio.py",
+      "license": "Original project synthesis; no external samples"
+    },
+    {
+      "path": "assets/audio/music/cottage.ogg",
+      "sha256": "99ca14b058a02335d5c16f9bf519bac16971edbf485da7529461481f5160e40e",
+      "status": "placeholder_backup; CC0 loop OGG preferred; not final",
+      "source": "docs/art/generate_v74_audio.py",
+      "license": "Original project synthesis; no external samples"
+    },
+    {
+      "path": "assets/audio/music/evening.ogg",
+      "sha256": "945ba6b24ee65393f04bec9b49a7f61eddd803ff4b827b0bf4acef70c245eab6",
+      "status": "placeholder_backup; CC0 loop OGG preferred; not final",
+      "source": "docs/art/generate_v74_audio.py",
+      "license": "Original project synthesis; no external samples"
+    },
+    {
+      "path": "assets/audio/music/farm.ogg",
+      "sha256": "076adef8014cfc1af1f670822615b4e9ff1fc7e5f959e78bfa57f72ff51b04d6",
+      "status": "placeholder_backup; CC0 loop OGG preferred; not final",
+      "source": "docs/art/generate_v74_audio.py",
+      "license": "Original project synthesis; no external samples"
+    },
+    {
+      "path": "assets/audio/music/festival.ogg",
+      "sha256": "3a96c1322fe60e9b4cd70ad0feae1e3b447363376284cb47966aabdf8f2b0e8c",
+      "status": "placeholder_backup; CC0 loop OGG preferred; not final",
+      "source": "docs/art/generate_v74_audio.py",
+      "license": "Original project synthesis; no external samples"
+    },
+    {
+      "path": "assets/audio/music/forest.ogg",
+      "sha256": "908b4ff3e787785274b232bf3c01dcf330739bf676b5b97094bf93f0f8d55a63",
+      "status": "placeholder_backup; CC0 loop OGG preferred; not final",
+      "source": "docs/art/generate_v74_audio.py",
+      "license": "Original project synthesis; no external samples"
+    },
+    {
+      "path": "assets/audio/music/forest_night.ogg",
+      "sha256": "f2f8f37421eba0cd428f6e10bee72d91ec70436eb98be8c5e07e6d4b376b55b8",
+      "status": "placeholder_backup; CC0 loop OGG preferred; not final",
+      "source": "docs/art/generate_v74_audio.py",
+      "license": "Original project synthesis; no external samples"
+    },
+    {
+      "path": "assets/audio/music/frostlands.ogg",
+      "sha256": "f7db791aa1ba2aa9de4cb4848e1ad126b59d0e7e9281e6c4947bae2b1dfaf012",
+      "status": "placeholder_backup; CC0 loop OGG preferred; not final",
+      "source": "docs/art/generate_v74_audio.py",
+      "license": "Original project synthesis; no external samples"
+    },
+    {
+      "path": "assets/audio/music/island.ogg",
+      "sha256": "1bf2e50c4026142e4951c6f3e7a38a91bbd28b0d0c1f9846df41793d8672aa61",
+      "status": "placeholder_backup; CC0 loop OGG preferred; not final",
+      "source": "docs/art/generate_v74_audio.py",
+      "license": "Original project synthesis; no external samples"
+    },
+    {
+      "path": "assets/audio/music/island_night.ogg",
+      "sha256": "b55a75131e3ad9a50388135b5ea4367fa07374c636b453963c6e15c9ae6572bb",
+      "status": "placeholder_backup; CC0 loop OGG preferred; not final",
+      "source": "docs/art/generate_v74_audio.py",
+      "license": "Original project synthesis; no external samples"
+    },
+    {
+      "path": "assets/audio/music/menu.ogg",
+      "sha256": "0337ecdccbbfa683bf0f29385f8fc69e1fa0629137d6b6f7abdb5cb6a1f42f09",
+      "status": "placeholder_backup; CC0 loop OGG preferred; not final",
+      "source": "docs/art/generate_v74_audio.py",
+      "license": "Original project synthesis; no external samples"
+    },
+    {
+      "path": "assets/audio/music/mine.ogg",
+      "sha256": "24f5ab5b7a4cf0a2122dc4488cb121809be1e6e70633cace953469fed72c2e50",
+      "status": "placeholder_backup; CC0 loop OGG preferred; not final",
+      "source": "docs/art/generate_v74_audio.py",
+      "license": "Original project synthesis; no external samples"
+    },
+    {
+      "path": "assets/audio/music/mistwood.ogg",
+      "sha256": "c195f1e092f738bd3ca96e1886ab45f948c0986006aad656a5409b67d7833fec",
+      "status": "placeholder_backup; CC0 loop OGG preferred; not final",
+      "source": "docs/art/generate_v74_audio.py",
+      "license": "Original project synthesis; no external samples"
+    },
+    {
+      "path": "assets/audio/music/rain.ogg",
+      "sha256": "0050b81a27aed7e109ed1335ae5f62ec8923c3d5dd76e763317d4f7d91933d3d",
+      "status": "placeholder_backup; CC0 loop OGG preferred; not final",
+      "source": "docs/art/generate_v74_audio.py",
+      "license": "Original project synthesis; no external samples"
+    },
+    {
+      "path": "assets/audio/music/restore.ogg",
+      "sha256": "a01bb8a67e60c628b79350b663b2053cf8b1718d9fdcf67591b3d2d246541d63",
+      "status": "placeholder_backup; CC0 loop OGG preferred; not final",
+      "source": "docs/art/generate_v74_audio.py",
+      "license": "Original project synthesis; no external samples"
+    },
+    {
+      "path": "assets/audio/music/village.ogg",
+      "sha256": "40f1d537c39c9140d4a97f2e48065dd43a5f69852b3bc9ab5aa2aa4ac7c8d490",
+      "status": "placeholder_backup; CC0 loop OGG preferred; not final",
+      "source": "docs/art/generate_v74_audio.py",
+      "license": "Original project synthesis; no external samples"
+    },
+    {
+      "path": "assets/audio/world/v74_aether.wav",
+      "sha256": "22ff189639158389dafdeb9cb0b9ca05e6f15f26db6ade0f4d0c0d1298105969",
+      "status": "original_foley_candidate; awaiting listening approval",
+      "source": "docs/art/generate_v74_audio.py",
+      "license": "Original project synthesis; no external samples"
+    },
+    {
+      "path": "assets/audio/world/v74_axe.wav",
+      "sha256": "00e4e5e2896b8059d8d4f725eb2886b93acdc26390ee9cce76eb277bf738a108",
+      "status": "original_foley_candidate; awaiting listening approval",
+      "source": "docs/art/generate_v74_audio.py",
+      "license": "Original project synthesis; no external samples"
+    },
+    {
+      "path": "assets/audio/world/v74_copper.wav",
+      "sha256": "900834e910a7ba8465bef8979978100d83ac491ea272d7aa87c4f0de635c06d9",
+      "status": "original_foley_candidate; awaiting listening approval",
+      "source": "docs/art/generate_v74_audio.py",
+      "license": "Original project synthesis; no external samples"
+    },
+    {
+      "path": "assets/audio/world/v74_river_restored.ogg",
+      "sha256": "275997a561eed35699e3e77bfc04f44d41f1463cdce88ba22be6cf9ea6e645d4",
+      "status": "original_foley_candidate; awaiting listening approval",
+      "source": "docs/art/generate_v74_audio.py",
+      "license": "Original project synthesis; no external samples"
+    },
+    {
+      "path": "assets/audio/world/v74_stone.wav",
+      "sha256": "84de05411194091f490ffc3dcb9afa4786044a19444f389e85806759c4e1a0b3",
+      "status": "original_foley_candidate; awaiting listening approval",
+      "source": "docs/art/generate_v74_audio.py",
+      "license": "Original project synthesis; no external samples"
+    },
+    {
+      "path": "assets/audio/world/v74_blade.wav",
+      "source": "docs/art/generate_v74_extra_foley.py",
+      "license": "Original project synthesis; no third-party samples",
+      "sha256": "0514035d35095a64e3ac14b2dae64cf89b3566f3c99f45fa5d5160312a42acab",
+      "status": "original_foley_candidate; awaiting owner listening approval"
+    },
+    {
+      "path": "assets/audio/world/v74_bow.wav",
+      "source": "docs/art/generate_v74_extra_foley.py",
+      "license": "Original project synthesis; no third-party samples",
+      "sha256": "892c0b1c4087316620a9adeed8a8661c2baa97b5affc9e5b7ffbc1658bc5a8c6",
+      "status": "original_foley_candidate; awaiting owner listening approval"
+    },
+    {
+      "path": "assets/audio/world/v74_fishing.wav",
+      "source": "docs/art/generate_v74_extra_foley.py",
+      "license": "Original project synthesis; no third-party samples",
+      "sha256": "061d1fca33fcf0005c5a5f61c766097edcfa2fd8cda633e1173446cee0dde872",
+      "status": "original_foley_candidate; awaiting owner listening approval"
+    },
+    {
+      "path": "assets/audio/world/v74_staff.wav",
+      "source": "docs/art/generate_v74_extra_foley.py",
+      "license": "Original project synthesis; no third-party samples",
+      "sha256": "520599b19afacfe0f94617ff22c885d6f05597d4ae206a937be0a9c7deb63f83",
+      "status": "original_foley_candidate; awaiting owner listening approval"
+    },
+    {
+      "path": "assets/audio/world/v74_wand.wav",
+      "source": "docs/art/generate_v74_extra_foley.py",
+      "license": "Original project synthesis; no third-party samples",
+      "sha256": "c02dfd6010106ddccd22829f20dd5e7e6880997f3e9390a46d52df312ffc5287",
+      "status": "original_foley_candidate; awaiting owner listening approval"
+    },
+    {
+      "path": "assets/audio/music/licensed/bards_tale.mp3",
+      "track": "caravan",
+      "title": "Medieval: The Bard's Tale",
+      "author": "RandomMind",
+      "source": "https://opengameart.org/content/medieval-the-bards-tale",
+      "mirror": "https://github.com/maxtwotouch/StrategAI/blob/main/frontend/public/audio/bards-tale.mp3",
+      "mirror_provenance": "https://github.com/maxtwotouch/StrategAI/blob/main/frontend/public/audio/ATTRIBUTION.md",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "git_blob_sha": "eaadc7a9e8daad71e155490e94c4121a98bbd336",
+      "retrieved": "2026-12-06",
+      "status": "CC0 source archive; not used directly at runtime; source identity from documented mirror",
+      "tracks": [
+        "caravan",
+        "festival"
+      ],
+      "sha256": "6e93e8e8215bea17a209c321c182111058e024c53e3ad775ce1481ca1d1fcfc2"
+    },
+    {
+      "path": "assets/audio/music/licensed/town_theme.mp3",
+      "track": "village",
+      "title": "Town Theme RPG",
+      "author": "cynicmusic (cynicmusic.com / pixelsphere.org)",
+      "source": "https://opengameart.org/content/town-theme-rpg",
+      "original_url": "https://opengameart.org/sites/default/files/TownTheme.mp3",
+      "mirror": "https://github.com/lospolosadwords-dev/birodalmak/blob/main/assets/audio/music/calm.mp3",
+      "mirror_provenance": "https://github.com/lospolosadwords-dev/birodalmak/blob/main/assets/audio/sources.json",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "git_blob_sha": "1cee8b8ec20d90da441f8ad22e565da8808ce3c3",
+      "mirror_reported_sha256": "da496c4bef6ffc96c2c92429790b526cbb09ce0bcc117d62d8d6de3c7db94347",
+      "mirror_trim": {
+        "start": 0,
+        "dur": 62
+      },
+      "mirror_gainDb": 0,
+      "retrieved": "2026-12-06",
+      "status": "CC0 source archive; not used directly at runtime; source identity from documented mirror",
+      "tracks": [
+        "village",
+        "farm",
+        "cottage"
+      ],
+      "sha256": "da496c4bef6ffc96c2c92429790b526cbb09ce0bcc117d62d8d6de3c7db94347"
+    },
+    {
+      "path": "assets/audio/music/licensed/medieval_exploration.mp3",
+      "track": "forest",
+      "title": "Medieval: Exploration",
+      "author": "RandomMind (OpenGameArt)",
+      "source": "https://opengameart.org/content/medieval-exploration",
+      "original_url": "https://opengameart.org/sites/default/files/Exploration_0.mp3",
+      "mirror": "https://github.com/lospolosadwords-dev/birodalmak/blob/main/assets/audio/music/calmEarly.mp3",
+      "mirror_provenance": "https://github.com/lospolosadwords-dev/birodalmak/blob/main/assets/audio/sources.json",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "git_blob_sha": "36ff27c113a8805f0f9ef268bbc76c23c7ddda9e",
+      "mirror_reported_sha256": "121212970719ce78e73a4901cbf6601ed00b02ffaae499c0b622fe03b9dbbe5e",
+      "mirror_trim": {
+        "start": 0,
+        "dur": 66
+      },
+      "mirror_gainDb": 4.3,
+      "retrieved": "2026-12-06",
+      "status": "CC0 source archive; not used directly at runtime; source identity from documented mirror",
+      "tracks": [
+        "forest",
+        "mistwood",
+        "island"
+      ],
+      "sha256": "121212970719ce78e73a4901cbf6601ed00b02ffaae499c0b622fe03b9dbbe5e"
+    },
+    {
+      "path": "assets/audio/music/licensed/at_home.mp3",
+      "tracks": [
+        "menu",
+        "evening",
+        "rain",
+        "forest_night",
+        "island_night",
+        "frostlands",
+        "restore"
+      ],
+      "title": "At Home — Orchestral",
+      "author": "Wolfgang_",
+      "source": "https://opengameart.org/content/at-home-orchestral",
+      "original_url": "https://opengameart.org/sites/default/files/cinematic-calm.wav",
+      "mirror": "https://github.com/lospolosadwords-dev/birodalmak/blob/5757369a63445c1d71b82f850243d2dbe8ea6e0b/assets/audio/music/calmLate.mp3",
+      "mirror_provenance": "https://github.com/lospolosadwords-dev/birodalmak/blob/5757369a63445c1d71b82f850243d2dbe8ea6e0b/assets/audio/sources.json",
+      "mirror_trim": {
+        "start": 0,
+        "dur": 62
+      },
+      "mirror_gain_db": 7.5,
+      "sha256": "01040ca058f038e4337bb2293381a05c65558e68d920ab7df680ce66f176691b",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "retrieved": "2026-12-06",
+      "status": "CC0 source archive; not used directly at runtime; source identity from documented mirror"
+    },
+    {
+      "path": "assets/audio/music/licensed/cave_theme.mp3",
+      "tracks": [
+        "mine",
+        "ancient"
+      ],
+      "title": "Cave Theme",
+      "author": "Brandon75689 (submitted by HaelDB on OpenGameArt)",
+      "source": "https://opengameart.org/content/cave-theme",
+      "original_url": "https://opengameart.org/sites/default/files/cave%20themeb4.ogg",
+      "mirror": "https://github.com/lospolosadwords-dev/birodalmak/blob/5757369a63445c1d71b82f850243d2dbe8ea6e0b/assets/audio/music/tense.mp3",
+      "mirror_provenance": "https://github.com/lospolosadwords-dev/birodalmak/blob/5757369a63445c1d71b82f850243d2dbe8ea6e0b/assets/audio/sources.json",
+      "mirror_trim": {
+        "start": 6,
+        "dur": 68
+      },
+      "mirror_gain_db": -1.5,
+      "sha256": "718b352c749231410381181dce21d08f6ab8b3425332ca7a58246127e85d8bdf",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "retrieved": "2026-12-06",
+      "status": "CC0 source archive; not used directly at runtime; source identity from documented mirror",
+      "provenance_note": "Mirror incorrectly names Clint Bellanger. Publisher page lists Brandon75689 (submitted by HaelDB); publisher authorship used here."
+    },
+    {
+      "path": "assets/audio/music/licensed/medieval_battle.mp3",
+      "tracks": [
+        "combat"
+      ],
+      "title": "Medieval: Battle",
+      "author": "RandomMind",
+      "source": "https://opengameart.org/content/medieval-battle",
+      "author_license_confirmation": "https://www.youtube.com/watch?v=VlTyakIApkE",
+      "mirror": "https://github.com/maxtwotouch/StrategAI/blob/c5813468bdbcfb3af709938fb8b08b82ca2a4414/frontend/public/audio/medieval-battle.mp3",
+      "mirror_provenance": "https://github.com/maxtwotouch/StrategAI/blob/c5813468bdbcfb3af709938fb8b08b82ca2a4414/frontend/public/audio/ATTRIBUTION.md",
+      "sha256": "0e7b681b9c29657deb31b96a19b716e339e0d11535dbd4f12641597b4c95522f",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "retrieved": "2026-12-06",
+      "status": "CC0 source archive; not used directly at runtime; source identity from documented mirror"
+    },
+    {
+      "title": "Town Theme RPG",
+      "author": "cynicmusic (cynicmusic.com / pixelsphere.org)",
+      "source": "https://opengameart.org/content/town-theme-rpg",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "path": "assets/audio/music/licensed/loops/town_theme.ogg",
+      "sha256": "0e07270df1ad2eae5f4067279e7668840d33cba8ed36b33bd0655b6169330d50",
+      "source_mp3": "assets/audio/music/licensed/town_theme.mp3",
+      "source_sha256": "da496c4bef6ffc96c2c92429790b526cbb09ce0bcc117d62d8d6de3c7db94347",
+      "processing": "docs/art/prepare_v74_music_loops.py",
+      "technical_evidence": "docs/art/V74_MUSIC_LOOP_EVIDENCE.json",
+      "status": "CC0 runtime loop candidate; owner listening approval pending",
+      "decoded_seconds": 60.25,
+      "loop_offset_seconds": 0,
+      "tracks": [
+        "village",
+        "farm",
+        "cottage"
+      ]
+    },
+    {
+      "title": "Medieval: The Bard's Tale",
+      "author": "RandomMind",
+      "source": "https://opengameart.org/content/medieval-the-bards-tale",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "path": "assets/audio/music/licensed/loops/bards_tale.ogg",
+      "sha256": "db484695fe142fa3d70fe936b4be722132a490570d8314d69b512fd3b9655b3f",
+      "source_mp3": "assets/audio/music/licensed/bards_tale.mp3",
+      "source_sha256": "6e93e8e8215bea17a209c321c182111058e024c53e3ad775ce1481ca1d1fcfc2",
+      "processing": "docs/art/prepare_v74_music_loops.py",
+      "technical_evidence": "docs/art/V74_MUSIC_LOOP_EVIDENCE.json",
+      "status": "CC0 runtime loop candidate; owner listening approval pending",
+      "decoded_seconds": 148.0,
+      "loop_offset_seconds": 0,
+      "tracks": [
+        "caravan",
+        "festival"
+      ]
+    },
+    {
+      "title": "Medieval: Exploration",
+      "author": "RandomMind (OpenGameArt)",
+      "source": "https://opengameart.org/content/medieval-exploration",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "path": "assets/audio/music/licensed/loops/medieval_exploration.ogg",
+      "sha256": "83bd468b3afcf86c9945694ff34efaaf235291a7ce113ffed0b083007acd775b",
+      "source_mp3": "assets/audio/music/licensed/medieval_exploration.mp3",
+      "source_sha256": "121212970719ce78e73a4901cbf6601ed00b02ffaae499c0b622fe03b9dbbe5e",
+      "processing": "docs/art/prepare_v74_music_loops.py",
+      "technical_evidence": "docs/art/V74_MUSIC_LOOP_EVIDENCE.json",
+      "status": "CC0 runtime loop candidate; owner listening approval pending",
+      "decoded_seconds": 63.05,
+      "loop_offset_seconds": 0,
+      "tracks": [
+        "forest",
+        "mistwood",
+        "island"
+      ]
+    },
+    {
+      "title": "At Home — Orchestral",
+      "author": "Wolfgang_",
+      "source": "https://opengameart.org/content/at-home-orchestral",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "path": "assets/audio/music/licensed/loops/at_home.ogg",
+      "sha256": "c373a44ceeeea5a1a42af09c8c31fb9cf34af51afde5e2343e07c2a93b456847",
+      "source_mp3": "assets/audio/music/licensed/at_home.mp3",
+      "source_sha256": "01040ca058f038e4337bb2293381a05c65558e68d920ab7df680ce66f176691b",
+      "processing": "docs/art/prepare_v74_music_loops.py",
+      "technical_evidence": "docs/art/V74_MUSIC_LOOP_EVIDENCE.json",
+      "status": "CC0 runtime loop candidate; owner listening approval pending",
+      "decoded_seconds": 60.2,
+      "loop_offset_seconds": 0,
+      "tracks": [
+        "menu",
+        "evening",
+        "rain",
+        "forest_night",
+        "island_night",
+        "frostlands",
+        "restore"
+      ]
+    },
+    {
+      "title": "Cave Theme",
+      "author": "Brandon75689 (submitted by HaelDB on OpenGameArt)",
+      "source": "https://opengameart.org/content/cave-theme",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "path": "assets/audio/music/licensed/loops/cave_theme.ogg",
+      "sha256": "2365752a73ffe39fc0b2c99b54cc68a12d4fb8a87e7277c107e8d079b5a3e88c",
+      "source_mp3": "assets/audio/music/licensed/cave_theme.mp3",
+      "source_sha256": "718b352c749231410381181dce21d08f6ab8b3425332ca7a58246127e85d8bdf",
+      "processing": "docs/art/prepare_v74_music_loops.py",
+      "technical_evidence": "docs/art/V74_MUSIC_LOOP_EVIDENCE.json",
+      "status": "CC0 runtime loop candidate; owner listening approval pending",
+      "decoded_seconds": 66.15,
+      "loop_offset_seconds": 0,
+      "tracks": [
+        "mine",
+        "ancient"
+      ]
+    },
+    {
+      "title": "Medieval: Battle",
+      "author": "RandomMind",
+      "source": "https://opengameart.org/content/medieval-battle",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "path": "assets/audio/music/licensed/loops/medieval_battle.ogg",
+      "sha256": "d20e301f31699795981471d67df01b40ff5da8ba7086d73b80a21007d58ffb26",
+      "source_mp3": "assets/audio/music/licensed/medieval_battle.mp3",
+      "source_sha256": "0e7b681b9c29657deb31b96a19b716e339e0d11535dbd4f12641597b4c95522f",
+      "processing": "docs/art/prepare_v74_music_loops.py",
+      "technical_evidence": "docs/art/V74_MUSIC_LOOP_EVIDENCE.json",
+      "status": "CC0 runtime loop candidate; owner listening approval pending",
+      "decoded_seconds": 68.8,
+      "loop_offset_seconds": 0,
+      "tracks": [
+        "combat"
+      ]
+    }
+  ],
+  "fallback": {
+    "source": "scripts/systems/CozyScore.cs",
+    "status": "placeholder; retained for missing files only"
+  },
+  "visuals": "See V74_VISUAL_ASSET_MANIFEST.json for runtime cinematic panels and non-runtime reference art.",
+  "inherited_audio": [
+    {
+      "path": "assets/audio/guide_chime.wav",
+      "git_blob_sha": "41d43d05951086a661fd1de3b0a32e7926809fb2",
+      "source": "docs/art/ONBOARDING_ASSET_PROVENANCE.md (61afb9b)",
+      "license": "Documented project-specific synthesis; no separate third-party license identified. Inherited provenance, owner sign-off pending.",
+      "status": "inherited; no new change"
+    },
+    {
+      "path": "assets/audio/ui_click.wav",
+      "git_blob_sha": "6ecf2a0e799436a45178451fb5a924c8465111ab",
+      "source": "docs/art/WEEK_71_UI_PROVENANCE.md (796cbdf)",
+      "license": "Documented project-specific synthesis; no separate third-party license identified. Inherited provenance, owner sign-off pending.",
+      "status": "inherited; no new change"
+    },
+    {
+      "path": "assets/audio/world/chest.wav",
+      "git_blob_sha": "0316dfe375fc43602e7729ad97677ab304cfa9e8",
+      "source": "docs/art/WEEK_11_AUDIO_PROVENANCE.md",
+      "license": "Original project synthesis; no third-party samples",
+      "status": "inherited; no new change"
+    },
+    {
+      "path": "assets/audio/world/cottage_ambience.ogg",
+      "git_blob_sha": "f3b7d5c1f572b3dc780190a7b63213cd303f4911",
+      "source": "docs/WEEK_109_PLAN.md and docs/reviews/WEEK_101_120_REVIEW.md (7f0a8a9)",
+      "license": "Documented project-specific synthesis; no separate third-party license identified. Inherited provenance, owner sign-off pending.",
+      "status": "inherited; no new change"
+    },
+    {
+      "path": "assets/audio/world/flow_ambience.ogg",
+      "git_blob_sha": "0d04d7436b7ad2cc4650b9998af368a28eec130a",
+      "source": "docs/art/WEEK_11_AUDIO_PROVENANCE.md",
+      "license": "Original project synthesis; no third-party samples",
+      "status": "inherited; no new change"
+    },
+    {
+      "path": "assets/audio/world/forest_ambience.ogg",
+      "git_blob_sha": "9a27c63fe1a1a1ea47a98322ed10e6b51e59d7a8",
+      "source": "docs/art/WEEK_11_AUDIO_PROVENANCE.md",
+      "license": "Original project synthesis; no third-party samples",
+      "status": "inherited; no new change"
+    },
+    {
+      "path": "assets/audio/world/frostlands_ambience.ogg",
+      "git_blob_sha": "ef4fd510302663d49008c3b951715bac74035cf7",
+      "source": "docs/reviews/WEEK_121_130_REVIEW.md (702036b)",
+      "license": "Documented project-specific synthesis; no separate third-party license identified. Inherited provenance, owner sign-off pending.",
+      "status": "inherited; no new change"
+    },
+    {
+      "path": "assets/audio/world/harvest.wav",
+      "git_blob_sha": "61c5cee2a5b91bc7cfa9e0d676fff9a6d2b7f354",
+      "source": "docs/art/WEEK_11_AUDIO_PROVENANCE.md",
+      "license": "Original project synthesis; no third-party samples",
+      "status": "inherited; no new change"
+    },
+    {
+      "path": "assets/audio/world/hit.wav",
+      "git_blob_sha": "576c68bd23547bcada8d9b5f771634722ada8980",
+      "source": "docs/art/WEEK_11_AUDIO_PROVENANCE.md",
+      "license": "Original project synthesis; no third-party samples",
+      "status": "inherited; no new change"
+    },
+    {
+      "path": "assets/audio/world/mistwood_ambience.ogg",
+      "git_blob_sha": "1c5827accff48754bafae02cc492fabea24ce623",
+      "source": "docs/WEEK_109_PLAN.md and docs/reviews/WEEK_101_120_REVIEW.md (7f0a8a9)",
+      "license": "Documented project-specific synthesis; no separate third-party license identified. Inherited provenance, owner sign-off pending.",
+      "status": "inherited; no new change"
+    },
+    {
+      "path": "assets/audio/world/pickup.wav",
+      "git_blob_sha": "1af6d458c55c7848d83e870da4191bae7d92fc40",
+      "source": "docs/art/WEEK_11_AUDIO_PROVENANCE.md",
+      "license": "Original project synthesis; no third-party samples",
+      "status": "inherited; no new change"
+    },
+    {
+      "path": "assets/audio/world/plant.wav",
+      "git_blob_sha": "9f450d16b85debd94b814de5dc0355fa2ebf82fc",
+      "source": "docs/art/WEEK_11_AUDIO_PROVENANCE.md",
+      "license": "Original project synthesis; no third-party samples",
+      "status": "inherited; no new change"
+    },
+    {
+      "path": "assets/audio/world/rain_ambience.ogg",
+      "git_blob_sha": "7f4693fa023a21816add6c6977aef93ce2f6a4d9",
+      "source": "docs/art/WEEK_15_WEATHER_PROVENANCE.md",
+      "license": "Original project synthesis; no third-party samples",
+      "status": "inherited; no new change"
+    },
+    {
+      "path": "assets/audio/world/rest.wav",
+      "git_blob_sha": "9958c3123735e22a6e053b9abba1b47ab0245356",
+      "source": "docs/art/WEEK_11_AUDIO_PROVENANCE.md",
+      "license": "Original project synthesis; no third-party samples",
+      "status": "inherited; no new change"
+    },
+    {
+      "path": "assets/audio/world/restore.wav",
+      "git_blob_sha": "ae434a8735ceb8dff472537f138a0615923ea84c",
+      "source": "docs/art/WEEK_11_AUDIO_PROVENANCE.md",
+      "license": "Original project synthesis; no third-party samples",
+      "status": "inherited; no new change"
+    },
+    {
+      "path": "assets/audio/world/step.wav",
+      "git_blob_sha": "22d90a013b0106e97de1160e9762678eb49926a9",
+      "source": "docs/art/WEEK_11_AUDIO_PROVENANCE.md",
+      "license": "Original project synthesis; no third-party samples",
+      "status": "inherited; no new change"
+    },
+    {
+      "path": "assets/audio/world/swing.wav",
+      "git_blob_sha": "767ed9b0f5ef6e5b843339d9db4e4a20a8e6f2f4",
+      "source": "docs/art/WEEK_11_AUDIO_PROVENANCE.md",
+      "license": "Original project synthesis; no third-party samples",
+      "status": "inherited; no new change"
+    },
+    {
+      "path": "assets/audio/world/talk.wav",
+      "git_blob_sha": "245b1bfcd5ca2b1a0cc4eebd2e092e0caa5d729e",
+      "source": "docs/art/WEEK_11_AUDIO_PROVENANCE.md",
+      "license": "Original project synthesis; no third-party samples",
+      "status": "inherited; no new change"
+    },
+    {
+      "path": "assets/audio/world/village_ambience.ogg",
+      "git_blob_sha": "d5a14ad713186243ce7e84bb2b68399bdddbe4b0",
+      "source": "docs/art/WEEK_11_AUDIO_PROVENANCE.md",
+      "license": "Original project synthesis; no third-party samples",
+      "status": "inherited; no new change"
+    },
+    {
+      "path": "assets/audio/world/water.wav",
+      "git_blob_sha": "887bf8ef9178994978fe206186c9699b2d6b7fdc",
+      "source": "docs/art/WEEK_11_AUDIO_PROVENANCE.md",
+      "license": "Original project synthesis; no third-party samples",
+      "status": "inherited; no new change"
+    }
+  ],
+  "runtime_synth": [
+    {
+      "source": "scripts/systems/CozyScore.cs",
+      "status": "placeholder fallback only",
+      "license": "project-specific original synthesis"
+    },
+    {
+      "source": "scripts/systems/NatureScore.cs",
+      "status": "placeholder nature loops",
+      "license": "project-specific original synthesis"
+    },
+    {
+      "source": "scripts/systems/FootstepScore.cs",
+      "status": "original synthetic material Foley, listening pending",
+      "license": "project-specific original synthesis"
+    }
+  ],
+  "runtime_music_mapping": {
+    "town_theme": [
+      "village",
+      "farm",
+      "cottage"
+    ],
+    "bards_tale": [
+      "caravan",
+      "festival"
+    ],
+    "medieval_exploration": [
+      "forest",
+      "mistwood",
+      "island"
+    ],
+    "at_home": [
+      "menu",
+      "evening",
+      "rain",
+      "forest_night",
+      "island_night",
+      "frostlands",
+      "restore"
+    ],
+    "cave_theme": [
+      "mine",
+      "ancient"
+    ],
+    "medieval_battle": [
+      "combat"
+    ]
+  },
+  "approved_final_music_count": 0,
+  "review_revision": "V7.4 independent-review fixes, 2026-12-06",
+  "scene_music_mapping": {
+    "seed_study": "cottage",
+    "village_archive": "cottage",
+    "council_lodge": "cottage",
+    "forge_interior": "village",
+    "mill_interior": "village",
+    "unknown_scene": "menu"
+  },
+  "license_review": "Author/source pages rechecked 2026-12-06; all six offered CC0-1.0; Battle composer confirmation recorded. Mirror provenance and source SHA256 retained; no independent byte comparison with upstream original (some are excerpts).",
+  "technical_loop_evidence": "docs/art/V74_MUSIC_LOOP_EVIDENCE.json"
+}

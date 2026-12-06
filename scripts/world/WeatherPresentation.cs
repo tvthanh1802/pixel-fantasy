@@ -13,9 +13,13 @@ public partial class WeatherPresentation : Node2D
     private Node2D _puddles;
     private RainStreaks _streaks;
     private AudioStreamPlayer _rain;
+    private Tween _rainFade;
     private WeatherKind? _previous;
     public bool RainAudioEnabled => _previous == WeatherKind.Rainy;
-    public bool RainMotionVisible => _streaks.Visible;
+    public bool RainMotionVisible => _streaks.Visible && !_streaks.Snow;
+    public bool SnowMotionVisible => _streaks.Visible && _streaks.Snow;
+    // Cosmetic winter flurries on cloudy days; does not affect crop watering or the calendar.
+    public static bool HasFlurries(int season, WeatherKind weather) => season == 3 && weather == WeatherKind.Cloudy;
     public bool PuddlesVisible => _puddles.Visible;
     public int PuddleCount => _puddles.GetChildCount();
 
@@ -48,17 +52,30 @@ public partial class WeatherPresentation : Node2D
     public void Refresh()
     {
         bool rainy=_farm.Weather==WeatherKind.Rainy;
-        bool moving=rainy&&!_prefs.Current.ReducedMotion;
+        _streaks.SeasonIndex=_farm.SeasonIndex;
+        bool snow=HasFlurries(_farm.SeasonIndex,_farm.Weather);
+        _streaks.Snow=snow;
+        bool moving=(rainy||snow)&&!_prefs.Current.ReducedMotion;
         if(_streaks.Visible!=moving)_streaks.Visible=moving;
         if(_streaks.IsProcessing()!=moving)_streaks.SetProcess(moving);
         _puddles.Visible=rainy;
         if(_previous==_farm.Weather)return;
         if(rainy)
         {
-            if(DisplayServer.GetName()!="headless")_rain.Play();
+            if(DisplayServer.GetName()!="headless")
+            {
+                _rainFade?.Kill();
+                if (!_rain.Playing) { _rain.VolumeDb=-48; _rain.Play(); }
+                _rainFade=CreateTween();_rainFade.TweenProperty(_rain,"volume_db",-12f,1.0);
+            }
             if(_previous.HasValue)_hud.Notify("Rain waters the garden.");
         }
-        else _rain.Stop();
+        else if (_rain.Playing)
+        {
+            _rainFade?.Kill();
+            _rainFade=CreateTween();_rainFade.TweenProperty(_rain,"volume_db",-48f,.8);
+            _rainFade.TweenCallback(Callable.From(_rain.Stop));
+        }
         _previous=_farm.Weather;
     }
 }

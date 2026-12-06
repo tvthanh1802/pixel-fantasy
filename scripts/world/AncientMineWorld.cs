@@ -178,7 +178,7 @@ public partial class AncientMineWorld : World
         _sword.Visible=_combat.Action.Active&&_combat.Action.Style==AetherStyle.Blade&&_combat.Action.Frame>=2;
         float d=_player.GlobalPosition.DistanceTo(_sentinel.GlobalPosition);
         if(_construct.Awake&&d>110)_construct.Sleep();
-        if(_construct.Tick(delta,d<=PulseRadius&&AetherPulse.CanReach(_player,_sentinel,PulseRadius,false),_combat)){_hud.Notify("Sentinel pulse! Step away.");_audio.Emit(WorldCue.Hit,_player.GlobalPosition);}
+        if(_construct.Tick(delta,d<=PulseRadius&&AetherPulse.CanReach(_player,_sentinel,PulseRadius,false),_combat)){_hud.Notify("Sentinel pulse! Step away.");_audio.EmitIncomingHit(_player.GlobalPosition);}
         if(_combat.NeedsRetreat){_player.InputLocked=true;if(_scenes.ChangeScene(GreenwoodWorld.VillagePath)!=Error.Ok)_player.InputLocked=false;}
     }
     public bool TryDodge()
@@ -208,7 +208,7 @@ public partial class AncientMineWorld : World
         if(!_combat.TryAttackAction(spell,style,charged))return false;
         Vector2 direction=_player.FacingDirection.Normalized();
         int combo=_combat.ComboStep;
-        _audio.Emit(WorldCue.Swing,_player.GlobalPosition);
+
         void Hit()
         {
             if(!Active)return;
@@ -218,7 +218,7 @@ public partial class AncientMineWorld : World
             if(!_construct.ResolveStrike(damage,spell?(charged?1.2:.6):0))return;
             var spark=new ImpactSpark{Direction=direction,Damage=before-_construct.Health,Style=style,Counter=counter};
             AddChild(spark);spark.GlobalPosition=style==AetherStyle.Blade?_sentinel.GlobalPosition+new Vector2(0,-8):_bolt.GlobalPosition;
-            _audio.Emit(WorldCue.Hit,_sentinel.GlobalPosition);
+
             _hud.Notify(_construct.Defeated?"Sentinel rests. Claim its core.":"Hit!");
         }
         return _combat.Action.Begin(style,direction,charged,() =>
@@ -271,5 +271,3 @@ public partial class AncientMineWorld : World
         GetViewport().SetInputAsHandled();
     }
 }
-
-

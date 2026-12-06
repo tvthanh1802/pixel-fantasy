@@ -59,7 +59,17 @@ public partial class Week11AudioTest : Node
         Check("TC-404",settings.Apply()&&prefs.Current.SfxVolume==55&&prefs.Current.AmbienceVolume==30&&!AudioServer.IsBusMute(AudioServer.GetBusIndex("SFX")));
         prefs.TryCommit(PlayerPreferences.Defaults);
         menu.StartNew();await Wait(tree,scenes,CharacterCreation.Path);
-        var creation=(CharacterCreation)tree.CurrentScene;creation.ConfirmProfile();creation.AdvanceStory();creation.AdvanceStory();creation.AdvanceStory();
+        var creation=(CharacterCreation)tree.CurrentScene;
+        Check("TC-V74-INTRO-01",creation.ConfirmProfile()&&creation.ProloguePage==0&&creation.GetNode<TextureRect>("MovingCaravan").Visible);
+        var art=creation.GetNode<TextureRect>("CinematicArt");
+        Check("TC-V74-INTRO-02",art.Visible&&art.Texture.ResourcePath==CharacterCreation.CinematicArtPath(0));
+        prefs.TryCommit(prefs.Current with{ReducedMotion=true,LargeDialogue=true});
+        Check("TC-V74-INTRO-03",art.Modulate==Colors.White&&!creation.IsProcessing());
+        Check("TC-V74-INTRO-04",creation.AdvanceStory()&&creation.ProloguePage==1&&art.Texture.ResourcePath==CharacterCreation.CinematicArtPath(1)&&!creation.GetNode<TextureRect>("MovingCaravan").Visible);
+        Check("TC-V74-INTRO-05",creation.AdvanceStory()&&creation.ProloguePage==2&&art.Texture.ResourcePath==CharacterCreation.CinematicArtPath(2));
+        creation.Back();Check("TC-V74-INTRO-06",creation.ProloguePage==1);
+        prefs.TryCommit(PlayerPreferences.Defaults);
+        creation.AdvanceStory();creation.AdvanceStory();
         await Wait(tree,scenes,GreenwoodWorld.VillagePath);
         var village=(GreenhavenWorld)tree.CurrentScene;var player=village.GetNode<PlayerController>("Entities/Player");var audio=village.GetNode<WorldAudio>("WorldAudio");
         Check("TC-405",audio.AmbiencePath.EndsWith("village_ambience.ogg")&&!audio.FlowEnabled&&audio.CueCount==0);
@@ -92,17 +102,40 @@ public partial class Week11AudioTest : Node
         player.GlobalPosition=village.GetNode<Node2D>("Entities/ForestGate").GlobalPosition;village.TryInteract();await Wait(tree,scenes,GreenwoodWorld.Path);
         var forest=(GreenwoodWorld)tree.CurrentScene;player=forest.GetNode<PlayerController>("Entities/Player");audio=forest.GetNode<WorldAudio>("WorldAudio");
         Check("TC-421",audio.AmbiencePath.EndsWith("forest_ambience.ogg")&&!audio.FlowEnabled);
-        player.GlobalPosition=new Vector2(74,248);Check("TC-422",forest.TryAttack()&&audio.LastCue==WorldCue.Swing);
+        // V7.4 is independently usable before AI02 integration. When the partner
+        // clock exists, exercise its actual release boundary, not a second timer.
+        var action=combat.Action;
+        void AdvanceAction(double dt)=>action.Advance(dt);
+        player.GlobalPosition=new Vector2(74,248);
+        int release=audio.WeaponReleaseCount;
+        Check("TC-422a",forest.TryAttack());
+        if(action!=null)
+        {
+            Check("TC-V74-CLOCK-01",audio.WeaponReleaseCount==release);
+            AdvanceAction(.079);
+            Check("TC-V74-CLOCK-02",audio.WeaponReleaseCount==release);
+            AdvanceAction(.002);
+        }
+        Check("TC-422",audio.WeaponReleaseCount==release+1&&audio.LastCue==WorldCue.Swing);
         count=audio.CueCount;Check("TC-423",!forest.TryAttack()&&audio.CueCount==count);
-        combat.Action.Advance(.16);combat.Tick(1);player.GlobalPosition=forest.GetNode<Node2D>("Entities/Slime").GlobalPosition;
-        Check("TC-424a",forest.TryAttack()&&audio.LastCue==WorldCue.Swing&&combat.SlimeHealth==3);
-        combat.Action.Advance(.16);Check("TC-424",audio.LastCue==WorldCue.Hit&&combat.SlimeHealth==2);
+        AdvanceAction(.16);combat.Tick(1);player.GlobalPosition=forest.GetNode<Node2D>("Entities/Slime").GlobalPosition;
+        int impacts=audio.WeaponImpactCount;
+        Check("TC-424a",forest.TryAttack()&&combat.SlimeHealth==3);
+        if(action!=null)
+        {
+            Check("TC-V74-CLOCK-03",audio.WeaponImpactCount==impacts);
+            AdvanceAction(.081);
+        }
+        Check("TC-424",audio.LastCue==WorldCue.Hit&&audio.WeaponImpactCount==impacts+1&&combat.SlimeHealth==2);
+        AdvanceAction(.16);
         var tools=forest.GetNode<AdventureHud>("AdventureHud");count=audio.CueCount;
         Check("TC-425",tools.OpenJournal()&&!forest.TryAttack()&&audio.CueCount==count&&game.IsPaused);tools.Close();
         player.GlobalPosition=forest.GetNode<Node2D>("Entities/AncientChannel").GlobalPosition+new Vector2(0,20);
         Check("TC-426",forest.TryInteract()&&audio.LastCue==WorldCue.Talk);
         for(int i=0;i<3;i++){npc.RotateRune(i);npc.RotateRune(i);}
         Check("TC-427",npc.RestoreFlow(farm.Farm.Day)&&audio.FlowEnabled&&audio.LastCue==WorldCue.Restore);
+        var restored=audio.GetNode<AudioStreamPlayer2D>("FlowAmbience");
+        Check("TC-V74-FLOW-01",restored.Stream is AudioStreamOggVorbis restoredClip&&restoredClip.Loop&&restoredClip.GetLength()>7&&restored.Bus=="Ambience");
         count=audio.CueCount;Check("TC-428",!npc.RestoreFlow(farm.Farm.Day)&&audio.CueCount==count);
         Check("TC-429",save.TrySave("greenwood",out _,_savePath));
         scenes.ChangeScene(SaveSession.MenuPath);await Wait(tree,scenes,SaveSession.MenuPath);
@@ -120,4 +153,3 @@ public partial class Week11AudioTest : Node
     }
     private void Check(string id,bool ok){GD.Print(id+(ok?": PASS":": FAIL"));if(!ok)_failures++;}
 }
-

@@ -40,7 +40,7 @@ public partial class AetherHud : CanvasLayer
         MakeLabel("Clue", "Inscription: Roots drink rain beneath the night sky.", 18, 41, 476, 14);
         MakeLabel("Hint", "From source to garden: roots first, rain next, night last.", 18, 62, 476, 13);
         string[] names = {"leaf","water","moon"};
-        for (int i=0; i<_icons.Length; i++) _icons[i]=GD.Load<Texture2D>("res://assets/sprites/aethercraft/rune_" + names[i] + ".png");
+        for (int i=0; i<_icons.Length; i++) _icons[i]=PixelFantasy.World.RuntimeTextureCache.Load("res://assets/sprites/aethercraft/rune_" + names[i] + ".png");
         for (int i=0; i<_dials.Length; i++)
         {
             int index=i;

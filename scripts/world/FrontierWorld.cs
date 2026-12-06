@@ -154,7 +154,7 @@ public partial class FrontierWorld : QuietRegionWorld
     public override void _PhysicsProcess(double delta)
     {
         if(_guardian==null||!Active){_combat?.CancelCharge();_combat?.Action.Cancel();_bolt?.Cancel();return;}
-        
+
         _combat.Tick(delta);
         _bolt.Advance(delta);
         _combat.Action.Advance(delta);
@@ -170,7 +170,7 @@ public partial class FrontierWorld : QuietRegionWorld
         _charge+=delta;
         _bossIndicator.UpdateState(IsVault?AwakeningModel.VaultMaxHits-_awakening.State.VaultHits:6-_awakening.State.GuardianHits,IsVault?AwakeningModel.VaultMaxHits:6,true,(float)Math.Min(1,_charge/duration),radius);
         _guardian.GetNode<Sprite2D>("Sprite2D").Modulate=_charge>=1.2?new Color("ffcb79"):Colors.White;
-        if(_charge>=duration){_charge=0;_recovery=IsVault?.8:1.0;_widePulse=!_widePulse;if(distance<radius&&AetherPulse.CanReach(Player,_guardian,radius,false)&&_combat.TryDamage())Hud.Notify("Guardian pulse! Dodge or ward.");if(_combat.NeedsRetreat){_combat.Rest();Scenes.ChangeScene(IsVault?LostCityPath:SunscarPath);}}
+        if(_charge>=duration){_charge=0;_recovery=IsVault?.8:1.0;_widePulse=!_widePulse;if(distance<radius&&AetherPulse.CanReach(Player,_guardian,radius,false)&&_combat.TryDamage()){Hud.Notify("Guardian pulse! Dodge or ward.");Audio.EmitIncomingHit(Player.GlobalPosition);}if(_combat.NeedsRetreat){_combat.Rest();Scenes.ChangeScene(IsVault?LostCityPath:SunscarPath);}}
     }
     private void Strike(bool skill=false,bool charged=false)
     {
@@ -185,6 +185,7 @@ public partial class FrontierWorld : QuietRegionWorld
            !(practice?_combat.TryAttackAction(style==AetherStyle.Staff,style,charged):IsVault?_awakening.BeginVaultAttack(from.DistanceTo(to),_combat,skill,charged):_awakening.BeginCityAttack(from.DistanceTo(to),_combat,charged)))
         {Hud.Notify("Out of reach, blocked or recovering.");return;}
         bool melee=style==AetherStyle.Blade&&!skill;
+
         void Hit()
         {
             if(!Active)return;
@@ -195,7 +196,7 @@ public partial class FrontierWorld : QuietRegionWorld
             if(!(IsVault?_awakening.ResolveVaultHit(style,skill,charged||counter):_awakening.ResolveCityHit(style,charged||counter)))return;
             if(style==AetherStyle.Staff){_charge=0;_recovery=Math.Max(_recovery,charged?1.2:.6);}
             int damage=(IsVault?_awakening.State.VaultHits:_awakening.State.GuardianHits)-before;
-            Audio.Emit(WorldCue.Hit,_guardian.GlobalPosition);
+
             var spark=new ImpactSpark{Damage=damage,Direction=direction,Style=style,Counter=counter};AddChild(spark);spark.GlobalPosition=melee?_guardian.GlobalPosition+new Vector2(0,-8):_bolt.GlobalPosition;
             if((IsVault?_awakening.State.VaultHits>=AwakeningModel.VaultMaxHits:_awakening.State.GuardianHits>=6)) GetNode<SaveSession>("/root/SaveSession").Mastery.Award(MasteryKind.Adventure);
         }
@@ -275,5 +276,3 @@ public partial class FrontierWorld : QuietRegionWorld
     protected override bool HandleModal(InputEvent input){if(_meadow?.IsOpen==true){if(input.IsActionPressed("ui_cancel"))_meadow.Close();return true;}if(_panel?.IsOpen!=true)return false;if(input.IsActionPressed("ui_cancel"))_panel.Close();return true;}
     public override void _ExitTree(){if(_guardian!=null){_combat?.ClearDefense();_combat?.SetEncounterStamina(false);}if(Farm!=null)Farm.Changed-=Refresh;if(_awakening!=null)_awakening.Changed-=Refresh;}
 }
-
-

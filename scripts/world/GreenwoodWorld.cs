@@ -209,7 +209,7 @@ public partial class GreenwoodWorld : World
             _slime.Velocity = !_behavior.Telegraphing && !_behavior.Recovering && move.Length() > 4 ? move.Normalized() * (_behavior.Intent==SlimeIntent.Patrol?15:30) : Vector2.Zero;
             _slime.MoveAndSlide();
             if (_behavior.TickStrike(delta,_player.GlobalPosition.DistanceTo(_slime.GlobalPosition),_behavior.Intent==SlimeIntent.Pursue) && AetherPulse.CanReach(_player,_slime,SlimeBehavior.StrikeRadius,false) && _combat.TryContact())
-            { _hud.Notify("Slime bumps you! Step away.");_audio.Emit(WorldCue.Hit,_player.GlobalPosition); }
+            { _hud.Notify("Slime bumps you! Step away.");_audio.EmitIncomingHit(_player.GlobalPosition); }
             UpdateSlimeVisual();
         }
         _slime.Visible = !_combat.IsDefeated;
@@ -338,7 +338,7 @@ public partial class GreenwoodWorld : World
         if (!_combat.TryAttackAction(style == AetherStyle.Staff,style,charged)) return false;
         Vector2 direction = _player.FacingDirection.Normalized();
         int combo = _combat.ComboStep;
-        _audio.Emit(WorldCue.Swing,_player.GlobalPosition);
+
         void Hit()
         {
             if (!Active) return;
@@ -352,7 +352,7 @@ public partial class GreenwoodWorld : World
                 _slime.Visible = !_combat.IsDefeated;
                 _hud.Notify(_combat.IsDefeated ? "Slime retreats into the forest!" : "Hit!");
             }
-            _audio.Emit(WorldCue.Hit,target.GlobalPosition);
+
             var spark = new ImpactSpark { Direction=direction, Damage=damage, Style=style, Counter=counter };
             AddChild(spark); spark.GlobalPosition=style==AetherStyle.Blade?target.GlobalPosition+new Vector2(0,-8):_bolt.GlobalPosition;
         }
@@ -414,5 +414,3 @@ public partial class GreenwoodWorld : World
         GetViewport().SetInputAsHandled();
     }
 }
-
-

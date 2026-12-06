@@ -27,6 +27,10 @@ public partial class Week14DayNightTest : Node
     }
     private async Task Cases(SceneTree tree)
     {
+        foreach(string scene in new[]{"seed_study","village_archive","council_lodge","forge_interior","mill_interior"})
+            Check("TC-V74-DN-"+scene, AudioManager.SelectTrack(scene+".tscn",360,false)==AudioManager.SelectTrack(scene+".tscn",1200,false) &&
+                AudioManager.LicensedTrackPath(AudioManager.SelectTrack(scene+".tscn",1200,false)).Length>0);
+
         var model=new FarmingModel();
         Check("TC-511",model.ClockText=="06:00"&&model.Part==Daypart.Morning);
         model.AdvanceTime(320);
@@ -82,7 +86,7 @@ public partial class Week14DayNightTest : Node
         Check("TC-536",farm.MinuteOfDay==time);village.GetNode<ElaraHud>("ElaraHud").Back();
         player.GlobalPosition=new Vector2(320,180);
         farm.AdvanceDay();cycle.Tick(0);for(int i=0;i<30;i++)village._PhysicsProcess(.25);await Frames(tree,2);
-        Check("TC-537",farm.Part==Daypart.Morning&&elara.Position==ElaraSchedule.Anchor(Daypart.Morning)&&cycle.LanternEnergy==0);
+        Check("TC-537",farm.Part==Daypart.Morning&&elara.Position==ElaraSchedule.Anchor(Daypart.Morning)&&cycle.LanternEnergy>.8f);
         cycle.Tick(320);for(int i=0;i<30;i++)village._PhysicsProcess(.25);await Frames(tree,2);
         Check("TC-538",elara.Position==ElaraSchedule.Anchor(Daypart.Afternoon)&&cycle.WorldTint==Colors.White);
         player.GlobalPosition=elara.GlobalPosition;cycle.Tick(300);await Frames(tree,2);

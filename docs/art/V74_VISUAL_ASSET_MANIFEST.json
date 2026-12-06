@@ -1,0 +1,175 @@
+{
+  "version": "V7.4",
+  "palette": "docs/art/PALETTE_BRIGHT_COZY.json, 32 source colors, nearest, no dithering",
+  "source": "Original AI-generated PixelFantasy illustrations from this V7.4 commission; no third-party references supplied to generator. Technical crop/resize/palette conversion by AI03.",
+  "license": "Project-specific original generated artwork, subject to applicable generation service and project terms; no separate third-party asset license identified. Art approval pending.",
+  "assets": [
+    {
+      "path": "assets/sprites/ui/cinematic_v74/road.png",
+      "source": "AI-generated Travelling Season / road",
+      "license": "Project-specific original generated artwork, subject to applicable generation service and project terms; no separate third-party asset license identified. Art approval pending.",
+      "sha256": "4b3615e2db4c6c0a75dcf68c519dd803398f163f830b354515ffe530920b6f1d",
+      "width": 640,
+      "height": 208,
+      "pivot": "top-left (0,0), full-width illustration, not collision or playable map",
+      "status": "runtime art candidate, no baked text/UI"
+    },
+    {
+      "path": "assets/sprites/ui/cinematic_v74/welcome.png",
+      "source": "AI-generated Travelling Season / welcome",
+      "license": "Project-specific original generated artwork, subject to applicable generation service and project terms; no separate third-party asset license identified. Art approval pending.",
+      "sha256": "be95a3247f96b781665f47e98721e9d1ce4ab943a07327bc3932b4ec77d362c2",
+      "width": 640,
+      "height": 208,
+      "pivot": "top-left (0,0), full-width illustration, not collision or playable map",
+      "status": "runtime art candidate, no baked text/UI"
+    },
+    {
+      "path": "assets/sprites/ui/cinematic_v74/homestead.png",
+      "source": "AI-generated Travelling Season / homestead",
+      "license": "Project-specific original generated artwork, subject to applicable generation service and project terms; no separate third-party asset license identified. Art approval pending.",
+      "sha256": "2e9880dad8cf78db21f99fc41a2ae9abe503ac42d9839b71865012e1396cecea",
+      "width": 640,
+      "height": 208,
+      "pivot": "top-left (0,0), full-width illustration, not collision or playable map",
+      "status": "runtime art candidate, no baked text/UI"
+    },
+    {
+      "path": "docs/art/references/v74/day_night.png",
+      "source": "AI-generated Bright Cozy atmospheric reference",
+      "license": "Project-specific original generated artwork, subject to applicable generation service and project terms; no separate third-party asset license identified. Art approval pending.",
+      "sha256": "cd91aee8761649e1919c361817930b4418b2179914afd9c758453a8d1f7b216a",
+      "width": 480,
+      "height": 270,
+      "pivot": "not applicable",
+      "status": "concept reference only, not a runtime screenshot or map"
+    },
+    {
+      "path": "docs/art/references/v74/woodland_light.png",
+      "source": "AI-generated Bright Cozy atmospheric reference",
+      "license": "Project-specific original generated artwork, subject to applicable generation service and project terms; no separate third-party asset license identified. Art approval pending.",
+      "sha256": "b7d4708ee44a49c6eca09330c5d1a359e5ee8955c70c1366c9dddc408f80e9d8",
+      "width": 480,
+      "height": 270,
+      "pivot": "not applicable",
+      "status": "concept reference only, not a runtime screenshot or map"
+    },
+    {
+      "path": "docs/art/references/v74/restored_water.png",
+      "source": "AI-generated Bright Cozy atmospheric reference",
+      "license": "Project-specific original generated artwork, subject to applicable generation service and project terms; no separate third-party asset license identified. Art approval pending.",
+      "sha256": "507462291331f45349aa5da9df1bc607aebddffd028d94951ff1d1dc847b5d59",
+      "width": 480,
+      "height": 270,
+      "pivot": "not applicable",
+      "status": "concept reference only, not a runtime screenshot or map"
+    },
+    {
+      "path": "docs/art/references/v74/rain_wind.png",
+      "source": "AI-generated Bright Cozy atmospheric reference",
+      "license": "Project-specific original generated artwork, subject to applicable generation service and project terms; no separate third-party asset license identified. Art approval pending.",
+      "sha256": "f677645627e3915a46c6faa54f883db38eb453bd3bab47ae7c050c78309b0979",
+      "width": 480,
+      "height": 270,
+      "pivot": "not applicable",
+      "status": "concept reference only, not a runtime screenshot or map"
+    },
+    {
+      "path": "docs/art/references/v74/four_seasons.png",
+      "source": "AI-generated Bright Cozy atmospheric reference",
+      "license": "Project-specific original generated artwork, subject to applicable generation service and project terms; no separate third-party asset license identified. Art approval pending.",
+      "sha256": "e748fe5cc3f5eff9c81e7538d7c43146bf37de20cb3a2689cbf9439f9a80195f",
+      "width": 480,
+      "height": 270,
+      "pivot": "not applicable",
+      "status": "concept reference only, not a runtime screenshot or map"
+    },
+    {
+      "path": "docs/art/references/v74/gameplay_dusk.png",
+      "source": "AI-generated gameplay-scale Bright Cozy reference following owner steering",
+      "license": "Project-specific original generated artwork, subject to applicable generation service and project terms; no separate third-party asset license identified. Art approval pending.",
+      "sha256": "256b148b27a7a3223c7387078d4666a100e2d5515139979923c825e07fa5c898",
+      "width": 480,
+      "height": 270,
+      "pivot": "not applicable",
+      "status": "concept reference only; seasonal comparison labels are illustrative, never imported in game"
+    },
+    {
+      "path": "docs/art/references/v74/gameplay_seasons.png",
+      "source": "AI-generated gameplay-scale Bright Cozy reference following owner steering",
+      "license": "Project-specific original generated artwork, subject to applicable generation service and project terms; no separate third-party asset license identified. Art approval pending.",
+      "sha256": "f6e518fecf4fa58d84a3fdb17502a9ccfef1cce2a243beaa6fb7b470a7995ca2",
+      "width": 480,
+      "height": 270,
+      "pivot": "not applicable",
+      "status": "concept reference only; seasonal comparison labels are illustrative, never imported in game"
+    },
+    {
+      "path": "docs/art/references/v74/continuation/day_night.jpg",
+      "source": "Original generated PixelFantasy concept by AI003 continuation; Greenhaven day and warm lantern dusk comparison",
+      "license": "Project-specific original generated artwork, subject to applicable generation service and project terms; approval pending. No third-party game assets used.",
+      "sha256": "c6a4d9bab23971c34237afad250de83c4224705c5c18fd35cbbf5bbf95875967",
+      "original_chat_png_sha256": "e2286c4b114791c16f93f6a5b9c9d351fb765f22b4346e0aa76dad61bd35947d",
+      "width": 640,
+      "height": 360,
+      "pivot": "not applicable",
+      "status": "reference-only JPEG review preview derived from original 1672x941 chat PNG, not palette-locked runtime art or screenshot"
+    },
+    {
+      "path": "docs/art/references/v74/continuation/rain_greenwood.jpg",
+      "source": "Original generated PixelFantasy concept by AI003 continuation; Greenwood light rain, puddles and water",
+      "license": "Project-specific original generated artwork, subject to applicable generation service and project terms; approval pending. No third-party game assets used.",
+      "sha256": "d1045eaadce0d73d58fba5103d5cbcb2f56e496cf80101970ad78c87ccbcd186",
+      "original_chat_png_sha256": "dcc19913862be39a7b9abb670d6bb38774be121a42574f03a2bab466465c573d",
+      "width": 640,
+      "height": 360,
+      "pivot": "not applicable",
+      "status": "reference-only JPEG review preview derived from original 1672x941 chat PNG, not palette-locked runtime art or screenshot"
+    },
+    {
+      "path": "docs/art/references/v74/continuation/four_seasons.jpg",
+      "source": "Original generated PixelFantasy concept by AI003 continuation; Green Meadow same homestead four seasons",
+      "license": "Project-specific original generated artwork, subject to applicable generation service and project terms; approval pending. No third-party game assets used.",
+      "sha256": "12630f46ca5d5554e86897ae6e7eef42e2b07ed941cbc29696451012f1406c78",
+      "original_chat_png_sha256": "be39d21468d3ad9e5313aa289497dd755df1194c7a3c03025fc14ea6c08f1ba4",
+      "width": 640,
+      "height": 360,
+      "pivot": "not applicable",
+      "status": "reference-only JPEG review preview derived from original 1672x941 chat PNG, not palette-locked runtime art or screenshot"
+    },
+    {
+      "path": "docs/art/references/v74/continuation/woodland_dawn.jpg",
+      "source": "Original generated PixelFantasy concept by AI003 continuation; Greenwood morning rays and thin fog",
+      "license": "Project-specific original generated artwork, subject to applicable generation service and project terms; approval pending. No third-party game assets used.",
+      "sha256": "5d4762b5a0e7351775df7ff9fc555cb3e0f35ce64a1ed5278bb610acce6429a9",
+      "original_chat_png_sha256": "5babd934464625ace07495de7ddae28d66acec4bbb8a61179dafc652c2647227",
+      "width": 640,
+      "height": 360,
+      "pivot": "not applicable",
+      "status": "reference-only JPEG review preview derived from original 1672x941 chat PNG, not palette-locked runtime art or screenshot"
+    },
+    {
+      "path": "docs/art/references/v74/continuation/travelling_season.jpg",
+      "source": "Original generated PixelFantasy concept by AI003 continuation; Mùa Lữ Hành caravan approaching Alden",
+      "license": "Project-specific original generated artwork, subject to applicable generation service and project terms; approval pending. No third-party game assets used.",
+      "sha256": "9da4264ce2d017cd113b31afdfa5c43086aad4dfe616d7556c7c37dd2ab58f0a",
+      "original_chat_png_sha256": "19cfd0b4b590acc6daf312d4ff3e5887bc57d3520b2dc682c8cbc3d9e84beb93",
+      "width": 640,
+      "height": 360,
+      "pivot": "not applicable",
+      "status": "reference-only JPEG review preview derived from original 1672x941 chat PNG, not palette-locked runtime art or screenshot"
+    },
+    {
+      "path": "docs/art/references/v74/continuation/first_flow_before_after.jpg",
+      "source": "Original generated PixelFantasy concept by AI003 continuation; First Flow local channel before and after restoration",
+      "license": "Project-specific original generated artwork, subject to applicable generation service and project terms; approval pending. No third-party game assets used.",
+      "sha256": "df9ecee88d5fa2f4c2be7af1e6114bd40a701672d03be38021763270c0c2d63b",
+      "original_chat_png_sha256": "b34dd3292472ec7ff73025699489c933be0955ec2c9b91160888eadb6ff69f26",
+      "width": 640,
+      "height": 360,
+      "pivot": "not applicable",
+      "status": "reference-only JPEG review preview derived from original 1672x941 chat PNG, not palette-locked runtime art or screenshot"
+    }
+  ],
+  "review_revision": "V7.4 independent review fixes: no new/changed visual assets; SwingArc/ImpactSpark/AetherBolt already-existing presentation markers now emit synchronized audio without modifying art or reduced-motion behavior. Visual approval pending V7.8."
+}
