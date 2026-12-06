@@ -71,11 +71,15 @@ public partial class Week280MenuTest:Node
         Check("MENU-022",help.Visible&&!title.StartNew(),"help blocks adventure start");
         help.Hide();
         Check("MENU-023",title.SelectSlot(2)&&save.ActiveSlot==2&&title.SelectSlot(1),"three slot selection");
+        Check("MENU-032",!title.SelectLatestSave(),"empty profiles have no latest save");
         Check("MENU-005",title.StartNew(),"new adventure");
         await Wait(tree,scenes,CharacterCreation.Path);
         var creation=(CharacterCreation)tree.CurrentScene;
         creation.SelectOutfit(1);
         creation.RotatePreview();
+        creation.GetNode<Button>("Form/WalkPreview").EmitSignal(BaseButton.SignalName.Pressed);
+        Check("MENU-033",creation.IsProcessing(),"walking preview runs");
+        creation.GetNode<Button>("Form/WalkPreview").EmitSignal(BaseButton.SignalName.Pressed);
         creation.GetNode<Button>("Form/RandomOutfit").EmitSignal(BaseButton.SignalName.Pressed);
         creation.SelectOutfit(1);
         Check("MENU-021",creation.GetNode<TextureRect>("Form/Preview").Texture!=null,"direction preview");
@@ -115,6 +119,7 @@ public partial class Week280MenuTest:Node
         Check("MENU-024",scenes.ChangeScene(SaveSession.MenuPath)==Error.Ok,"return to title");
         await Wait(tree,scenes,SaveSession.MenuPath);
         title=(TitleMenu)tree.CurrentScene;
+        Check("MENU-034",title.SelectLatestSave()&&save.ActiveSlot==1,"latest valid save selected");
         Check("MENU-025",!title.StartNew()&&!scenes.IsTransitioning,"occupied slot requires confirmation");
         Check("MENU-026",title.ContinueGame(),"continue saved adventure");
         await Wait(tree,scenes,GreenwoodWorld.VillagePath);

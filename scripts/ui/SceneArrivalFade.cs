@@ -29,7 +29,7 @@ public partial class SceneArrivalFade : CanvasLayer
     }
     private void ShowLoading(string path)
     {
-        _remaining=0;
+        _remaining=0;SetProcess(false);
         _loading.Text=LocaleText.T("Loading adventure…");
         _loading.Show();_shade.Show();_shade.Color=new Color("503b2e");
     }
@@ -44,7 +44,7 @@ public partial class SceneArrivalFade : CanvasLayer
         if(_prefs?.Current.ReducedMotion!=false){Reset();return;}
         _remaining=Duration;_shade.Show();_shade.Color=new Color(new Color("503b2e"),.7f);SetProcess(true);
     }
-    private void Reset(){_remaining=0;_shade.Hide();SetProcess(false);}
+    private void Reset(){_remaining=0;_loading.Hide();_shade.Hide();SetProcess(false);}
     public override void _Process(double delta)
     {
         if(_prefs?.Current.ReducedMotion!=false){Reset();return;}

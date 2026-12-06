@@ -58,6 +58,7 @@ public partial class TitleMenu : Control
         _status.AutowrapMode=TextServer.AutowrapMode.WordSmart;
         AddLabel("Version",GameInfo.Version,29,321,150,18,11,new Color("dcecc9"));
         AddButton("Help","How to play",175,318,114,23,OpenHelp).AddThemeFontSizeOverride("font_size",11);
+        AddButton("LatestSave","Latest save",382,78,232,30,()=>SelectLatestSave());
         var slotShade = new Panel { Name="SlotShade",
             Position=new Vector2(370,116), Size=new Vector2(256,230), SelfModulate=new Color(1,1,1,.90f), MouseFilter=MouseFilterEnum.Ignore };
         slotShade.AddThemeStyleboxOverride("panel",HubSkin.Frame("sky"));AddChild(slotShade);
@@ -165,6 +166,20 @@ public partial class TitleMenu : Control
     private void OnSceneFailure(string path,Error error)
     {
         if(!_scenes.IsTransitioning)_starting=false;
+    }
+    public bool SelectLatestSave()
+    {
+        if (_starting || _settings.Visible || _help.Visible || _scenes.IsTransitioning) return false;
+        int best=0;
+        ulong newest=0;
+        for(int slot=1;slot<=SaveSession.SlotCount;slot++)
+        {
+            if(_save.PreviewSlot(slot).State!=AdventureSlotState.Ready)continue;
+            ulong modified=FileAccess.GetModifiedTime(_save.PathForSlot(slot));
+            if(best==0||modified>newest){best=slot;newest=modified;}
+        }
+        if(best==0){_status.Text=L.T("No valid save available.");return false;}
+        return SelectSlot(best);
     }
     public bool SelectSlot(int slot)
     {

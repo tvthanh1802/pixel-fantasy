@@ -23,10 +23,16 @@ public partial class CharacterCreation : Control
     private Button _next, _back;
     private int _outfit, _page=-1, _direction;
     private static readonly string[] Directions = {"idle_down", "idle_left", "idle_up", "idle_right"};
-    private bool _starting;
+    private bool _starting, _walking;
+    private SpriteFrames _previewFrames;
+    private string _previewClip="idle_down";
+    private double _previewTime;
+    private Button _walk;
+    private PreferenceSession _preferences;
 
     public override void _Ready()
     {
+        _preferences=GetNode<PreferenceSession>("/root/PreferenceSession");
         var background=new TextureRect {Name="TravellingSeason",Texture=GD.Load<Texture2D>("res://assets/sprites/ui/travelling_season.png"),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.Scale,Size=new Vector2(640,360),MouseFilter=MouseFilterEnum.Ignore};
         AddChild(background);
         _form=new Control {Name="Form",Size=new Vector2(640,360)};AddChild(_form);
@@ -43,6 +49,9 @@ public partial class CharacterCreation : Control
         }
         ButtonAt(_form,"Rotate","Rotate",28,236,96,23,RotatePreview);
         ButtonAt(_form,"RandomOutfit","Random outfit",28,260,96,23,()=>SelectOutfit((_outfit+GD.RandRange(1,Outfits.Length-1))%Outfits.Length));
+        Shade(_form,326,246,300,100);
+        LabelAt(_form,"Preview movement",342,254,268,24,15);
+        _walk=ButtonAt(_form,"WalkPreview","Walk preview",342,282,268,30,ToggleWalkPreview);
         _status=LabelAt(_form,"",28,283,260,19,12);_status.AutowrapMode=TextServer.AutowrapMode.WordSmart;
         ButtonAt(_form,"Cancel","Back",28,304,110,29,()=>Cancel());
         ButtonAt(_form,"Confirm","Continue",150,304,138,29,()=>ConfirmProfile());
@@ -75,10 +84,28 @@ public partial class CharacterCreation : Control
     }
     private void UpdatePreview()
     {
-        var frames = ProfileSession.Frames(Outfits[_outfit]);
+        var frames = _previewFrames = ProfileSession.Frames(Outfits[_outfit]);
         string direction = Directions[_direction];
         _preview.TooltipText=L.T(new[]{"Front","Left","Back view","Right"}[_direction]);
-        _preview.Texture = frames.GetFrameTexture(frames.HasAnimation(direction) ? direction : "idle_down", 0);
+        string clip=_walking && !_preferences.Current.ReducedMotion ? direction.Replace("idle_", "walk_") : direction;
+        _previewClip=frames.HasAnimation(clip)?clip:"idle_down";
+        _previewTime=0;
+        _preview.Texture=frames.GetFrameTexture(_previewClip,0);
+        SetProcess(_walking&&!_preferences.Current.ReducedMotion&&_page<0);
+    }
+    private void ToggleWalkPreview()
+    {
+        _walking=!_walking;
+        _walk.Text=L.T(_walking?"Idle preview":"Walk preview");
+        UpdatePreview();
+    }
+    public override void _Process(double delta)
+    {
+        if(_page>=0||_preferences.Current.ReducedMotion){SetProcess(false);return;}
+        _previewTime+=delta;
+        int count=_previewFrames.GetFrameCount(_previewClip);
+        if(count>0)_preview.Texture=_previewFrames.GetFrameTexture(_previewClip,(int)(_previewTime*6)%count);
+
     }
 
     public bool ConfirmProfile()
@@ -115,6 +142,7 @@ public partial class CharacterCreation : Control
     private void RenderStory()
     {
         _form.Visible=_page<0;_prologue.Visible=_page>=0;
+        SetProcess(_page<0&&_walking&&!_preferences.Current.ReducedMotion);
         if(_page>=0){_chapter.Text=L.T("The Travelling Season")+"  ·  "+$"{_page+1} / {Story.Length}";_story.Text=L.T(Story[_page]);_next.Text=L.T(_page==Story.Length-1?"Begin adventure":"Next");_next.GrabFocus();MenuMotion.Enter(_prologue);}
     }
     private static void Shade(Control parent,int x,int y,int w,int h)
