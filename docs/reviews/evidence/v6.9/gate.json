@@ -1,0 +1,46 @@
+{
+  "technical_gate": "PASS",
+  "release_certified": false,
+  "release_decision": "WAITING_MANUAL",
+  "checks": {
+    "unique_suites": true,
+    "all_baseline_suites": true,
+    "all_discovered_suites": true,
+    "all_suites_pass": true,
+    "architecture_audit": true,
+    "asset_audit": true,
+    "crc": true,
+    "safe_paths": true,
+    "unique_names": true,
+    "audio_provenance_notice": true,
+    "font_license_notice": true,
+    "required_files": true,
+    "managed_runtime": true,
+    "no_test_or_docs_entries": true,
+    "pe_x64": true,
+    "godot_pck": true,
+    "manifest": true
+  },
+  "suites": 76,
+  "passed": 2653,
+  "package": {
+    "revision": "d6675f9",
+    "archive": "PixelFantasy-qa-d6675f9-windows-x64.zip",
+    "files": 191,
+    "bytes": 76283674,
+    "sha256": "c7a01a404acede9a902ebe3d92fcc31d1692032fb55f965df5955fb557929651"
+  },
+  "manual_pending": [
+    "Rendered 720p/1080p/1440p/4K",
+    "Windows launch and play",
+    "Physical touch",
+    "GPU FPS/RAM/VRAM profiling",
+    "Visual art approval",
+    "Asset license approval",
+    "Physical gamepad",
+    "Real V4/V5/V6 player save migration",
+    "60 FPS on target GPU at agreed settings",
+    "Two-hour continuous gameplay without crash or progression loss",
+    "3\u20135 hour demo playtest"
+  ]
+}

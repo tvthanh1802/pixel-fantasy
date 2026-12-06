@@ -1,7 +1,7 @@
 name: PixelFantasy QA
 on:
   push:
-    branches: ['feature/v2.7-v3.0-qa-optimization', 'feature/v3.0-rc-qa-build', 'integration/v3.0-bright-cozy-rc', 'feature/v3.9-quality-performance', 'feature/v4.9-release-quality', 'integration/v4.0-bright-cozy-rc', 'feature/v5.9-architecture-release-quality', 'integration/v5.0-living-fantasy-rc']
+    branches: ['feature/v2.7-v3.0-qa-optimization', 'feature/v3.0-rc-qa-build', 'integration/v3.0-bright-cozy-rc', 'feature/v3.9-quality-performance', 'feature/v4.9-release-quality', 'integration/v4.0-bright-cozy-rc', 'feature/v5.9-architecture-release-quality', 'integration/v5.0-living-fantasy-rc', 'feature/v6.9-release-optimization', 'integration/v7.0-playable-demo-rc']
   pull_request:
   workflow_dispatch:
 permissions:
@@ -28,7 +28,7 @@ jobs:
           echo "GODOT=$godot" >> "$GITHUB_ENV"
       - name: Build and import
         run: |
-          dotnet build
+          dotnet build -warnaserror 2>&1 | tee build.log
           "$GODOT" --headless --path . --editor --import 2>&1 | tee import-first.log
           "$GODOT" --headless --path . --editor --import 2>&1 | tee import.log
           ! grep -E "^ *(ERROR|SCRIPT ERROR):" import.log
@@ -69,3 +69,4 @@ jobs:
             builds/qa/
             builds/qa-release/
             import*.log
+            build.log

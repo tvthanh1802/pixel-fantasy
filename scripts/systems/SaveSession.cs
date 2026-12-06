@@ -243,10 +243,11 @@ public partial class SaveSession : Node
         string file=ProjectSettings.GlobalizePath(path), temp=file+".tmp", backupTemp=file+".bak.tmp";
         try
         {
-            // An older build must not overwrite a checkpoint written by a newer schema.
-            if(File.Exists(file))
+            // Protect both durable checkpoints from downgrade writes, even when primary is corrupt.
+            foreach(string checkpoint in new[]{file,file+".bak"})
             {
-                using var existing=new FileStream(file,FileMode.Open,System.IO.FileAccess.Read,FileShare.Read);
+                if(!File.Exists(checkpoint))continue;
+                using var existing=new FileStream(checkpoint,FileMode.Open,System.IO.FileAccess.Read,FileShare.Read);
                 if(existing.Length>MaxBytes){message=LocaleText.T("Save file is too large.");return false;}
                 try
                 {

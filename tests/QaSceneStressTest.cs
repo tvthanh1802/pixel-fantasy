@@ -48,6 +48,11 @@ public partial class QaSceneStressTest : Node
             string village=GreenwoodWorld.VillagePath, forest=SaveSession.RegionPath("greenwood");
             await Switch(tree,village);
             int baseline=tree.GetNodeCount();
+            GC.Collect(); GC.WaitForPendingFinalizers(); GC.Collect();
+            long managedBefore=GC.GetTotalMemory(true);
+            double staticBefore=Performance.GetMonitor(Performance.Monitor.MemoryStatic);
+            using var process=Process.GetCurrentProcess();
+            long rssBefore=process.WorkingSet64, rssPeak=rssBefore;
             var timer=Stopwatch.StartNew();
             var durations=new System.Collections.Generic.List<double>();
             int changing=0, changed=0;
@@ -67,13 +72,16 @@ public partial class QaSceneStressTest : Node
                 durations.Add(hop.Elapsed.TotalMilliseconds);
                 Check("village-release-"+i,!GodotObject.IsInstanceValid(previous));
                 Check("node-budget-"+i,tree.GetNodeCount()<=baseline+10);
+                process.Refresh(); rssPeak=Math.Max(rssPeak,process.WorkingSet64);
             }
             Check("event-count",changing==100 && changed==100);
             timer.Stop();
             durations.Sort();
             GD.Print($"QA_METRIC load_p95_ms={durations[94]:F2} load_max_ms={durations[^1]:F2}");
             GD.Print($"QA_METRIC transitions=100 elapsed_ms={timer.ElapsedMilliseconds} nodes_before={baseline} nodes_after={tree.GetNodeCount()}");
-            GD.Print($"QA_METRIC managed_bytes={GC.GetTotalMemory(false)} static_bytes={Performance.GetMonitor(Performance.Monitor.MemoryStatic)}");
+            GC.Collect(); GC.WaitForPendingFinalizers(); GC.Collect();
+            process.Refresh();
+            GD.Print($"QA_METRIC managed_before={managedBefore} managed_after={GC.GetTotalMemory(true)} static_before={staticBefore} static_after={Performance.GetMonitor(Performance.Monitor.MemoryStatic)} rss_before={rssBefore} rss_after={process.WorkingSet64} rss_peak={rssPeak}");
         }
         catch(Exception ex){_failures++;GD.PushError(ex.ToString());}
         finally{tree.Quit(_failures==0?0:1);}

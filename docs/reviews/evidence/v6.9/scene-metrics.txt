@@ -1,0 +1,3 @@
+QA_METRIC load_p95_ms=1116.59 load_max_ms=2728.63
+QA_METRIC transitions=100 elapsed_ms=40023 nodes_before=1399 nodes_after=1399
+QA_METRIC managed_before=1841960 managed_after=2281288 static_before=88487060 static_after=93930448 rss_before=224198656 rss_after=245825536 rss_peak=246657024
