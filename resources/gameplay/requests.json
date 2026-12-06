@@ -1,0 +1,5 @@
+[
+ {"Title":"Garden supplies","Npc":0,"Item":"moonroot","Quantity":2,"Coins":16,"Friendship":6},
+ {"Title":"Timber for repairs","Npc":1,"Item":"wood","Quantity":3,"Coins":9,"Friendship":5},
+ {"Title":"Workshop fittings","Npc":1,"Item":"stone_fitting","Quantity":2,"Coins":14,"Friendship":8}
+]

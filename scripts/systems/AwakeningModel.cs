@@ -103,8 +103,10 @@ public sealed class AwakeningModel
     }
     public bool ClaimVault(InventoryModel bag,ItemDefinition crystal,ItemDefinition fitting)
     {
-        if(!State.VaultOpen||State.VaultHits<VaultMaxHits||State.VaultLoot||!bag.TryAddBatch(new ItemStack(crystal,4),new ItemStack(fitting,3)))return false;
-        Update(State with{VaultLoot=true});return true;
+        if(!State.VaultOpen||State.VaultHits<VaultMaxHits||State.VaultLoot||bag==null||crystal?.Id!="aether_crystal"||fitting?.Id!="stone_fitting")return false;
+        var before=State;State=State with{VaultLoot=true};
+        if(!bag.TryAddBatch(new ItemStack(crystal,4),new ItemStack(fitting,3))){State=before;return false;}
+        Changed?.Invoke();return true;
     }
     public bool OpenSky(InventoryModel bag)
     {

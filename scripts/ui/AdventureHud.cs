@@ -174,7 +174,11 @@ public partial class AdventureHud : CanvasLayer
             { _objective.Text=L.T("Celebrate the Lantern Fair at the village pavilion.");_map.SetTarget("LanternFair"); }
             else if(npcs.Requests.Status(0)!=RequestStatus.Completed)
             { _objective.Text=L.T("Deliver garden supplies at the request board to water two plots each morning.");_map.SetTarget("CommunityBoard"); }
-            else _objective.Text=L.T("The improved channel waters two dry farm plots each morning.");
+            else
+            {
+                _objective.Text=L.T(LeylineProgress.StoryLead(npcs));
+                _map.SetTarget(npcs.Memory.ReviewedCount<MemoryJournal.Count||!npcs.Cartography.Charted?"Lyra":!npcs.Mistwood.Delivered?"ForestGate":!npcs.FrostArchive.Delivered?"ForestGate":"LanternFair");
+            }
         }
         if(_forest && !_mistwood && _quest.Quest==FirstFlowStage.ChannelDiscovered)
             _objective.Text=L.F("Align the runes at the channel ({0}/3 correct).",_quest.Puzzle.AlignedCount);

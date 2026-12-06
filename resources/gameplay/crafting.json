@@ -1,0 +1,98 @@
+[
+ {
+  "Output": "wooden_plank",
+  "Inputs": [
+   {
+    "Id": "wood",
+    "Count": 2
+   }
+  ]
+ },
+ {
+  "Output": "stone_fitting",
+  "Inputs": [
+   {
+    "Id": "stone",
+    "Count": 2
+   }
+  ]
+ },
+ {
+  "Output": "watering_wand",
+  "Inputs": [
+   {
+    "Id": "wooden_plank",
+    "Count": 1
+   },
+   {
+    "Id": "stone_fitting",
+    "Count": 1
+   }
+  ]
+ },
+ {
+  "Output": "field_axe",
+  "Inputs": [
+   {
+    "Id": "wooden_plank",
+    "Count": 1
+   },
+   {
+    "Id": "stone_fitting",
+    "Count": 1
+   }
+  ]
+ },
+ {
+  "Output": "field_pickaxe",
+  "Inputs": [
+   {
+    "Id": "wooden_plank",
+    "Count": 1
+   },
+   {
+    "Id": "stone_fitting",
+    "Count": 1
+   }
+  ]
+ },
+ {
+  "Output": "aether_lantern",
+  "Inputs": [
+   {
+    "Id": "copper_ore",
+    "Count": 2
+   },
+   {
+    "Id": "aether_crystal",
+    "Count": 1
+   }
+  ]
+ },
+ {
+  "Output": "copper_ingot",
+  "Inputs": [
+   {
+    "Id": "copper_ore",
+    "Count": 2
+   },
+   {
+    "Id": "wood",
+    "Count": 1
+   }
+  ]
+ },
+ {
+  "Output": "copper_pickaxe",
+  "Inputs": [
+   {
+    "Id": "copper_ingot",
+    "Count": 2
+   },
+   {
+    "Id": "wooden_plank",
+    "Count": 1
+   }
+  ]
+ }
+]

@@ -27,7 +27,7 @@ public partial class CraftingHud : CanvasLayer
     public event Action Crafted;
     public void Configure(InventoryModel bag,InventoryModel chest)
     {
-        _bag=bag;_chest=chest;_model=new CraftingModel(bag,chest);
+        _bag=bag;_chest=chest;_model=new CraftingModel(bag,chest,GetNode<SaveSession>("/root/SaveSession").Mastery);
         _prefs=GetNode<PreferenceSession>("/root/PreferenceSession");
         Layer=8;
         _root=new Control{Name="Root",MouseFilter=Control.MouseFilterEnum.Stop};AddChild(_root);
@@ -100,7 +100,7 @@ public partial class CraftingHud : CanvasLayer
     private void Refresh()
     {
         _title.Text=L.T("GARRICK  /  Workshop");
-        _hint.Text=L.T(_page==0?"Old tools, new hands. Keep a watering wand in your bag to water nearby plots together.":_page==1?"Carry gathering tools for triple yield. Craft a lantern from mine materials.":"Refine copper with wood fuel. Carry a copper pickaxe for four minerals per vein.");
+        _hint.Text=L.T(_page==0?"Old tools, new hands. Keep a watering wand in your bag to water nearby plots together.":_page==1?"Carry gathering tools for triple yield. Craft a lantern from mine materials.":_model.EfficientRefining?"Gathering mastery: refine copper without wood fuel.":"Refine copper with wood fuel. Carry a copper pickaxe for four minerals per vein.");
         _pageButton.Text=L.T(_page==0?"Tools (2/3)":_page==1?"Forge (3/3)":"Recipes (1/3)");
         _hint.AddThemeFontSizeOverride("font_size",_prefs.Current.LargeDialogue?16:14);
         _close.Text=L.T("Close (Esc)");_prevButton.Text=L.T("Previous");
@@ -119,7 +119,7 @@ public partial class CraftingHud : CanvasLayer
             _craft[i].ThemeTypeVariation=AetherButtonSkin.Primary;
             _names[i].AddThemeColorOverride("font_color",ItemPresentation.ColorFor(ItemPresentation.Rarity(_model.Output(i).Item.Id)));
             _requirements[i].AddThemeColorOverride("font_color",result==CraftResult.MissingMaterials?new Color("f2ab91"):new Color("c4e7b8"));
-            _craft[i].TooltipText=ItemPresentation.Tooltip(_model.Output(i))+"\n"+_requirements[i].Text+"\n"+L.T(Status(result));
+            _craft[i].TooltipText=ItemPresentation.Tooltip(_model.Output(i))+"\n"+_requirements[i].Text+"\n"+L.T(Status(result))+"\n"+L.F("Maximum craftable: {0}",_model.MaximumCraftable(i));
             if(visible){visibleCount++;if(result==CraftResult.Success)ready++;}
 
         }

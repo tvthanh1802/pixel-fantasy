@@ -14,6 +14,17 @@ public static class LocaleText
     public static int TranslationCount => Vietnamese.Count;
     private static readonly Dictionary<string,string> Vietnamese = new()
     {
+        ["Gathering mastery: refine copper without wood fuel."]="Tinh thông khai thác: luyện đồng không cần củi.",
+        ["Alden: Hearthright gives every newcomer a place to belong. Help Elara find the dry channel."]="Alden: Hearthright cho mỗi lữ khách một mái nhà. Hãy giúp Elara tìm kênh cạn.",
+        ["Alden: The water returns! Our village grows through patient work, not conquest."]="Alden: Nước đã trở lại! Làng lớn lên nhờ sự kiên trì, không phải chinh phục.",
+        ["Alden: The lanterns drift toward the old gate. Ask Lyra what the symbols mean."]="Alden: Đèn trôi về cổng cổ. Hãy hỏi Lyra về các ký hiệu.",
+        ["The First Flow begins with the dry garden."]="Dòng chảy đầu tiên bắt đầu từ khu vườn cạn.",
+        ["Ask Lyra about the local channels and the sleeping network."]="Hỏi Lyra về kênh địa phương và mạng lưới ngủ yên.",
+        ["Compare the surveys to find the old pathways."]="Đối chiếu khảo sát để tìm lối đi cổ.",
+        ["The Worldseed may hold Aether without draining the land. Survey Mistwood."]="Hạt giống Thế giới có thể giữ Aether mà không làm cạn đất. Hãy khảo sát Mistwood.",
+        ["The Great Sundering may have been a deliberate shutdown. Find the archive."]="Đại Phân Ly có thể là sự ngừng hoạt động có chủ đích. Hãy tìm kho lưu trữ.",
+        ["Restore local networks without waking the central Worldheart."]="Khôi phục mạng địa phương mà không đánh thức Worldheart trung tâm.",
+
         ["Hair"]="Tóc",
         ["Eyes"]="Mắt",
         ["Skin"]="Da",

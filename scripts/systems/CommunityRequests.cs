@@ -10,12 +10,7 @@ public readonly record struct RequestSpec(string Title, FriendNpc Npc, string It
 // One-time optional village requests. Stable indices are part of the save contract.
 public sealed class CommunityRequests
 {
-    private static readonly RequestSpec[] Specs =
-    {
-        new("Garden supplies",FriendNpc.Elara,"moonroot",2,16,6),
-        new("Timber for repairs",FriendNpc.Garrick,"wood",3,9,5),
-        new("Workshop fittings",FriendNpc.Garrick,"stone_fitting",2,14,8)
-    };
+    private static readonly RequestSpec[] Specs = GameplayData.Read<RequestSpec[]>("requests.json");
     public static int Count=>Specs.Length;
     public static RequestSpec Spec(int index)=>Specs[index];
     private RequestProgress _progress;

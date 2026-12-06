@@ -40,8 +40,9 @@ public sealed class ConstructModel
     {
         if(!Defeated||Claimed||bag==null)return false;
         var item=GD.Load<ItemDefinition>("res://resources/items/ancient_core.tres");
-        if(!bag.TryAdd(item,1))return false;
-        _progress=_progress with{Claimed=true};Changed?.Invoke();return true;
+        var before=_progress;_progress=_progress with{Claimed=true};
+        if(!bag.TryAdd(item,1)){_progress=before;return false;}
+        Changed?.Invoke();return true;
     }
     internal void Restore(ConstructProgress p){_progress=p;Sleep();}
 }

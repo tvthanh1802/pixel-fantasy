@@ -221,6 +221,26 @@ public partial class Week08SaveTest : Node
         Check("V45-live-request",liveNpcs.Requests.Accept(0)&&liveNpcs.Requests.Complete(0,14,inv.Bag,npc,liveNpcs.Friendship,out _)==RequestResult.Success);
         Check("V45-live-fair",liveNpcs.LanternFair.Deliver(farming.Farm,npc,inv.Bag)==RequestResult.Success);
         Check("V45-live-final-save",save.TrySave("greenhaven",out _,_path)&&save.TryRead(out var finalDay,out _,_path)&&save.TryRestore(finalDay)&&npc.ChannelCapacity(liveNpcs.Requests)==2&&liveNpcs.LanternFair.Delivered(farming.Farm));
+        Check("V58-water-line",LeylineProgress.Get(liveNpcs,LeylineKind.Water).Restored&&LeylineProgress.StoryLead(liveNpcs).Contains("Lyra"));
+        Check("V58-data-crops",CropCatalog.Get(CropKind.Moonroot).Id=="moonroot"&&CropCatalog.BySeed("dunemint_seed")?.Kind==CropKind.Dunemint);
+        var profession=new MasteryModel();profession.Award(MasteryKind.Gathering,20);profession.TryUpgrade(MasteryKind.Gathering);profession.TryUpgrade(MasteryKind.Gathering);
+        var ore=GD.Load<ItemDefinition>("res://resources/items/copper_ore.tres");var oreBag=new InventoryModel(2);oreBag.TryAdd(ore,2);
+        var expert=new CraftingModel(oreBag,new InventoryModel(2),profession);
+        Check("V58-mastery-recipe",expert.EfficientRefining&&expert.Craft(6)==CraftResult.Success&&oreBag.Count("copper_ore")==0&&oreBag.Count("copper_ingot")==1&&expert.Craft(6)==CraftResult.MissingMaterials);
+        Check("V58-data-requests",CommunityRequests.Spec(0).Item=="moonroot"&&CommunityRequests.Count==3);
+        Check("V58-alden-festival",LeylineProgress.AldenMessage(liveNpcs,farming.Farm).Contains("lanterns"));
+        for(int day=15;day<=28;day++)
+        {
+            var farm=farming.Farm;
+            if(farm.GetPlot(0).Stage==CropStage.Mature)Check("V58-harvest-"+day,farm.TryHarvest(0,inv.Bag,moonroot,seed)&&npc.Sell(inv.Bag,"moonroot")==TradeResult.Success);
+            if(farm.GetPlot(0).Stage==CropStage.Empty)Check("V58-replant-"+day,farm.TryPlant(0,inv.Bag,seed));
+            farm.TryWater(0);
+            player=village.GetNode<PlayerController>("Entities/Player");player.GlobalPosition=new Vector2(171,240);
+            Check("V58-sleep-"+day,village.TryInteract()&&farm.Day==day);
+            Check("V58-save-"+day,save.TryReadRecovery(out var next,out _)&&next.Day==day&&save.TryRestore(next)&&npc.ChannelCapacity(liveNpcs.Requests)==2);
+        }
+        Check("V58-second-season",farming.Farm.SeasonIndex==1&&LanternFairModel.IsCelebration(farming.Farm)&&!liveNpcs.LanternFair.Delivered(farming.Farm));
+
 
     }
     private static async Task FinishCreation(SceneTree tree,SceneManager scenes)

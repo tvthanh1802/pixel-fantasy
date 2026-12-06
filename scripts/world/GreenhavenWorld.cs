@@ -318,6 +318,23 @@ public partial class GreenhavenWorld : World
         _elara.Face(Vector2.Down);
     }
 
+    public override void _PhysicsProcess(double delta)
+    {
+        if(_player==null||_player.InputLocked||_garrick==null||_lyra==null)return;
+        WalkStation(_garrick,ElaraSchedule.GarrickAnchor(_farming.Farm),delta);
+        WalkStation(_lyra,ElaraSchedule.LyraAnchor(_farming.Farm),delta);
+    }
+    private void WalkStation(Node2D npc,Vector2 target,double delta)
+    {
+        if(npc is not StaticBody2D body||npc.Position.IsEqualApprox(target))return;
+        if(_player.GlobalPosition.DistanceTo(npc.GlobalPosition)<40||_player.GlobalPosition.DistanceTo(Entities.ToGlobal(target))<40)return;
+        Vector2 step=npc.Position.MoveToward(target,(float)delta*18)-npc.Position;
+        uint mask=body.CollisionMask;body.CollisionMask=uint.MaxValue;
+        bool blocked=body.TestMove(body.GlobalTransform,step);
+        body.CollisionMask=mask;
+        if(!blocked)npc.Position+=step;
+    }
+
     private ItemDefinition SelectedSeed => CropCatalog.BySeed(_hud.SelectedItem?.Id) is not null ? _hud.SelectedItem : _farming.Seed;
 
     private string PlotPrompt(FarmPlot plot)
