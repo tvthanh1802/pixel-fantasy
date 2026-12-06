@@ -25,3 +25,4 @@ Additional owner checks:
 - Watch NPCs in all dayparts, especially Lantern Fair evening and rain transitions. NPCs must go around collisions and water; if a route is temporarily blocked they must wait/retry, not teleport.
 - At the grove, deliberately touch the wrong stone and observe the resonance reset; solve Root → Canopy → Seed and verify gates, rewards, save/reload.
 - Additional regression checks are in Week21FriendshipTest; do not certify without running on owner machine.
+- Open M in Mistwood before and after the Wood ritual. The dormant and awakened illustrations must switch only when the ritual is solved (or a legacy delivered save is loaded).

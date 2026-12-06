@@ -13,6 +13,8 @@ public static class FirstFlowIllustration
         _ => 1
     };
 
+    public static int WoodScene(bool awakened) => awakened ? 8 : 7;
+
     public static string Path(int scene) => "res://assets/illustrations/first_flow/" + (scene switch
     {
         2 => "02_elara_dry_garden",
@@ -20,6 +22,8 @@ public static class FirstFlowIllustration
         4 => "04_water_ruins",
         5 => "05_return_greenhaven",
         6 => "06_next_morning",
+        7 => "07_wood_dormant",
+        8 => "08_wood_awakened",
         _ => "01_morning_home"
     }) + ".png";
 }

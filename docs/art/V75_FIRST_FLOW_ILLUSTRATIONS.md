@@ -12,3 +12,12 @@ Original generated project artwork, generated 2026-12-06 with OpenAI image gener
 | 06_next_morning.png | New seedling bed, flowers and flowing trough, quiet village dawn |
 
 Shared prompt: original PixelFantasy Bright Cozy pure 2D pixel art, 16:9, crisp square pixel clusters, flat 2–3 shade ramps, upper-left sunlight, moss/terra-cotta/honey/cream/teal/lavender, no UI or baked text, brown-haired traveller with green outfit and russet scarf. Generated with built-in image generation. The six images do not replace the existing NPC character sheets (AI00 ownership); outfit and hair consistency still require visual review.
+
+## Loạt 3 — Wood leyline
+Same date, generator, palette processing, rights and review status as the First Flow illustrations.
+| Runtime path (assets/illustrations/first_flow/) | Narrative prompt subject |
+|---|---|
+| 07_wood_dormant.png | Three dormant stones in Mistwood, roots, canopy and seed glyphs, traveller investigating |
+| 08_wood_awakened.png | Three glowing stones linked through roots, Mistleaf and tiny flowers, Aether stored in a living grove |
+
+These two images appear when the Mistwood journal opens; the awakened artwork is selected only after `GroveAwakened`. The luminous seed motif represents stored natural Aether, not a claim that the actual Worldseed is a collectible in this grove.

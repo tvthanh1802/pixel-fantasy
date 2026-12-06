@@ -191,6 +191,12 @@ public partial class AdventureHud : CanvasLayer
             _art.StretchMode=TextureRect.StretchModeEnum.KeepAspectCentered;
             _art.TooltipText=L.F("The First Flow · scene {0}/6",scene);
         }
+        else if(_mistwood)
+        {
+            int scene=FirstFlowIllustration.WoodScene(GetNode<NpcSession>("/root/NpcSession").Mistwood.GroveAwakened);
+            _art.Texture=GD.Load<Texture2D>(FirstFlowIllustration.Path(scene));
+            _art.StretchMode=TextureRect.StretchModeEnum.KeepAspectCentered;
+        }
         else _art.Texture=GD.Load<Texture2D>(_quest.IsFlowRestored?"res://assets/sprites/ui/restored_garden_journal.png":"res://assets/sprites/ui/journal_art.png");
         _forecast.Text=_mine?"":L.F("Tomorrow: {0}",_farm.TomorrowWeather is WeatherKind next?L.T(WeatherCalendar.Name(next)):L.T("Calendar limit reached."));
         if(_schedule!=null)_schedule.Text=L.T(ElaraSchedule.SeasonalActivity(_farm,_elara.Position,_quest.IsFlowRestored));

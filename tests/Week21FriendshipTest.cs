@@ -47,7 +47,8 @@ public partial class Week21FriendshipTest : Node
             &&FirstFlowIllustration.Scene(FirstFlowStage.ChannelDiscovered,true,false,GuideFlags.Water)==4
             &&FirstFlowIllustration.Scene(FirstFlowStage.FlowRestored,false,false,GuideFlags.Water)==5
             &&FirstFlowIllustration.Scene(FirstFlowStage.RewardClaimed,false,true,GuideFlags.Water)==6);
-        for(int i=1;i<=6;i++)
+        Check("V75-wood-illustration",FirstFlowIllustration.WoodScene(false)==7&&FirstFlowIllustration.WoodScene(true)==8);
+        for(int i=1;i<=8;i++)
             Check("V75-illustration-"+i,GD.Load<Texture2D>(FirstFlowIllustration.Path(i)) is Texture2D art&&art.GetWidth()==640&&art.GetHeight()==360);
         var personalSession=new NpcSession();
         try
@@ -72,6 +73,8 @@ public partial class Week21FriendshipTest : Node
                     &&personalSession.State.Coins==coins+10);
             }
             Check("V75-personal-mask-all",personalSession.PersonalQuests.Mask==15);
+            var restored=new PersonalQuests();restored.Restore(personalSession.PersonalQuests.Mask);
+            Check("V75-personal-restored-mask",Enum.GetValues<FriendNpc>().All(restored.Complete));
         }
         finally { personalSession.Free(); }
         const FriendNpc e=FriendNpc.Elara,g=FriendNpc.Garrick;
