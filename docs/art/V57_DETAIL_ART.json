@@ -1,0 +1,326 @@
+[
+  {
+    "path": "assets/sprites/world_overhaul/bush.png",
+    "canvas": [
+      32,
+      32
+    ],
+    "legacy_bounds": [
+      5,
+      10,
+      27,
+      27
+    ],
+    "new_bounds": [
+      6,
+      10,
+      25,
+      27
+    ],
+    "source_sha256": "b365fc5a4916abb0f73f3cf08824e01e3a39d99db2dfdf4620c32e1ef6d93b6c",
+    "crop": [
+      0,
+      0,
+      500,
+      440
+    ],
+    "alpha_threshold": 180
+  },
+  {
+    "path": "assets/sprites/world_overhaul/flowers.png",
+    "canvas": [
+      32,
+      16
+    ],
+    "legacy_bounds": [
+      5,
+      1,
+      27,
+      15
+    ],
+    "new_bounds": [
+      9,
+      1,
+      24,
+      15
+    ],
+    "source_sha256": "b365fc5a4916abb0f73f3cf08824e01e3a39d99db2dfdf4620c32e1ef6d93b6c",
+    "crop": [
+      520,
+      0,
+      1000,
+      440
+    ],
+    "alpha_threshold": 180
+  },
+  {
+    "path": "assets/sprites/world_overhaul/rock.png",
+    "canvas": [
+      32,
+      32
+    ],
+    "legacy_bounds": [
+      5,
+      13,
+      27,
+      27
+    ],
+    "new_bounds": [
+      6,
+      13,
+      25,
+      27
+    ],
+    "source_sha256": "b365fc5a4916abb0f73f3cf08824e01e3a39d99db2dfdf4620c32e1ef6d93b6c",
+    "crop": [
+      1030,
+      55,
+      1536,
+      435
+    ],
+    "alpha_threshold": 180
+  },
+  {
+    "path": "assets/sprites/world_overhaul/sapling.png",
+    "canvas": [
+      32,
+      48
+    ],
+    "legacy_bounds": [
+      1,
+      7,
+      31,
+      43
+    ],
+    "new_bounds": [
+      3,
+      7,
+      29,
+      43
+    ],
+    "source_sha256": "b365fc5a4916abb0f73f3cf08824e01e3a39d99db2dfdf4620c32e1ef6d93b6c",
+    "crop": [
+      0,
+      445,
+      415,
+      1000
+    ],
+    "alpha_threshold": 180
+  },
+  {
+    "path": "assets/sprites/environment/living_world/fence.png",
+    "canvas": [
+      32,
+      16
+    ],
+    "legacy_bounds": [
+      4,
+      1,
+      28,
+      16
+    ],
+    "new_bounds": [
+      4,
+      1,
+      27,
+      16
+    ],
+    "source_sha256": "b365fc5a4916abb0f73f3cf08824e01e3a39d99db2dfdf4620c32e1ef6d93b6c",
+    "crop": [
+      420,
+      600,
+      985,
+      980
+    ],
+    "alpha_threshold": 180
+  },
+  {
+    "path": "assets/sprites/world_overhaul/lush_planter.png",
+    "canvas": [
+      48,
+      48
+    ],
+    "legacy_bounds": [
+      5,
+      7,
+      43,
+      43
+    ],
+    "new_bounds": [
+      5,
+      12,
+      43,
+      43
+    ],
+    "source_sha256": "b365fc5a4916abb0f73f3cf08824e01e3a39d99db2dfdf4620c32e1ef6d93b6c",
+    "crop": [
+      1000,
+      530,
+      1536,
+      985
+    ],
+    "alpha_threshold": 180
+  },
+  {
+    "path": "assets/sprites/environment/cottage/bed.png",
+    "canvas": [
+      38,
+      42
+    ],
+    "legacy_bounds": [
+      3,
+      4,
+      35,
+      40
+    ],
+    "new_bounds": [
+      5,
+      4,
+      33,
+      40
+    ],
+    "source_sha256": "c73b65714ec960ce5d9f1a1f7bf97c481e9d87200f2e6d84f92380128dcd5083",
+    "crop": [
+      65,
+      25,
+      465,
+      500
+    ],
+    "alpha_threshold": 235
+  },
+  {
+    "path": "assets/sprites/environment/cottage/design_desk.png",
+    "canvas": [
+      42,
+      30
+    ],
+    "legacy_bounds": [
+      2,
+      3,
+      40,
+      29
+    ],
+    "new_bounds": [
+      8,
+      3,
+      35,
+      29
+    ],
+    "source_sha256": "c73b65714ec960ce5d9f1a1f7bf97c481e9d87200f2e6d84f92380128dcd5083",
+    "crop": [
+      540,
+      50,
+      1000,
+      500
+    ],
+    "alpha_threshold": 235
+  },
+  {
+    "path": "assets/sprites/environment/cottage/bookshelf.png",
+    "canvas": [
+      32,
+      34
+    ],
+    "legacy_bounds": [
+      3,
+      3,
+      29,
+      32
+    ],
+    "new_bounds": [
+      6,
+      3,
+      27,
+      32
+    ],
+    "source_sha256": "c73b65714ec960ce5d9f1a1f7bf97c481e9d87200f2e6d84f92380128dcd5083",
+    "crop": [
+      1070,
+      0,
+      1490,
+      500
+    ],
+    "alpha_threshold": 235
+  },
+  {
+    "path": "assets/sprites/environment/cottage/herb_pot.png",
+    "canvas": [
+      32,
+      32
+    ],
+    "legacy_bounds": [
+      7,
+      5,
+      26,
+      30
+    ],
+    "new_bounds": [
+      7,
+      6,
+      26,
+      30
+    ],
+    "source_sha256": "c73b65714ec960ce5d9f1a1f7bf97c481e9d87200f2e6d84f92380128dcd5083",
+    "crop": [
+      80,
+      530,
+      460,
+      985
+    ],
+    "alpha_threshold": 235
+  },
+  {
+    "path": "assets/sprites/environment/cottage/amber_lantern.png",
+    "canvas": [
+      32,
+      32
+    ],
+    "legacy_bounds": [
+      7,
+      3,
+      27,
+      29
+    ],
+    "new_bounds": [
+      8,
+      3,
+      25,
+      29
+    ],
+    "source_sha256": "c73b65714ec960ce5d9f1a1f7bf97c481e9d87200f2e6d84f92380128dcd5083",
+    "crop": [
+      615,
+      530,
+      935,
+      985
+    ],
+    "alpha_threshold": 235
+  },
+  {
+    "path": "assets/sprites/environment/cottage/window.png",
+    "canvas": [
+      32,
+      32
+    ],
+    "legacy_bounds": [
+      1,
+      2,
+      31,
+      30
+    ],
+    "new_bounds": [
+      4,
+      2,
+      29,
+      30
+    ],
+    "source_sha256": "c73b65714ec960ce5d9f1a1f7bf97c481e9d87200f2e6d84f92380128dcd5083",
+    "crop": [
+      1060,
+      525,
+      1490,
+      985
+    ],
+    "alpha_threshold": 235
+  }
+]
