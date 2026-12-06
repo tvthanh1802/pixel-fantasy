@@ -1,0 +1,33 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+[GameManager] Initialized.
+[PixelFantasy] Game initialized.
+[PixelFantasy] Version: 2.60.1-dev
+[SceneManager] Initialized.
+[GameManager] State: Initializing -> Playing
+[SceneManager] Changing scene: res://scenes/world/greenhaven.tscn
+[SceneManager] Scene loaded: res://scenes/world/greenhaven.tscn
+TC-QA-clock: PASS
+TC-QA-mouse: PASS
+TC-QA-keys: PASS
+TC-QA-rmb: PASS
+TC-QA-layout-720: PASS
+TC-QA-hud-overlap-2: PASS
+TC-QA-layout-1080: PASS
+TC-QA-hud-overlap-3: PASS
+TC-QA-layout-1440: PASS
+TC-QA-hud-overlap-4: PASS
+TC-QA-layout-2160: PASS
+TC-QA-hud-overlap-6: PASS
+TC-QA-prompt-False-0: PASS
+TC-QA-prompt-False-640: PASS
+TC-QA-prompt-True-0: PASS
+TC-QA-prompt-True-640: PASS
+TC-QA-touch-enable: PASS
+TC-QA-pad-visible: PASS
+TC-QA-pad-steer: PASS
+TC-QA-pad-release: PASS
+TC-QA-modal-pad: PASS
+TC-QA-font: PASS
+TC-QA-animation-cache: PASS
+TC-QA-animation-diagonal: PASS

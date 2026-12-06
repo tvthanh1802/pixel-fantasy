@@ -1,0 +1,898 @@
+{
+  "base": "dddd816f8c3dfb2bae3aad42607fc1980262567a",
+  "head": "f28feba558c50f28f0479af5190262d7fafc22d3",
+  "assets": 40,
+  "flagged": 40,
+  "details": [
+    {
+      "path": "assets/sprites/player/wanderer/wanderer.png",
+      "width": 128,
+      "height": 512,
+      "visible_colors": 11,
+      "partial_alpha_pixels": 0,
+      "outside_palette": [],
+      "grid_aligned": true,
+      "scope": "world",
+      "bounds": [
+        6,
+        1,
+        122,
+        510
+      ],
+      "prior_size": [
+        128,
+        512
+      ],
+      "prior_bounds": [
+        6,
+        2,
+        122,
+        510
+      ],
+      "geometry_changed": true,
+      "lossless_no_mipmaps": true,
+      "flags": [
+        "geometry-review"
+      ]
+    },
+    {
+      "path": "assets/sprites/player/wanderer/wanderer_azure.png",
+      "width": 128,
+      "height": 512,
+      "visible_colors": 10,
+      "partial_alpha_pixels": 0,
+      "outside_palette": [],
+      "grid_aligned": true,
+      "scope": "world",
+      "bounds": [
+        6,
+        1,
+        122,
+        510
+      ],
+      "prior_size": [
+        128,
+        512
+      ],
+      "prior_bounds": [
+        6,
+        2,
+        122,
+        510
+      ],
+      "geometry_changed": true,
+      "lossless_no_mipmaps": true,
+      "flags": [
+        "geometry-review"
+      ]
+    },
+    {
+      "path": "assets/sprites/player/wanderer/wanderer_ember.png",
+      "width": 128,
+      "height": 512,
+      "visible_colors": 11,
+      "partial_alpha_pixels": 0,
+      "outside_palette": [],
+      "grid_aligned": true,
+      "scope": "world",
+      "bounds": [
+        6,
+        1,
+        122,
+        510
+      ],
+      "prior_size": [
+        128,
+        512
+      ],
+      "prior_bounds": [
+        6,
+        2,
+        122,
+        510
+      ],
+      "geometry_changed": true,
+      "lossless_no_mipmaps": true,
+      "flags": [
+        "geometry-review"
+      ]
+    },
+    {
+      "path": "assets/sprites/player/wanderer/wanderer_female.png",
+      "width": 128,
+      "height": 512,
+      "visible_colors": 11,
+      "partial_alpha_pixels": 0,
+      "outside_palette": [],
+      "grid_aligned": true,
+      "scope": "world",
+      "bounds": [
+        6,
+        1,
+        122,
+        510
+      ],
+      "geometry_changed": null,
+      "lossless_no_mipmaps": true,
+      "flags": [
+        "geometry-review"
+      ]
+    },
+    {
+      "path": "assets/sprites/player/wanderer/wanderer_female_azure.png",
+      "width": 128,
+      "height": 512,
+      "visible_colors": 10,
+      "partial_alpha_pixels": 0,
+      "outside_palette": [],
+      "grid_aligned": true,
+      "scope": "world",
+      "bounds": [
+        6,
+        1,
+        122,
+        510
+      ],
+      "geometry_changed": null,
+      "lossless_no_mipmaps": true,
+      "flags": [
+        "geometry-review"
+      ]
+    },
+    {
+      "path": "assets/sprites/player/wanderer/wanderer_female_ember.png",
+      "width": 128,
+      "height": 512,
+      "visible_colors": 11,
+      "partial_alpha_pixels": 0,
+      "outside_palette": [],
+      "grid_aligned": true,
+      "scope": "world",
+      "bounds": [
+        6,
+        1,
+        122,
+        510
+      ],
+      "geometry_changed": null,
+      "lossless_no_mipmaps": true,
+      "flags": [
+        "geometry-review"
+      ]
+    },
+    {
+      "path": "assets/sprites/player/wanderer/wanderer_female_sunset.png",
+      "width": 128,
+      "height": 512,
+      "visible_colors": 9,
+      "partial_alpha_pixels": 0,
+      "outside_palette": [],
+      "grid_aligned": true,
+      "scope": "world",
+      "bounds": [
+        6,
+        1,
+        122,
+        510
+      ],
+      "geometry_changed": null,
+      "lossless_no_mipmaps": true,
+      "flags": [
+        "geometry-review"
+      ]
+    },
+    {
+      "path": "assets/sprites/player/wanderer/wanderer_female_violet.png",
+      "width": 128,
+      "height": 512,
+      "visible_colors": 9,
+      "partial_alpha_pixels": 0,
+      "outside_palette": [],
+      "grid_aligned": true,
+      "scope": "world",
+      "bounds": [
+        6,
+        1,
+        122,
+        510
+      ],
+      "geometry_changed": null,
+      "lossless_no_mipmaps": true,
+      "flags": [
+        "geometry-review"
+      ]
+    },
+    {
+      "path": "assets/sprites/player/wanderer/wanderer_sunset.png",
+      "width": 128,
+      "height": 512,
+      "visible_colors": 9,
+      "partial_alpha_pixels": 0,
+      "outside_palette": [],
+      "grid_aligned": true,
+      "scope": "world",
+      "bounds": [
+        6,
+        1,
+        122,
+        510
+      ],
+      "prior_size": [
+        128,
+        512
+      ],
+      "prior_bounds": [
+        6,
+        2,
+        122,
+        510
+      ],
+      "geometry_changed": true,
+      "lossless_no_mipmaps": true,
+      "flags": [
+        "geometry-review"
+      ]
+    },
+    {
+      "path": "assets/sprites/player/wanderer/wanderer_violet.png",
+      "width": 128,
+      "height": 512,
+      "visible_colors": 9,
+      "partial_alpha_pixels": 0,
+      "outside_palette": [],
+      "grid_aligned": true,
+      "scope": "world",
+      "bounds": [
+        6,
+        1,
+        122,
+        510
+      ],
+      "prior_size": [
+        128,
+        512
+      ],
+      "prior_bounds": [
+        6,
+        2,
+        122,
+        510
+      ],
+      "geometry_changed": true,
+      "lossless_no_mipmaps": true,
+      "flags": [
+        "geometry-review"
+      ]
+    },
+    {
+      "path": "assets/sprites/world_overhaul/aether_flowers.png",
+      "width": 32,
+      "height": 32,
+      "visible_colors": 17,
+      "partial_alpha_pixels": 0,
+      "outside_palette": [],
+      "grid_aligned": true,
+      "scope": "world",
+      "bounds": [
+        5,
+        10,
+        27,
+        27
+      ],
+      "geometry_changed": null,
+      "lossless_no_mipmaps": true,
+      "flags": [
+        "geometry-review"
+      ]
+    },
+    {
+      "path": "assets/sprites/world_overhaul/bush.png",
+      "width": 32,
+      "height": 32,
+      "visible_colors": 13,
+      "partial_alpha_pixels": 0,
+      "outside_palette": [],
+      "grid_aligned": true,
+      "scope": "world",
+      "bounds": [
+        5,
+        10,
+        27,
+        27
+      ],
+      "geometry_changed": null,
+      "lossless_no_mipmaps": true,
+      "flags": [
+        "geometry-review"
+      ]
+    },
+    {
+      "path": "assets/sprites/world_overhaul/channel.png",
+      "width": 64,
+      "height": 64,
+      "visible_colors": 25,
+      "partial_alpha_pixels": 0,
+      "outside_palette": [],
+      "grid_aligned": true,
+      "scope": "world",
+      "bounds": [
+        1,
+        7,
+        63,
+        63
+      ],
+      "geometry_changed": null,
+      "lossless_no_mipmaps": true,
+      "flags": [
+        "geometry-review"
+      ]
+    },
+    {
+      "path": "assets/sprites/world_overhaul/channel_flowing.png",
+      "width": 64,
+      "height": 64,
+      "visible_colors": 30,
+      "partial_alpha_pixels": 0,
+      "outside_palette": [],
+      "grid_aligned": true,
+      "scope": "world",
+      "bounds": [
+        4,
+        1,
+        59,
+        63
+      ],
+      "geometry_changed": null,
+      "lossless_no_mipmaps": true,
+      "flags": [
+        "geometry-review"
+      ]
+    },
+    {
+      "path": "assets/sprites/world_overhaul/cottage.png",
+      "width": 80,
+      "height": 80,
+      "visible_colors": 27,
+      "partial_alpha_pixels": 0,
+      "outside_palette": [],
+      "grid_aligned": true,
+      "scope": "world",
+      "bounds": [
+        1,
+        7,
+        79,
+        79
+      ],
+      "geometry_changed": null,
+      "lossless_no_mipmaps": true,
+      "flags": [
+        "geometry-review"
+      ]
+    },
+    {
+      "path": "assets/sprites/world_overhaul/cottage_tier2.png",
+      "width": 80,
+      "height": 80,
+      "visible_colors": 20,
+      "partial_alpha_pixels": 0,
+      "outside_palette": [],
+      "grid_aligned": true,
+      "scope": "world",
+      "bounds": [
+        0,
+        5,
+        80,
+        80
+      ],
+      "geometry_changed": null,
+      "lossless_no_mipmaps": true,
+      "flags": [
+        "geometry-review"
+      ]
+    },
+    {
+      "path": "assets/sprites/world_overhaul/elara_back.png",
+      "width": 32,
+      "height": 32,
+      "visible_colors": 12,
+      "partial_alpha_pixels": 0,
+      "outside_palette": [],
+      "grid_aligned": true,
+      "scope": "world",
+      "bounds": [
+        8,
+        0,
+        23,
+        30
+      ],
+      "geometry_changed": null,
+      "lossless_no_mipmaps": true,
+      "flags": [
+        "geometry-review"
+      ]
+    },
+    {
+      "path": "assets/sprites/world_overhaul/elara_front.png",
+      "width": 32,
+      "height": 32,
+      "visible_colors": 19,
+      "partial_alpha_pixels": 0,
+      "outside_palette": [],
+      "grid_aligned": true,
+      "scope": "world",
+      "bounds": [
+        8,
+        0,
+        23,
+        30
+      ],
+      "geometry_changed": null,
+      "lossless_no_mipmaps": true,
+      "flags": [
+        "geometry-review"
+      ]
+    },
+    {
+      "path": "assets/sprites/world_overhaul/elara_side.png",
+      "width": 32,
+      "height": 32,
+      "visible_colors": 18,
+      "partial_alpha_pixels": 0,
+      "outside_palette": [],
+      "grid_aligned": true,
+      "scope": "world",
+      "bounds": [
+        8,
+        0,
+        23,
+        30
+      ],
+      "geometry_changed": null,
+      "lossless_no_mipmaps": true,
+      "flags": [
+        "geometry-review"
+      ]
+    },
+    {
+      "path": "assets/sprites/world_overhaul/flowers.png",
+      "width": 32,
+      "height": 16,
+      "visible_colors": 18,
+      "partial_alpha_pixels": 0,
+      "outside_palette": [],
+      "grid_aligned": true,
+      "scope": "world",
+      "bounds": [
+        5,
+        1,
+        27,
+        15
+      ],
+      "geometry_changed": null,
+      "lossless_no_mipmaps": true,
+      "flags": [
+        "geometry-review"
+      ]
+    },
+    {
+      "path": "assets/sprites/world_overhaul/forge.png",
+      "width": 48,
+      "height": 48,
+      "visible_colors": 21,
+      "partial_alpha_pixels": 0,
+      "outside_palette": [],
+      "grid_aligned": true,
+      "scope": "world",
+      "bounds": [
+        3,
+        1,
+        45,
+        47
+      ],
+      "geometry_changed": null,
+      "lossless_no_mipmaps": true,
+      "flags": [
+        "geometry-review"
+      ]
+    },
+    {
+      "path": "assets/sprites/world_overhaul/garrick.png",
+      "width": 32,
+      "height": 32,
+      "visible_colors": 18,
+      "partial_alpha_pixels": 0,
+      "outside_palette": [],
+      "grid_aligned": true,
+      "scope": "world",
+      "bounds": [
+        5,
+        0,
+        26,
+        32
+      ],
+      "geometry_changed": null,
+      "lossless_no_mipmaps": true,
+      "flags": [
+        "geometry-review"
+      ]
+    },
+    {
+      "path": "assets/sprites/world_overhaul/gate.png",
+      "width": 48,
+      "height": 48,
+      "visible_colors": 4,
+      "partial_alpha_pixels": 0,
+      "outside_palette": [],
+      "grid_aligned": true,
+      "scope": "world",
+      "bounds": [
+        7,
+        7,
+        42,
+        40
+      ],
+      "geometry_changed": null,
+      "lossless_no_mipmaps": true,
+      "flags": [
+        "geometry-review"
+      ]
+    },
+    {
+      "path": "assets/sprites/world_overhaul/lush_planter.png",
+      "width": 48,
+      "height": 48,
+      "visible_colors": 29,
+      "partial_alpha_pixels": 0,
+      "outside_palette": [],
+      "grid_aligned": true,
+      "scope": "world",
+      "bounds": [
+        5,
+        7,
+        43,
+        43
+      ],
+      "geometry_changed": null,
+      "lossless_no_mipmaps": true,
+      "flags": [
+        "geometry-review"
+      ]
+    },
+    {
+      "path": "assets/sprites/world_overhaul/lyra.png",
+      "width": 32,
+      "height": 32,
+      "visible_colors": 20,
+      "partial_alpha_pixels": 0,
+      "outside_palette": [],
+      "grid_aligned": true,
+      "scope": "world",
+      "bounds": [
+        8,
+        0,
+        24,
+        32
+      ],
+      "geometry_changed": null,
+      "lossless_no_mipmaps": true,
+      "flags": [
+        "geometry-review"
+      ]
+    },
+    {
+      "path": "assets/sprites/world_overhaul/mushrooms.png",
+      "width": 32,
+      "height": 32,
+      "visible_colors": 14,
+      "partial_alpha_pixels": 0,
+      "outside_palette": [],
+      "grid_aligned": true,
+      "scope": "world",
+      "bounds": [
+        1,
+        7,
+        31,
+        27
+      ],
+      "geometry_changed": null,
+      "lossless_no_mipmaps": true,
+      "flags": [
+        "geometry-review"
+      ]
+    },
+    {
+      "path": "assets/sprites/world_overhaul/oak.png",
+      "width": 64,
+      "height": 64,
+      "visible_colors": 24,
+      "partial_alpha_pixels": 0,
+      "outside_palette": [],
+      "grid_aligned": true,
+      "scope": "world",
+      "bounds": [
+        5,
+        12,
+        59,
+        63
+      ],
+      "geometry_changed": null,
+      "lossless_no_mipmaps": true,
+      "flags": [
+        "geometry-review"
+      ]
+    },
+    {
+      "path": "assets/sprites/world_overhaul/pine.png",
+      "width": 64,
+      "height": 80,
+      "visible_colors": 18,
+      "partial_alpha_pixels": 0,
+      "outside_palette": [],
+      "grid_aligned": true,
+      "scope": "world",
+      "bounds": [
+        1,
+        6,
+        63,
+        79
+      ],
+      "geometry_changed": null,
+      "lossless_no_mipmaps": true,
+      "flags": [
+        "geometry-review"
+      ]
+    },
+    {
+      "path": "assets/sprites/world_overhaul/pine_moss.png",
+      "width": 64,
+      "height": 80,
+      "visible_colors": 18,
+      "partial_alpha_pixels": 0,
+      "outside_palette": [],
+      "grid_aligned": true,
+      "scope": "world",
+      "bounds": [
+        1,
+        6,
+        63,
+        79
+      ],
+      "geometry_changed": null,
+      "lossless_no_mipmaps": true,
+      "flags": [
+        "geometry-review"
+      ]
+    },
+    {
+      "path": "assets/sprites/world_overhaul/planter.png",
+      "width": 48,
+      "height": 32,
+      "visible_colors": 18,
+      "partial_alpha_pixels": 0,
+      "outside_palette": [],
+      "grid_aligned": true,
+      "scope": "world",
+      "bounds": [
+        5,
+        0,
+        43,
+        30
+      ],
+      "geometry_changed": null,
+      "lossless_no_mipmaps": true,
+      "flags": [
+        "geometry-review"
+      ]
+    },
+    {
+      "path": "assets/sprites/world_overhaul/rock.png",
+      "width": 32,
+      "height": 32,
+      "visible_colors": 17,
+      "partial_alpha_pixels": 0,
+      "outside_palette": [],
+      "grid_aligned": true,
+      "scope": "world",
+      "bounds": [
+        5,
+        13,
+        27,
+        27
+      ],
+      "geometry_changed": null,
+      "lossless_no_mipmaps": true,
+      "flags": [
+        "geometry-review"
+      ]
+    },
+    {
+      "path": "assets/sprites/world_overhaul/sapling.png",
+      "width": 32,
+      "height": 48,
+      "visible_colors": 20,
+      "partial_alpha_pixels": 0,
+      "outside_palette": [],
+      "grid_aligned": true,
+      "scope": "world",
+      "bounds": [
+        1,
+        7,
+        31,
+        43
+      ],
+      "geometry_changed": null,
+      "lossless_no_mipmaps": true,
+      "flags": [
+        "geometry-review"
+      ]
+    },
+    {
+      "path": "assets/sprites/world_overhaul/slime_idle.png",
+      "width": 32,
+      "height": 32,
+      "visible_colors": 19,
+      "partial_alpha_pixels": 0,
+      "outside_palette": [],
+      "grid_aligned": true,
+      "scope": "world",
+      "bounds": [
+        1,
+        6,
+        31,
+        31
+      ],
+      "geometry_changed": null,
+      "lossless_no_mipmaps": true,
+      "flags": [
+        "geometry-review"
+      ]
+    },
+    {
+      "path": "assets/sprites/world_overhaul/slime_rise.png",
+      "width": 32,
+      "height": 32,
+      "visible_colors": 19,
+      "partial_alpha_pixels": 0,
+      "outside_palette": [],
+      "grid_aligned": true,
+      "scope": "world",
+      "bounds": [
+        2,
+        4,
+        30,
+        31
+      ],
+      "geometry_changed": null,
+      "lossless_no_mipmaps": true,
+      "flags": [
+        "geometry-review"
+      ]
+    },
+    {
+      "path": "assets/sprites/world_overhaul/slime_squash.png",
+      "width": 32,
+      "height": 32,
+      "visible_colors": 12,
+      "partial_alpha_pixels": 0,
+      "outside_palette": [],
+      "grid_aligned": true,
+      "scope": "world",
+      "bounds": [
+        1,
+        15,
+        31,
+        31
+      ],
+      "geometry_changed": null,
+      "lossless_no_mipmaps": true,
+      "flags": [
+        "geometry-review"
+      ]
+    },
+    {
+      "path": "assets/sprites/world_overhaul/terrain_village.png",
+      "width": 64,
+      "height": 64,
+      "visible_colors": 14,
+      "partial_alpha_pixels": 0,
+      "outside_palette": [],
+      "grid_aligned": true,
+      "scope": "world",
+      "bounds": [
+        0,
+        0,
+        64,
+        64
+      ],
+      "geometry_changed": null,
+      "lossless_no_mipmaps": true,
+      "flags": [
+        "geometry-review"
+      ]
+    },
+    {
+      "path": "assets/sprites/world_overhaul/terrain_woodland.png",
+      "width": 64,
+      "height": 64,
+      "visible_colors": 15,
+      "partial_alpha_pixels": 0,
+      "outside_palette": [],
+      "grid_aligned": true,
+      "scope": "world",
+      "bounds": [
+        0,
+        0,
+        64,
+        64
+      ],
+      "geometry_changed": null,
+      "lossless_no_mipmaps": true,
+      "flags": [
+        "geometry-review"
+      ]
+    },
+    {
+      "path": "assets/sprites/world_overhaul/water_trough_dry.png",
+      "width": 48,
+      "height": 32,
+      "visible_colors": 19,
+      "partial_alpha_pixels": 0,
+      "outside_palette": [],
+      "grid_aligned": true,
+      "scope": "world",
+      "bounds": [
+        1,
+        2,
+        47,
+        31
+      ],
+      "geometry_changed": null,
+      "lossless_no_mipmaps": true,
+      "flags": [
+        "geometry-review"
+      ]
+    },
+    {
+      "path": "assets/sprites/world_overhaul/water_trough_flowing.png",
+      "width": 48,
+      "height": 32,
+      "visible_colors": 27,
+      "partial_alpha_pixels": 0,
+      "outside_palette": [],
+      "grid_aligned": true,
+      "scope": "world",
+      "bounds": [
+        1,
+        2,
+        47,
+        31
+      ],
+      "geometry_changed": null,
+      "lossless_no_mipmaps": true,
+      "flags": [
+        "geometry-review"
+      ]
+    },
+    {
+      "path": "assets/sprites/world_overhaul/well.png",
+      "width": 48,
+      "height": 64,
+      "visible_colors": 22,
+      "partial_alpha_pixels": 0,
+      "outside_palette": [],
+      "grid_aligned": true,
+      "scope": "world",
+      "bounds": [
+        1,
+        8,
+        47,
+        59
+      ],
+      "geometry_changed": null,
+      "lossless_no_mipmaps": true,
+      "flags": [
+        "geometry-review"
+      ]
+    }
+  ]
+}

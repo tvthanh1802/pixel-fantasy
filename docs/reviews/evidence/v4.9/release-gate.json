@@ -1,0 +1,36 @@
+{
+  "technical_gate": "PASS",
+  "release_certified": false,
+  "release_decision": "WAITING_MANUAL",
+  "checks": {
+    "unique_suites": true,
+    "all_baseline_suites": true,
+    "all_suites_pass": true,
+    "asset_audit": true,
+    "crc": true,
+    "safe_paths": true,
+    "unique_names": true,
+    "required_files": true,
+    "managed_runtime": true,
+    "no_test_or_docs_entries": true,
+    "pe_x64": true,
+    "godot_pck": true,
+    "manifest": true
+  },
+  "suites": 72,
+  "passed": 2407,
+  "package": {
+    "revision": "f28feba",
+    "archive": "PixelFantasy-qa-f28feba-windows-x64.zip",
+    "files": 189,
+    "bytes": 75463781,
+    "sha256": "4564d6ed6e60e06d5196076f2d057a1b2b89e1e93cbf24793f66e6a5a950cf99"
+  },
+  "manual_pending": [
+    "Rendered 720p/1080p/1440p/4K",
+    "Windows launch and play",
+    "Physical touch",
+    "GPU FPS/RAM/VRAM profiling",
+    "Visual art approval"
+  ]
+}

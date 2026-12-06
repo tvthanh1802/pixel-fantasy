@@ -39,7 +39,7 @@ def run_job(job, args, output, tmp, baseline):
     ok = code == 0 and passed >= minimum and failed == 0 and not ERROR.search(log)
     (output / (label + ".log")).write_text(log, encoding="utf-8")
     result = dict(scene=label, exit_code=code, passed=passed, failed=failed,
-                  minimum=minimum, seconds=round(time.monotonic()-start, 2), ok=ok)
+                  minimum=minimum, engine_errors=len(ERROR.findall(log)), seconds=round(time.monotonic()-start, 2), ok=ok)
     print(f"{'PASS' if ok else 'FAIL'} {label}: {passed}/{minimum} minimum, {failed} failed, exit={code}", flush=True)
     return result
 
