@@ -267,3 +267,12 @@
 - Framed Elara portrait and speech area; separate shop rows to prevent navigation covering dialogue.
 - Four-segment First Flow progress in the existing map journal.
 - No changes to combat rules, input bindings or save format.
+
+## 0.80.0-dev · Weeks 73–80 — Adventure polish
+- Original pixel inventory inspector, semantic rarity markers, stack counts, bilingual tooltips and successful-pickup badges.
+- Bounded step dust, mature crop sway, NPC/creature idle polish and pond glints.
+- Directional swing and impact particles, eight-pixel camera lead and input-transparent arrival fade.
+- Clickable food and combat shortcuts route through existing input actions.
+- Scene-local map landmark pin with cardinal direction and approximate tile distance.
+- Workshop/kitchen pixel recipe cards, preview-driven readiness, material-state colors and previous-page navigation.
+- Decorative updates throttled/bounded; all gameplay rules and save format remain unchanged.

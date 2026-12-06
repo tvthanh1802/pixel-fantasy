@@ -338,3 +338,6 @@ v0.71.0-dev, days 491–497. Original nine-slice pixel UI atlas, five action rol
 
 ## Week 72 · Adventure HUD
 v0.72.0-dev, days 498–504. Five-segment HP and true attack cooldown, reusable pixel frames, clearer dialogue/shop layout and journal progress. 1,546 automated PASS, including 24 new cases; Debug and ExportRelease compile cleanly. Windows visual acceptance remains pending.
+
+## Weeks 73–80 · Adventure polish
+v0.80.0-dev, days 505–560. Inventory inspector and successful-pickup badge; bounded motion, combat and camera effects; mouse shortcuts; landmark tracking; recipe readiness; 1,592 automated PASS including 46 new cases. Debug and ExportRelease compile cleanly; manual Windows visual and performance acceptance pending.

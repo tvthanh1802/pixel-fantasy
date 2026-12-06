@@ -49,6 +49,8 @@ public partial class World : Node2D
         camera.Enabled = true;
         camera.MakeCurrent();
         camera.ResetSmoothing();
+        camera.AddChild(new CameraLookAhead{Name="CameraLookAhead"});
+        player.AddChild(new PlayerMotionEffects{Name="MotionEffects"});
         camera.ForceUpdateScroll();
         if(this is GreenhavenWorld or GreenwoodWorld or FarmIslandWorld)AddChild(new AmbientMotes{Name="AmbientMotes",Bounds=CameraBounds,ZIndex=2});
     }

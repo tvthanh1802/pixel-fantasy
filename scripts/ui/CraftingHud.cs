@@ -15,7 +15,8 @@ public partial class CraftingHud : CanvasLayer
     private Label _title,_hint,_feedback;
     private Label[] _names,_requirements;
     private Button[] _craft;
-    private Button _close,_pageButton;
+    private Button _close,_pageButton,_prevButton;
+    private Label _ready;
     private int _page;
     public int Page=>_page;
     private PreferenceSession _prefs;
@@ -31,22 +32,24 @@ public partial class CraftingHud : CanvasLayer
         _root.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         _root.AddChild(new ColorRect{Size=new Vector2(640,360),Color=new Color(0,0,0,.45f),MouseFilter=Control.MouseFilterEnum.Stop});
         _panel=new Panel{Name="Panel",Position=new Vector2(28,25),Size=new Vector2(584,310)};
-        _panel.AddThemeStyleboxOverride("panel",new StyleBoxFlat{BgColor=new Color("20312b"),BorderColor=new Color("d5b077"),BorderWidthLeft=2,BorderWidthRight=2,BorderWidthTop=2,BorderWidthBottom=2});
         _root.AddChild(_panel);
         _panel.AddChild(new TextureRect{Name="Portrait",Position=new Vector2(12,12),Size=new Vector2(77,77),Texture=GD.Load<Texture2D>("res://assets/sprites/npc/garrick/portrait.png"),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCentered,TextureFilter=CanvasItem.TextureFilterEnum.Nearest,MouseFilter=Control.MouseFilterEnum.Ignore});
-        _title=LabelAt("Title",102,10,460,26,19);
+        _title=LabelAt("Title",102,10,290,26,19);
         _hint=LabelAt("Hint",102,40,460,52,14);_hint.AutowrapMode=TextServer.AutowrapMode.WordSmart;
         _names=new Label[CraftingModel.RecipeCount];_requirements=new Label[CraftingModel.RecipeCount];_craft=new Button[CraftingModel.RecipeCount];
         for(int i=0;i<CraftingModel.RecipeCount;i++)
         {
             int idx=i,y=96+(i%3)*58;
+            _panel.AddChild(new Panel{Name="RecipeFrame"+i,Position=new Vector2(8,y-2),Size=new Vector2(568,54),MouseFilter=Control.MouseFilterEnum.Ignore});
             _panel.AddChild(new TextureRect{Name="Icon"+i,Position=new Vector2(14,y+3),Size=new Vector2(38,38),Texture=_model.Output(i).Item.Icon,ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCentered,TextureFilter=CanvasItem.TextureFilterEnum.Nearest,MouseFilter=Control.MouseFilterEnum.Ignore});
             _names[i]=LabelAt("Recipe"+i,65,y,390,22,15);
             _requirements[i]=LabelAt("Costs"+i,65,y+23,390,25,12);
             _craft[i]=ButtonAt("Craft"+i,465,y+6,104,()=>TryCraft(idx));
         }
-        _feedback=LabelAt("Feedback",14,273,295,30,12);_feedback.AddThemeColorOverride("font_color",new Color("f7dc93"));
+        _ready=LabelAt("ReadyCount",397,10,165,26,12);_ready.HorizontalAlignment=HorizontalAlignment.Right;
+        _feedback=LabelAt("Feedback",14,273,205,30,12);_feedback.AddThemeColorOverride("font_color",new Color("f7dc93"));
         _pageButton=ButtonAt("Page",319,269,140,()=>SetPage((_page+1)%3));
+        _prevButton=ButtonAt("Previous",225,269,88,()=>SetPage((_page+2)%3));
         _close=ButtonAt("Close",465,269,104,Close);
         _bag.Changed+=Refresh;_chest.Changed+=Refresh;_prefs.Changed+=Refresh;
         _root.Hide();Refresh();
@@ -86,16 +89,25 @@ public partial class CraftingHud : CanvasLayer
         _hint.Text=L.T(_page==0?"Old tools, new hands. Keep a watering wand in your bag to water nearby plots together.":_page==1?"Carry gathering tools for triple yield. Craft a lantern from mine materials.":"Refine copper with wood fuel. Carry a copper pickaxe for four minerals per vein.");
         _pageButton.Text=L.T(_page==0?"Tools (2/3)":_page==1?"Forge (3/3)":"Recipes (1/3)");
         _hint.AddThemeFontSizeOverride("font_size",_prefs.Current.LargeDialogue?16:14);
-        _close.Text=L.T("Close (Esc)");
+        _close.Text=L.T("Close (Esc)");_prevButton.Text=L.T("Previous");
+        int ready=0,visibleCount=0;
         for(int i=0;i<CraftingModel.RecipeCount;i++)
         {
             bool visible=i/3==_page;
             _names[i].Visible=_requirements[i].Visible=_craft[i].Visible=visible;
             _panel.GetNode<TextureRect>("Icon"+i).Visible=visible;
+            _panel.GetNode<Panel>("RecipeFrame"+i).Visible=visible;
             _names[i].Text=L.T(_model.Output(i).Item.DisplayName);
             _requirements[i].Text=string.Join("  |  ",_model.Costs(i).Select(c=>L.F("{0}: {1}/{2}",L.T(c.Item.DisplayName),_bag.Count(c.Item.Id),c.Quantity)));
             var result=_model.Preview(i);_craft[i].Text=L.T(Status(result));_craft[i].Disabled=result!=CraftResult.Success;
+            _craft[i].ThemeTypeVariation=AetherButtonSkin.Primary;
+            _names[i].AddThemeColorOverride("font_color",ItemPresentation.ColorFor(ItemPresentation.Rarity(_model.Output(i).Item.Id)));
+            _requirements[i].AddThemeColorOverride("font_color",result==CraftResult.MissingMaterials?new Color("f2ab91"):new Color("c4e7b8"));
+            _craft[i].TooltipText=_requirements[i].Text;
+            if(visible){visibleCount++;if(result==CraftResult.Success)ready++;}
+
         }
+        _ready.Text=L.F("Ready: {0}/{1}",ready,visibleCount);
     }
     public override void _ExitTree()
     {

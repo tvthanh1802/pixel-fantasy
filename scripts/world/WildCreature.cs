@@ -7,7 +7,7 @@ public partial class WildCreature : Node2D
 {
     [Export] public SanctuaryKind Kind{get;set;}
     private SanctuaryModel _model;
-    public override void _Ready(){_model=GetNode<NpcSession>("/root/NpcSession").Sanctuary;_model.Changed+=Refresh;Refresh();}
+    public override void _Ready(){_model=GetNode<NpcSession>("/root/NpcSession").Sanctuary;_model.Changed+=Refresh;Refresh();var idle=new AnimalIdle{Name="Idle"};AddChild(idle);idle.Configure(GetNode<Sprite2D>("Sprite2D"),(int)Kind*2f);}
     private void Refresh()=>Visible=!_model.Get(Kind).Adopted;
     public bool Available=>!_model.Get(Kind).Adopted;
     public string Prompt()=>L.F("E  Observe {0}",L.T(SanctuaryModel.Name(Kind)));

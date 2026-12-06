@@ -7,9 +7,10 @@ public partial class AmbientMotes : Node2D
 {
     public Rect2I Bounds { get; set; }
     private double _time;
+    private double _redrawTime;
     private PixelFantasy.Systems.PreferenceSession _preferences;
     public override void _Ready()=>_preferences=GetNode<PixelFantasy.Systems.PreferenceSession>("/root/PreferenceSession");
-    public override void _Process(double delta) { Visible=!_preferences.Current.ReducedMotion; if(!Visible)return; _time+=delta; QueueRedraw(); }
+    public override void _Process(double delta) { Visible=!_preferences.Current.ReducedMotion; if(!Visible)return; _time+=delta; _redrawTime+=delta;if(_redrawTime>=1.0/15){_redrawTime%=1.0/15;QueueRedraw();} }
     public override void _Draw()
     {
         if(Bounds.Size.X<=0 || Bounds.Size.Y<=0)return;

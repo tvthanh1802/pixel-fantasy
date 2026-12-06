@@ -16,6 +16,9 @@ public partial class FarmPlot : Node2D
     private static readonly Texture2D[,] _varieties = new Texture2D[System.Enum.GetValues<CropKind>().Length-1,3];
 
     private bool _rendered;
+    private PreferenceSession _prefs;
+    private double _phase;
+    private Vector2 _cropAnchor;
     private FarmPlotState _last;
     public int RenderUpdates { get; private set; }
     public static int TextureLoadCount { get; private set; }
@@ -23,6 +26,9 @@ public partial class FarmPlot : Node2D
     public override void _Ready()
     {
         _crop = GetNode<Sprite2D>("Crop");
+        _prefs=GetNode<PreferenceSession>("/root/PreferenceSession");
+        _phase=PlotIndex*.73;
+        SetProcess(false);
         _soil = GetNode<Sprite2D>("Soil");
         if (_dry != null) return;
         TextureLoadCount++;
@@ -50,6 +56,18 @@ public partial class FarmPlot : Node2D
             _ => null
         };
         _crop.Visible = _crop.Texture is not null;
-        if (_crop.Visible) _crop.Position = new Vector2(0, 7 - _crop.Texture.GetHeight() / 2.0f);
+        SetProcess(state.Stage==CropStage.Mature);
+        if (_crop.Visible) _crop.Position = _cropAnchor = new Vector2(0, 7 - _crop.Texture.GetHeight() / 2.0f);
+    }
+
+    // Only sprite art sways. Plot state, ground and interaction anchors are unchanged.
+    public override void _Process(double delta)
+    {
+        if(!_rendered||!_crop.IsVisibleInTree())return;
+        if(_prefs.Current.ReducedMotion){_crop.Position=_cropAnchor;return;}
+        _phase=(_phase+delta)%20;
+        int sway=_last.Stage==CropStage.Mature?(int)Mathf.Round(Mathf.Sin((float)_phase*1.8f)):0;
+        var next=_cropAnchor+new Vector2(sway,0);
+        if(_crop.Position!=next)_crop.Position=next;
     }
 }

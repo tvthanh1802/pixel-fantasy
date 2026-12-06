@@ -16,6 +16,11 @@ public partial class ResourcePickup : Node2D
     public bool TryCollect(SessionInventory inventory)
     {
         if (!IsAvailable(inventory) || !inventory.TryCollect(PickupId, Item, Quantity)) return false;
+        if(GetParent() is Node2D parent)
+        {
+            var badge=new PickupBadge{Item=Item,Quantity=Quantity,Name="PickupBadge"};
+            parent.AddChild(badge);badge.GlobalPosition=GlobalPosition;
+        }
         Hide();
         QueueFree();
         return true;

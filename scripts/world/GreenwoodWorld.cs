@@ -13,6 +13,7 @@ public partial class GreenwoodWorld : World
     public const string VillagePath = "res://scenes/world/greenhaven.tscn";
     public const float Reach = 28;
     private GameManager _game;
+    private PreferenceSession _prefs;
     private SceneManager _scenes;
     private PlayerController _player;
     private SessionInventory _bag;
@@ -43,6 +44,7 @@ public partial class GreenwoodWorld : World
     {
         base._Ready();
         _game = GetNode<GameManager>("/root/GameManager");
+        _prefs=GetNode<PreferenceSession>("/root/PreferenceSession");
         _scenes = GetNode<SceneManager>("/root/SceneManager");
         _bag = GetNode<SessionInventory>("/root/SessionInventory");
         _quest = GetNode<NpcSession>("/root/NpcSession").State;
@@ -133,7 +135,7 @@ public partial class GreenwoodWorld : World
             Vector2 move = target - _slime.GlobalPosition;
             _slime.Velocity = move.Length() > 4 ? move.Normalized() * 30 : Vector2.Zero;
             _slime.MoveAndSlide();
-            _slimeSprite.Texture = (int)(_time * 4) % 2 == 0 ? _slimeIdle : _slimeSquash;
+            _slimeSprite.Texture = _prefs.Current.ReducedMotion || (int)(_time * 4) % 2 == 0 ? _slimeIdle : _slimeSquash;
             if (_player.GlobalPosition.DistanceTo(_slime.GlobalPosition) < 14 && _combat.TryContact())
             { _hud.Notify("Slime bumps you! Step away.");_audio.Emit(WorldCue.Hit,_player.GlobalPosition); }
         }
@@ -222,10 +224,11 @@ public partial class GreenwoodWorld : World
         _sword.Rotation = _player.FacingDirection.Angle() + Mathf.Pi / 2;
         _sword.Visible = true;
         _swingTime = 0.16;
+        var arc=new SwingArc{Facing=_player.FacingDirection};AddChild(arc);arc.GlobalPosition=_player.GlobalPosition+new Vector2(0,-9);
         _audio.Emit(prior!=_combat.SlimeHealth?WorldCue.Hit:WorldCue.Swing,_player.GlobalPosition);
         if (prior != _combat.SlimeHealth)
         {
-            AddChild(new ImpactSpark{Position=_slime.GlobalPosition+new Vector2(0,-8)});
+            AddChild(new ImpactSpark{Position=_slime.GlobalPosition+new Vector2(0,-8),Direction=_player.FacingDirection});
             _slime.Visible = !_combat.IsDefeated;
             _hud.Notify(_combat.IsDefeated ? "Slime retreats into the forest!" : "Hit!");
         }

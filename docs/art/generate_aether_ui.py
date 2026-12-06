@@ -122,7 +122,7 @@ for kind,role in [("Button","default"),("OptionButton","default"),("AetherPrimar
     for name,c in [("font_color","f8e8c7"),("font_hover_color","ffffff"),("font_pressed_color","ffda8c"),("font_disabled_color","a1aaa1"),("font_focus_color","fff0b3"),("font_outline_color","17231d")]:
         theme+=f'{kind}/colors/{name} = {col(c)}\n'
     theme+=f'{kind}/constants/outline_size = 1\n{kind}/constants/h_separation = 4\n'
-theme+='Panel/styles/panel = SubResource("panel")\nPopupMenu/styles/panel = SubResource("panel")\n'
+theme+='Panel/styles/panel = SubResource("panel")\nPopupMenu/styles/panel = SubResource("panel")\nTooltipPanel/styles/panel = SubResource("panel")\nTooltipLabel/colors/font_color = Color(0.98, 0.89, 0.72, 1)\nTooltipLabel/font_sizes/font_size = 12\n'
 (ROOT/"resources/ui/aether_theme.tres").write_text(theme)
 
 # Asset preview demonstrates the exact nine-slice output, not a gameplay capture.

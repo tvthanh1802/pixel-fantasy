@@ -12,7 +12,7 @@ public static class AetherButtonSkin
 
     public static string Role(string name) => name switch
     {
-        "NewGame" or "Continue" or "Apply" or "Confirm" or "Save" or "Next" or "Reel" or "Claim" or "Collect" or "QuickInteract" => Primary,
+        "NewGame" or "Continue" or "Apply" or "Confirm" or "Save" or "Next" or "Reel" or "Claim" or "Collect" or "QuickInteract" or "QuickEat" or "QuickAttack" => Primary,
         "Quit" => Danger,
         "Close" or "Cancel" or "Back" or "Previous" or "ShopPrev" or "ShopBack" or "BagPrev" or "ChestPrev" or "Defaults" or "Menu" or "Recover" => Secondary,
         _ => ""

@@ -15,6 +15,8 @@ public partial class RegionMap : Control
     private Texture2D _terrain;
     public int TerrainBuildCount {get;private set;}
     private PreferenceSession _preferences;
+    private CartographyModel _cartography;
+    public string TrackedLandmark {get;private set;}
     private readonly List<(string Name, string Label, Node2D Node)> _markers = new();
     public string SelectedLandmark {get;private set;}
     public event System.Action<string> LandmarkSelected;
@@ -23,6 +25,7 @@ public partial class RegionMap : Control
     public void Configure(PixelFantasy.World.World world,PlayerController player,bool forest)
     {
         _world=world;_player=player;_preferences=GetNode<PreferenceSession>("/root/PreferenceSession");
+        _cartography=GetNode<NpcSession>("/root/NpcSession").Cartography;
         bool mine=world is AncientMineWorld;bool island=world is FarmIslandWorld;
         _ground=world.GetNode<TileMapLayer>(forest||mine?"Ground":"Environment/Ground");
         _water=world.GetNode<TileMapLayer>(mine?"Walls":forest?"Water":"Environment/Water");
@@ -38,6 +41,21 @@ public partial class RegionMap : Control
         _terrain=ImageTexture.CreateFromImage(image);TerrainBuildCount++;
     }
     public void SetTarget(string target){Target=target;QueueRedraw();}
+    private bool Available(Node2D node)=>GodotObject.IsInstanceValid(node)&&
+        (node is not WildCreature creature||creature.Available)&&
+        (node is not SurveyBeacon beacon||_cartography.Surveyed(beacon.Site));
+    public bool TryLandmark(string name,out Node2D node,out string label)
+    {
+        if(name==null){node=null;label=null;return false;}
+        foreach(var marker in _markers)
+            if(marker.Name==name&&Available(marker.Node)){node=marker.Node;label=marker.Label;return true;}
+        node=null;label=null;return false;
+    }
+    public bool SetTracked(string name)
+    {
+        if(name!=null&&!TryLandmark(name,out _,out _))return false;
+        TrackedLandmark=name;QueueRedraw();return true;
+    }
     public Vector2 MapPosition(Vector2 worldPosition)
     {
         var bounds=_world.CameraBounds;
@@ -54,8 +72,7 @@ public partial class RegionMap : Control
         float best=12*12;string selected=null,label=null;
         foreach(var marker in _markers)
         {
-            if(marker.Node is WildCreature creature&&!creature.Available)continue;
-            if(marker.Node is SurveyBeacon beacon&&!GetNode<NpcSession>("/root/NpcSession").Cartography.Surveyed(beacon.Site))continue;
+            if(!Available(marker.Node))continue;
             float distance=MapPosition(marker.Node.GlobalPosition).DistanceSquaredTo(point);
             if(distance<best){best=distance;selected=marker.Name;label=marker.Label;}
         }
@@ -66,18 +83,19 @@ public partial class RegionMap : Control
         if(_world is null)return;
         DrawRect(new Rect2(Vector2.Zero,Size),new Color("172b24"));
         if(_terrain!=null)DrawTextureRect(_terrain,new Rect2(Vector2.Zero,Size),false);
-        foreach(var marker in _markers)
+        for(int i=0;i<_markers.Count;i++)
         {
-            if(marker.Node is WildCreature creature&&!creature.Available)continue;
-            if(marker.Node is SurveyBeacon beacon&&!GetNode<NpcSession>("/root/NpcSession").Cartography.Surveyed(beacon.Site))continue;
+            var marker=_markers[i];
+            if(!Available(marker.Node))continue;
             Vector2 p=MapPosition(marker.Node.GlobalPosition);
             bool target=marker.Name==Target;
             if(marker.Name==SelectedLandmark)DrawCircle(p,12,new Color("81eaff"),false,2);
+            if(marker.Name==TrackedLandmark)DrawRect(new Rect2(p-new Vector2(10,10),new Vector2(20,20)),new Color("d7a6ff"),false,2);
             Color fill=target?new Color("ffd260"):new Color("c8e5c4");
             if(_preferences.Current.HighContrastMap)fill=target?Colors.Yellow:Colors.White;
             if(_world is FarmIslandWorld)
             {
-                string number=(_markers.IndexOf(marker)+1).ToString();
+                string number=(i+1).ToString();
                 var font=ThemeDB.FallbackFont;float width=font.GetStringSize(number,HorizontalAlignment.Left,-1,10).X;
                 DrawCircle(p,8,Colors.Black);DrawCircle(p,7,fill);
                 if(target)DrawCircle(p,10,fill,false,1);
@@ -87,7 +105,7 @@ public partial class RegionMap : Control
             DrawRect(new Rect2(p-new Vector2(5,5),new Vector2(10,10)),Colors.Black);
             DrawRect(new Rect2(p-new Vector2(3,3),new Vector2(6,6)),fill);
             if(target)DrawRect(new Rect2(p-new Vector2(8,8),new Vector2(16,16)),fill,false,2);
-            DrawString(ThemeDB.FallbackFont,p+new Vector2(7,-5),(_markers.IndexOf(marker)+1).ToString(),HorizontalAlignment.Left,-1,12,Colors.White);
+            DrawString(ThemeDB.FallbackFont,p+new Vector2(7,-5),(i+1).ToString(),HorizontalAlignment.Left,-1,12,Colors.White);
         }
         Vector2 player=MapPosition(_player.GlobalPosition);
         DrawCircle(player,5,Colors.Black);DrawCircle(player,3,_preferences.Current.HighContrastMap?Colors.Cyan:new Color("81eaff"));

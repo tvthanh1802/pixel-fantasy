@@ -150,7 +150,7 @@ public partial class Week01IntegrationTest : Node
             Check("TC-109", productionScenesClean && GetParent() == tree.Root
                 && !ProjectSettings.HasSetting("autoload/Week01IntegrationTest"));
             string version = GameInfo.Version;
-            Check("TC-110", version == "0.72.0-dev");
+            Check("TC-110", version == "0.80.0-dev");
             GD.Print($"[Week01Integration] Round trips: {completedTrips}; transitions: {completedTrips * 2}.");
         }
         finally

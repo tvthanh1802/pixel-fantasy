@@ -6,14 +6,23 @@ namespace PixelFantasy.World;
 public partial class WaterGlints : Node2D
 {
     private double _phase;
+    private bool _static;
+    private int _lastPixel=-1;
     private PixelFantasy.Systems.PreferenceSession _preferences;
     public override void _Ready()=>_preferences=GetNode<PixelFantasy.Systems.PreferenceSession>("/root/PreferenceSession");
     [Export] public float Length { get; set; } = 22;
     public override void _Process(double delta)
     {
-        if (!Visible || _preferences.Current.ReducedMotion) return;
+        if(!IsVisibleInTree())return;
+        if(_preferences.Current.ReducedMotion)
+        {
+            if(!_static){_static=true;_phase=0;_lastPixel=-1;QueueRedraw();}
+            return;
+        }
+        _static=false;
         _phase = (_phase + delta * 12) % Length;
-        QueueRedraw();
+        int pixel=(int)_phase;
+        if(pixel!=_lastPixel){_lastPixel=pixel;QueueRedraw();}
     }
     public override void _Draw()
     {

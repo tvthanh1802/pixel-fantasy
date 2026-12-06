@@ -1,4 +1,5 @@
 using Godot;
+using PixelFantasy.Systems;
 
 namespace PixelFantasy.World;
 
@@ -9,11 +10,13 @@ public partial class Elara : StaticBody2D
     private Texture2D _side;
     private Texture2D _back;
     private double _idleTime;
+    private PreferenceSession _prefs;
     public Vector2 Facing { get; private set; } = Vector2.Down;
 
     public override void _Ready()
     {
         _sprite = GetNode<Sprite2D>("Sprite2D");
+        _prefs=GetNode<PreferenceSession>("/root/PreferenceSession");
         _front = GD.Load<Texture2D>("res://assets/sprites/npc/elara/front.png");
         _side = GD.Load<Texture2D>("res://assets/sprites/npc/elara/side.png");
         _back = GD.Load<Texture2D>("res://assets/sprites/npc/elara/back.png");
@@ -32,6 +35,7 @@ public partial class Elara : StaticBody2D
 
     public override void _Process(double delta)
     {
+        if(_prefs.Current.ReducedMotion){_sprite.Position=new Vector2(0,-16);return;}
         _idleTime += delta;
         _sprite.Position = new Vector2(0, -16 - ((int)(_idleTime * 1.5) % 2));
     }

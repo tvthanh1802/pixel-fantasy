@@ -24,6 +24,7 @@ public partial class SceneManager : Node
     {
         _gameManager = GetNode<GameManager>("/root/GameManager");
         GetTree().SceneChanged += OnSceneChanged;
+        AddChild(new PixelFantasy.UI.SceneArrivalFade{Name="SceneArrivalFade"});
         GD.Print("[SceneManager] Initialized.");
     }
 

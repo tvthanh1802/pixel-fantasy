@@ -28,6 +28,7 @@ public partial class FarmIslandWorld : World
         _farming=GetNode<FarmingSession>("/root/FarmingSession");_farm=_farming.Farm;_helper=GetNode<NpcSession>("/root/NpcSession").FarmHelper;
         _orchard=GetNode<NpcSession>("/root/NpcSession").Orchard;_npc=GetNode<NpcSession>("/root/NpcSession").State;
         _fishing=GetNode<NpcSession>("/root/NpcSession").Fishing;_dock=Entities.GetNode<Node2D>("FishingDock");_pond=Entities.GetNode<Node2D>("FishPond");
+        _pond.GetNode<Sprite2D>("Structure").AddChild(new WaterGlints{Name="PondGlints",Length=20,ZIndex=1});
         _shrine=Entities.GetNode<Node2D>("TideShrine");_tideflower=Entities.GetNode<Node2D>("Tideflower");
         _duck=Entities.GetNode<Node2D>("DuckShelter");_greenhouse=Entities.GetNode<Node2D>("Greenhouse");_ordersSite=Entities.GetNode<Node2D>("IslandOrders");_mooncap=Entities.GetNode<Node2D>("MooncapPatch");_crystal=Entities.GetNode<Node2D>("IslandCrystal");_lighthouse=Entities.GetNode<Node2D>("Lighthouse");_orders=GetNode<NpcSession>("/root/NpcSession").IslandOrders;
         _livestock=GetNode<NpcSession>("/root/NpcSession").Livestock;_coop=Entities.GetNode<Node2D>("ChickenCoop");_barn=Entities.GetNode<Node2D>("CowBarn");

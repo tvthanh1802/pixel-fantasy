@@ -14,7 +14,7 @@ public partial class CookingHud : CanvasLayer
     private PreferenceSession _prefs;
     private Control _root;
     private Panel _panel;
-    private Label _title,_hint,_feedback;
+    private Label _title,_hint,_feedback,_ready;
     private Label[] _names,_costs;
     private Button[] _cook;
     private Button _close,_pageButton,_prevButton;private int _page;private TextureRect[] _icons;
@@ -30,19 +30,21 @@ public partial class CookingHud : CanvasLayer
         _root.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         _root.AddChild(new ColorRect{Size=new Vector2(640,360),Color=new Color(0,0,0,.45f),MouseFilter=Control.MouseFilterEnum.Stop});
         _panel=new Panel{Name="Panel",Position=new Vector2(28,25),Size=new Vector2(584,310)};
-        _panel.AddThemeStyleboxOverride("panel",new StyleBoxFlat{BgColor=new Color("29372a"),BorderColor=new Color("d5b077"),BorderWidthLeft=2,BorderWidthRight=2,BorderWidthTop=2,BorderWidthBottom=2});_root.AddChild(_panel);
+        _root.AddChild(_panel);
         _panel.AddChild(new TextureRect{Name="Hearth",Position=new Vector2(13,10),Size=new Vector2(77,77),Texture=_hearthArt??=GD.Load<Texture2D>("res://assets/sprites/environment/homestead/cooking_hearth.png"),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCentered,TextureFilter=CanvasItem.TextureFilterEnum.Nearest,MouseFilter=Control.MouseFilterEnum.Ignore});
-        _title=LabelAt("Title",102,10,460,26,19);
+        _title=LabelAt("Title",102,10,290,26,19);
         _hint=LabelAt("Hint",102,40,460,52,14);_hint.AutowrapMode=TextServer.AutowrapMode.WordSmart;
         _icons=new TextureRect[CookingModel.RecipeCount];_names=new Label[CookingModel.RecipeCount];_costs=new Label[CookingModel.RecipeCount];_cook=new Button[CookingModel.RecipeCount];
         for(int i=0;i<CookingModel.RecipeCount;i++)
         {
             int idx=i,y=89+(i%4)*45;
+            _panel.AddChild(new Panel{Name="RecipeFrame"+i,Position=new Vector2(8,y-1),Size=new Vector2(568,44),MouseFilter=Control.MouseFilterEnum.Ignore});
             _icons[i]=new TextureRect{Name="Icon"+i,Position=new Vector2(14,y+3),Size=new Vector2(33,33),Texture=_model.Output(i).Item.Icon,ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCentered,TextureFilter=CanvasItem.TextureFilterEnum.Nearest,MouseFilter=Control.MouseFilterEnum.Ignore};_panel.AddChild(_icons[i]);
             _names[i]=LabelAt("Recipe"+i,65,y,390,22,15);
             _costs[i]=LabelAt("Costs"+i,65,y+19,395,21,12);
             _cook[i]=ButtonAt("Cook"+i,465,y+3,104,()=>TryCook(idx));
         }
+        _ready=LabelAt("ReadyCount",397,10,165,26,12);_ready.HorizontalAlignment=HorizontalAlignment.Right;
         _pageButton=ButtonAt("Page",14,269,136,()=>{if(IsOpen){_page=(_page+1)%3;Refresh();}});
         _prevButton=ButtonAt("Previous",158,269,90,()=>{if(IsOpen){_page=(_page+2)%3;Refresh();}});
         _feedback=LabelAt("Feedback",254,273,204,30,12);_feedback.AddThemeColorOverride("font_color",new Color("f7dc93"));
@@ -84,14 +86,23 @@ public partial class CookingHud : CanvasLayer
         _hint.Text=L.T("Cook crops into meals. Select food in your bag or hotbar and press F to recover HP.");
         _hint.AddThemeFontSizeOverride("font_size",_prefs.Current.LargeDialogue?16:14);
         _close.Text=L.T("Close (Esc)");_prevButton.Text=L.T("Previous");_pageButton.Text=L.T(_page==0?"Animal foods (2/3)":_page==1?"Artisan foods (3/3)":"Meals (1/3)");
+        int ready=0,visibleCount=0;
         for(int i=0;i<CookingModel.RecipeCount;i++)
         {
             bool visible=i/4==_page;_icons[i].Visible=_names[i].Visible=_costs[i].Visible=_cook[i].Visible=visible;
+            _panel.GetNode<Panel>("RecipeFrame"+i).Visible=visible;
             var item=_model.Output(i).Item;
             _names[i].Text=L.F("{0}  (+{1} HP)",L.T(item.DisplayName),CookingModel.Food(item.Id).Value.Healing);
             _costs[i].Text=string.Join("  |  ",_model.Costs(i).Select(c=>L.F("{0}: {1}/{2}",L.T(c.Item.DisplayName),_bag.Count(c.Item.Id),c.Quantity)));
             var result=_model.Preview(i);_cook[i].Text=L.T(Status(result));_cook[i].Disabled=result!=CraftResult.Success;
+            _cook[i].ThemeTypeVariation=AetherButtonSkin.Primary;
+            _names[i].AddThemeColorOverride("font_color",ItemPresentation.ColorFor(ItemPresentation.Rarity(item.Id)));
+            _costs[i].AddThemeColorOverride("font_color",result==CraftResult.MissingMaterials?new Color("f2ab91"):new Color("c4e7b8"));
+            _cook[i].TooltipText=_costs[i].Text;
+            if(visible){visibleCount++;if(result==CraftResult.Success)ready++;}
+
         }
+        _ready.Text=L.F("Ready: {0}/{1}",ready,visibleCount);
     }
     public override void _ExitTree()
     {

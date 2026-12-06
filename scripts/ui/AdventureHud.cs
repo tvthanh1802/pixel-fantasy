@@ -22,6 +22,11 @@ public partial class AdventureHud : CanvasLayer
     private RegionMap _map;
     private Label _objective, _schedule, _forecast, _questStage;
     private PixelMeter _questProgress;
+    private Button _track;
+    private Panel _waypoint;
+    private Label _waypointLabel;
+    private double _waypointTime;
+    public string TrackedLandmark=>_map?.TrackedLandmark;
     private Elara _elara;
     private TextureRect _art;
     private bool _forest, _mine, _island,_indoor, _ownsPause;
@@ -37,6 +42,8 @@ public partial class AdventureHud : CanvasLayer
         ButtonAt(_buttons,"Memory","Memory (J)",493,277,139,()=>OpenMemory());
         ButtonAt(_buttons,"Map","Map (M)",493,303,68,()=>OpenJournal());
         ButtonAt(_buttons,"Settings","Settings",565,303,67,()=>OpenSettings());
+        _waypoint=new Panel{Name="Waypoint",Position=new Vector2(493,191),Size=new Vector2(139,54),Visible=false,MouseFilter=Control.MouseFilterEnum.Ignore};_buttons.AddChild(_waypoint);
+        _waypointLabel=LabelAt(_waypoint,"",7,6,125,42,11);_waypointLabel.Name="Direction";_waypointLabel.AutowrapMode=TextServer.AutowrapMode.WordSmart;
         _journal=new Control{Name="Journal",MouseFilter=Control.MouseFilterEnum.Stop};AddChild(_journal);_journal.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         _journal.AddChild(new Panel{Name="JournalFrame",Position=new Vector2(4,4),Size=new Vector2(632,352),MouseFilter=Control.MouseFilterEnum.Stop});
         LabelAt(_journal,_indoor?"GREENHOUSE / JOURNAL":_island?"WILLOW ISLE  /  JOURNAL":_mine?"ANCIENT MINE  /  JOURNAL":forest?"GREENWOOD  /  JOURNAL":"GREENHAVEN  /  JOURNAL",20,12,600,29,20);
@@ -52,12 +59,14 @@ public partial class AdventureHud : CanvasLayer
             _schedule.AutowrapMode=TextServer.AutowrapMode.WordSmart;
         }
         LabelAt(_journal,_indoor||_island?"Blue: you | Gold: exit":_mine?"Blue: you | Gold: exit | 7 Sentinel":forest?"Blue: you | Gold: goal | 3 Wood, 4 Stone, 5 Inscription, 6 Beacon, 7 Hare, 8 Finch":"7 Wood · 8 Stone · 9 Land · 10 Cook · 11 Board · 12 Mine · 13 Lyra · 14 Forge · 15 Mill · 16 Refuge · 17 Tea · 18 Trips · 19 Helper · 20 Pump · 21 Isle",20,260,600,22,9);
-        _map.LandmarkSelected+=label=>{if(label!=null)_objective.Text=L.F("Selected landmark: {0}",L.T(label));};
+        _map.LandmarkSelected+=label=>{if(label!=null)_objective.Text=L.F("Selected landmark: {0}",L.T(label));UpdateTrackButton();};
         _questStage=LabelAt(_journal,"",20,282,260,23,12);
         _questStage.Name="QuestStage";
         _questProgress=new PixelMeter{Name="QuestProgress",Position=new Vector2(287,288),Size=new Vector2(202,10),Segments=4,Fill=new Color("83d3ad")};_journal.AddChild(_questProgress);
         _objective=LabelAt(_journal,"",20,306,475,43,13);_objective.Name="QuestObjective";_objective.AutowrapMode=TextServer.AutowrapMode.WordSmart;
         ButtonAt(_journal,"Close","Close (Esc)",516,306,104,Close);
+        ButtonAt(_journal,"Track","Track pin",516,278,104,()=>ToggleTracking());
+        _track=_journal.GetNode<Button>("Track");UpdateTrackButton();
         _journal.Hide();
         _memory=new MemoryPanel{Name="MemoryPanel"};AddChild(_memory);_memory.Configure(GetNode<NpcSession>("/root/NpcSession").Memory);_memory.Closed+=Close;
         _cartography=new CartographyPanel{Name="CartographyPanel"};AddChild(_cartography);_cartography.Configure(GetNode<NpcSession>("/root/NpcSession"),world,player);_cartography.Closed+=Close;
@@ -79,7 +88,36 @@ public partial class AdventureHud : CanvasLayer
         _art.Texture=GD.Load<Texture2D>(_quest.Quest==FirstFlowStage.RewardClaimed&&_quest.HasNewGarden(_farm.Day)?"res://assets/sprites/ui/restored_garden_journal.png":"res://assets/sprites/ui/journal_art.png");
         _forecast.Text=_mine?"":L.F("Tomorrow: {0}",_farm.TomorrowWeather is WeatherKind next?L.T(WeatherCalendar.Name(next)):L.T("Calendar limit reached."));
         if(_schedule!=null)_schedule.Text=L.T(ElaraSchedule.Activity(ElaraSchedule.PartAtAnchor(_elara.Position)));
-        _objective.Text=L.T(_indoor?"Grow crops in any season inside the greenhouse.":_island?"Tend the farm, fill deliveries and restore the lighthouse.":_mine?"Gather ore and Aether crystals; return to Garrick to craft a lantern.":objective.Description);_map.SetTarget(_indoor?"IslandExit":_mine||_island?"VillageExit":objective.Target);_journal.Show();return true;
+        _objective.Text=L.T(_indoor?"Grow crops in any season inside the greenhouse.":_island?"Tend the farm, fill deliveries and restore the lighthouse.":_mine?"Gather ore and Aether crystals; return to Garrick to craft a lantern.":objective.Description);_map.SetTarget(_indoor?"IslandExit":_mine||_island?"VillageExit":objective.Target);_map.QueueRedraw();UpdateTrackButton();_journal.Show();return true;
+    }
+    private void UpdateTrackButton()
+    {
+        if(_track==null)return;
+        bool clear=_map.TrackedLandmark!=null&&(_map.SelectedLandmark==null||_map.SelectedLandmark==_map.TrackedLandmark);
+        _track.Text=L.T(clear?"Clear pin":"Track pin");
+        _track.Disabled=!clear&&_map.SelectedLandmark==null;
+    }
+    public bool ToggleTracking()
+    {
+        if(!_ownsPause||!_journal.Visible)return false;
+        string selected=_map.SelectedLandmark;
+        string next=selected==_map.TrackedLandmark||selected==null?null:selected;
+        if(selected==null&&_map.TrackedLandmark==null)return false;
+        if(!_map.SetTracked(next))return false;
+        UpdateTrackButton();return true;
+    }
+    public void UpdateWaypoint()
+    {
+        if(!_map.TryLandmark(_map.TrackedLandmark,out Node2D node,out string label))
+        {
+            if(_map.TrackedLandmark!=null)_map.SetTracked(null);
+            _waypoint.Hide();return;
+        }
+        Vector2 delta=node.GlobalPosition-_player.GlobalPosition;
+        string direction=delta.Length()<=20?L.T("Nearby"):L.T(Mathf.Abs(delta.X)>Mathf.Abs(delta.Y)?delta.X>0?"East":"West":delta.Y>0?"South":"North");
+        string distance=L.F("{0} · {1} tiles",direction,Mathf.CeilToInt(delta.Length()/16));
+        _waypointLabel.Text=L.T(label)+"\n"+distance;
+        _waypoint.Show();
     }
     public bool OpenMemory(){if(!Acquire())return false;_memory.Open(false);return true;}
     public bool OpenLyra()
@@ -98,11 +136,11 @@ public partial class AdventureHud : CanvasLayer
         if(!_ownsPause)return;
         _ownsPause=false;
         _journal.Hide();_memory.Dismiss();_cartography.Dismiss();_settings.Hide();_player.InputLocked=false;
-        _game.ResumeGame();_buttons.Show();
+        _game.ResumeGame();_buttons.Show();UpdateWaypoint();
     }
     public override void _Process(double delta)
     {
-        if(_buttons is not null)_buttons.Visible=!_ownsPause&&!_player.InputLocked&&!_scenes.IsTransitioning&&_game.IsPlaying;
+        if(_buttons is not null){_buttons.Visible=!_ownsPause&&!_player.InputLocked&&!_scenes.IsTransitioning&&_game.IsPlaying;_waypointTime+=delta;if(_buttons.Visible&&_waypointTime>=.2){_waypointTime=0;UpdateWaypoint();}}
     }
     public override void _Input(InputEvent input)
     {

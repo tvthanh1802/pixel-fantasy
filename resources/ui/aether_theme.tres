@@ -406,3 +406,7 @@ AetherSelected/constants/outline_size = 1
 AetherSelected/constants/h_separation = 4
 Panel/styles/panel = SubResource("panel")
 PopupMenu/styles/panel = SubResource("panel")
+
+TooltipPanel/styles/panel = SubResource("panel")
+TooltipLabel/colors/font_color = Color(0.98, 0.89, 0.72, 1)
+TooltipLabel/font_sizes/font_size = 12

@@ -230,3 +230,13 @@ Day 491–497: custom pixel-art textured buttons, action-role variants, compact 
 
 ## Week 72 — Adventure HUD
 Day 498–504: shared pixel frames, five-segment HP, actual attack recovery, NPC dialogue layout and quest progress. [Plan](WEEK_72_PLAN.md).
+
+## Weeks 73–80 — Adventure polish
+- Week 73: [Inventory inspector and pickup badges](WEEK_73_PLAN.md).
+- Week 74: [Living world animation](WEEK_74_PLAN.md).
+- Week 75: [Combat effects and camera](WEEK_75_PLAN.md).
+- Week 76: [Mouse shortcuts](WEEK_76_PLAN.md).
+- Week 77: [Landmark pin tracking](WEEK_77_PLAN.md).
+- Week 78: [Workshop UI](WEEK_78_PLAN.md).
+- Week 79: [Kitchen UI](WEEK_79_PLAN.md).
+- Week 80: [Performance and acceptance](WEEK_80_PLAN.md).
