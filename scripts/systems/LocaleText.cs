@@ -14,6 +14,18 @@ public static class LocaleText
     public static int TranslationCount => Vietnamese.Count;
     private static readonly Dictionary<string,string> Vietnamese = new()
     {
+        ["Seed study"]="Nhà lưu giữ hạt giống",
+        ["Village archive"]="Thư viện làng",
+        ["Council lodge"]="Nhà hội đồng",
+        ["Seed cabinet"]="Tủ hạt giống",
+        ["Research desk"]="Bàn nghiên cứu",
+        ["Lantern table"]="Bàn đèn lữ khách",
+        ["Inspect the room or return to Greenhaven."]="Tham quan phòng hoặc trở về Greenhaven.",
+        ["E  Enter {0}"]="E  Vào {0}",
+        ["E  Inspect {0}"]="E  Xem {0}",
+        ["Elara preserves seeds and records the seasons."]="Elara bảo tồn hạt giống và ghi chép theo mùa.",
+        ["Lyra collects notes about the ancient waterways."]="Lyra thu thập ghi chép về các tuyến nước cổ.",
+        ["Alden keeps a lantern for every new traveller."]="Alden dành một ngọn đèn cho mỗi lữ khách mới.",
         ["Meadow parcel"]="Đất đồng cỏ",
         ["Buy meadow (45 coins, 3 planks, 2 fittings)"]="Mua đất (45 xu, 3 ván gỗ, 2 phụ kiện đá)",
         ["Place"]="Đặt",

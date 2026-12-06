@@ -28,9 +28,9 @@ public partial class LivingWorldArt : Node2D
         _farm = GetNode<FarmingSession>("/root/FarmingSession").Farm;
         TileMapLayer ground = world.GetNode<TileMapLayer>("Environment/Ground");
         TileMapLayer water = world.GetNode<TileMapLayer>("Environment/Water");
-        Texture2D grass = GD.Load<Texture2D>(Art + "grass_tuft.png");
-        Texture2D flower = GD.Load<Texture2D>(Art + "meadow_bloom.png");
-        Texture2D gravel = GD.Load<Texture2D>(Art + "path_gravel.png");
+        Texture2D grass = RuntimeTextureCache.Load(Art + "grass_tuft.png");
+        Texture2D flower = RuntimeTextureCache.Load(Art + "meadow_bloom.png");
+        Texture2D gravel = RuntimeTextureCache.Load(Art + "path_gravel.png");
         var details = new Node2D { Name = "MeadowDetails" };
         ground.AddChild(details);
         foreach (Vector2I cell in ground.GetUsedCells())
@@ -72,7 +72,7 @@ public partial class LivingWorldArt : Node2D
         // Fence trim attached to the cottage facade, never blocks a path or door.
         Node2D cottage = world.Entities.GetNode<Node2D>("Cottage");
         Node2D forge = world.Entities.GetNode<Node2D>("Forge");
-        Texture2D fence = GD.Load<Texture2D>(Art + "fence.png");
+        Texture2D fence = RuntimeTextureCache.Load(Art + "fence.png");
         cottage.AddChild(new Sprite2D { Name = "GardenFence", Texture = fence,
             Position = new Vector2(-29, -4) });
         AddChimney(cottage, new Vector2(-23, -70), true);
@@ -104,7 +104,7 @@ public partial class LivingWorldArt : Node2D
 
     private void AddChimney(Node2D building, Vector2 origin, bool cottage)
     {
-        Texture2D texture = GD.Load<Texture2D>(Art + "chimney_smoke.png");
+        Texture2D texture = RuntimeTextureCache.Load(Art + "chimney_smoke.png");
         for (int i = 0; i < 3; i++)
         {
             var sprite = new Sprite2D { Name = "Smoke" + i, Texture = texture, ZIndex = 1 };

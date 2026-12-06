@@ -22,6 +22,7 @@ public partial class GreenwoodWorld : World
     private InventoryHud _hud;
     private Label _status;
     private Label _objective;
+    private Node2D _secret;
     private Node2D _exit;
     private Node2D _ruin;
     private AetherHud _puzzle;
@@ -47,7 +48,7 @@ public partial class GreenwoodWorld : World
     {
         base._Ready();
         var v67Anchor=Entities.GetNode<Node2D>("AncientChannel");
-        v67Anchor.AddChild(new Sprite2D{Name="V67TrailDetail",Texture=GD.Load<Texture2D>("res://assets/sprites/environment/meadow/waystone.png"),Position=new Vector2(-22,8)});
+        v67Anchor.AddChild(new Sprite2D{Name="V67TrailDetail",Texture=RuntimeTextureCache.Load("res://assets/sprites/environment/meadow/waystone.png"),Position=new Vector2(-22,8)});
         _game = GetNode<GameManager>("/root/GameManager");
         _prefs=GetNode<PreferenceSession>("/root/PreferenceSession");
         _scenes = GetNode<SceneManager>("/root/SceneManager");
@@ -56,14 +57,16 @@ public partial class GreenwoodWorld : World
         _combat = GetNode<CombatSession>("/root/CombatSession").State;
         _player = Entities.GetNode<PlayerController>("Player");
         _exit = Entities.GetNode<Node2D>("VillageExit");
+        _secret=new Node2D{Name="FernNook",Position=new Vector2(164,368)};Entities.AddChild(_secret);
+        _secret.AddChild(new Sprite2D{Name="Marker",Texture=RuntimeTextureCache.Load("res://assets/sprites/environment/v76/polish/fern_marker.png"),Position=new Vector2(0,-12)});
         _ruin = Entities.GetNode<Node2D>("AncientChannel");
         _mist=GetNode<NpcSession>("/root/NpcSession").Mistwood;_chart=GetNode<NpcSession>("/root/NpcSession").Cartography;
         _mistGate=new Node2D{Name="MistwoodGate",Position=new Vector2(691,369)};Entities.AddChild(_mistGate);
-        var gate=new Sprite2D{Name="Sprite2D",Texture=GD.Load<Texture2D>("res://assets/sprites/world_overhaul/gate.png"),Position=new Vector2(0,-15)};
+        var gate=new Sprite2D{Name="Sprite2D",Texture=RuntimeTextureCache.Load("res://assets/sprites/world_overhaul/gate.png"),Position=new Vector2(0,-15)};
         _mistGate.AddChild(gate);gate.Modulate=_mist.Opened?Colors.White:new Color("a4a3b0");
         _channelSprite = _ruin.GetNode<Sprite2D>("Sprite2D");
         _dryChannel = _channelSprite.Texture;
-        _flowChannel = GD.Load<Texture2D>("res://assets/sprites/world_overhaul/channel_flowing.png");
+        _flowChannel = RuntimeTextureCache.Load("res://assets/sprites/world_overhaul/channel_flowing.png");
         _glints = new WaterGlints { Name = "WaterGlints", Position = new Vector2(6,-8), ZIndex = 1, Length = 18 };
         _ruin.AddChild(_glints);
         _quest.Changed += RefreshChannel;
@@ -77,9 +80,9 @@ public partial class GreenwoodWorld : World
         _slimeSprite = _slime.GetNode<Sprite2D>("Sprite2D");
         _slimeIdle = _slimeSprite.Texture;
         _slime.Visible = !_combat.IsDefeated;
-        _slimeSquash = GD.Load<Texture2D>("res://assets/sprites/world_overhaul/slime_squash.png");
-        _slimeRise = GD.Load<Texture2D>("res://assets/sprites/world_overhaul/slime_rise.png");
-        _sword = new Sprite2D { Name = "TrainingSword", Texture = GD.Load<Texture2D>("res://assets/sprites/greenwood/sword.png"), Visible = false, ZIndex = 3 };
+        _slimeSquash = RuntimeTextureCache.Load("res://assets/sprites/world_overhaul/slime_squash.png");
+        _slimeRise = RuntimeTextureCache.Load("res://assets/sprites/world_overhaul/slime_rise.png");
+        _sword = new Sprite2D { Name = "TrainingSword", Texture = RuntimeTextureCache.Load("res://assets/sprites/greenwood/sword.png"), Visible = false, ZIndex = 3 };
         _player.AddChild(_sword);
         foreach (Node node in Entities.GetChildren())
             if (node is ResourcePickup pickup && !pickup.IsAvailable(_bag)) { pickup.Hide(); pickup.QueueFree(); }
@@ -180,7 +183,7 @@ public partial class GreenwoodWorld : World
         _status.Text = L.F("Slime: {0}/{1}",_combat.SlimeHealth,CombatModel.SlimeMaxHealth);
         _objective.Text = L.T(_quest.IsFlowRestored ? "Water flows - return to Elara" : _quest.Quest == FirstFlowStage.ChannelDiscovered ? "Align the ancient runes" : "Explore: find the ancient channel");
         Node2D near = Nearest();
-        _hud.SetPrompt(near == _exit ? "E  Return to Greenhaven" : near==_mistGate?(_mist.Opened?"E  Enter Mistwood":_mist.CanOpen(_quest,_chart)?"E  Repair trail (2 wood + 1 stone)":"Restore the flow and chart the route"):near == _ruin ? (_quest.IsFlowRestored ? "E  Inspect flowing channel" : _quest.Quest == FirstFlowStage.ChannelDiscovered ? "E  Align ancient runes" : "E  Inspect ancient channel") :
+        _hud.SetPrompt(near==_secret?"E  Inspect fern nook":near == _exit ? "E  Return to Greenhaven" : near==_mistGate?(_mist.Opened?"E  Enter Mistwood":_mist.CanOpen(_quest,_chart)?"E  Repair trail (2 wood + 1 stone)":"Restore the flow and chart the route"):near == _ruin ? (_quest.IsFlowRestored ? "E  Inspect flowing channel" : _quest.Quest == FirstFlowStage.ChannelDiscovered ? "E  Align ancient runes" : "E  Inspect ancient channel") :
             near is WildCreature wild?wild.Prompt():near is SurveyBeacon beacon ? beacon.Prompt() : near is MemoryTablet tablet ? tablet.Prompt() : near is GatheringSite gathering ? gathering.Prompt() : near is ResourcePickup p ? L.F("E  Pick up {0}",L.T(p.Item.DisplayName)) : "",near?.GlobalPosition);
     }
 
@@ -191,7 +194,7 @@ public partial class GreenwoodWorld : World
         foreach (Node child in Entities.GetChildren())
         {
             if (child is not Node2D node || node.IsQueuedForDeletion()) continue;
-            if (node != _mistGate && node != _exit && node != _ruin && node is not GatheringSite && node is not MemoryTablet && node is not SurveyBeacon && (node is not WildCreature wild||!wild.Available) && (node is not ResourcePickup p || !p.IsAvailable(_bag))) continue;
+            if (node != _secret && node != _mistGate && node != _exit && node != _ruin && node is not GatheringSite && node is not MemoryTablet && node is not SurveyBeacon && (node is not WildCreature wild||!wild.Available) && (node is not ResourcePickup p || !p.IsAvailable(_bag))) continue;
             float distance = _player.GlobalPosition.DistanceSquaredTo(node.GlobalPosition);
             if (distance <= best) { best = distance; result = node; }
         }
@@ -202,6 +205,7 @@ public partial class GreenwoodWorld : World
     {
         if (_player.InputLocked || _hud.IsOpen || _puzzle.IsOpen || !_game.IsPlaying || _scenes.IsTransitioning || GetTree().Paused || _combat.NeedsRetreat) return false;
         Node2D near = Nearest();
+        if(near==_secret){_hud.Notify("Fern Nook: an old marker points back to Greenhaven.");return true;}
         if (near == _exit) return _scenes.ChangeScene(VillagePath) == Error.Ok;
         if(near==_mistGate)
         {

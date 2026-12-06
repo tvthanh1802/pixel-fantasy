@@ -1,0 +1,924 @@
+[
+  {
+    "path": "assets/sprites/environment/v76/barrel.png",
+    "source": "Original deterministic pixel art: tools/draw_v76_world.py",
+    "license": "Project-owned original, no external source",
+    "size": [
+      16,
+      16
+    ],
+    "pivot": [
+      8,
+      8
+    ],
+    "collision": "none; decorative sprite",
+    "palette": "PALETTE_BRIGHT_COZY.json"
+  },
+  {
+    "path": "assets/sprites/environment/v76/cobble.png",
+    "source": "Original deterministic pixel art: tools/draw_v76_world.py",
+    "license": "Project-owned original, no external source",
+    "size": [
+      16,
+      16
+    ],
+    "pivot": [
+      8,
+      8
+    ],
+    "collision": "none; decorative sprite",
+    "palette": "PALETTE_BRIGHT_COZY.json"
+  },
+  {
+    "path": "assets/sprites/environment/v76/crate.png",
+    "source": "Original deterministic pixel art: tools/draw_v76_world.py",
+    "license": "Project-owned original, no external source",
+    "size": [
+      16,
+      16
+    ],
+    "pivot": [
+      8,
+      8
+    ],
+    "collision": "none; decorative sprite",
+    "palette": "PALETTE_BRIGHT_COZY.json"
+  },
+  {
+    "path": "assets/sprites/environment/v76/crystal_cluster.png",
+    "source": "Original deterministic pixel art: tools/draw_v76_world.py",
+    "license": "Project-owned original, no external source",
+    "size": [
+      16,
+      16
+    ],
+    "pivot": [
+      8,
+      8
+    ],
+    "collision": "none; decorative sprite",
+    "palette": "PALETTE_BRIGHT_COZY.json"
+  },
+  {
+    "path": "assets/sprites/environment/v76/flower_planter.png",
+    "source": "Original deterministic pixel art: tools/draw_v76_world.py",
+    "license": "Project-owned original, no external source",
+    "size": [
+      16,
+      16
+    ],
+    "pivot": [
+      8,
+      8
+    ],
+    "collision": "none; decorative sprite",
+    "palette": "PALETTE_BRIGHT_COZY.json"
+  },
+  {
+    "path": "assets/sprites/environment/v76/forest_fern.png",
+    "source": "Original deterministic pixel art: tools/draw_v76_world.py",
+    "license": "Project-owned original, no external source",
+    "size": [
+      16,
+      16
+    ],
+    "pivot": [
+      8,
+      8
+    ],
+    "collision": "none; decorative sprite",
+    "palette": "PALETTE_BRIGHT_COZY.json"
+  },
+  {
+    "path": "assets/sprites/environment/v76/lantern.png",
+    "source": "Original deterministic pixel art: tools/draw_v76_world.py",
+    "license": "Project-owned original, no external source",
+    "size": [
+      16,
+      16
+    ],
+    "pivot": [
+      8,
+      8
+    ],
+    "collision": "none; decorative sprite",
+    "palette": "PALETTE_BRIGHT_COZY.json"
+  },
+  {
+    "path": "assets/sprites/environment/v76/moss_stone.png",
+    "source": "Original deterministic pixel art: tools/draw_v76_world.py",
+    "license": "Project-owned original, no external source",
+    "size": [
+      16,
+      16
+    ],
+    "pivot": [
+      8,
+      8
+    ],
+    "collision": "none; decorative sprite",
+    "palette": "PALETTE_BRIGHT_COZY.json"
+  },
+  {
+    "path": "assets/sprites/environment/v76/mushroom_patch.png",
+    "source": "Original deterministic pixel art: tools/draw_v76_world.py",
+    "license": "Project-owned original, no external source",
+    "size": [
+      16,
+      16
+    ],
+    "pivot": [
+      8,
+      8
+    ],
+    "collision": "none; decorative sprite",
+    "palette": "PALETTE_BRIGHT_COZY.json"
+  },
+  {
+    "path": "assets/sprites/environment/v76/ore_chips.png",
+    "source": "Original deterministic pixel art: tools/draw_v76_world.py",
+    "license": "Project-owned original, no external source",
+    "size": [
+      16,
+      16
+    ],
+    "pivot": [
+      8,
+      8
+    ],
+    "collision": "none; decorative sprite",
+    "palette": "PALETTE_BRIGHT_COZY.json"
+  },
+  {
+    "path": "assets/sprites/environment/v76/reeds.png",
+    "source": "Original deterministic pixel art: tools/draw_v76_world.py",
+    "license": "Project-owned original, no external source",
+    "size": [
+      16,
+      16
+    ],
+    "pivot": [
+      8,
+      8
+    ],
+    "collision": "none; decorative sprite",
+    "palette": "PALETTE_BRIGHT_COZY.json"
+  },
+  {
+    "path": "assets/sprites/environment/v76/rug.png",
+    "source": "Original deterministic pixel art: tools/draw_v76_world.py",
+    "license": "Project-owned original, no external source",
+    "size": [
+      16,
+      16
+    ],
+    "pivot": [
+      8,
+      8
+    ],
+    "collision": "none; decorative sprite",
+    "palette": "PALETTE_BRIGHT_COZY.json"
+  },
+  {
+    "path": "assets/sprites/environment/v76/sun_bloom.png",
+    "source": "Original deterministic pixel art: tools/draw_v76_world.py",
+    "license": "Project-owned original, no external source",
+    "size": [
+      16,
+      16
+    ],
+    "pivot": [
+      8,
+      8
+    ],
+    "collision": "none; decorative sprite",
+    "palette": "PALETTE_BRIGHT_COZY.json"
+  },
+  {
+    "path": "assets/sprites/environment/v76/trail_stone.png",
+    "source": "Original deterministic pixel art: tools/draw_v76_world.py",
+    "license": "Project-owned original, no external source",
+    "size": [
+      16,
+      16
+    ],
+    "pivot": [
+      8,
+      8
+    ],
+    "collision": "none; decorative sprite",
+    "palette": "PALETTE_BRIGHT_COZY.json"
+  },
+  {
+    "path": "assets/sprites/environment/v76/wild_bloom.png",
+    "source": "Original deterministic pixel art: tools/draw_v76_world.py",
+    "license": "Project-owned original, no external source",
+    "size": [
+      16,
+      16
+    ],
+    "pivot": [
+      8,
+      8
+    ],
+    "collision": "none; decorative sprite",
+    "palette": "PALETTE_BRIGHT_COZY.json"
+  },
+  {
+    "path": "assets/sprites/environment/v76/forge_anvil.png",
+    "source": "Original authored pixel art; tools/draw_v76_expansion.py",
+    "license": "Project-owned original; no third-party inputs",
+    "size": [
+      48,
+      32
+    ],
+    "pivot": [
+      24,
+      29
+    ],
+    "collision": "solid furniture: 40 x 12",
+    "palette": "PALETTE_BRIGHT_COZY.json"
+  },
+  {
+    "path": "assets/sprites/environment/v76/mill_grindstone.png",
+    "source": "Original authored pixel art; tools/draw_v76_expansion.py",
+    "license": "Project-owned original; no third-party inputs",
+    "size": [
+      48,
+      32
+    ],
+    "pivot": [
+      24,
+      29
+    ],
+    "collision": "solid furniture: 40 x 12",
+    "palette": "PALETTE_BRIGHT_COZY.json"
+  },
+  {
+    "path": "assets/sprites/environment/v76/workshop_shelf.png",
+    "source": "Original authored pixel art; tools/draw_v76_expansion.py",
+    "license": "Project-owned original; no third-party inputs",
+    "size": [
+      32,
+      32
+    ],
+    "pivot": [
+      16,
+      29
+    ],
+    "collision": "solid furniture: 26 x 10",
+    "palette": "PALETTE_BRIGHT_COZY.json"
+  },
+  {
+    "path": "assets/sprites/environment/v76/forge_hearth.png",
+    "source": "Original authored pixel art; tools/draw_v76_expansion.py",
+    "license": "Project-owned original; no third-party inputs",
+    "size": [
+      48,
+      32
+    ],
+    "pivot": [
+      24,
+      29
+    ],
+    "collision": "solid furniture: 40 x 12",
+    "palette": "PALETTE_BRIGHT_COZY.json"
+  },
+  {
+    "path": "assets/sprites/environment/v76/wheat_crate.png",
+    "source": "Original authored pixel art; tools/draw_v76_expansion.py",
+    "license": "Project-owned original; no third-party inputs",
+    "size": [
+      32,
+      32
+    ],
+    "pivot": [
+      16,
+      29
+    ],
+    "collision": "solid furniture: 26 x 10",
+    "palette": "PALETTE_BRIGHT_COZY.json"
+  },
+  {
+    "path": "assets/sprites/environment/v76/stone_arch.png",
+    "source": "Original authored pixel art; tools/draw_v76_expansion.py",
+    "license": "Project-owned original; no third-party inputs",
+    "size": [
+      32,
+      32
+    ],
+    "pivot": [
+      16,
+      29
+    ],
+    "collision": "none (decoration)",
+    "palette": "PALETTE_BRIGHT_COZY.json"
+  },
+  {
+    "path": "assets/sprites/environment/v76/wildflower_border.png",
+    "source": "Original authored pixel art; tools/draw_v76_expansion.py",
+    "license": "Project-owned original; no third-party inputs",
+    "size": [
+      32,
+      32
+    ],
+    "pivot": [
+      16,
+      16
+    ],
+    "collision": "none (decoration)",
+    "palette": "PALETTE_BRIGHT_COZY.json"
+  },
+  {
+    "path": "assets/sprites/environment/v76/aether_vein.png",
+    "source": "Original authored pixel art; tools/draw_v76_expansion.py",
+    "license": "Project-owned original; no third-party inputs",
+    "size": [
+      32,
+      32
+    ],
+    "pivot": [
+      16,
+      16
+    ],
+    "collision": "none (decoration)",
+    "palette": "PALETTE_BRIGHT_COZY.json"
+  },
+  {
+    "path": "assets/sprites/environment/v76/path_gravel.png",
+    "source": "Original authored pixel art; tools/draw_v76_expansion.py",
+    "license": "Project-owned original; no third-party inputs",
+    "size": [
+      16,
+      16
+    ],
+    "pivot": [
+      8,
+      8
+    ],
+    "collision": "none (decoration)",
+    "palette": "PALETTE_BRIGHT_COZY.json"
+  },
+  {
+    "path": "assets/sprites/environment/v76/polish/forge_hearth.png",
+    "source": "OpenAI image generation; original AI05 concept-prop source sheet",
+    "license": "Project-generated original; no third-party source",
+    "source_sha256": "9a6b6940331b552c80ee7e253feb2e23f8fb4d1ae6b75edc740714626d1747b3",
+    "crop": [
+      0,
+      0,
+      412,
+      480
+    ],
+    "alpha_threshold": 200,
+    "size": [
+      48,
+      48
+    ],
+    "pivot": [
+      24,
+      45
+    ],
+    "bounds": [
+      5,
+      2,
+      42,
+      46
+    ],
+    "collision": "36 x 12 furniture",
+    "palette": "PALETTE_BRIGHT_COZY.json",
+    "animation": "static"
+  },
+  {
+    "path": "assets/sprites/environment/v76/polish/mill_grindstone.png",
+    "source": "OpenAI image generation; original AI05 concept-prop source sheet",
+    "license": "Project-generated original; no third-party source",
+    "source_sha256": "9a6b6940331b552c80ee7e253feb2e23f8fb4d1ae6b75edc740714626d1747b3",
+    "crop": [
+      412,
+      0,
+      850,
+      480
+    ],
+    "alpha_threshold": 200,
+    "size": [
+      48,
+      32
+    ],
+    "pivot": [
+      24,
+      29
+    ],
+    "bounds": [
+      11,
+      1,
+      37,
+      32
+    ],
+    "collision": "26 x 12 station",
+    "palette": "PALETTE_BRIGHT_COZY.json",
+    "animation": "static"
+  },
+  {
+    "path": "assets/sprites/environment/v76/polish/workshop_shelf.png",
+    "source": "OpenAI image generation; original AI05 concept-prop source sheet",
+    "license": "Project-generated original; no third-party source",
+    "source_sha256": "9a6b6940331b552c80ee7e253feb2e23f8fb4d1ae6b75edc740714626d1747b3",
+    "crop": [
+      850,
+      0,
+      1274,
+      480
+    ],
+    "alpha_threshold": 200,
+    "size": [
+      32,
+      32
+    ],
+    "pivot": [
+      16,
+      29
+    ],
+    "bounds": [
+      3,
+      1,
+      29,
+      31
+    ],
+    "collision": "26 x 10 shelf",
+    "palette": "PALETTE_BRIGHT_COZY.json",
+    "animation": "static"
+  },
+  {
+    "path": "assets/sprites/environment/v76/polish/forge_anvil.png",
+    "source": "OpenAI image generation; original AI05 concept-prop source sheet",
+    "license": "Project-generated original; no third-party source",
+    "source_sha256": "9a6b6940331b552c80ee7e253feb2e23f8fb4d1ae6b75edc740714626d1747b3",
+    "crop": [
+      0,
+      480,
+      408,
+      820
+    ],
+    "alpha_threshold": 200,
+    "size": [
+      48,
+      32
+    ],
+    "pivot": [
+      24,
+      29
+    ],
+    "bounds": [
+      8,
+      3,
+      39,
+      31
+    ],
+    "collision": "30 x 12 station",
+    "palette": "PALETTE_BRIGHT_COZY.json",
+    "animation": "static"
+  },
+  {
+    "path": "assets/sprites/environment/v76/polish/bench.png",
+    "source": "OpenAI image generation; original AI05 concept-prop source sheet",
+    "license": "Project-generated original; no third-party source",
+    "source_sha256": "9a6b6940331b552c80ee7e253feb2e23f8fb4d1ae6b75edc740714626d1747b3",
+    "crop": [
+      408,
+      480,
+      850,
+      820
+    ],
+    "alpha_threshold": 200,
+    "size": [
+      32,
+      24
+    ],
+    "pivot": [
+      16,
+      20
+    ],
+    "bounds": [
+      3,
+      4,
+      29,
+      21
+    ],
+    "collision": "30 x 14 placement, rotates",
+    "palette": "PALETTE_BRIGHT_COZY.json",
+    "animation": "static"
+  },
+  {
+    "path": "assets/sprites/environment/v76/polish/flower_bed.png",
+    "source": "OpenAI image generation; original AI05 concept-prop source sheet",
+    "license": "Project-generated original; no third-party source",
+    "source_sha256": "9a6b6940331b552c80ee7e253feb2e23f8fb4d1ae6b75edc740714626d1747b3",
+    "crop": [
+      850,
+      480,
+      1274,
+      820
+    ],
+    "alpha_threshold": 200,
+    "size": [
+      32,
+      24
+    ],
+    "pivot": [
+      16,
+      20
+    ],
+    "bounds": [
+      2,
+      3,
+      31,
+      21
+    ],
+    "collision": "30 x 14 placement",
+    "palette": "PALETTE_BRIGHT_COZY.json",
+    "animation": "static"
+  },
+  {
+    "path": "assets/sprites/environment/v76/polish/herb_bed.png",
+    "source": "OpenAI image generation; original AI05 concept-prop source sheet",
+    "license": "Project-generated original; no third-party source",
+    "source_sha256": "9a6b6940331b552c80ee7e253feb2e23f8fb4d1ae6b75edc740714626d1747b3",
+    "crop": [
+      0,
+      820,
+      405,
+      1235
+    ],
+    "alpha_threshold": 200,
+    "size": [
+      32,
+      24
+    ],
+    "pivot": [
+      16,
+      20
+    ],
+    "bounds": [
+      4,
+      2,
+      28,
+      21
+    ],
+    "collision": "30 x 14 placement",
+    "palette": "PALETTE_BRIGHT_COZY.json",
+    "animation": "static"
+  },
+  {
+    "path": "assets/sprites/environment/v76/polish/fern_marker.png",
+    "source": "OpenAI image generation; original AI05 concept-prop source sheet",
+    "license": "Project-generated original; no third-party source",
+    "source_sha256": "9a6b6940331b552c80ee7e253feb2e23f8fb4d1ae6b75edc740714626d1747b3",
+    "crop": [
+      405,
+      820,
+      850,
+      1235
+    ],
+    "alpha_threshold": 200,
+    "size": [
+      32,
+      32
+    ],
+    "pivot": [
+      16,
+      28
+    ],
+    "bounds": [
+      1,
+      5,
+      30,
+      31
+    ],
+    "collision": "none; inspect-only landmark",
+    "palette": "PALETTE_BRIGHT_COZY.json",
+    "animation": "static"
+  },
+  {
+    "path": "assets/sprites/environment/v76/polish/crystal_nook.png",
+    "source": "OpenAI image generation; original AI05 concept-prop source sheet",
+    "license": "Project-generated original; no third-party source",
+    "source_sha256": "9a6b6940331b552c80ee7e253feb2e23f8fb4d1ae6b75edc740714626d1747b3",
+    "crop": [
+      850,
+      820,
+      1274,
+      1235
+    ],
+    "alpha_threshold": 200,
+    "size": [
+      32,
+      32
+    ],
+    "pivot": [
+      16,
+      28
+    ],
+    "bounds": [
+      1,
+      6,
+      31,
+      31
+    ],
+    "collision": "none; inspect-only landmark",
+    "palette": "PALETTE_BRIGHT_COZY.json",
+    "animation": "static"
+  },
+  {
+    "path": "assets/sprites/environment/v76/polish/flower_bed_summer.png",
+    "source": "Palette variant of assets/sprites/environment/v76/polish/flower_bed.png; tools/import_v76_concept_props.py",
+    "license": "Project-generated original; no third-party source",
+    "source_sha256": "9a6b6940331b552c80ee7e253feb2e23f8fb4d1ae6b75edc740714626d1747b3",
+    "crop": [
+      850,
+      480,
+      1274,
+      820
+    ],
+    "alpha_threshold": 200,
+    "size": [
+      32,
+      24
+    ],
+    "pivot": [
+      16,
+      20
+    ],
+    "bounds": [
+      2,
+      3,
+      31,
+      21
+    ],
+    "collision": "30 x 14 placement",
+    "palette": "PALETTE_BRIGHT_COZY.json",
+    "animation": "static",
+    "season": "summer"
+  },
+  {
+    "path": "assets/sprites/environment/v76/polish/flower_bed_autumn.png",
+    "source": "Palette variant of assets/sprites/environment/v76/polish/flower_bed.png; tools/import_v76_concept_props.py",
+    "license": "Project-generated original; no third-party source",
+    "source_sha256": "9a6b6940331b552c80ee7e253feb2e23f8fb4d1ae6b75edc740714626d1747b3",
+    "crop": [
+      850,
+      480,
+      1274,
+      820
+    ],
+    "alpha_threshold": 200,
+    "size": [
+      32,
+      24
+    ],
+    "pivot": [
+      16,
+      20
+    ],
+    "bounds": [
+      2,
+      3,
+      31,
+      21
+    ],
+    "collision": "30 x 14 placement",
+    "palette": "PALETTE_BRIGHT_COZY.json",
+    "animation": "static",
+    "season": "autumn"
+  },
+  {
+    "path": "assets/sprites/environment/v76/polish/flower_bed_winter.png",
+    "source": "Palette variant of assets/sprites/environment/v76/polish/flower_bed.png; tools/import_v76_concept_props.py",
+    "license": "Project-generated original; no third-party source",
+    "source_sha256": "9a6b6940331b552c80ee7e253feb2e23f8fb4d1ae6b75edc740714626d1747b3",
+    "crop": [
+      850,
+      480,
+      1274,
+      820
+    ],
+    "alpha_threshold": 200,
+    "size": [
+      32,
+      24
+    ],
+    "pivot": [
+      16,
+      20
+    ],
+    "bounds": [
+      2,
+      3,
+      31,
+      21
+    ],
+    "collision": "30 x 14 placement",
+    "palette": "PALETTE_BRIGHT_COZY.json",
+    "animation": "static",
+    "season": "winter"
+  },
+  {
+    "path": "assets/sprites/environment/v76/polish/herb_bed_summer.png",
+    "source": "Palette variant of assets/sprites/environment/v76/polish/herb_bed.png; tools/import_v76_concept_props.py",
+    "license": "Project-generated original; no third-party source",
+    "source_sha256": "9a6b6940331b552c80ee7e253feb2e23f8fb4d1ae6b75edc740714626d1747b3",
+    "crop": [
+      0,
+      820,
+      405,
+      1235
+    ],
+    "alpha_threshold": 200,
+    "size": [
+      32,
+      24
+    ],
+    "pivot": [
+      16,
+      20
+    ],
+    "bounds": [
+      4,
+      2,
+      28,
+      21
+    ],
+    "collision": "30 x 14 placement",
+    "palette": "PALETTE_BRIGHT_COZY.json",
+    "animation": "static",
+    "season": "summer"
+  },
+  {
+    "path": "assets/sprites/environment/v76/polish/herb_bed_autumn.png",
+    "source": "Palette variant of assets/sprites/environment/v76/polish/herb_bed.png; tools/import_v76_concept_props.py",
+    "license": "Project-generated original; no third-party source",
+    "source_sha256": "9a6b6940331b552c80ee7e253feb2e23f8fb4d1ae6b75edc740714626d1747b3",
+    "crop": [
+      0,
+      820,
+      405,
+      1235
+    ],
+    "alpha_threshold": 200,
+    "size": [
+      32,
+      24
+    ],
+    "pivot": [
+      16,
+      20
+    ],
+    "bounds": [
+      4,
+      2,
+      28,
+      21
+    ],
+    "collision": "30 x 14 placement",
+    "palette": "PALETTE_BRIGHT_COZY.json",
+    "animation": "static",
+    "season": "autumn"
+  },
+  {
+    "path": "assets/sprites/environment/v76/polish/herb_bed_winter.png",
+    "source": "Palette variant of assets/sprites/environment/v76/polish/herb_bed.png; tools/import_v76_concept_props.py",
+    "license": "Project-generated original; no third-party source",
+    "source_sha256": "9a6b6940331b552c80ee7e253feb2e23f8fb4d1ae6b75edc740714626d1747b3",
+    "crop": [
+      0,
+      820,
+      405,
+      1235
+    ],
+    "alpha_threshold": 200,
+    "size": [
+      32,
+      24
+    ],
+    "pivot": [
+      16,
+      20
+    ],
+    "bounds": [
+      4,
+      2,
+      28,
+      21
+    ],
+    "collision": "30 x 14 placement",
+    "palette": "PALETTE_BRIGHT_COZY.json",
+    "animation": "static",
+    "season": "winter"
+  },
+  {
+    "path": "assets/sprites/environment/v76/polish/seed_study.png",
+    "source": "Original OpenAI image generation; AI05 civic building sheet",
+    "license": "Project-generated original; no third-party source",
+    "source_sha256": "9efb9a2ac0a4213a9f626df7a1d0a26471b76be8c8e798d0bdfefa9205964fd3",
+    "size": [
+      48,
+      48
+    ],
+    "bounds": [
+      1,
+      3,
+      47,
+      46
+    ],
+    "crop": [
+      0,
+      0,
+      724,
+      724
+    ],
+    "alpha_threshold": 200,
+    "pivot": [
+      24,
+      46
+    ],
+    "collision": "34 x 14 at footprint (0,-5); doorway is separate interaction node",
+    "animation": "static",
+    "palette": "PALETTE_BRIGHT_COZY.json"
+  },
+  {
+    "path": "assets/sprites/environment/v76/polish/village_archive.png",
+    "source": "Original OpenAI image generation; AI05 civic building sheet",
+    "license": "Project-generated original; no third-party source",
+    "source_sha256": "9efb9a2ac0a4213a9f626df7a1d0a26471b76be8c8e798d0bdfefa9205964fd3",
+    "size": [
+      48,
+      48
+    ],
+    "bounds": [
+      1,
+      5,
+      47,
+      46
+    ],
+    "crop": [
+      724,
+      0,
+      1448,
+      724
+    ],
+    "alpha_threshold": 200,
+    "pivot": [
+      24,
+      46
+    ],
+    "collision": "34 x 14 at footprint (0,-5); doorway is separate interaction node",
+    "animation": "static",
+    "palette": "PALETTE_BRIGHT_COZY.json"
+  },
+  {
+    "path": "assets/sprites/environment/v76/polish/council_lodge.png",
+    "source": "Original OpenAI image generation; AI05 civic building sheet",
+    "license": "Project-generated original; no third-party source",
+    "source_sha256": "9efb9a2ac0a4213a9f626df7a1d0a26471b76be8c8e798d0bdfefa9205964fd3",
+    "size": [
+      48,
+      48
+    ],
+    "bounds": [
+      1,
+      4,
+      47,
+      46
+    ],
+    "crop": [
+      1448,
+      0,
+      2172,
+      724
+    ],
+    "alpha_threshold": 200,
+    "pivot": [
+      24,
+      46
+    ],
+    "collision": "34 x 14 at footprint (0,-5); doorway is separate interaction node",
+    "animation": "static",
+    "palette": "PALETTE_BRIGHT_COZY.json"
+  },
+  {
+    "path": "assets/sprites/environment/v76/polish/mine_support.png",
+    "source": "Original authored pixel art: tools/draw_v76_mine_support.py",
+    "license": "Project-owned original; no third-party source",
+    "size": [
+      32,
+      24
+    ],
+    "pivot": [
+      16,
+      24
+    ],
+    "collision": "none added; drawn on existing solid wall tile, foot aligned to south edge",
+    "palette": "PALETTE_BRIGHT_COZY.json",
+    "animation": "static"
+  }
+]

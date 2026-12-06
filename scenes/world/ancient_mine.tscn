@@ -23,11 +23,13 @@ PlayerSpawn = NodePath("SpawnPoints/PlayerSpawn")
 CameraBounds = Rect2i(0,0,640,352)
 
 [node name="Ground" type="TileMapLayer" parent="."]
+texture_filter = 1
 z_index = -2
 collision_enabled = false
 tile_set = ExtResource("3_tiles")
 
 [node name="Walls" type="TileMapLayer" parent="."]
+texture_filter = 1
 z_index = -1
 tile_set = ExtResource("3_tiles")
 

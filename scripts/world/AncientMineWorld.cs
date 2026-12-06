@@ -16,7 +16,7 @@ public partial class AncientMineWorld : World
     private SessionInventory _session;
     private PlayerController _player;
     private InventoryHud _hud;
-    private Node2D _exit;
+    private Node2D _exit,_crystalNook;
     private WorldAudio _audio;
     private DayNightCycle _cycle;
     private CombatModel _combat;
@@ -50,6 +50,14 @@ public partial class AncientMineWorld : World
             if(IsFloor(x,y))floor.SetCell(c,0,new Vector2I((x*7+y*13)%3,0));
             else walls.SetCell(c,0,new Vector2I(3,0));
         }
+        // Timber is a distinct visual layer on existing wall collision, never a new obstacle.
+        var supports=new Node2D{Name="TimberSupports",ZIndex=1};walls.AddChild(supports);
+        var supportArt=GD.Load<Texture2D>("res://assets/sprites/environment/v76/polish/mine_support.png");
+        foreach(var cell in new Vector2I[]{new(8,2),new(14,2),new(19,8),new(23,8),new(27,2),new(32,2)})
+        {
+            if(walls.GetCellSourceId(cell)<0 || floor.GetCellSourceId(cell+Vector2I.Down)<0)continue;
+            supports.AddChild(new Sprite2D{Texture=supportArt,Position=walls.MapToLocal(cell)+new Vector2(0,-4)});
+        }
         var trail = new Node2D { Name = "MineralTrail" };
         floor.AddChild(trail);
         var marker = GD.Load<Texture2D>("res://assets/sprites/living_seasons/aether_mote.png");
@@ -57,6 +65,7 @@ public partial class AncientMineWorld : World
             if (IsFloor(cell.X,cell.Y))
                 trail.AddChild(new Sprite2D { Texture = marker, Position = floor.MapToLocal(cell), Modulate = new Color(1,1,1,.55f) });
         base._Ready();
+        _crystalNook=V76WorldDetails.Nook(this,"CrystalNook",new Vector2I(10,8),"polish/crystal_nook");
         var v67Anchor=Entities.GetNode<Node2D>("AncientSentinel");
         v67Anchor.AddChild(new Sprite2D{Name="V67TrailDetail",Texture=GD.Load<Texture2D>("res://assets/sprites/environment/meadow/waystone.png"),Position=new Vector2(-28,10)});
         _game=GetNode<GameManager>("/root/GameManager");_scenes=GetNode<SceneManager>("/root/SceneManager");
@@ -81,7 +90,7 @@ public partial class AncientMineWorld : World
         {
             var post=new Node2D{Position=pos};Entities.AddChild(post);
             post.AddChild(new Sprite2D{Texture=GD.Load<Texture2D>("res://assets/sprites/environment/mine/lantern.png"),Position=new Vector2(0,-16)});
-            post.AddChild(new PointLight2D{Texture=GlowTexture(),Position=new Vector2(0,-20),Color=new Color("77e4e0"),Energy=.9f});
+            post.AddChild(new PointLight2D{Texture=GlowTexture(),Position=new Vector2(0,-20),Color=new Color("F6D889"),Energy=.65f});
         }
     }
     private bool Active=>_player!=null&&!_player.InputLocked&&!_hud.IsOpen&&_game.IsPlaying&&!_scenes.IsTransitioning&&!GetTree().Paused;
@@ -90,7 +99,7 @@ public partial class AncientMineWorld : World
         Node2D selected=null;float best=24*24;
         foreach(Node node in Entities.GetChildren())
         {
-            if(node is not Node2D candidate||(candidate!=_exit&&candidate!=_sentinel&&candidate is not GatheringSite&&candidate is not MemoryTablet&&candidate is not SurveyBeacon))continue;
+            if(node is not Node2D candidate||(candidate!=_exit&&candidate!=_crystalNook&&candidate!=_sentinel&&candidate is not GatheringSite&&candidate is not MemoryTablet&&candidate is not SurveyBeacon))continue;
             float distance=_player.GlobalPosition.DistanceSquaredTo(candidate.GlobalPosition);
             if(distance<=best){selected=candidate;best=distance;}
         }
@@ -104,12 +113,13 @@ public partial class AncientMineWorld : World
             +(_construct.Charge>0?"  ·  "+L.T("Pulse charging!"):"");
         _indicator.UpdateState(_construct.Health,ConstructModel.MaxHealth,_construct.Awake,_construct.Charge>0?(float)(1-_construct.Charge/ConstructModel.Windup+.01):0,PulseRadius);
         _sentinelArt.Modulate=_construct.Charge>0?new Color("ffc785"):Colors.White;
-        var near=Nearest();_hud.SetPrompt(near==_exit?"E  Return to Greenhaven":near==_sentinel?(_construct.Claimed?"Sentinel at peace":_construct.Defeated?"E  Claim sentinel core":_construct.Awake?"Space  Strike | Step away from pulse":"E  Awaken sentinel (optional)"):near is SurveyBeacon beacon?beacon.Prompt():near is MemoryTablet tablet?tablet.Prompt():near is GatheringSite site?site.Prompt():"",near?.GlobalPosition);
+        var near=Nearest();_hud.SetPrompt(near!=null&&near==_crystalNook?"E  Inspect crystal nook":near==_exit?"E  Return to Greenhaven":near==_sentinel?(_construct.Claimed?"Sentinel at peace":_construct.Defeated?"E  Claim sentinel core":_construct.Awake?"Space  Strike | Step away from pulse":"E  Awaken sentinel (optional)"):near is SurveyBeacon beacon?beacon.Prompt():near is MemoryTablet tablet?tablet.Prompt():near is GatheringSite site?site.Prompt():"",near?.GlobalPosition);
     }
     public bool TryInteract()
     {
         if(!Active)return false;
         var near=Nearest();
+        if(near!=null&&near==_crystalNook){_hud.Notify("Crystal nook: dormant Aether glimmers in the rock.");return true;}
         if(near==_exit)return _scenes.ChangeScene(GreenwoodWorld.VillagePath)==Error.Ok;
         if(near==_sentinel)
         {

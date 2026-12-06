@@ -87,6 +87,18 @@ public partial class Week02VisualTest : Node
         PlayerController player = tree.CurrentScene.GetNode<PlayerController>("Entities/Player");
         PlayerAnimation sprite = player.GetNode<PlayerAnimation>("AnimatedSprite2D");
         Camera2D camera = player.GetNode<Camera2D>("Camera2D");
+        var pixelCamera=camera.GetNode<CameraLookAhead>("CameraLookAhead");
+        Check("TC-V76-PIXEL-01",ProjectSettings.GetSetting("rendering/textures/canvas_textures/default_texture_filter").AsInt32()==0
+            && ProjectSettings.GetSetting("rendering/2d/snap/snap_2d_transforms_to_pixel").AsBool()
+            && !ProjectSettings.GetSetting("rendering/2d/snap/snap_2d_vertices_to_pixel").AsBool());
+        Check("TC-V76-PIXEL-02",ProjectSettings.GetSetting("display/window/size/viewport_width").AsInt32()==640
+            && ProjectSettings.GetSetting("display/window/size/viewport_height").AsInt32()==360
+            && ProjectSettings.GetSetting("display/window/stretch/mode").AsString()=="canvas_items"
+            && ProjectSettings.GetSetting("display/window/stretch/aspect").AsString()=="keep"
+            && ProjectSettings.GetSetting("display/window/stretch/scale_mode").AsString()=="integer");
+        Check("TC-V76-PIXEL-03",camera.TopLevel&&!camera.PositionSmoothingEnabled&&(int)camera.ProcessCallback==0
+            && (int)camera.PhysicsInterpolationMode==2 && pixelCamera.ProcessPhysicsPriority>player.ProcessPhysicsPriority);
+        Check("TC-V76-PIXEL-04",CameraLookAhead.SnapPosition(new Vector2(123.4f,56.8f),new Vector2(.3f,-.2f))==new Vector2(124,57));
         Check("TC-119", sprite.Animation == "idle_down" && sprite.IsPlaying()
             && sprite.Position == new Vector2(0, -14) && player.TextureFilter == CanvasItem.TextureFilterEnum.Nearest);
         Check("TC-120", camera.Enabled && tree.Root.GetCamera2D() == camera && camera.Zoom == new Vector2(2, 2));
@@ -97,6 +109,7 @@ public partial class Week02VisualTest : Node
         await PhysicsFrames(tree, 4);
         Check("TC-122", sprite.Animation == "walk_right" && player.IsMoving);
         await PhysicsFrames(tree, 12);
+        Check("TC-V76-PIXEL-06",camera.GlobalPosition==camera.GlobalPosition.Round());
         Check("TC-123", sprite.Frame != 0 || sprite.FrameProgress > 0.0f);
         Input.ActionRelease(InputActions.MoveRight);
         await PhysicsFrames(tree, 4);
@@ -118,11 +131,17 @@ public partial class Week02VisualTest : Node
         game.ResumeGame();
         await PhysicsFrames(tree, 4);
         Check("TC-128", sprite.Animation == "idle_up_left");
+        // Teleport without altering player physics; snap camera explicitly before scroll.
+        player.GlobalPosition = new Vector2(300.25f,170.75f);
+        Vector2 fractionalPlayer=player.GlobalPosition;
+        pixelCamera.SyncCamera();
+        Check("TC-V76-PIXEL-05", camera.GlobalPosition==camera.GlobalPosition.Round()
+            && player.GlobalPosition==fractionalPlayer);
         player.GlobalPosition = new Vector2(10, 10);
-        camera.ForceUpdateScroll();
+        pixelCamera.SyncCamera();
         Vector2 topLeft = camera.GetScreenCenterPosition();
         player.GlobalPosition = new Vector2(630, 342);
-        camera.ForceUpdateScroll();
+        pixelCamera.SyncCamera();
         Vector2 bottomRight = camera.GetScreenCenterPosition();
         Check("TC-129", topLeft.IsEqualApprox(new Vector2(160, 90))
             && bottomRight.IsEqualApprox(new Vector2(480, 262)));
