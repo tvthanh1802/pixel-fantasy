@@ -469,6 +469,7 @@ public static class LocaleText
         ["Moss green"]="Xanh rêu",
         ["Azure blue"]="Xanh lam",
         ["Ember red"]="Đỏ than hồng",
+        ["Forest cloak"]="Áo choàng rừng",
         ["Back"]="Quay lại",
         ["Continue"]="Tiếp tục",
         ["Next"]="Tiếp theo",

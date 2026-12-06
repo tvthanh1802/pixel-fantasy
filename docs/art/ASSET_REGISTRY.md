@@ -136,3 +136,14 @@ All paths relative to `assets/sprites/environment/living_world/`.
 | pond_ripple.png | FX | Pillow | 2026-12-06 | Original water ripple | Project original | Palette, grid |
 | fallen_leaf.png | Decal | Pillow | 2026-12-06 | Original autumn leaf | Project original | Palette, grid |
 | snow_patch.png | Decal | Pillow | 2026-12-06 | Original snow patch | Project original | Palette, grid |
+
+## V3.3 — Wanderer character refresh
+Five original 128×512 RGBA atlas replacements, authored pixel-by-pixel with
+Python/Pillow (2026-12-06). Source: user-supplied Bright Cozy A/B/C character
+concept in project chat; no concept pixels sampled. Reproduce with
+`tools/draw_wanderer_v33.py`. The classic costume follows A (moss coat, red
+scarf, satchel); ember uses B-inspired green cloak and floral accent; azure
+uses C-inspired cream/blue coat. Violet and sunset remain additional variants.
+All save IDs and 16 animation names remain unchanged. 32×32 cells, pivot
+(16,30), four frames per animation, binary alpha, canonical 32-color palette.
+Original project art, manual polygon/pixel layout. Runtime visual approval pending.

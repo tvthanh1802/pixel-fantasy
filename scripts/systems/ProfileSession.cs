@@ -22,7 +22,7 @@ public partial class ProfileSession : Node
         name == name.Trim() && name.Any(char.IsLetterOrDigit) &&
         name.All(c => char.IsLetterOrDigit(c) || c is ' ' or '-' or '\'' || char.GetUnicodeCategory(c) == System.Globalization.UnicodeCategory.NonSpacingMark);
     public static readonly string[] Outfits={"classic","azure","ember","violet","sunset"};
-    public static readonly string[] OutfitNames={"Moss green","Azure blue","Ember red","Moon violet","Sun gold"};
+    public static readonly string[] OutfitNames={"Moss green","Azure blue","Forest cloak","Moon violet","Sun gold"};
     public static bool ValidOutfit(string outfit) => System.Array.IndexOf(Outfits,outfit)>=0;
     public bool TrySetOutfit(string outfit)
     {
