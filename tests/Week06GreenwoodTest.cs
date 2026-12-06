@@ -65,6 +65,14 @@ public partial class Week06GreenwoodTest : Node
         Check("V67-08",CameraLookAhead.HitKick(CameraLookAhead.HitDuration).Length()==2&&CameraLookAhead.HitKick(0)==Vector2.Zero);
         CombatModel m = new();
         var clock=new CombatActionClock();int impacts=0;
+        var slimeSheet=CombatSpriteSheet.Load("res://assets/sprites/combat/slime_enemy_frames.png",32,4);
+        Check("V73-art-01",slimeSheet!=null&&slimeSheet.Rows==4&&slimeSheet.GetFrame(2,3).Region==new Rect2(96,64,32,32));
+        Check("V73-art-02",CombatSpriteSheet.LoopFrame(.25,8,false)==2&&CombatSpriteSheet.LoopFrame(5,8,true)==0);
+        Check("V73-art-03",CombatSpriteSheet.ProgressFrame(.99,false)==3&&CombatSpriteSheet.ProgressFrame(.99,true,2)==2);
+        var guardianSheet=CombatSpriteSheet.Load("res://assets/sprites/combat/guardian_enemy_frames.png",48,5);
+        Check("V73-art-04",guardianSheet!=null&&guardianSheet.Rows==5&&guardianSheet.GetFrame(4,3).Region==new Rect2(144,192,48,48));
+        var effectSheet=CombatSpriteSheet.Load("res://assets/sprites/combat/combat_impact_frames.png",16,3);
+        Check("V73-art-05",effectSheet!=null&&effectSheet.Rows==3&&effectSheet.GetFrame(2,3).Region==new Rect2(48,32,16,16));
         Check("V73-01",clock.Begin(AetherStyle.Blade,Vector2.Down,false,()=>impacts++)&&clock.Frame==0);
         clock.Advance(.079);Check("V73-02",impacts==0&&clock.Frame==1);
         clock.Advance(.001);Check("V73-03",impacts==1&&clock.Frame==2);
@@ -179,4 +187,5 @@ public partial class Week06GreenwoodTest : Node
     }
     private void Check(string id, bool ok) { GD.Print(id + (ok ? ": PASS" : ": FAIL")); if (!ok) _failures++; }
 }
+
 

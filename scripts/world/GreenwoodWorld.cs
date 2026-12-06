@@ -33,6 +33,7 @@ public partial class GreenwoodWorld : World
     private Sprite2D _slimeSprite;
     private Sprite2D _sword;
     private Texture2D _slimeIdle;
+    private CombatSpriteSheet _slimeFrames;
     private Texture2D _slimeSquash, _slimeRise;
     private double _time;
     private Node2D _training;
@@ -91,6 +92,9 @@ public partial class GreenwoodWorld : World
         _enemyIndicator=new EncounterIndicator{Name="EncounterIndicator",ZIndex=4};_slime.AddChild(_enemyIndicator);
         _slimeSprite = _slime.GetNode<Sprite2D>("Sprite2D");
         _slimeIdle = _slimeSprite.Texture;
+        _slimeFrames=CombatSpriteSheet.Load("res://assets/sprites/combat/slime_enemy_frames.png",32,4);
+        if(_slimeFrames!=null)_slimeSprite.Texture=_slimeFrames.GetFrame(0,0);
+        _slimeSprite.TextureFilter=CanvasItem.TextureFilterEnum.Nearest;
         _slime.Visible = !_combat.IsDefeated;
         _slimeSquash = GD.Load<Texture2D>("res://assets/sprites/world_overhaul/slime_squash.png");
         _slimeRise = GD.Load<Texture2D>("res://assets/sprites/world_overhaul/slime_rise.png");
@@ -139,6 +143,26 @@ public partial class GreenwoodWorld : World
         return tick == 1 ? 1 : tick == 2 && moving ? 2 : 0;
     }
 
+    private void UpdateSlimeVisual()
+    {
+        bool moving=_slime.Velocity.LengthSquared()>4;
+        bool reduced=_prefs.Current.ReducedMotion;
+        if(_slimeFrames==null)
+        {
+            int legacyFrame=SlimeFrame(_time,moving,reduced);
+            _slimeSprite.Texture=legacyFrame==1?_slimeSquash:legacyFrame==2?_slimeRise:_slimeIdle;
+            return;
+        }
+        int row=_behavior.Telegraphing?2:_behavior.Recovering?3:moving?1:0;
+        int frame=row switch
+        {
+            2=>CombatSpriteSheet.ProgressFrame(_behavior.Charge,reduced,2),
+            3=>CombatSpriteSheet.ProgressFrame(_behavior.RecoveryProgress,reduced),
+            _=>CombatSpriteSheet.LoopFrame(_time,moving?8:3,reduced)
+        };
+        _slimeSprite.Texture=_slimeFrames.GetFrame(row,frame);
+    }
+
     private void SetupLabels()
     {
         Control root = _hud.GetNode<Control>("HUD");
@@ -172,10 +196,9 @@ public partial class GreenwoodWorld : World
             Vector2 move = target - _slime.GlobalPosition;
             _slime.Velocity = !_behavior.Telegraphing && !_behavior.Recovering && move.Length() > 4 ? move.Normalized() * (_behavior.Intent==SlimeIntent.Patrol?15:30) : Vector2.Zero;
             _slime.MoveAndSlide();
-            int frame = SlimeFrame(_time, _slime.Velocity.LengthSquared() > 4, _prefs.Current.ReducedMotion);
-            _slimeSprite.Texture = frame == 1 ? _slimeSquash : frame == 2 ? _slimeRise : _slimeIdle;
             if (_behavior.TickStrike(delta,_player.GlobalPosition.DistanceTo(_slime.GlobalPosition),_behavior.Intent==SlimeIntent.Pursue) && AetherPulse.CanReach(_player,_slime,SlimeBehavior.StrikeRadius,false) && _combat.TryContact())
             { _hud.Notify("Slime bumps you! Step away.");_audio.Emit(WorldCue.Hit,_player.GlobalPosition); }
+            UpdateSlimeVisual();
         }
         _slime.Visible = !_combat.IsDefeated;
         _enemyIndicator.SetIntent(_behavior.Recovering?3:_behavior.Intent==SlimeIntent.Pursue?1:_behavior.Intent==SlimeIntent.Return?2:0);
@@ -377,4 +400,5 @@ public partial class GreenwoodWorld : World
         GetViewport().SetInputAsHandled();
     }
 }
+
 

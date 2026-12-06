@@ -10,9 +10,10 @@ public sealed class SlimeBehavior
     public const float DetectRadius=78,LeashRadius=110,ReleaseRadius=94;
     public const double Windup=.45, Recovery=.9;
     public const float StrikeRadius=18;
-    private double _windup,_recovery;
+    private double _windup,_recovery,_recoveryDuration;
     public bool Telegraphing=>_windup>0;
     public bool Recovering=>_recovery>0;
+    public double RecoveryProgress=>Recovering?Math.Clamp(1-_recovery/Math.Max(_recoveryDuration,.001),0,1):0;
     public float Charge=>Telegraphing?(float)(1-_windup/Windup):0;
     public bool TickStrike(double delta,float distance,bool pursuing)
     {
@@ -22,7 +23,7 @@ public sealed class SlimeBehavior
         {
             _windup=Math.Max(0,_windup-delta);
             if(_windup>0)return false;
-            _recovery=Recovery;
+            _recovery=_recoveryDuration=Recovery;
             return distance<StrikeRadius;
         }
         _recovery=Math.Max(0,_recovery-delta);
@@ -34,6 +35,7 @@ public sealed class SlimeBehavior
         if (!double.IsFinite(recovery) || recovery <= 0) return;
         _windup=0;
         _recovery=Math.Max(_recovery,recovery);
+        _recoveryDuration=_recovery;
     }
     private double _patrolClock;
     public Vector2 PatrolTarget(Vector2 home,Vector2 actor,Vector2 player,double delta,bool visible)
@@ -59,4 +61,5 @@ public sealed class SlimeBehavior
         return Intent==SlimeIntent.Pursue?player:home;
     }
 }
+
 

@@ -25,6 +25,9 @@ public partial class AncientMineWorld : World
     private Sprite2D _sentinelArt;
     private EncounterIndicator _indicator;
     private Texture2D _awakeArt,_dormantArt;
+    private CombatSpriteSheet _sentinelFrames;
+    private PreferenceSession _prefs;
+    private double _visualTime;
     private Label _status;
     private Sprite2D _sword;
     private AetherBolt _bolt;
@@ -69,6 +72,9 @@ public partial class AncientMineWorld : World
         _bolt=new AetherBolt{Name="AetherBolt",Visible=false,ZIndex=6};AddChild(_bolt);
         _construct=GetNode<CombatSession>("/root/CombatSession").Construct;_sentinel=Entities.GetNode<Node2D>("AncientSentinel");
         _sentinelArt=_sentinel.GetNode<Sprite2D>("Sprite2D");_awakeArt=GD.Load<Texture2D>("res://assets/sprites/environment/mine/sentinel_awake.png");_dormantArt=GD.Load<Texture2D>("res://assets/sprites/environment/mine/sentinel_dormant.png");
+        _prefs=GetNode<PreferenceSession>("/root/PreferenceSession");
+        _sentinelFrames=CombatSpriteSheet.Load("res://assets/sprites/combat/guardian_enemy_frames.png",48,5);
+        _sentinelArt.TextureFilter=CanvasItem.TextureFilterEnum.Nearest;
         _indicator=new EncounterIndicator{Name="EncounterIndicator",ZIndex=4};_sentinel.AddChild(_indicator);
         _restoredSeal=new Sprite2D{Name="RestoredSeal",Texture=GD.Load<Texture2D>("res://assets/sprites/combat/guardian_restored.svg"),Position=new Vector2(0,-40),Visible=false};
         _sentinel.AddChild(_restoredSeal);
@@ -111,7 +117,8 @@ public partial class AncientMineWorld : World
             +(_construct.Charge>0?"  ·  "+L.T("Pulse charging!"):"");
         _indicator.SetIntent(_construct.Recovering?3:_construct.Awake?1:0);
         _indicator.UpdateState(_construct.Health,ConstructModel.MaxHealth,_construct.Awake,_construct.Charge>0?(float)(1-_construct.Charge/ConstructModel.Windup+.01):0,PulseRadius);
-        _sentinelArt.Modulate=_construct.Charge>0?new Color("ffc785"):Colors.White;
+        if(Active)_visualTime+=delta;
+        UpdateSentinelVisual();
         var near=Nearest();_hud.SetPrompt(near==_exit?"E  Return to Greenhaven":near==_sentinel?(_construct.Claimed?"Sentinel at peace":_construct.Defeated?"E  Claim sentinel core":_construct.Awake?"Space  Strike | Step away from pulse":"E  Awaken sentinel (optional)"):near is SurveyBeacon beacon?beacon.Prompt():near is MemoryTablet tablet?tablet.Prompt():near is GatheringSite site?site.Prompt():"",near?.GlobalPosition);
     }
     public bool TryInteract()
@@ -133,7 +140,25 @@ public partial class AncientMineWorld : World
         if(near is MemoryTablet tablet)return tablet.Inspect(_hud,_audio);
         return near is GatheringSite site&&site.Interact(_hud,_audio);
     }
-    private void RefreshSentinel(){_sentinelArt.Texture=_construct.Awake?_awakeArt:_dormantArt;_restoredSeal.Visible=_construct.Defeated;}
+    private void RefreshSentinel(){UpdateSentinelVisual();_restoredSeal.Visible=_construct.Defeated;}
+    private void UpdateSentinelVisual()
+    {
+        if(_sentinelFrames==null)
+        {
+            _sentinelArt.Texture=_construct.Awake?_awakeArt:_dormantArt;
+            _sentinelArt.Modulate=_construct.Charge>0?new Color("ffc785"):Colors.White;return;
+        }
+        _sentinelArt.Modulate=Colors.White;
+        bool reduced=_prefs.Current.ReducedMotion;
+        int row=_construct.Defeated?4:!_construct.Awake?0:_construct.Charge>0?2:_construct.Recovering?3:1;
+        int frame=row switch
+        {
+            2=>CombatSpriteSheet.ProgressFrame(1-_construct.Charge/ConstructModel.Windup,reduced,2),
+            3=>CombatSpriteSheet.ProgressFrame(_construct.RecoveryProgress,reduced),
+            _=>CombatSpriteSheet.LoopFrame(_visualTime,row==0?1:3,reduced)
+        };
+        _sentinelArt.Texture=_sentinelFrames.GetFrame(row,frame);
+    }
     public override void _PhysicsProcess(double delta)
     {
         if(!Active){_combat?.Action.Cancel();_combat?.CancelCharge();_bolt?.Cancel();return;}
@@ -235,4 +260,5 @@ public partial class AncientMineWorld : World
         GetViewport().SetInputAsHandled();
     }
 }
+
 
