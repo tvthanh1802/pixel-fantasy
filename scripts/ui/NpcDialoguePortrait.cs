@@ -1,3 +1,4 @@
+using System;
 using Godot;
 using PixelFantasy.Systems;
 
@@ -6,18 +7,57 @@ namespace PixelFantasy.UI;
 public enum DialogueExpression { Neutral, Happy, Concerned, Curious }
 
 // Static portrait cells, not animation frames. World character sprites remain untouched.
+// AI00 owns canonical appearance; AI04 selects story expressions for every shared UI surface.
 public static class NpcDialoguePortrait
 {
-    // AI00 owns the artwork. AI04 selects semantic expressions; until AI00
-    // provides concerned/curious art those states intentionally use neutral.
     public static string Path(FriendNpc npc, DialogueExpression expression=DialogueExpression.Neutral) =>
-        "res://assets/sprites/npc/" + (npc switch
+        ResolvePath(npc, expression, path => ResourceLoader.Exists(path));
+
+    // Exposed as a small resolver seam so regression tests can simulate a missing expression file.
+    public static string ResolvePath(FriendNpc npc, DialogueExpression expression, Func<string, bool> exists)
+    {
+        string requested = AssetPath(npc, expression);
+        if (exists(requested)) return requested;
+        return AssetPath(npc, DialogueExpression.Neutral);
+    }
+
+    private static string AssetPath(FriendNpc npc, DialogueExpression expression)
+    {
+        string folder = npc switch
         {
             FriendNpc.Garrick => "garrick",
             FriendNpc.Lyra => "lyra",
             FriendNpc.Alden => "alden",
             _ => "elara"
-        }) + (expression==DialogueExpression.Happy ? "/production_happy.png" : "/production_neutral.png");
+        };
+        string file = expression switch
+        {
+            DialogueExpression.Happy => "production_happy.png",
+            DialogueExpression.Concerned => "production_concerned.png",
+            DialogueExpression.Curious => "production_curious.png",
+            _ => "production_neutral.png"
+        };
+        return $"res://assets/sprites/npc/{folder}/{file}";
+    }
+
+    public static Texture2D Load(FriendNpc npc, DialogueExpression expression)
+    {
+        string requested = AssetPath(npc, expression);
+        Texture2D texture = TryLoad(requested);
+        if (texture != null) return texture;
+
+        // Missing/corrupt expression art falls back to the canonical neutral portrait.
+        // If neutral is also unavailable, return null so the UI can remain usable without art.
+        string neutral = AssetPath(npc, DialogueExpression.Neutral);
+        return requested == neutral ? null : TryLoad(neutral);
+    }
+
+    private static Texture2D TryLoad(string path)
+    {
+        if (!ResourceLoader.Exists(path)) return null;
+        try { return GD.Load<Texture2D>(path); }
+        catch (Exception) { return null; }
+    }
 
     public static DialogueExpression ElaraExpression(FirstFlowStage stage, bool shopping) =>
         shopping ? DialogueExpression.Neutral : stage switch
@@ -37,7 +77,4 @@ public static class NpcDialoguePortrait
         if (npc == FriendNpc.Lyra && restored && !groveDelivered) return DialogueExpression.Curious;
         return restored ? DialogueExpression.Happy : DialogueExpression.Neutral;
     }
-
-    public static Texture2D Load(FriendNpc npc, DialogueExpression expression) =>
-        GD.Load<Texture2D>(Path(npc,expression));
 }

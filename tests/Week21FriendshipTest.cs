@@ -60,11 +60,29 @@ public partial class Week21FriendshipTest : Node
             var neutral=NpcDialoguePortrait.Load(npc,DialogueExpression.Neutral);
             var happy=NpcDialoguePortrait.Load(npc,DialogueExpression.Happy);
             int size=npc is FriendNpc.Elara or FriendNpc.Garrick?96:64;
+            string neutralPath=NpcDialoguePortrait.Path(npc);
             Check("V75-portrait-AI00-"+npc,neutral!=null&&happy!=null&&neutral.GetSize()==new Vector2(size,size)
-                &&happy.GetSize()==new Vector2(size,size)&&neutral.ResourcePath==NpcDialoguePortrait.Path(npc)
+                &&happy.GetSize()==new Vector2(size,size)&&neutral.ResourcePath==neutralPath
                 &&happy.ResourcePath==NpcDialoguePortrait.Path(npc,DialogueExpression.Happy)&&neutral.ResourcePath!=happy.ResourcePath);
-            Check("V75-portrait-fallback-"+npc,NpcDialoguePortrait.Path(npc,DialogueExpression.Concerned)==NpcDialoguePortrait.Path(npc)
-                &&NpcDialoguePortrait.Path(npc,DialogueExpression.Curious)==NpcDialoguePortrait.Path(npc));
+
+            string concernedPath=NpcDialoguePortrait.Path(npc,DialogueExpression.Concerned);
+            var concerned=NpcDialoguePortrait.Load(npc,DialogueExpression.Concerned);
+            Check("V75-portrait-concerned-"+npc,concerned!=null
+                &&concernedPath.EndsWith("/production_concerned.png",StringComparison.Ordinal)
+                &&concerned.ResourcePath==concernedPath&&concerned.GetSize()==new Vector2(size,size));
+
+            string curiousPath=NpcDialoguePortrait.Path(npc,DialogueExpression.Curious);
+            var curious=NpcDialoguePortrait.Load(npc,DialogueExpression.Curious);
+            Check("V75-portrait-curious-"+npc,curious!=null
+                &&curiousPath.EndsWith("/production_curious.png",StringComparison.Ordinal)
+                &&curious.ResourcePath==curiousPath&&curious.GetSize()==new Vector2(size,size));
+
+            Check("V75-portrait-fallback-concerned-"+npc,
+                NpcDialoguePortrait.ResolvePath(npc,DialogueExpression.Concerned,candidate=>candidate==neutralPath)==neutralPath);
+            Check("V75-portrait-fallback-curious-"+npc,
+                NpcDialoguePortrait.ResolvePath(npc,DialogueExpression.Curious,candidate=>candidate==neutralPath)==neutralPath);
+            Check("V75-portrait-fallback-no-assets-"+npc,
+                NpcDialoguePortrait.ResolvePath(npc,DialogueExpression.Curious,_=>false)==neutralPath);
         }
         Check("V75-wood-illustration",FirstFlowIllustration.WoodScene(false)==7&&FirstFlowIllustration.WoodScene(true)==8);
         for(int i=1;i<=8;i++)

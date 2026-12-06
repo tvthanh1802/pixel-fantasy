@@ -42,3 +42,11 @@ Build/import as above; use a copy of real pre-V7.5 saves.
 - week05_npc_test: Elara canonical path and dimensions; before/after First Flow and shop neutral; week22_requests_test: Alden neutral then happy after delivery; week24_memory_test: Lyra neutral then happy after interpretation. Garrick crafting neutral then happy after successful craft. G near every NPC: same design across all surfaces, gifts/personal task success changes to happy. Compare old and new designs; Alden must not switch hairstyles or scarf.
 - Set Vietnamese in Options, return to Mistwood; confirm all 3 grove actions, locked/available/completed research prompts, feedback and Mistleaf/tea/pass text in VI; switch EN and repeat. On Greenhaven return, confirm water, planter, Elara response, and completed Mistwood garden.
 - Owner also runs existing save/recovery suites week08_save_test and week130_frostlands_test, and full integration suite. No build, test, game capture or runtime verification performed by AI04 under owner instructions.
+
+
+## V7.5 follow-up — AI00 Concerned / Curious activation
+
+- Source: AI00 commit `90ddd03cda2341348bb657af04c7324ffa0515f4` on `feature/v7.1-7.8-production-character-art`. Eight PNGs added: concerned/curious for Elara and Garrick (96×96), Lyra and Alden (64×64). Exact Git blob SHAs and source SHA-256 values are in `docs/art/V75_SHARED_PORTRAIT_MANIFEST.json`.
+- `NpcDialoguePortrait.Path` resolves the requested expression to its matching `production_*.png`. `Load` falls back to the same NPC's neutral image if the expression asset is absent or fails to load; if neutral is unavailable it returns null without throwing.
+- Elara dialogue/shop, friendship/personal quests, Lyra memory, Alden requests and Garrick crafting continue to consume the shared portrait source. Narrative expression selection remains owned by AI04; canonical character appearance remains owned by AI00.
+- `Week21FriendshipTest` covers Concerned and Curious mapping, resource loading, expected dimensions, and simulated missing-expression fallback for all four NPCs. Owner runs build/test and verifies the rendered UI after integration; AI04 did not build or run tests.
