@@ -68,6 +68,7 @@ public partial class CharacterCreation : Control
         _chapter=LabelAt(_prologue,"",30,214,580,24,15);
         _story=LabelAt(_prologue,"",30,241,580,61,14);_story.AutowrapMode=TextServer.AutowrapMode.WordSmart;
         _back=ButtonAt(_prologue,"Back","Back",30,305,120,30,()=>Back());
+        ButtonAt(_prologue,"SkipIntro","Skip intro",205,305,230,30,()=>SkipIntro());
         _next=ButtonAt(_prologue,"Next","Next",460,305,150,30,()=>AdvanceStory());
         SelectGender(ProfileSession.DefaultGender);
         SelectOutfit(0);
@@ -141,6 +142,17 @@ public partial class CharacterCreation : Control
     {
         if(_page<0 || _starting)return false;
         if(_page<Story.Length-1){_page++;RenderStory();return true;}
+        return BeginAdventure();
+    }
+
+    public bool SkipIntro()
+    {
+        if(_page<0||_starting)return false;
+        return BeginAdventure();
+    }
+
+    private bool BeginAdventure()
+    {
         var scenes=GetNode<SceneManager>("/root/SceneManager");
         if(scenes.IsTransitioning)return false;
         if(scenes.ChangeScene(GreenwoodWorld.VillagePath)!=Error.Ok)return false;

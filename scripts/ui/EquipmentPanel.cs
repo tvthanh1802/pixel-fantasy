@@ -23,6 +23,8 @@ public partial class EquipmentPanel : Control
     private Label _summary,_title;
     private Button _outfit;
     private TextureRect _portrait;
+    private int _direction;
+    private static readonly string[] Directions={"idle_down","idle_left","idle_up","idle_right"};
     private readonly Label[] _names=new Label[Gear.Length],_states=new Label[Gear.Length];
     private readonly Button[] _ready=new Button[Gear.Length];
     private readonly TextureRect[] _icons=new TextureRect[Gear.Length];
@@ -36,7 +38,9 @@ public partial class EquipmentPanel : Control
         var panel=new Panel{Name="Panel",Position=new Vector2(28,18),Size=new Vector2(584,324)};AddChild(panel);
         _title=LabelAt(panel,"Title",12,8,555,25,18);
         _portrait=new TextureRect{Name="Character",Position=new Vector2(13,40),Size=new Vector2(50,50),TextureFilter=TextureFilterEnum.Nearest,ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCentered,MouseFilter=MouseFilterEnum.Ignore};panel.AddChild(_portrait);
-        _summary=LabelAt(panel,"Summary",72,42,490,46,12);
+        _summary=LabelAt(panel,"Summary",72,42,365,46,12);
+        var rotate=new Button{Name="RotatePortrait",Position=new Vector2(440,45),Size=new Vector2(128,32),Text=L.T("Next view")};
+        panel.AddChild(rotate);rotate.Pressed+=()=>{_direction=(_direction+1)%Directions.Length;Refresh();};
         for(int i=0;i<Gear.Length;i++)
         {
             int index=i,y=94+i*31;
@@ -57,7 +61,7 @@ public partial class EquipmentPanel : Control
         var label=new Label{Name=name,Position=new Vector2(x,y),Size=new Vector2(w,h),MouseFilter=MouseFilterEnum.Ignore,TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis};
         label.AddThemeFontSizeOverride("font_size",font);parent.AddChild(label);return label;
     }
-    public void Open(){Refresh();Show();}
+    public void Open(){_direction=0;Refresh();Show();_outfit.GrabFocus();}
     public bool ReadyGear(int index)
     {
         if(!Visible||index<0||index>=Gear.Length||!_inventory.ReadyCarriedItem(Gear[index].Id))return false;
@@ -74,7 +78,7 @@ public partial class EquipmentPanel : Control
     {
         _title.Text=L.T("Character / Equipment");
         _outfit.Text=L.F("Outfit: {0}",L.T(ProfileSession.OutfitNames[Math.Max(0,Array.IndexOf(ProfileSession.Outfits,_profile.Outfit))]));
-        _portrait.Texture=ProfileSession.Frames(_profile.Outfit,_profile.Gender).GetFrameTexture("idle_down",0);
+        _portrait.Texture=ProfileSession.Frames(_profile.Outfit,_profile.Gender).GetFrameTexture(Directions[_direction],0);
         _summary.Text=_profile.PlayerName+"  |  "+L.F("HP {0}/{1}",_combat.Health,CombatModel.MaxHealth)+"\n"+L.T("Carry tools in your bag to activate their effects.");
         for(int i=0;i<Gear.Length;i++)
         {
