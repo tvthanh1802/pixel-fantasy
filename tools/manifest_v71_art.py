@@ -17,8 +17,11 @@ for path in sorted(changed):
     pivot=[16,30];cell=[32,32];palette='PALETTE_BRIGHT_COZY.json'
     if path.endswith('_appearance_mask.png'):palette='semantic appearance markers (not visible artwork)'
  elif '/npc/' in path:
-    source='tools/draw_v71_portraits.py' if '/alden/' in path else 'tools/refine_v71_portraits.py; existing NPC portrait and locally painted expression, Elara existing happy art'
-    if '/alden/' not in path:original='Derived from project baseline portrait artwork; inherited provenance and rights; see ASSET_REGISTRY and Elara provenance'
+    source='OpenAI image generation, original Alden two-expression source sheet; tools/import_v71_alden_portraits.py' if '/alden/' in path else 'tools/refine_v71_portraits.py; existing NPC portrait and locally painted expression, Elara existing happy art'
+    if '/alden/' in path:
+        original='Original AI-generated artwork for PixelFantasy; cropped from equal halves of 1774×887 RGBA source, nearest resized to 64×64, binary alpha'
+        license='Project repository terms for output; no third-party artwork introduced; no SPDX license declared'
+    else:original='Derived from project baseline portrait artwork; inherited provenance and rights; see ASSET_REGISTRY and Elara provenance'
     pivot=[im.width//2,im.height//2];cell=list(im.size);palette='illustration scope, nearest-filtered'
  elif '/ui/inventory/' in path:
     source='tools/refine_v71_icons.py; preserve original icon silhouettes and normalize UI palette; dedicated crystal/lantern drawn from scratch'

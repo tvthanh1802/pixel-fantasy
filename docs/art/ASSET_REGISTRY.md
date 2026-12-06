@@ -201,3 +201,6 @@ Meadow sprites and Alden are mapped to the existing locked world palette, withou
 
 ## V7.1 production action art and portraits (AI00)
 See [production handoff](V71_PRODUCTION_ART_HANDOFF.md) and [per-file asset manifest](V71_PRODUCTION_ASSET_MANIFEST.json). Original independent action limb and tool drawings reuse the established owned head layer; 32px cell and (16,30) foot baseline. The new mask sheets are semantic data, not display art. Inventory icon normalization uses the approved UI palette; original art and derivations carry the project repository terms, with no additional third-party assets.
+
+### V7.1 follow-up — original Alden dialogue art
+The two existing 64×64 Alden production portraits are replaced by original AI-generated anime-style pixel busts, with neutral/happy expressions, green cloak, gray hair/beard and a lantern pin. Converted by `tools/import_v71_alden_portraits.py` from a transparent 1774×887 source sheet (equal halves, nearest resize, binary alpha); UI center pivot (32,32), no runtime code path changes or world-sprite changes. No external game art, no added third-party license. Output provenance and hashes in the production manifest. The review-only source and comparison board are under `references/v71_review/` and excluded from Godot imports.

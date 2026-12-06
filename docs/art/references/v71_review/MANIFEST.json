@@ -56,6 +56,28 @@
       "source": "tools/preview_v71_art.py; 7 reconciled environment sprites",
       "license": "Inherited project repository terms; no third-party input, no SPDX license declared",
       "runtime": false
+    },
+    {
+      "path": "06_alden_production.png",
+      "size": [
+        640,
+        370
+      ],
+      "sha256": "c30a87aa044d22bdb896c35e3a9675402375d34a2d9d7fe1150f1b30d223e00c",
+      "source": "Alden two 64×64 runtime expression PNGs enlarged with nearest-neighbor",
+      "license": "Inherited project terms; no third-party artwork",
+      "runtime": false
+    },
+    {
+      "path": "alden_source.png",
+      "size": [
+        1774,
+        887
+      ],
+      "sha256": "f23e8595e575ca185a0ec81ec60883b6b431910febb1d38cebbf976c7c5079ba",
+      "source": "Original OpenAI image generation requested in V7.1 follow-up; Alden green cloak and silver beard, neutral/happy",
+      "license": "Project repository terms for output; no third-party artwork introduced; no SPDX license declared",
+      "runtime": false
     }
   ]
 }

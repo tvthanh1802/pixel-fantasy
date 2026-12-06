@@ -66,6 +66,19 @@ class ArtTest(unittest.TestCase):
             if a:self.assertIn(f'#{r:02X}{g:02X}{b:02X}',expected)
     self.assertEqual(counters,{'icon':58,'environment':7,'mask':16})
 
+ def test_alden_source_conversion(self):
+    source=ROOT/'docs/art/references/v71_review/alden_source.png'
+    self.assertEqual(hashlib.sha256(source.read_bytes()).hexdigest(),'f23e8595e575ca185a0ec81ec60883b6b431910febb1d38cebbf976c7c5079ba')
+    sheet=Image.open(source).convert('RGBA')
+    self.assertEqual(sheet.size,(1774,887))
+    for index,mood in enumerate(('neutral','happy')):
+      expected=sheet.crop((887*index,0,887*(index+1),887)).resize((64,64),Image.Resampling.NEAREST)
+      expected.putdata([(r,g,b,255) if a>=128 else (0,0,0,0) for r,g,b,a in expected.getdata()])
+      actual=Image.open(ROOT/f'assets/sprites/npc/alden/production_{mood}.png').convert('RGBA')
+      self.assertEqual(expected.tobytes(),actual.tobytes())
+      self.assertIn(0,actual.getchannel('A').getdata())
+      self.assertIn(255,actual.getchannel('A').getdata())
+
  def test_portraits(self):
     for npc in ('elara','garrick','lyra','alden'):
      a,b=[Image.open(ROOT/f'assets/sprites/npc/{npc}/production_{m}.png') for m in ('neutral','happy')]

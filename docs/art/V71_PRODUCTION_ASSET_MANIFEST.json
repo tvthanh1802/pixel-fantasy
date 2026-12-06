@@ -131,10 +131,10 @@
       ],
       "pivot_note": "UI center",
       "palette": "illustration scope, nearest-filtered",
-      "source": "tools/draw_v71_portraits.py",
-      "origin": "Project original V7.1 artwork; no third-party input",
-      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
-      "sha256": "eac04dcea708b62b5dd6de33b65416542194a1eab9ce6d5bf56498527d9ffa28"
+      "source": "OpenAI image generation, original Alden two-expression source sheet; tools/import_v71_alden_portraits.py",
+      "origin": "Original AI-generated artwork for PixelFantasy; cropped from equal halves of 1774×887 RGBA source, nearest resized to 64×64, binary alpha",
+      "license": "Project repository terms for output; no third-party artwork introduced; no SPDX license declared",
+      "sha256": "7b0d91f78fcb7f7b237ef1b27c5d4b030c6129bce5e5146e64bf3071e026cb84"
     },
     {
       "path": "assets/sprites/npc/alden/production_neutral.png",
@@ -150,10 +150,10 @@
       ],
       "pivot_note": "UI center",
       "palette": "illustration scope, nearest-filtered",
-      "source": "tools/draw_v71_portraits.py",
-      "origin": "Project original V7.1 artwork; no third-party input",
-      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
-      "sha256": "bea73fca0f203ca73343741948605f6320dbf065fe892f2e1e2e07a8b66cc24f"
+      "source": "OpenAI image generation, original Alden two-expression source sheet; tools/import_v71_alden_portraits.py",
+      "origin": "Original AI-generated artwork for PixelFantasy; cropped from equal halves of 1774×887 RGBA source, nearest resized to 64×64, binary alpha",
+      "license": "Project repository terms for output; no third-party artwork introduced; no SPDX license declared",
+      "sha256": "004f51b118893a77541e68454f613153b9694f16e9ad3e42ac632c3edd957e10"
     },
     {
       "path": "assets/sprites/npc/elara/production_happy.png",

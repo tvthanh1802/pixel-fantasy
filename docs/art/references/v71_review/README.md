@@ -9,3 +9,6 @@ Five review-only images derived from the exact project PNGs in commit 0579bfa985
 - [Environment](05_environment.png): 7 reconciled sprites, native dimensions printed.
 
 These are review boards, not screenshots, and not a visual acceptance of V7.8. The separate AI-generated concept boards shown to the project owner are inspiration, not machine-ready sprite atlases and are not runtime assets.
+
+## Follow-up Alden refinement
+The original five boards above record the 0579bfa handoff. [Alden source](alden_source.png) is a new original generated illustration, not a runtime sheet; [Alden 64px comparison](06_alden_production.png) shows the exact final 64×64 expressions. Source is imported with `tools/import_v71_alden_portraits.py`. The other three NPC pairs are not overwritten. The follow-up replaces only the two Alden PNGs, preserving dimensions and UI pivot; see the linked production manifest for their revised provenance.

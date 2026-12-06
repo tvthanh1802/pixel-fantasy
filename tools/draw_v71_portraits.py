@@ -1,5 +1,8 @@
-"""Original 64px portrait pairs, drawn at pixel scale."""
+"""Legacy 64px prototype portraits. Never overwrite production portraits by default."""
 from pathlib import Path
+import sys
+if "--legacy-overwrite" not in sys.argv:
+    raise SystemExit("Legacy prototype generator: use import_v71_alden_portraits.py for production Alden; explicit --legacy-overwrite required.")
 from PIL import Image,ImageDraw
 root=Path(__file__).resolve().parents[1]/'assets/sprites/npc'
 for name,hair,cloth,skin in [('elara','#AE794C','#768A43','#FFF0D2'),('garrick','#794B32','#794B32','#D9B47C'),('lyra','#77689B','#337378','#FFF0D2'),('alden','#92958B','#506933','#D9B47C')]:
