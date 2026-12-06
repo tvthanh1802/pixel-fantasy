@@ -35,7 +35,7 @@ public static class PFMotion
         control.FocusBehaviorRecursive = Control.FocusBehaviorRecursiveEnum.Disabled;
         control.SetMeta("pf_restore_mouse", (int)mouse);
         control.SetMeta("pf_restore_focus", (int)focus);
-        var tween = control.CreateTween();
+        var tween = control.CreateTween().SetPauseMode(Tween.TweenPauseMode.Process);
         control.SetMeta(TweenKey, tween);
         tween.TweenProperty(control, "modulate:a", 0f, duration);
         tween.TweenCallback(Callable.From(() => { control.Hide(); control.Modulate = new Color(control.Modulate, 1); RestoreInput(control); }));
@@ -51,7 +51,7 @@ public static class PFMotion
     public static void Transition(Control control, double duration = TabSeconds) => Reveal(control, duration);
     private static void Animate(Control control, float alpha, double duration)
     {
-        var tween = control.CreateTween();
+        var tween = control.CreateTween().SetPauseMode(Tween.TweenPauseMode.Process);
         control.SetMeta(TweenKey, tween);
         tween.TweenProperty(control, "modulate:a", alpha, duration);
     }

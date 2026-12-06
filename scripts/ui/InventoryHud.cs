@@ -526,7 +526,7 @@ public partial class InventoryHud : CanvasLayer
         _categoryFilter.Select(0);
         _search.Text=""; _halfTransfer=false;
         _root.Show();
-        _panel.Show();
+        PFMotion.Reveal(_panel);
         _chestArea.Visible = chest;
         SetPrompt("");
         Refresh();
@@ -538,7 +538,7 @@ public partial class InventoryHud : CanvasLayer
         IsOpen = false;
         ChestOpen = false;
         _hovered=null;
-        _panel.Hide();
+        PFMotion.Dismiss(_panel);
         Refresh();
     }
 
@@ -794,7 +794,8 @@ public partial class InventoryHud : CanvasLayer
     {
         slot.Button.TextureNormal = selected ? _selected : _normal;
         slot.Button.TextureHover = selected ? _selected : _hover;
-        slot.Icon.Texture = stack?.Item.Icon;
+        slot.Icon.Texture = stack is ItemStack displayed ? ItemPresentation.Icon(displayed.Item) : null;
+        slot.Button.TooltipItem=stack;
         slot.Count.Text = stack?.Quantity.ToString() ?? "";
         slot.Button.TooltipText=ItemPresentation.Tooltip(stack);
         slot.Rarity.Visible=stack.HasValue;

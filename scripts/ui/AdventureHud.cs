@@ -166,7 +166,7 @@ public partial class AdventureHud : CanvasLayer
         if(_mistwood){var mist=GetNode<NpcSession>("/root/NpcSession").Mistwood;_questStage.Text=L.F("Echo stones: {0}/3",mist.SurveyCount);_questProgress.SetFraction(mist.SurveyCount/3f,true);_objective.Text=L.T(mist.Complete?"Return to Greenhaven with your survey.":"Survey the three echo stones.");string target="GreenwoodExit";for(int i=0;i<3;i++)if(!mist.Surveyed(i)){target="EchoStone"+i;break;}_map.SetTarget(target);}
         if(_frostlands){var archive=GetNode<NpcSession>("/root/NpcSession").FrostArchive;_questStage.Text=L.F("Archive pages: {0}/3",archive.PageCount);_questProgress.SetFraction(archive.PageCount/3f,true);_objective.Text=L.T(archive.Restored?"Return to the Lantern Fair.":archive.PageCount==3?"Align the runes at the archive core.":"Find and read the three archive pages.");string target=archive.Restored?"MistwoodExit":"ArchiveCore";for(int i=0;i<3;i++)if(!archive.Found(i)){target="ArchivePage"+i;break;}_map.SetTarget(target);}
         if(_world is FrontierWorld frontier){_questStage.Text=SaveSession.RegionName(_region);_objective.Text=frontier.JournalObjective;_map.SetTarget(frontier.JournalTarget);_questProgress.SetFraction(0,true);}
-        _map.QueueRedraw();UpdateTrackButton();_journal.Show();return true;
+        _map.QueueRedraw();UpdateTrackButton();PFMotion.Reveal(_journal);_journal.GetNode<Button>("Close").GrabFocus();return true;
     }
     private void UpdateTrackButton()
     {
@@ -251,7 +251,7 @@ public partial class AdventureHud : CanvasLayer
     public override void _ExitTree(){if(_ownsPause && GodotObject.IsInstanceValid(_game))_game.ResumeGame();}
     private static void ButtonAt(Control parent,string name,string text,int x,int y,int w,System.Action action)
     {
-        var b=new Button{Name=name,Text=L.T(text),Position=new Vector2(x,y),Size=new Vector2(w,21),FocusMode=Control.FocusModeEnum.None};
+        var b=new Button{Name=name,Text=L.T(text),Position=new Vector2(x,y),Size=new Vector2(w,21),FocusMode=Control.FocusModeEnum.All};
         b.AddThemeFontSizeOverride("font_size",11);b.Pressed+=action;parent.AddChild(b);
     }
     private static Label LabelAt(Control parent,string text,int x,int y,int w,int h,int font)

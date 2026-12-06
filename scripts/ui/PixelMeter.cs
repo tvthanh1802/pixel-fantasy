@@ -6,8 +6,8 @@ namespace PixelFantasy.UI;
 public partial class PixelMeter : Control
 {
     private float _target, _shown;
-    private static readonly Color Shadow = new("24352a"), Edge = new("c98b51"), Empty = new("476444");
-    public Color Fill { get; set; } = new("72d6b7");
+    private static readonly Color Shadow = new("503b2e"), Edge = new("d6a66d"), Empty = new("416456");
+    public Color Fill { get; set; } = new("98dfdc");
     public int Segments { get; set; } = 1;
     public bool Hearts {get;set;}
     public float Fraction => _target;
@@ -26,7 +26,7 @@ public partial class PixelMeter : Control
         value = float.IsFinite(value) ? Mathf.Clamp(value, 0, 1) : 0;
         if (_target == value && (!immediate || _shown == value)) return;
         _target = value;
-        if (immediate)
+        if (immediate || (IsInsideTree() && GetNodeOrNull<PixelFantasy.Systems.PreferenceSession>("/root/PreferenceSession")?.Current.ReducedMotion == true))
         {
             _shown = value;
             SetProcess(false);

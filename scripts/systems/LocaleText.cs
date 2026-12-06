@@ -14,6 +14,8 @@ public static class LocaleText
     public static int TranslationCount => Vietnamese.Count;
     private static readonly Dictionary<string,string> Vietnamese = new()
     {
+        ["Sell value: {0}c each / {1}c stack"]="Giá bán: {0} xu/cái / {1} xu/cả chồng",
+        ["No shop sell price"]="Không có giá bán tại cửa hàng",
         ["Visit tomorrow"]="Thăm vào ngày mai",
         ["Rest at the cottage"]="Nghỉ tại nhà",
         ["Align the three runes"]="Xếp đúng ba cổ tự",

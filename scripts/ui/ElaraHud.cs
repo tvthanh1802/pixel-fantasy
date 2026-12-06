@@ -198,7 +198,7 @@ public partial class ElaraHud : CanvasLayer
             {
                 _shopItems.Add(button, item);
                 _shopLabels.Add(button, text);
-                button.Icon = item.Icon;
+                button.Icon = ItemPresentation.Icon(item);
                 button.ExpandIcon = true;
                 button.AddThemeConstantOverride("icon_max_width", 18);
                 button.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
@@ -213,7 +213,7 @@ public partial class ElaraHud : CanvasLayer
     public void Open()
     {
         _shield.Show();
-        _panel.Show();
+        PFMotion.Reveal(_panel);
         _speech = "";
         ShowDialogue();
     }
@@ -221,7 +221,7 @@ public partial class ElaraHud : CanvasLayer
     public void Close()
     {
         if (!IsOpen) return;
-        _panel.Hide();
+        PFMotion.Dismiss(_panel);
         _shield.Hide();
         Closed?.Invoke();
     }
@@ -372,7 +372,7 @@ public partial class ElaraHud : CanvasLayer
             int count = _bag.Count(pair.Value.Id);
             pair.Key.Text = _quantity == 1 ? L.T(_shopLabels[pair.Key]) : L.F(buy ? "Buy {0} ×{1}: {2}c" : "Sell {0} ×{1}: {2}c",
                 L.T(pair.Value.DisplayName), _quantity, price * _quantity);
-            pair.Key.TooltipText = pair.Key.Text + "\n" + L.F("In backpack: {0}", count);
+            pair.Key.TooltipText = pair.Key.Text + "\n" + ItemPresentation.Summary(new ItemStack(pair.Value, _quantity)) + "\n" + ItemPresentation.ValueLine(new ItemStack(pair.Value, _quantity)) + "\n" + L.F("In backpack: {0}", count);
         }
         _panel.GetNode<Button>("ShopBack").Visible = _shopping;
         _panel.GetNode<Label>("Title").Text = L.T(_shopping ? "ELARA  /  Trade" : "ELARA  /  Seed Keeper");

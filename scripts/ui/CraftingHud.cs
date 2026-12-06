@@ -74,12 +74,12 @@ public partial class CraftingHud : CanvasLayer
     }
     private Button ButtonAt(string name,int x,int y,int w,Action action)
     {
-        var b=new Button{Name=name,Position=new Vector2(x,y),Size=new Vector2(w,32),FocusMode=Control.FocusModeEnum.None};
+        var b=new Button{Name=name,Position=new Vector2(x,y),Size=new Vector2(w,32),FocusMode=Control.FocusModeEnum.All};
         b.AddThemeFontSizeOverride("font_size",13);b.Pressed+=action;_panel.AddChild(b);return b;
     }
-    public void Open(int page=0){_page=Math.Clamp(page,0,2);_quantity=1;_feedback.Text="";_root.Show();Refresh();}
+    public void Open(int page=0){_page=Math.Clamp(page,0,2);_quantity=1;_feedback.Text="";_root.Show();PFMotion.Reveal(_panel);Refresh();}
     public void SetPage(int page){if(!IsOpen||page<0||page>2)return;_page=page;_feedback.Text="";Refresh();}
-    public void Close(){if(!IsOpen)return;_root.Hide();Closed?.Invoke();}
+    public void Close(){if(!IsOpen)return;PFMotion.Dismiss(_panel);_root.Hide();Closed?.Invoke();}
     public CraftResult TryCraft(int index,int quantity=1)
     {
         if(!IsOpen||GetTree().Paused||index<0||index>=CraftingModel.RecipeCount||index/3!=_page)return CraftResult.Unavailable;
@@ -119,7 +119,7 @@ public partial class CraftingHud : CanvasLayer
             _craft[i].ThemeTypeVariation=AetherButtonSkin.Primary;
             _names[i].AddThemeColorOverride("font_color",ItemPresentation.ColorFor(ItemPresentation.Rarity(_model.Output(i).Item.Id)));
             _requirements[i].AddThemeColorOverride("font_color",result==CraftResult.MissingMaterials?new Color("f2ab91"):new Color("c4e7b8"));
-            _craft[i].TooltipText=_names[i].Text+"\n"+_requirements[i].Text+"\n"+L.T(Status(result));
+            _craft[i].TooltipText=ItemPresentation.Tooltip(_model.Output(i))+"\n"+_requirements[i].Text+"\n"+L.T(Status(result));
             if(visible){visibleCount++;if(result==CraftResult.Success)ready++;}
 
         }

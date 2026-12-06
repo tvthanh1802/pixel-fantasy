@@ -73,11 +73,11 @@ public partial class CookingHud : CanvasLayer
     }
     private Button ButtonAt(string name,int x,int y,int w,Action action)
     {
-        var b=new Button{Name=name,Position=new Vector2(x,y),Size=new Vector2(w,32),FocusMode=Control.FocusModeEnum.None};
+        var b=new Button{Name=name,Position=new Vector2(x,y),Size=new Vector2(w,32),FocusMode=Control.FocusModeEnum.All};
         b.AddThemeFontSizeOverride("font_size",13);b.Pressed+=action;_panel.AddChild(b);return b;
     }
-    public void Open(){_page=0;_quantity=1;_feedback.Text="";_root.Show();Refresh();}
-    public void Close(){if(!IsOpen)return;_root.Hide();Closed?.Invoke();}
+    public void Open(){_page=0;_quantity=1;_feedback.Text="";_root.Show();PFMotion.Reveal(_panel);Refresh();}
+    public void Close(){if(!IsOpen)return;PFMotion.Dismiss(_panel);_root.Hide();Closed?.Invoke();}
     public CraftResult TryCook(int index,int quantity=1)
     {
         if(!IsOpen||GetTree().Paused||index<0||index>=CookingModel.RecipeCount||index/4!=_page)return CraftResult.Unavailable;
@@ -114,7 +114,7 @@ public partial class CookingHud : CanvasLayer
             _cook[i].ThemeTypeVariation=AetherButtonSkin.Primary;
             _names[i].AddThemeColorOverride("font_color",ItemPresentation.ColorFor(ItemPresentation.Rarity(item.Id)));
             _costs[i].AddThemeColorOverride("font_color",result==CraftResult.MissingMaterials?new Color("f2ab91"):new Color("c4e7b8"));
-            _cook[i].TooltipText=_names[i].Text+"\n"+_costs[i].Text+"\n"+L.T(Status(result));
+            _cook[i].TooltipText=ItemPresentation.Tooltip(_model.Output(i))+"\n"+_costs[i].Text+"\n"+L.T(Status(result));
             if(visible){visibleCount++;if(result==CraftResult.Success)ready++;}
 
         }
