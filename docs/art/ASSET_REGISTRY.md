@@ -162,3 +162,6 @@ without Gender default to male; new profiles persist male/female per slot.
 - `assets/sprites/ui/title_background_v41.png`: warm color grade of the existing project-original title artwork; original retained. Reproduce both with `tools/draw_v41_identity.py`.
 ## V4.6–4.8 Living World (AI05)
 13 original scoped seasonal assets (8 derived terrain atlases, 5 hand-authored procedural overlays). [Manifest](LIVING_SEASONS_MANIFEST.json) records dimensions, pivot, source and collision policy. Generate with `python tools/build_living_seasons.py`. Only grass row palette changes; all other atlas pixels and all physics polygons remain unchanged. Visual approval pending.
+
+## V5.9 QA feedback
+Three original 16×16 status glyphs in `assets/sprites/ui/qa_feedback/` (saved, warning, error), authored with `tools/draw_qa_feedback.py` using the locked UI palette; binary alpha, nearest sampling. Used by SaveHud for successful saves, failed writes and confirmation warnings. No external source.
