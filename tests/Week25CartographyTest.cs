@@ -61,7 +61,7 @@ public partial class Week25CartographyTest : Node
         Check("TC-998",hud.OpenCartography()&&panel.TryAdvance()&&model.Calibrated&&panel.GetNode<Button>("Action").Disabled);hud.Close();
         prefs.TryCommit(prefs.Current with{Language="vi"});
         Check("TC-999",hud.OpenCartography()&&panel.GetNode<Label>("Title").Text.Contains("LA BÀN"));hud.Close();
-        tree.ChangeSceneToFile(GreenwoodWorld.Path);await Wait(tree,scenes,GreenwoodWorld.Path);
+        if(scenes.ChangeScene(GreenwoodWorld.Path)!=Error.Ok)throw new InvalidOperationException("Greenwood route");await Wait(tree,scenes,GreenwoodWorld.Path);
         var forest=(GreenwoodWorld)tree.CurrentScene;player=forest.Entities.GetNode<PlayerController>("Player");hud=forest.GetNode<AdventureHud>("AdventureHud");panel=hud.GetNode<CartographyPanel>("CartographyPanel");
         var beacon=forest.Entities.GetNode<SurveyBeacon>("SurveyBeacon");
         Check("TC-1000",beacon.Site==SurveySite.Greenwood&&beacon.GetNode<Sprite2D>("Sprite2D").Texture!=null);
@@ -70,12 +70,12 @@ public partial class Week25CartographyTest : Node
         player.GlobalPosition=beacon.GlobalPosition;
         Check("TC-1002",forest.TryInteract()&&model.Surveyed(SurveySite.Greenwood)&&!model.CanChart);
         Check("TC-1003",!forest.TryInteract()&&save.TrySave("greenwood",out _)&&save.TryRead(out var snap,out _)&&snap.Cartography==model.Capture());
-        tree.ChangeSceneToFile(AncientMineWorld.Path);await Wait(tree,scenes,AncientMineWorld.Path);
+        if(scenes.ChangeScene(AncientMineWorld.Path)!=Error.Ok)throw new InvalidOperationException("Mine route");await Wait(tree,scenes,AncientMineWorld.Path);
         var mine=(AncientMineWorld)tree.CurrentScene;player=mine.Entities.GetNode<PlayerController>("Player");beacon=mine.Entities.GetNode<SurveyBeacon>("SurveyBeacon");
         Check("TC-1004",beacon.Site==SurveySite.AncientMine);
         player.GlobalPosition=beacon.GlobalPosition;
         Check("TC-1005",mine.TryInteract()&&model.CanChart);
-        tree.ChangeSceneToFile(GreenwoodWorld.VillagePath);await Wait(tree,scenes,GreenwoodWorld.VillagePath);
+        if(scenes.ChangeScene(GreenwoodWorld.VillagePath)!=Error.Ok)throw new InvalidOperationException("Village route");await Wait(tree,scenes,GreenwoodWorld.VillagePath);
         village=(GreenhavenWorld)tree.CurrentScene;player=village.Entities.GetNode<PlayerController>("Player");hud=village.GetNode<AdventureHud>("AdventureHud");panel=hud.GetNode<CartographyPanel>("CartographyPanel");chart=village.Entities.GetNode<Sprite2D>("RouteChart");
         player.GlobalPosition=village.Entities.GetNode<Node2D>("Lyra").GlobalPosition;
         Check("TC-1006",hud.OpenCartography()&&panel.TryAdvance()&&model.Charted&&chart.Visible&&!panel.TryAdvance());hud.Close();

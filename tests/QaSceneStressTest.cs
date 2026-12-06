@@ -22,12 +22,13 @@ public partial class QaSceneStressTest : Node
 
     private async Task Switch(SceneTree tree, string path)
     {
-        if (tree.ChangeSceneToFile(path) != Error.Ok)
+        var scenes=tree.Root.GetNode<SceneManager>("SceneManager");
+        if (scenes.ChangeScene(path) != Error.Ok)
             throw new InvalidOperationException(path);
         for (int i=0;i<240;i++)
         {
             await ToSignal(tree,SceneTree.SignalName.ProcessFrame);
-            if (tree.CurrentScene?.SceneFilePath==path)
+            if (!scenes.IsTransitioning && tree.CurrentScene?.SceneFilePath==path)
             {
                 for(int j=0;j<3;j++) await ToSignal(tree,SceneTree.SignalName.ProcessFrame);
                 return;

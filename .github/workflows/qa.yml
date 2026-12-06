@@ -1,7 +1,7 @@
 name: PixelFantasy QA
 on:
   push:
-    branches: ['feature/v2.7-v3.0-qa-optimization']
+    branches: ['feature/v2.7-v3.0-qa-optimization', 'feature/v3.0-rc-qa-build', 'integration/v3.0-bright-cozy-rc']
   pull_request:
   workflow_dispatch:
 permissions:
@@ -34,8 +34,27 @@ jobs:
         run: python3 tools/qa_assets.py
       - name: Regression suite
         run: python3 tools/qa_run.py --godot "$GODOT" --jobs 2
+      - name: Install matching Windows export templates
+        run: |
+          curl --fail --location --retry 3 https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/Godot_v4.7.2-stable_mono_export_templates.tpz -o /tmp/templates.tpz
+          unzip -q /tmp/templates.tpz -d /tmp/pf-templates
+          mkdir -p "$HOME/.local/share/godot/export_templates/4.7.2.stable.mono"
+          cp -a /tmp/pf-templates/templates/. "$HOME/.local/share/godot/export_templates/4.7.2.stable.mono/"
+      - name: Export Windows and verify release gate
+        run: |
+          python3 tools/qa_package.py --godot "$GODOT"
+          package=$(find builds/packages -maxdepth 1 -name '*.zip' -print -quit)
+          test -n "$package"
+          python3 tools/qa_release_gate.py --summary builds/qa/summary.json --assets builds/qa/assets.json --package "$package"
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: windows-qa-package
+          path: builds/packages/
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: qa-results
-          path: builds/qa/
+          path: |
+            builds/qa/
+            builds/qa-release/
