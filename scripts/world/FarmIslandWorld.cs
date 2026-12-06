@@ -117,7 +117,7 @@ public partial class FarmIslandWorld : World
         if(n==_mooncap||n==_crystal){string id=n==_mooncap?"farmisland/mooncap":"farmisland/crystal";int days=_session.Gathering.Remaining(id,_farm.Day);prompt=days>0?L.F("Recovering: {0} day(s)",days):n==_mooncap?"E  Gather Mooncaps":"E  Gather island crystals";}
         if(n==_shrine)prompt=_farm.TideShrineRestored?"Tide shrine restored":!_farm.LighthouseRestored?"Restore lighthouse first":"E  Restore tide shrine (2 crystals + 2 Sunhoney)";
         if(n==_tideflower)prompt=!_farm.TideShrineRestored?"Restore tide shrine first":_session.Gathering.Remaining("farmisland/tideflower",_farm.Day)>0?"Not ready yet":"E  Gather Tideflower";
-        _hud.SetPrompt(prompt);
+        _hud.SetPrompt(prompt,n?.GlobalPosition);
     }
     public bool TryTimingFish(){if(!Active||Nearest()!=_dock||!_fishHud.Open())return false;_player.InputLocked=true;return true;}
     public bool TryInteract()

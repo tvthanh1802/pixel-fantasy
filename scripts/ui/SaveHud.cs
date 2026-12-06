@@ -71,7 +71,7 @@ public partial class SaveHud : CanvasLayer
     public override void _Process(double delta)
     {
         ApplyLayout();
-        _root.Visible=!_player.InputLocked && !_scenes.IsTransitioning;
+        _root.Visible=!_player.InputLocked && !_scenes.IsTransitioning&&!(GetParent().GetNodeOrNull<InventoryHud>("InventoryHud")?.CinematicActive??false);
         if((_confirm||_confirmSave)&&!_root.Visible){_time=0;_status.Text="";_confirm=false;_confirmSave=false;_menu.Text=L.T("Menu");_menu.ThemeTypeVariation=AetherButtonSkin.Secondary;_saveButton.Text=L.T("Save");_saveButton.ThemeTypeVariation=AetherButtonSkin.Primary;}
         if(_time>0 && (_time-=delta)<=0){_status.Text="";_confirm=false;_confirmSave=false;_menu.Text=L.T("Menu");_menu.ThemeTypeVariation=AetherButtonSkin.Secondary;_saveButton.Text=L.T("Save");_saveButton.ThemeTypeVariation=AetherButtonSkin.Primary;}
     }

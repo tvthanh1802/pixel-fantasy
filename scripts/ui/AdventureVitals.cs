@@ -64,6 +64,7 @@ public partial class AdventureVitals : Control
         {
             _lastHealth = _combat.Health;
             _healthLabel.Text = L.F("HP {0}/{1}",_combat.Health,CombatModel.MaxHealth);
+            _healthLabel.AddThemeColorOverride("font_color",_combat.Health<=1?new Color("ff8975"):new Color("fbe3a6"));
         }
         _health.SetFraction((float)_combat.Health / CombatModel.MaxHealth,snap);
         _energy.SetFraction(!_combatRegion?1:_combat.NeedsRetreat?0:1-(float)(_combat.DodgeCooldown/CombatModel.DodgeInterval),true);

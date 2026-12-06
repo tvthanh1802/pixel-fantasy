@@ -59,7 +59,7 @@ public partial class GreenhouseWorld : World
         if(_hud==null)return;_cycle.Tick(delta);var n=Nearest();
         string prompt=n==_exit?"E  Return to Willow Isle":n==_chest?"E  Open storage chest":n==_emitter?(_farm.GreenhouseIrrigation?"Greenhouse: automatic dawn watering":_farm.LighthouseRestored?"E  Install emitter (2 ingots + 2 crystals)":"Restore lighthouse for emitter"):"";
         if(n is FarmPlot p){var s=_farm.GetPlot(p.PlotIndex);prompt=s.Stage==CropStage.Empty?L.F("E  Plant {0}",L.T(CropCatalog.BySeed(Seed.Id).Value.Name)):s.Stage==CropStage.Mature?L.F("E  Harvest {0}",L.T(CropCatalog.Get(s.Kind).Name)):s.Watered?"Already watered today":L.F("E  Water {0}",L.T(CropCatalog.Get(s.Kind).Name));}
-        _hud.SetPrompt(prompt);
+        _hud.SetPrompt(prompt,n?.GlobalPosition);
     }
     public bool TryInteract()
     {
