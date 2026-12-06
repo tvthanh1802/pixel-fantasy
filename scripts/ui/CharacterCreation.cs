@@ -42,6 +42,13 @@ public partial class CharacterCreation : Control
         _form=new Control {Name="Form",Size=new Vector2(640,360)};AddChild(_form);
         Shade(_form,14,14,336,332);
         Shade(_form,360,14,266,332);
+        // Parchment inset keeps the controls readable while retaining the carved outer frame.
+        var paper=new Panel{Name="AppearancePaper",Position=new Vector2(22,22),Size=new Vector2(320,316),MouseFilter=MouseFilterEnum.Ignore};
+        var paperStyle=new StyleBoxFlat{BgColor=new Color("F3E2BD"),BorderColor=new Color("C99A59")};
+        paperStyle.SetBorderWidthAll(1);paperStyle.SetCornerRadiusAll(4);
+        paper.AddThemeStyleboxOverride("panel",paperStyle);_form.AddChild(paper);
+        HubSkin.Decorate(_form,"TitleGem",new Vector2(330,30));
+        HubSkin.Decorate(_form,"PreviewGem",new Vector2(600,30));
         LabelAt(_form,"CREATE YOUR WANDERER",28,24,308,30,19);
         LabelAt(_form,"Your name",28,57,308,19,14);
         _name=new LineEdit{Name="NameInput",Text=L.T(ProfileSession.DefaultName),MaxLength=20,Position=new Vector2(28,78),Size=new Vector2(308,30)};_form.AddChild(_name);
@@ -64,6 +71,8 @@ public partial class CharacterCreation : Control
         ButtonAt(_form,"Confirm","Continue",158,308,178,29,()=>ConfirmProfile());
         var heading=LabelAt(_form,"Character preview",374,27,238,25,17);heading.HorizontalAlignment=HorizontalAlignment.Center;
         var stage=HubSkin.Plate(_form,"PreviewStage",new Vector2(378,58),new Vector2(230,196),"moss");
+        var scenery=GD.Load<Texture2D>("res://assets/sprites/ui/character_preview_glade.png");
+        if(scenery!=null)_form.AddChild(new TextureRect{Name="PreviewLandscape",Texture=scenery,Position=new Vector2(386,66),Size=new Vector2(214,180),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.Scale,TextureFilter=TextureFilterEnum.Nearest,MouseFilter=MouseFilterEnum.Ignore});
         _preview=new TextureRect{Name="Preview",Position=new Vector2(397,60),Size=new Vector2(192,192),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCentered,TextureFilter=TextureFilterEnum.Nearest,MouseFilter=MouseFilterEnum.Ignore};_form.AddChild(_preview);
         _previewSummary=LabelAt(_form,"",374,258,238,24,13);_previewSummary.HorizontalAlignment=HorizontalAlignment.Center;
         ButtonAt(_form,"RotatePrevious","Previous view",374,286,114,30,()=>RotatePreview(-1));
@@ -94,7 +103,12 @@ public partial class CharacterCreation : Control
         _wardrobe.Text=L.T(CharacterAppearance.WardrobeNames[_appearance.Wardrobe]);
         _wardrobe.TooltipText=_wardrobe.Text;
         string[] labels={"Hair","Eyes","Skin"};string[] names={CharacterAppearance.HairNames[_appearance.Hair],CharacterAppearance.EyeNames[_appearance.Eyes],CharacterAppearance.SkinNames[_appearance.Skin]};
-        for(int i=0;i<3;i++){_appearanceButtons[i].Text=L.T(labels[i])+": "+L.T(names[i]);_appearanceButtons[i].TooltipText=_appearanceButtons[i].Text;}
+        string[][] shades={new[]{"794B32","434650","E8B85D","A34C32"},new[]{"492C1F","337378","506933","77689B"},new[]{"FFF0D2","F6D889","D9B47C","AE794C"}};
+        int[] choices={_appearance.Hair,_appearance.Eyes,_appearance.Skin};
+        for(int i=0;i<3;i++){
+            _appearanceButtons[i].Text=L.T(labels[i])+": "+L.T(names[i]);_appearanceButtons[i].TooltipText=_appearanceButtons[i].Text;
+            _appearanceButtons[i].Icon=ColorSwatch(shades[i][choices[i]]);_appearanceButtons[i].IconAlignment=HorizontalAlignment.Left;
+        }
     }
     public void SelectGender(string gender)
     {
@@ -102,6 +116,13 @@ public partial class CharacterCreation : Control
         _gender=gender;
         _form.GetNode<Button>("Male").ThemeTypeVariation=gender=="male"?AetherButtonSkin.Selected:AetherButtonSkin.Secondary;
         _form.GetNode<Button>("Female").ThemeTypeVariation=gender=="female"?AetherButtonSkin.Selected:AetherButtonSkin.Secondary;
+        foreach(string outfit in Outfits)
+        {
+            var button=_form.GetNode<Button>(outfit);
+            button.Icon=ProfileSession.Frames(outfit,_gender).GetFrameTexture("idle_down",0);
+            button.ExpandIcon=true;button.AddThemeConstantOverride("icon_max_width",23);
+            button.IconAlignment=HorizontalAlignment.Left;
+        }
         UpdatePreview();
     }
 
@@ -198,6 +219,14 @@ public partial class CharacterCreation : Control
         SetProcess(_page<0&&_walking&&!_preferences.Current.ReducedMotion);
         if(_page>=0){_chapter.Text=L.T("The Travelling Season")+"  ·  "+$"{_page+1} / {Story.Length}";_story.Text=L.T(Story[_page]);_next.Text=L.T(_page==Story.Length-1?"Begin adventure":"Next");_next.GrabFocus();MenuMotion.Enter(_prologue);}
     }
+    private static readonly System.Collections.Generic.Dictionary<string,Texture2D> Swatches=new();
+    private static Texture2D ColorSwatch(string hex)
+    {
+        if(Swatches.TryGetValue(hex,out var texture))return texture;
+        var image=Image.CreateEmpty(10,10,false,Image.Format.Rgba8);
+        image.Fill(new Color("492C1F"));image.FillRect(new Rect2I(1,1,8,8),new Color(hex));image.FillRect(new Rect2I(1,1,8,1),new Color("F6D889"));
+        return Swatches[hex]=ImageTexture.CreateFromImage(image);
+    }
     private static void Shade(Control parent,int x,int y,int w,int h)
     {
         var panel=new Panel{Position=new Vector2(x,y),Size=new Vector2(w,h),MouseFilter=MouseFilterEnum.Ignore};
@@ -206,7 +235,7 @@ public partial class CharacterCreation : Control
     private static Label LabelAt(Control parent,string value,int x,int y,int w,int h,int font)
     {
         var label=new Label{Text=L.T(value),Position=new Vector2(x,y),Size=new Vector2(w,h),MouseFilter=MouseFilterEnum.Ignore};
-        label.AddThemeFontSizeOverride("font_size",font);label.AddThemeColorOverride("font_color",new Color("f9e8bc"));parent.AddChild(label);return label;
+        label.AddThemeFontSizeOverride("font_size",font);label.AddThemeColorOverride("font_color",new Color(parent.Name=="Form"&&x<350?"492C1F":"f9e8bc"));parent.AddChild(label);return label;
     }
     private static Button ButtonAt(Control parent,string name,string text,int x,int y,int w,int h,System.Action action)
     {

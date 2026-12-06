@@ -38,7 +38,7 @@ def main():
             kind = "appearance-mask"
         elif name.endswith("_layer_map.png"):
             kind="layer-map"
-        elif any(x in name.lower() for x in ("title", "background", "concept", "logo_v41")):
+        elif any(x in name.lower() for x in ("title", "background", "concept", "logo_v41", "character_preview_glade")):
             kind = "illustration"
         row = inspect(path, palettes.get(kind), 16 if kind in ("world","appearance-mask","layer-map") else None)
         row.update(path=name, scope=kind)
