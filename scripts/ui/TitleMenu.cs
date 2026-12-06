@@ -8,6 +8,8 @@ namespace PixelFantasy.UI;
 
 public partial class TitleMenu : Control
 {
+    [Export] public Texture2D MenuArtwork { get; set; }
+    [Export] public Texture2D MenuLogo { get; set; }
     private SaveSession _save;
     private SceneManager _scenes;
     private Label _status;
@@ -29,7 +31,7 @@ public partial class TitleMenu : Control
         _save=GetNode<SaveSession>("/root/SaveSession");
         GameManager game=GetNode<GameManager>("/root/GameManager");
         if(!game.IsPlaying)game.StartGame();
-        TextureRect background=new() { Name="Background",Texture=GD.Load<Texture2D>("res://assets/sprites/ui/title_background.png"),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCovered,MouseFilter=MouseFilterEnum.Ignore };
+        TextureRect background=new() { Name="Background",Texture=MenuArtwork ?? GD.Load<Texture2D>("res://assets/sprites/ui/title_background.png"),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCovered,MouseFilter=MouseFilterEnum.Ignore };
         AddChild(background);background.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         var atmosphere = new TitleAtmosphere { Name="TitleAtmosphere" };
         AddChild(atmosphere); atmosphere.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
@@ -40,6 +42,11 @@ public partial class TitleMenu : Control
         AddChild(shade);
         var title=AddLabel("Title","PIXELFANTASY",28,30,268,36,28,new Color("fff0d2"));
         title.AddThemeColorOverride("font_outline_color",new Color("492c1f"));title.AddThemeConstantOverride("outline_size",2);
+        if (MenuLogo != null)
+        {
+            title.Hide();
+            AddChild(new TextureRect{Name="MenuLogo",Texture=MenuLogo,Position=new Vector2(28,26),Size=new Vector2(268,42),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCentered,MouseFilter=MouseFilterEnum.Ignore});
+        }
         HubSkin.Decorate(this,"TitleGem",new Vector2(277,17));
         AddLabel("Subtitle","Echoes of Aetheria",29,66,268,26,18,new Color("bdedcf"));
         AddLabel("Chapter","AWAKENING  /  ADVENTURE",29,98,268,20,11,new Color("dcecc9"));
@@ -105,6 +112,8 @@ public partial class TitleMenu : Control
             AdventureSlotPreview preview=_save.PreviewSlot(i+1);
             bool selected=i+1==_save.ActiveSlot;
             _slots[i].Text=(selected?"◆ ":"")+L.F("Slot {0}",i+1)+" · "+preview.Summary+"\n"+preview.Milestone;
+            _slots[i].Icon=preview.Data is null ? null : ProfileSession.Frames(preview.Data.Outfit ?? ProfileSession.DefaultOutfit).GetFrameTexture("idle_down",0);
+            _slots[i].AddThemeConstantOverride("icon_max_width",24);
             _slots[i].TooltipText=preview.Summary+"\n"+preview.Milestone;
             _slots[i].ThemeTypeVariation=selected?AetherButtonSkin.Selected:"";
         }

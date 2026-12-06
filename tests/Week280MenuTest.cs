@@ -55,6 +55,14 @@ public partial class Week280MenuTest:Node
         fullscreen.ButtonPressed=true;vsync.ButtonPressed=false;
         Check("MENU-019",settings.Apply()&&prefs.Current.Fullscreen&&!prefs.Current.Vsync,"display preferences commit");
         Check("MENU-020",prefs.Load()&&prefs.Current.Fullscreen&&!prefs.Current.Vsync,"display preferences round trip");
+        prefs.TryCommit(PlayerPreferences.Defaults with { Language="vi", ReducedMotion=true });
+        Check("MENU-027",newGame.Text==LocaleText.T("New adventure")&&newGame.Text!="New adventure","Vietnamese title");
+        Check("MENU-028",!title.GetNode<TitleAtmosphere>("TitleAtmosphere").IsProcessing(),"reduced motion disables atmosphere");
+        settings.Open();
+        Check("MENU-029",language.Selected==1,"Vietnamese settings selection");
+        language.Select(0);
+        settings.Apply();
+        Check("MENU-030",newGame.Text=="New adventure","English title restored");
         prefs.TryCommit(PlayerPreferences.Defaults);
         settings.Open(); settings.Cancel();
         Check("MENU-004",newGame.FocusMode==Control.FocusModeEnum.All&&!settings.Visible,"restore menu focus after cancel");
@@ -74,6 +82,7 @@ public partial class Week280MenuTest:Node
         Check("MENU-006",creation.GetNode<Button>("Form/"+ProfileSession.Outfits[1]).ThemeTypeVariation==AetherButtonSkin.Selected,"selected outfit remains visually distinct");
         creation.GetNode<LineEdit>("Form/NameInput").Text="Linh";
         Check("MENU-007",creation.ConfirmProfile(),"profile validation");
+        Check("MENU-031",creation.GetNode<Control>("Prologue").Visible,"cinematic intro page visible");
         creation.Back();
         Check("MENU-008",creation.GetNode<Control>("Form").Visible,"prologue back to profile");
         creation.ConfirmProfile();creation.AdvanceStory();creation.AdvanceStory();creation.AdvanceStory();

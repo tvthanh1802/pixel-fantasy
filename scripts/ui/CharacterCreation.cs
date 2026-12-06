@@ -17,7 +17,7 @@ public partial class CharacterCreation : Control
         "Six garden plots await you. Take supplies from your chest, grow Moonroot, and meet Elara. Something ancient stirs in Greenwood."
     };
     private LineEdit _name;
-    private Label _status, _story;
+    private Label _status, _story, _chapter;
     private TextureRect _preview;
     private Control _form, _prologue;
     private Button _next, _back;
@@ -48,7 +48,8 @@ public partial class CharacterCreation : Control
         ButtonAt(_form,"Confirm","Continue",150,304,138,29,()=>ConfirmProfile());
         _prologue=new Control{Name="Prologue",Size=new Vector2(640,360),Visible=false};AddChild(_prologue);
         Shade(_prologue,14,207,612,139);
-        _story=LabelAt(_prologue,"",30,216,580,83,16);_story.AutowrapMode=TextServer.AutowrapMode.WordSmart;
+        _chapter=LabelAt(_prologue,"",30,214,580,24,15);
+        _story=LabelAt(_prologue,"",30,241,580,61,14);_story.AutowrapMode=TextServer.AutowrapMode.WordSmart;
         _back=ButtonAt(_prologue,"Back","Back",30,305,120,30,()=>Back());
         _next=ButtonAt(_prologue,"Next","Next",460,305,150,30,()=>AdvanceStory());
         SelectOutfit(0);
@@ -76,6 +77,7 @@ public partial class CharacterCreation : Control
     {
         var frames = ProfileSession.Frames(Outfits[_outfit]);
         string direction = Directions[_direction];
+        _preview.TooltipText=L.T(new[]{"Front","Left","Back view","Right"}[_direction]);
         _preview.Texture = frames.GetFrameTexture(frames.HasAnimation(direction) ? direction : "idle_down", 0);
     }
 
@@ -113,7 +115,7 @@ public partial class CharacterCreation : Control
     private void RenderStory()
     {
         _form.Visible=_page<0;_prologue.Visible=_page>=0;
-        if(_page>=0){_story.Text=$"{_page+1} / {Story.Length}  —  {L.T(Story[_page])}";_next.Text=L.T(_page==Story.Length-1?"Begin adventure":"Next");_next.GrabFocus();MenuMotion.Enter(_prologue);}
+        if(_page>=0){_chapter.Text=L.T("The Travelling Season")+"  ·  "+$"{_page+1} / {Story.Length}";_story.Text=L.T(Story[_page]);_next.Text=L.T(_page==Story.Length-1?"Begin adventure":"Next");_next.GrabFocus();MenuMotion.Enter(_prologue);}
     }
     private static void Shade(Control parent,int x,int y,int w,int h)
     {
