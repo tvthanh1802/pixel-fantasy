@@ -146,6 +146,12 @@ public partial class DayNightCycle : Node2D
         _ => Colors.White
     });
 
+    public static float AmbientLanternEnergy(double minute)
+    {
+        if (minute < 480) return Mathf.Clamp((float)(480 - minute) / 120f, 0, 1) * .95f;
+        return Mathf.Clamp((float)(minute - 1020) / 120f, 0, 1) * .95f;
+    }
+
     public static Color TintAt(double minute)
     {
         Color dawn=new("e4bd91"), noon=Colors.White, sunset=new("e6a879"), night=new("6477a5");

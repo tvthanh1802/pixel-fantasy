@@ -31,6 +31,10 @@ public static class AetherButtonSkin
         "Map" or "Atlas" => 8,
         "Memory" or "Journal" => 9,
         "QuickInteract" => 10,
+        "QuickEat" => 11,
+        "QuickPulse" => 12,
+        "Close" => 13,
+        "Home" => 14,
         _ => -1
     };
 

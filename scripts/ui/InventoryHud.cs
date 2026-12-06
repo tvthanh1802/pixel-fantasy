@@ -52,6 +52,11 @@ public partial class InventoryHud : CanvasLayer
     private Slot[] _bag;
     private Slot[] _chest;
     private const int PageSize=16;
+    private OptionButton _categoryFilter;
+    private LineEdit _search;
+    private Button _transferMode;
+    private bool _halfTransfer;
+    private string _categoryLanguage;
     private int _bagPage,_chestPage;private Label _bagPageLabel,_chestPageLabel;private Button _bagPrev,_bagNext,_chestPrev,_chestNext;
     private int _selectedIndex;
     private int _nextDragToken,_dragToken,_dragIndex;
@@ -143,9 +148,15 @@ public partial class InventoryHud : CanvasLayer
             var key=MakeLabel(_root, (i + 1).ToString(), new Vector2(160 + i * 40, 306), new Vector2(32, 13), 10,true);
             key.Name="HotbarKey"+i;HubSkin.Caption(key,10);
         }
-        _panel = new Panel { Name = "InventoryPanel", Position = new Vector2(56, 65), Size = new Vector2(528, 192), Visible = false };
+        _panel = new Panel { Name = "InventoryPanel", Position = new Vector2(56, 65), Size = new Vector2(528, 222), Visible = false };
         _root.AddChild(_panel);
-        MakeLabel(_panel, "Backpack", new Vector2(20, 7), new Vector2(480, 25), 16);
+        _panel.AddThemeStyleboxOverride("panel", HubSkin.Frame());
+        _categoryFilter = new OptionButton { Name = "CategoryFilter", Position = new Vector2(179, 95), Size = new Vector2(71, 26) };
+        _categoryFilter.AddThemeFontSizeOverride("font_size", 10);
+        _panel.AddChild(_categoryFilter);
+        _categoryFilter.ItemSelected += _ => { _hovered = null; Refresh(); };
+        RefreshCategories();
+        MakeLabel(_panel, "Backpack", new Vector2(20, 7), new Vector2(90, 25), 14);
         _bag = MakeGrid(_panel, 20, 35, false);
         _chestArea = new Control { Name = "Chest", Position = new Vector2(260, 0), Size = new Vector2(250, 192) };
         _panel.AddChild(_chestArea);
@@ -154,14 +165,20 @@ public partial class InventoryHud : CanvasLayer
         _bagPageLabel=MakeLabel(_panel,"",new Vector2(179,36),new Vector2(75,22),12,true);
         _bagPrev=SmallButton(_panel,"BagPrev",179,60,34,"<",()=>TurnPage(false,-1));
         _bagNext=SmallButton(_panel,"BagNext",216,60,34,">",()=>TurnPage(false,1));
-        SmallButton(_panel,"SortBag",179,95,71,L.T("Sort"),()=>{if(IsOpen){_session.Bag.Sort(8);if(_selectedIndex>=8)Select(0);}});
+        SmallButton(_panel,"SortBag",179,8,71,L.T("Sort"),()=>{if(IsOpen){_session.Bag.Sort(8);if(_selectedIndex>=8)Select(0);}});
         _chestPageLabel=MakeLabel(_chestArea,"",new Vector2(175,36),new Vector2(75,22),12,true);
         _chestPrev=SmallButton(_chestArea,"ChestPrev",175,60,34,"<",()=>TurnPage(true,-1));
         _chestNext=SmallButton(_chestArea,"ChestNext",212,60,34,">",()=>TurnPage(true,1));
         SmallButton(_chestArea,"SortChest",175,95,71,L.T("Sort"),()=>{if(IsOpen&&ChestOpen)_session.Chest.Sort();});
         SmallButton(_panel,"ToHotbar",179,130,71,L.T("To hotbar"),()=>{if(IsOpen&&!ChestOpen&&_selectedIndex>=8){int index=0;for(int i=0;i<8;i++)if(_session.Bag.GetSlot(i)==null){index=i;break;}MoveSelectedToHotbar(index);}});
         _panel.GetNode<Button>("ToHotbar").TooltipText=L.T("Move to first empty hotbar slot, or swap slot 1.");
-        _detail = MakeLabel(_panel, "", new Vector2(20, 165), new Vector2(492, 24), 12);
+        _search = new LineEdit { Name="ItemSearch", Position=new Vector2(20,165), Size=new Vector2(230,25) };
+        _search.AddThemeFontSizeOverride("font_size", 11);
+        _panel.AddChild(_search);
+        _search.TextChanged += _ => { _hovered=null; Refresh(); };
+        _transferMode=SmallButton(_panel,"TransferMode",275,165,130,"",()=>{_halfTransfer=!_halfTransfer;Refresh();});
+        SmallButton(_panel,"StoreMatching",411,165,94,L.T("Store match"),()=>{if(IsOpen&&ChestOpen)Notify(L.F("Stored {0} items",_session.Bag.TransferMatchingTo(_session.Chest,8)));});
+        _detail = MakeLabel(_panel, "", new Vector2(20, 195), new Vector2(492, 24), 12);
         _session.Bag.Changed += Refresh;
         _session.Chest.Changed += Refresh;
         _prefs.Changed += Refresh;
@@ -173,7 +190,7 @@ public partial class InventoryHud : CanvasLayer
         _inspectName.Name="ItemName";_inspectName.AutowrapMode=TextServer.AutowrapMode.WordSmart;
         _inspectType=MakeLabel(_inspectPanel,"",new Vector2(13,60),new Vector2(222,23),12);_inspectType.Name="ItemType";
         _inspectDetail=MakeLabel(_inspectPanel,"",new Vector2(13,84),new Vector2(222,52),12);_inspectDetail.Name="ItemDetail";
-        _capacity=MakeLabel(_panel,"",new Vector2(172,8),new Vector2(87,22),11,true);_capacity.Name="BagCapacity";
+        _capacity=MakeLabel(_panel,"",new Vector2(110,8),new Vector2(65,22),11,true);_capacity.Name="BagCapacity";
         SmallButton(_panel,"CloseBag",179,130,71,L.T("Close"),()=>QuickAction(PixelFantasy.Core.InputActions.Inventory)).Visible=false;
         _movePad=new MovementPad{Name="MovementPad",Position=new Vector2(8,250),Size=new Vector2(100,100)};
         _root.AddChild(_movePad);_movePad.Configure(_player,_prefs);
@@ -233,9 +250,16 @@ public partial class InventoryHud : CanvasLayer
         }
         float w=_promptWidth;
         // Keep the bubble inside the central safe corridor, never over the joystick or combat actions.
-        float top=118,maxY=_feedbackFrame.Visible?249:274;
-        _promptFrame.Position=new Vector2(Mathf.Clamp(screen.X-w/2,150,490-w),Mathf.Clamp(screen.Y-62,top,maxY)).Round();
+        float maxY=_feedbackFrame.Visible?249:274;
+        Vector2 position=PromptPosition(screen,w,_prefs.Current.TouchControls);
+        _promptFrame.Position=new Vector2(position.X,Mathf.Min(position.Y,maxY)).Round();
         _promptFrame.Size=new Vector2(w,25);_prompt.Size=new Vector2(w-16,24);
+    }
+
+    internal static Vector2 PromptPosition(Vector2 screen,float width,bool touch)
+    {
+        float left=touch?114:8;
+        return new Vector2(Mathf.Clamp(screen.X-width/2,left,490-width),Mathf.Clamp(screen.Y-62,118,274));
     }
 
     // Queue through the same scene input route as the keyboard; no bypass of interaction guards.
@@ -330,6 +354,8 @@ public partial class InventoryHud : CanvasLayer
         ChestOpen = chest;
         _hovered=null;
         _bagPage=_selectedIndex/PageSize;_chestPage=0;
+        _categoryFilter.Select(0);
+        _search.Text=""; _halfTransfer=false;
         _panel.Show();
         _chestArea.Visible = chest;
         SetPrompt("");
@@ -400,8 +426,9 @@ public partial class InventoryHud : CanvasLayer
         InventoryModel source = chest ? _session.Chest : _session.Bag;
         InventoryModel destination = chest ? _session.Bag : _session.Chest;
         if (source.GetSlot(index) is not ItemStack stack) return;
-        Notify(source.TryTransferTo(index, destination, stack.Quantity)
-            ? L.F(chest?"Taken: {0} x{1}":"Stored: {0} x{1}",L.T(stack.Item.DisplayName),stack.Quantity)
+        int quantity = _halfTransfer ? (stack.Quantity+1)/2 : stack.Quantity;
+        Notify(source.TryTransferTo(index, destination, quantity)
+            ? L.F(chest?"Taken: {0} x{1}":"Stored: {0} x{1}",L.T(stack.Item.DisplayName),quantity)
             : "Destination is full");
     }
 
@@ -487,15 +514,47 @@ public partial class InventoryHud : CanvasLayer
         return slot;
     }
 
+    private void RefreshCategories()
+    {
+        if (_categoryLanguage == L.Language) return;
+        _categoryLanguage = L.Language;
+        int previous = Mathf.Max(0, _categoryFilter.Selected);
+        _categoryFilter.Clear();
+        _categoryFilter.AddItem(L.T("All items"));
+        foreach (ItemCategory category in System.Enum.GetValues<ItemCategory>())
+            _categoryFilter.AddItem(L.T(category.ToString()));
+        _categoryFilter.Select(previous);
+    }
+
+    private bool MatchesCategory(ItemStack? stack)
+        {
+        string query = _search?.Text.Trim() ?? "";
+        if (stack is not ItemStack item) return _categoryFilter.Selected <= 0 && query.Length == 0;
+        bool category = _categoryFilter.Selected <= 0 || (int)ItemPresentation.Category(item.Item.Id) == _categoryFilter.Selected - 1;
+        var compare = System.Globalization.CultureInfo.CurrentCulture.CompareInfo;
+        var options = System.Globalization.CompareOptions.IgnoreCase | System.Globalization.CompareOptions.IgnoreNonSpace;
+        return category && (query.Length == 0 || compare.IndexOf(L.T(item.Item.DisplayName),query,options)>=0 ||
+            item.Item.Id.Contains(query,System.StringComparison.OrdinalIgnoreCase));
+    }
+
     private void Refresh()
     {
+        RefreshCategories();
+        _search.PlaceholderText=L.T("Search items");
+        _transferMode.Visible=ChestOpen;
+        _panel.GetNode<Button>("StoreMatching").Visible=ChestOpen;
+        _panel.GetNode<Button>("StoreMatching").Text=L.T("Store match");
+        _transferMode.Text=L.T(_halfTransfer?"Transfer: half stack":"Transfer: full stack");
         for (int i = 0; i < _hotbar.Length; i++) Render(_hotbar[i], _session.Bag.GetSlot(i), i == _selectedIndex);
         for (int i = 0; i < _bag.Length; i++)
         {
             Render(_bag[i], _session.Bag.GetSlot(i+_bagPage*PageSize), i+_bagPage*PageSize == _selectedIndex);
             Render(_chest[i], _session.Chest.GetSlot(i+_chestPage*PageSize), false);
+            // Keep real slot indices stable, including drag targets. Nonmatching stacks are dimmed.
+            _bag[i].Button.Modulate = MatchesCategory(_session.Bag.GetSlot(i+_bagPage*PageSize)) ? Colors.White : new Color(1,1,1,.30f);
+            _chest[i].Button.Modulate = MatchesCategory(_session.Chest.GetSlot(i+_chestPage*PageSize)) ? Colors.White : new Color(1,1,1,.30f);
         }
-        _bagPageLabel.Text=$"{_bagPage+1}/{_session.Bag.Capacity/PageSize}";_chestPageLabel.Text=$"{_chestPage+1}/{_session.Chest.Capacity/PageSize}";
+        _bagPageLabel.Text=$"{_bagPage+1}/{(_session.Bag.Capacity+PageSize-1)/PageSize}";_chestPageLabel.Text=$"{_chestPage+1}/{(_session.Chest.Capacity+PageSize-1)/PageSize}";
         _bagPrev.Disabled=_bagPage==0;_bagNext.Disabled=(_bagPage+1)*PageSize>=_session.Bag.Capacity;_chestPrev.Disabled=_chestPage==0;_chestNext.Disabled=(_chestPage+1)*PageSize>=_session.Chest.Capacity;
         _panel.GetNode<Button>("ToHotbar").Disabled=_selectedIndex<8||SelectedItem==null;
         ItemStack? selection = _session.Bag.GetSlot(_selectedIndex);

@@ -97,5 +97,5 @@ public partial class Week280MenuTest:Node
         }
         throw new TimeoutException(path);
     }
-    private void Check(string id,bool pass,string label){GD.Print(id+(pass?": PASS ":": FAIL ")+label);if(!pass)_failures++;}
+    private void Check(string id,bool pass,string label){GD.Print("TC-"+id+(pass?": PASS ":": FAIL ")+label);if(!pass)_failures++;}
 }

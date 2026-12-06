@@ -75,6 +75,14 @@ public sealed class InventoryModel
         return true;
     }
 
+    // A batch is a single transaction, never a partially completed series of crafts.
+    internal CraftResult ExchangeBatch(ItemStack[] costs, ItemStack output, int quantity, bool commit)
+    {
+        if (quantity is < 1 or > 99) return CraftResult.Unavailable;
+        var scaled = Array.ConvertAll(costs, cost => new ItemStack(cost.Item, checked(cost.Quantity * quantity)));
+        return Exchange(scaled, new ItemStack(output.Item, checked(output.Quantity * quantity)), commit);
+    }
+
     // Simulate removal and output insertion on a private copy. Publish exactly once on commit.
     internal CraftResult Exchange(ItemStack[] costs, ItemStack output, bool commit,bool notify=true)
     {
@@ -149,6 +157,24 @@ public sealed class InventoryModel
         Changed?.Invoke();
         destination.Changed?.Invoke();
         return true;
+    }
+
+    public int TransferMatchingTo(InventoryModel destination, int keepFirst = 0)
+    {
+        if (destination == null || ReferenceEquals(this,destination) || keepFirst < 0 || keepFirst > Capacity) return 0;
+        int moved = 0;
+        for (int i = keepFirst; i < Capacity; i++)
+        {
+            if (_slots[i] is not ItemStack stack || destination.Count(stack.Item.Id) == 0) continue;
+            int amount = stack.Quantity;
+            while (amount > 0 && !destination.CanAdd(stack.Item,amount)) amount--;
+            if (amount == 0) continue;
+            destination.AddUnchecked(stack.Item,amount);
+            RemoveUnchecked(i,stack,amount);
+            moved += amount;
+        }
+        if (moved > 0) { Changed?.Invoke(); destination.Changed?.Invoke(); }
+        return moved;
     }
 
     // Move to an explicit slot, merge as much as fits, or swap different stacks.

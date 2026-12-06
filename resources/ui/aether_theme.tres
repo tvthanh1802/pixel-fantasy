@@ -1,7 +1,9 @@
-[gd_resource type="Theme" load_steps=29 format=3]
+[gd_resource type="Theme" load_steps=30 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/aether/button_atlas.png" id="1_atlas"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/aether/panel_frame.png" id="2_panel"]
+
+[ext_resource type="FontFile" path="res://assets/fonts/NotoSans-Regular.ttf" id="3_font"]
 
 [sub_resource type="StyleBoxTexture" id="default_normal"]
 texture = ExtResource("1_atlas")
@@ -315,6 +317,7 @@ texture_margin_bottom = 8.0
 content_margin_bottom = 6.0
 
 [resource]
+default_font = ExtResource("3_font")
 default_font_size = 14
 Button/styles/normal = SubResource("default_normal")
 Button/styles/hover = SubResource("default_hover")
@@ -405,8 +408,8 @@ AetherSelected/colors/font_outline_color = Color(0.18824, 0.21569, 0.17255, 1)
 AetherSelected/constants/outline_size = 1
 AetherSelected/constants/h_separation = 4
 Panel/styles/panel = SubResource("panel")
+PanelContainer/styles/panel = SubResource("panel")
 PopupMenu/styles/panel = SubResource("panel")
-
 TooltipPanel/styles/panel = SubResource("panel")
 TooltipLabel/colors/font_color = Color(0.97647, 0.90980, 0.73725, 1)
 TooltipLabel/font_sizes/font_size = 12

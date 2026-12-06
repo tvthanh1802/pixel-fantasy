@@ -1,0 +1,41 @@
+name: PixelFantasy QA
+on:
+  push:
+    branches: ['feature/v2.7-v3.0-qa-optimization']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.x
+      - name: Install pinned Godot .NET
+        shell: bash
+        run: |
+          curl --fail --location --retry 3 https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/Godot_v4.7.2-stable_mono_linux_x86_64.zip -o /tmp/godot.zip
+          unzip -q /tmp/godot.zip -d /tmp/godot
+          godot=$(find /tmp/godot -type f -name 'Godot*mono*.x86_64' -print -quit)
+          test -n "$godot"
+          chmod +x "$godot"
+          echo "GODOT=$godot" >> "$GITHUB_ENV"
+      - name: Build and import
+        run: |
+          dotnet build
+          "$GODOT" --headless --path . --editor --import
+      - name: Asset audit
+        run: python3 tools/qa_assets.py
+      - name: Regression suite
+        run: python3 tools/qa_run.py --godot "$GODOT" --jobs 2
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qa-results
+          path: builds/qa/

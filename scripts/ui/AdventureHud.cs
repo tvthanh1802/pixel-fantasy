@@ -69,9 +69,9 @@ public partial class AdventureHud : CanvasLayer
         _map=new RegionMap{Name="RegionMap",Position=new Vector2(20,50),Size=new Vector2(372,207)};_journal.AddChild(_map);_map.Configure(world,player,forest);
         _art=new TextureRect{Name="JournalArt",Position=new Vector2(412,50),Size=new Vector2(208,80),Texture=GD.Load<Texture2D>("res://assets/sprites/ui/journal_art.png"),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCovered,MouseFilter=Control.MouseFilterEnum.Ignore};_journal.AddChild(_art);
         LabelAt(_journal,world is FrontierWorld fw?string.Join("\n",System.Linq.Enumerable.Select(fw.Landmarks,(m,i)=>(i+1)+" "+m.Item2)):_frostlands?"1 Mistwood exit\n2 Moon page\n3 Sun page\n4 River page\n5 Archive core":_cottage?"1 Village exit\n2 Bed\n3 Design desk\n4 Chest\n5 Hearth":_mistwood?"1 Greenwood exit\n2–4 Echo stones\n5–6 Mistleaf\n7 Tea shelter":_indoor?"1 Island exit\n2 Planters\n3 Emitter\n4 Chest":_island?"1 Village exit | 2 Hut\n3 Chest | 4 Farm\n5 Helper | 6 Orchard\n7 Hive | 8 Coop\n9 Barn | 10 Dock\n11 Pond | 12 Duck\n13 Glasshouse | 14 Orders\n15 Mooncap | 16 Crystal\n17 Lighthouse | 18 Shrine\n19 Tideflower":_mine?"1 Village exit\n2 Copper vein\n3 Copper vein\n4 Aether crystal vein\n5 Inscription\n6 Survey beacon":forest?"1 Village exit\n2 Ancient channel":"1 Cottage\n2 Chest\n3 Farm\n4 Elara\n5 Forest gate\n6 Workshop",412,133,208,124,_island?10:12);
-        if(!forest&&!_mine)
+        if(world.Entities.GetNodeOrNull<Elara>("Elara") is Elara elara)
         {
-            _elara=world.Entities.GetNode<Elara>("Elara");
+            _elara=elara;
             _schedule=LabelAt(_journal,"",412,231,208,27,10);
             _schedule.AutowrapMode=TextServer.AutowrapMode.WordSmart;
         }
@@ -228,6 +228,7 @@ public partial class AdventureHud : CanvasLayer
     }
     public override void _Input(InputEvent input)
     {
+        if (GetViewport().GuiGetFocusOwner() is LineEdit && !input.IsActionPressed("ui_cancel")) return;
         if(input.IsActionPressed("ui_cancel"))
         {
             if(_ownsPause)

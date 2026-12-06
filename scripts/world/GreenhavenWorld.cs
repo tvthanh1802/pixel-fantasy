@@ -200,6 +200,9 @@ public partial class GreenhavenWorld : World
         RefreshSchedule();
         var life=new VillageLife{Name="VillageLife",ZIndex=1};AddChild(life);
         life.Configure(_garrick,_lyra);
+        var livingArt = new LivingWorldArt { Name = "LivingWorldArt" };
+        AddChild(livingArt);
+        livingArt.Configure(this);
         for(int i=0;i<2;i++)
         {
             var sprite=i==0?_hare:_finch;var idle=new AnimalIdle{Name="Idle",DayOnly=true};sprite.AddChild(idle);idle.Configure(sprite,i*2);

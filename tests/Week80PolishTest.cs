@@ -32,6 +32,13 @@ public partial class Week80PolishTest : Node
     private static ItemDefinition Item(string id)=>GD.Load<ItemDefinition>($"res://resources/items/{id}.tres");
     private async Task Cases(SceneTree tree)
     {
+        var source = new InventoryModel(4);
+        var target = new InventoryModel(1);
+        var material = new ItemDefinition { Id="test_wood", DisplayName="Test wood", MaxStack=10 };
+        source.TryAdd(material,16); target.TryAdd(material,7);
+        Check("TC-STORE-1",source.TransferMatchingTo(target,1)==3);
+        Check("TC-STORE-2",source.GetSlot(0)?.Quantity==10 && source.Count(material.Id)==13 && target.Count(material.Id)==10);
+        Check("TC-STORE-3",source.TransferMatchingTo(target,1)==0 && source.TransferMatchingTo(source)==0);
         var prefs=tree.Root.GetNode<PreferenceSession>("PreferenceSession");prefs.ActivePath=_prefs;
         prefs.TryCommit(PlayerPreferences.Defaults);
         tree.Root.GetNode<SaveSession>("SaveSession").NewGame();tree.Root.GetNode<GameManager>("GameManager").StartGame();
@@ -48,6 +55,15 @@ public partial class Week80PolishTest : Node
         Check("TC-1544",ItemPresentation.Tooltip(new ItemStack(Item("moonroot_seed"),3)).Contains("Watered days: 2"));
         bag.TryAdd(Item("tide_elixir"),2);bag.TryAdd(Item("wood"),3);
         hud.Open(false);hud.Select(0);
+        var category=panel.GetNode<OptionButton>("CategoryFilter");
+        category.Select((int)ItemCategory.Food+1);
+        category.EmitSignal(OptionButton.SignalName.ItemSelected,(long)category.Selected);
+        Check("V29-filter",panel.GetNode<TextureButton>("BagSlot0").Modulate.A==1 && panel.GetNode<TextureButton>("BagSlot1").Modulate.A<.5f);
+        category.Select(0);category.EmitSignal(OptionButton.SignalName.ItemSelected,0L);
+        var search=panel.GetNode<LineEdit>("ItemSearch");
+        search.Text="WOOD";search.EmitSignal(LineEdit.SignalName.TextChanged,search.Text);
+        Check("V293-search",panel.GetNode<TextureButton>("BagSlot1").Modulate.A==1&&panel.GetNode<TextureButton>("BagSlot0").Modulate.A<.5f);
+        search.Text="";search.EmitSignal(LineEdit.SignalName.TextChanged,"");
         Check("TC-1545",inspector.Visible&&inspector.GetNode<Label>("ItemName").Text==Item("tide_elixir").DisplayName);
         Check("TC-1546",inspector.GetNode<Label>("ItemDetail").Text.Contains("+5 HP")&&panel.GetNode<Label>("BagCapacity").Text=="2/32");
         var slot0=panel.GetNode<TextureButton>("BagSlot0");var slot1=panel.GetNode<TextureButton>("BagSlot1");
@@ -58,7 +74,12 @@ public partial class Week80PolishTest : Node
         prefs.TryCommit(prefs.Current with{Language="vi"});
         Check("TC-1551",slot0.TooltipText.Contains("Hiếm")&&inspector.GetNode<Label>("ItemType").Text.Contains("Thức ăn"));
         prefs.TryCommit(PlayerPreferences.Defaults);hud.Close();hud.Open(true);
-        Check("TC-1552",!inspector.Visible&&panel.GetNode<Button>("CloseBag").Visible);hud.Close();
+        Check("TC-1552",!inspector.Visible&&panel.GetNode<Button>("CloseBag").Visible);
+        panel.GetNode<Button>("TransferMode").EmitSignal(BaseButton.SignalName.Pressed);
+        slot1.EmitSignal(BaseButton.SignalName.Pressed);
+        Check("V293-half-transfer",bag.Count("wood")==1&&inv.Chest.Count("wood")==2);
+        inv.Chest.TryTransferTo(0,bag,2);
+        hud.Close();
         var wood=world.Entities.GetNode<ResourcePickup>("Wood1");int prior=bag.Count("wood");
         Check("TC-1553",wood.TryCollect(inv)&&bag.Count("wood")==prior+3);
         var badge=world.Entities.GetChildren().OfType<PickupBadge>().Single();

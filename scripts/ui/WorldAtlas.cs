@@ -21,7 +21,7 @@ public partial class WorldAtlas : Control
     }
     public void Configure()
     {
-        AddChild(new Panel{Position=new Vector2(5,5),Size=new Vector2(630,350)});
+        HubSkin.Plate(this,"AtlasFrame",new Vector2(5,5),new Vector2(630,350));
         var title=new Label{Text=LocaleText.T("AETHERIA  /  World atlas"),Position=new Vector2(22,15),Size=new Vector2(580,34)};title.AddThemeFontSizeOverride("font_size",22);AddChild(title);
         for(int i=0;i<Regions.Length;i++){string region=Regions[i];var button=new Button{Name="Route"+i,Position=new Vector2(22+(i%4)*150,59+(i/4)*57),Size=new Vector2(143,48),FocusMode=FocusModeEnum.None};button.AddThemeFontSizeOverride("font_size",12);AddChild(button);_routes[i]=button;button.Pressed+=()=>Travel?.Invoke(region);}
         _detail=new Label{Position=new Vector2(22,287),Size=new Vector2(462,50),AutowrapMode=TextServer.AutowrapMode.WordSmart};_detail.AddThemeFontSizeOverride("font_size",12);AddChild(_detail);
@@ -29,7 +29,7 @@ public partial class WorldAtlas : Control
     }
     public void Open(string origin,SaveData data)
     {
-        _origin=origin;for(int i=0;i<Regions.Length;i++){string r=Regions[i];bool unlocked=IsUnlocked(r,data),travel=CanTravel(origin,r,data);_routes[i].Text=LocaleText.T(SaveSession.RegionName(r))+"\n"+LocaleText.T(origin==r?"You are here":!unlocked?"Locked":travel?"Travel":"Explore on foot");_routes[i].Disabled=!travel;}
+        _origin=origin;for(int i=0;i<Regions.Length;i++){string r=Regions[i];bool unlocked=IsUnlocked(r,data),travel=CanTravel(origin,r,data);_routes[i].Text=LocaleText.T(SaveSession.RegionName(r))+"\n"+LocaleText.T(origin==r?"You are here":!unlocked?"Locked":travel?"Travel":"Explore on foot");_routes[i].Disabled=!travel;_routes[i].ThemeTypeVariation=origin==r?AetherButtonSkin.Selected:travel?AetherButtonSkin.Primary:AetherButtonSkin.Secondary;_routes[i].TooltipText=_routes[i].Text;}
         _detail.Text=LocaleText.T("Safe waystones only after First Flow. Dangerous routes must be explored on foot.");Show();
     }
 }

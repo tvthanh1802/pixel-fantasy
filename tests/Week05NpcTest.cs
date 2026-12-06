@@ -80,6 +80,14 @@ public partial class Week05NpcTest : Node
         Elara npc = world.GetNode<Elara>("Entities/Elara");
         ElaraHud hud = world.GetNode<ElaraHud>("ElaraHud");
         Control panel = hud.GetNode<Control>("Root/DialoguePanel");
+        var tradeBag=new InventoryModel(2);
+        var trader=new NpcModel();
+        int initialCoins=trader.Coins;
+        Check("V293-buy-batch",trader.BuySeed(tradeBag,seed,3)==TradeResult.Success&&tradeBag.Count(seed.Id)==3&&trader.Coins==initialCoins-9);
+        Check("V293-buy-rollback",trader.BuySeed(tradeBag,seed,5)==TradeResult.InsufficientCoins&&tradeBag.Count(seed.Id)==3&&trader.Coins==initialCoins-9);
+        tradeBag.TryAdd(crop,3);
+        Check("V293-sell-batch",trader.Sell(tradeBag,crop.Id,2)==TradeResult.Success&&tradeBag.Count(crop.Id)==1&&trader.Coins==initialCoins+3);
+        Check("V293-sell-rollback",trader.Sell(tradeBag,crop.Id,2)==TradeResult.MissingItem&&tradeBag.Count(crop.Id)==1&&trader.Coins==initialCoins+3);
         Check("TC-205", world.GetNodeOrNull<StaticBody2D>("Entities/ResearchPlanter") != null &&
             world.GetNodeOrNull<StaticBody2D>("Entities/HerbWorkbench") != null && npc.GetNode<CollisionShape2D>("Collider").Shape != null);
         Check("TC-206", npc.GetNode<Sprite2D>("Sprite2D").Texture.GetSize() == new Vector2(32,32) &&
@@ -88,6 +96,11 @@ public partial class Week05NpcTest : Node
         Check("TC-207", !world.TryInteract() && !hud.IsOpen);
         player.GlobalPosition = npc.GlobalPosition + new Vector2(0,20);
         Check("TC-208", world.FindNearest(player.GlobalPosition) == npc && world.TryInteract() && hud.IsOpen && player.InputLocked);
+        var speech=panel.GetNode<Label>("Dialogue");
+        hud._Process(.1);
+        Check("V29-speech",speech.VisibleCharacters>0&&speech.VisibleRatio<1);
+        hud.Advance();
+        Check("V29-skip",speech.VisibleRatio==1&&state.Quest==FirstFlowStage.NotStarted);
         Check("TC-209", npc.Facing == Vector2.Down && !world.TryInteract());
         world.OpenInventory(false);
         Check("TC-210", !world.GetNode<InventoryHud>("InventoryHud").IsOpen && player.InputLocked);

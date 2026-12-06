@@ -9,11 +9,11 @@ OUT.mkdir(parents=True, exist_ok=True)
 W,H=32,24
 # Each row has five interactive states. Each column uses a distinct action material.
 roles = {
-    "default": ("#25453b","#35584a","#18372f","#8c6239","#e5c185"),
-    "primary": ("#4b5a29","#65723a","#354821","#a97639","#ffe0a0"),
-    "secondary": ("#574530","#72573a","#402e20","#997044","#e9c08b"),
-    "danger": ("#613d36","#7b4a3c","#492c2b","#a76645","#f6b98c"),
-    "selected": ("#255456","#3b7370","#194344","#987d43","#c6f8d7")
+    "default": ("#25453b","#35584a","#18372f","#c28a4b","#e5c185"),
+    "primary": ("#4b5a29","#65723a","#354821","#d3a05b","#ffe0a0"),
+    "secondary": ("#574530","#72573a","#402e20","#c38c50","#e9c08b"),
+    "danger": ("#613d36","#7b4a3c","#492c2b","#bd8051","#f6b98c"),
+    "selected": ("#255456","#3b7370","#194344","#d0a35c","#c6f8d7")
 }
 states = ["normal","hover","pressed","disabled","focus"]
 def plate(role,state):
@@ -53,10 +53,14 @@ atlas.save(OUT/"button_atlas.png")
 # Reusable panel, selected slot and hover slot use separate fixed borders.
 panel=Image.new("RGBA",(32,32));d=ImageDraw.Draw(panel)
 d.polygon([(4,0),(27,0),(31,4),(31,27),(27,31),(4,31),(0,27),(0,4)],fill="#19231d")
-d.rectangle((2,4,29,27),fill="#a17646");d.rectangle((4,2,27,29),fill="#a17646")
+d.rectangle((2,4,29,27),fill="#c48b4d");d.rectangle((4,2,27,29),fill="#c48b4d")
 d.rectangle((5,5,26,26),fill="#1d352d");d.rectangle((6,6,25,25),fill="#213a31")
-d.line([(5,2),(26,2)],fill="#edc994",width=1);d.line([(5,29),(26,29)],fill="#4c3c2b")
+d.line([(5,2),(26,2)],fill="#ffe0a1",width=1);d.line([(5,29),(26,29)],fill="#4c3c2b")
 for x,y in [(3,3),(28,3),(3,28),(28,28)]:d.rectangle((x,y,x+1,y+1),fill="#e2b46d")
+# Symmetric botanical inlays stay inside the fixed eight-pixel corners.
+for ox,oy,sx,sy in [(0,0,1,1),(31,0,-1,1),(0,31,1,-1),(31,31,-1,-1)]:
+    for x,y,c in [(3,3,"#567847"),(4,3,"#89ad62"),(5,3,"#c4d88b"),(3,4,"#89ad62"),(3,5,"#567847"),(5,5,"#f5d689"),(6,5,"#fff0b5"),(5,6,"#dfae59")]:
+        d.point((ox+x*sx,oy+y*sy),fill=c)
 panel.save(OUT/"panel_frame.png")
 
 for state in ["normal","hover","selected","pressed"]:
@@ -85,11 +89,17 @@ icons={
 "book":["............",".####.####..",".#..###..#..",".#...#...#..",".#...#...#..",".#...#...#..",".#...#...#..",".#...#...#..",".#####.###..",".....##.....","............","............"],
 "hand":["............","....##......","....##......","....##......","....#####...","..#.######..","..########..","...#######..","....#####...","....#####...","............","............"],
 }
+icons.update({
+"heart":["............",".##....##...","####..####..","###########.","###########.",".#########..","..#######...","...#####....","....###.....",".....#......","............","............"],
+"leaf":["............","......####..","....######..","...#######..","..#######...","..######....","..#####.....","...###......","..##........",".##.........","............","............"],
+"close":["............",".##......##.","..##....##..","...##..##...","....####....",".....##.....","....####....","...##..##...","..##....##..",".##......##.","............","............"],
+"home":[".....##.....","....####....","...######...","..########..",".##########.","..########..","..##....##..","..##....##..","..##....##..","..########..","............","............"],
+})
 ia=Image.new("RGBA",(len(icons)*12,12));d=ImageDraw.Draw(ia)
 for i,rows in enumerate(icons.values()):
     for y,row in enumerate(rows):
         for x,c in enumerate(row):
-            if c=="#": d.point((i*12+x,y),fill="#f8e3b6")
+            if c=="#": d.point((i*12+x,y),fill="#f8e3b6" if y < 6 else "#d8aa65")
 ia.save(OUT/"icon_atlas.png")
 
 # Quiet, short wooden/tick chime, original synthesized waveform.
@@ -111,8 +121,9 @@ theme+='\n[sub_resource type="StyleBoxTexture" id="panel"]\ntexture = ExtResourc
 for s in ("left","top","right","bottom"):
     theme+=f'texture_margin_{s} = 8.0\ncontent_margin_{s} = 6.0\n'
 # 2 ext + 26 sub + main
-theme=theme.replace("load_steps=28","load_steps=29")
-theme+='\n[resource]\ndefault_font_size = 14\n'
+theme=theme.replace("load_steps=28","load_steps=30")
+theme=theme.replace('[sub_resource type="StyleBoxTexture" id="default_normal"]', '[ext_resource type="FontFile" path="res://assets/fonts/NotoSans-Regular.ttf" id="3_font"]\n\n[sub_resource type="StyleBoxTexture" id="default_normal"]',1)
+theme+='\n[resource]\ndefault_font = ExtResource("3_font")\ndefault_font_size = 14\n'
 def col(hex):
     return 'Color('+', '.join(f'{int(hex[i:i+2],16)/255:.5f}' for i in (0,2,4))+', 1)'
 for kind,role in [("Button","default"),("OptionButton","default"),("AetherPrimary","primary"),("AetherSecondary","secondary"),("AetherDanger","danger"),("AetherSelected","selected")]:
@@ -122,7 +133,7 @@ for kind,role in [("Button","default"),("OptionButton","default"),("AetherPrimar
     for name,c in [("font_color","f8e8c7"),("font_hover_color","ffffff"),("font_pressed_color","ffda8c"),("font_disabled_color","a1aaa1"),("font_focus_color","fff0b3"),("font_outline_color","17231d")]:
         theme+=f'{kind}/colors/{name} = {col(c)}\n'
     theme+=f'{kind}/constants/outline_size = 1\n{kind}/constants/h_separation = 4\n'
-theme+='Panel/styles/panel = SubResource("panel")\nPopupMenu/styles/panel = SubResource("panel")\nTooltipPanel/styles/panel = SubResource("panel")\nTooltipLabel/colors/font_color = Color(0.98, 0.89, 0.72, 1)\nTooltipLabel/font_sizes/font_size = 12\n'
+theme+='Panel/styles/panel = SubResource("panel")\nPanelContainer/styles/panel = SubResource("panel")\nPopupMenu/styles/panel = SubResource("panel")\nTooltipPanel/styles/panel = SubResource("panel")\nTooltipLabel/colors/font_color = Color(0.98, 0.89, 0.72, 1)\nTooltipLabel/font_sizes/font_size = 12\n'
 (ROOT/"resources/ui/aether_theme.tres").write_text(theme)
 
 # Asset preview demonstrates the exact nine-slice output, not a gameplay capture.

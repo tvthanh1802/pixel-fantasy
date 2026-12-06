@@ -8,7 +8,7 @@ public static class HubSkin
     private static readonly Dictionary<string, StyleBoxTexture> Frames = new();
     private static readonly Dictionary<int, AtlasTexture> Icons = new();
     private static Texture2D _gem, _iconAtlas;
-    public static StyleBoxTexture Frame() => Frame("moss");
+    public static StyleBoxTexture Frame() => (StyleBoxTexture)GD.Load<Theme>("res://resources/ui/aether_theme.tres").GetStylebox("panel","Panel");
     public static StyleBoxTexture Frame(string kind)
     {
         kind = kind switch { "sky" => "sky", "wood" => "wood", _ => "moss" };
