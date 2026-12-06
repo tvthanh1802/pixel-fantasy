@@ -108,3 +108,12 @@ Fourteen integrated original livestock, dairy, dock, pond and food sprites. [Pro
 
 ## Weeks 43–52
 21 original integrated sprites (duck, greenhouse, crop, artisan, delivery, gathering, lighthouse and emitter). [Provenance](WEEK_43_52_PROVENANCE.md).
+
+## AI 01 · Bright Cozy (2026-12-06)
+| File | Type | Tool | Source / prompt | License | Edits |
+|---|---|---|---|---|---|
+| `assets/sprites/ui/aether/button_atlas.png` | 32×24 button states | Pillow | Original project frames, honey wood, gold focus, moss/sky color cues | Original PixelFantasy project art | Scripted bevel and palette |
+| `assets/sprites/ui/aether/panel_frame.png` | 32×32 panel | Pillow | Botanical nine-slice, sky interior | Original project art | Scripted corner decorations |
+| `assets/sprites/ui/aether/slot_*.png` | 32×32 inventory states | Pillow | Original pixel slots | Original project art | State-specific colors |
+| `assets/sprites/ui/design_system/frame_*.png` (except high contrast) | 40×40 scoped frames | Pillow | Original material frames | Original project art | Palette and bevel |
+| `assets/sprites/ui/aether/icon_atlas.png`, `assets/sprites/ui/design_system/icons_16.png`, `icons_32.png` | Pixel icons | Pillow | Existing original AI01 silhouettes | Original project art | Palette snap, nearest 2× |

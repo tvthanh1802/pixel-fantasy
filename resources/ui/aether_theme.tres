@@ -411,5 +411,8 @@ Panel/styles/panel = SubResource("panel")
 PanelContainer/styles/panel = SubResource("panel")
 PopupMenu/styles/panel = SubResource("panel")
 TooltipPanel/styles/panel = SubResource("panel")
-TooltipLabel/colors/font_color = Color(0.98, 0.89, 0.72, 1)
+TooltipLabel/colors/font_color = Color(1, 0.945, 0.757, 1)
 TooltipLabel/font_sizes/font_size = 12
+
+PFInfoPanel/base_type = &"PanelContainer"
+PFInfoPanel/styles/panel = SubResource("panel")

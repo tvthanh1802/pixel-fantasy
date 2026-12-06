@@ -16,3 +16,6 @@ Giữ top-down 2D, tile 16×16 và sprite 32×32, viewport 640×360, integer sca
 | [Runtime sprite](references/wanderer_sprite_preview.png) | So idle/walk 4 hướng, chưa là production art |
 
 Art Playground dùng map cũ làm đối chứng, tông tối xanh và hai vùng sáng ấm. F5 → Art Playground để xem. Chất lượng art production vẫn cần duyệt và thay bộ tileset/props ở milestone art riêng; không dùng concept toàn cảnh làm bản đồ có collision.
+
+## Bright Cozy UI · AI 01
+UI-specific locked 24-color palette: [bright_cozy_palette.json](bright_cozy_palette.json). Wooden honey trim, sky-blue information panels, moss-green actions, warm gold focus and leaf accents. UI uses 16px icon cells (32px nearest variant), top-left light, one-pixel warm dark outline, flat stepped highlights, binary alpha. Nine-slice borders retain legacy dimensions and margins. Text remains light on dark interior for readability. High contrast accessibility is a separate explicit preset. This palette does not change world art or gameplay.

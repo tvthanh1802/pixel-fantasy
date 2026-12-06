@@ -13,6 +13,13 @@ public static class PFComponents
         if (pressed != null) button.Pressed += pressed;
         return button;
     }
+    public static PanelContainer PFInfoPanel(string heading, string description)
+    {
+        PanelContainer panel = PFWindow(heading, out VBoxContainer body);
+        panel.ThemeTypeVariation = "PFInfoPanel";
+        body.AddChild(PFNotification(description));
+        return panel;
+    }
     public static PanelContainer PFPanel() => new() { MouseFilter = Control.MouseFilterEnum.Stop };
     public static PanelContainer PFWindow(string title, out VBoxContainer body)
     {

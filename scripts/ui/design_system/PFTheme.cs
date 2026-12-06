@@ -31,27 +31,12 @@ public static class PFTheme
             frame.SetTextureMargin(side, 10);
             frame.SetContentMargin(side, 10);
         }
-        foreach (string type in new[] { "Panel", "PanelContainer", "PopupMenu", "TooltipPanel" })
+        foreach (string type in new[] { "Panel", "PanelContainer", "PopupMenu", "TooltipPanel", "PFInfoPanel" })
             theme.SetStylebox("panel", type, frame);
-        Color text = material == PFMaterial.HighContrast ? Colors.White : new Color("f8e8c7");
+        Color text = material == PFMaterial.HighContrast ? Colors.White : new Color("fff1c1");
         theme.SetColor("font_color", "Label", text);
-        theme.SetStylebox("background", "ProgressBar", new StyleBoxFlat { BgColor = new Color("202b25"), BorderColor = text, BorderWidthBottom = 1, BorderWidthTop = 1, BorderWidthLeft = 1, BorderWidthRight = 1 });
-        theme.SetStylebox("fill", "ProgressBar", new StyleBoxFlat { BgColor = material == PFMaterial.HighContrast ? new Color("ffdf55") : new Color("83ad65") });
-        Color tint = material switch
-        {
-            PFMaterial.Aether => new Color("a7d7ff"),
-            PFMaterial.Frostlands => new Color("b7dbff"),
-            PFMaterial.Moonlight => new Color("dfc4ff"),
-            PFMaterial.Parchment => new Color("fff0be"),
-            _ => Colors.White
-        };
-        foreach (string type in new[] { "Button", "OptionButton", AetherButtonSkin.Secondary })
-            foreach (string state in new[] { "normal", "hover", "pressed", "hover_pressed" })
-            {
-                var style = (StyleBoxTexture)theme.GetStylebox(state, type).Duplicate();
-                style.ModulateColor = tint;
-                theme.SetStylebox(state, type, style);
-            }
+        theme.SetStylebox("background", "ProgressBar", new StyleBoxFlat { BgColor = new Color("2d563d"), BorderColor = text, BorderWidthBottom = 1, BorderWidthTop = 1, BorderWidthLeft = 1, BorderWidthRight = 1 });
+        theme.SetStylebox("fill", "ProgressBar", new StyleBoxFlat { BgColor = material == PFMaterial.HighContrast ? new Color("ffdf55") : new Color("8cb875") });
         if (material == PFMaterial.HighContrast)
         {
             foreach (string type in new[] { "Button", "OptionButton", AetherButtonSkin.Primary, AetherButtonSkin.Secondary, AetherButtonSkin.Danger, AetherButtonSkin.Selected })
