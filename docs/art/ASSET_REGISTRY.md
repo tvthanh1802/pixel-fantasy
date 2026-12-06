@@ -162,3 +162,9 @@ without Gender default to male; new profiles persist male/female per slot.
 - `assets/sprites/ui/title_background_v41.png`: warm color grade of the existing project-original title artwork; original retained. Reproduce both with `tools/draw_v41_identity.py`.
 ## V4.6–4.8 Living World (AI05)
 13 original scoped seasonal assets (8 derived terrain atlases, 5 hand-authored procedural overlays). [Manifest](LIVING_SEASONS_MANIFEST.json) records dimensions, pivot, source and collision policy. Generate with `python tools/build_living_seasons.py`. Only grass row palette changes; all other atlas pixels and all physics polygons remain unchanged. Visual approval pending.
+
+## V5.8 — AI04 story journal visual refresh
+Four project-original palette-constrained pixel artworks (no third-party assets):
+- `assets/sprites/ui/journal_art.png` and `restored_garden_journal.png`: 208×92, paired dry/flowing Greenhaven channel, shrine and Moonroot beds. Journal switches on the existing water-restoration state.
+- `assets/sprites/ui/memory/journal.png` and `requests/scroll.png`: 32×32, binary-alpha rune folio and sealed delivery scroll.
+- Source: `tools/draw_ai04_story_art.py`; deterministic Pillow drawing, four palette-matched banner variants via `--preview`. All original resource paths, dimensions and save IDs retained. Nearest filtering; no collision or gameplay-stat changes.
