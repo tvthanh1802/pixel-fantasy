@@ -113,6 +113,14 @@ public partial class Week200AwakeningTest : Node
         Check(a.TradeReward(0,1)>a.TradeReward(0,0),"seasonal premium");
         Check(quest.BuySeed(bag,Item("dunemint_seed"))==TradeResult.Success&&CropCatalog.Get(CropKind.Dunemint).Suitable(1)&&!CropCatalog.Get(CropKind.Dunemint).Suitable(3),"new mint seeds and growing season");
         At(frontier,"Gate");Check(frontier.TryInteract()&&a.State.CityOpen,"city entry");await Wait(tree,FrontierWorld.LostCityPath);frontier=(FrontierWorld)tree.CurrentScene;
+        At(frontier,"TrainingDummy");
+        combat.Tick(5);a.SelectStyle(AetherStyle.Bow);
+        int trainingCoins=quest.Coins;
+        var trainingBolt=frontier.GetNode<AetherBolt>("AetherBolt");
+        Check(frontier.TryInteract()&&trainingBolt.InFlight&&frontier.PracticeHits==0,"training launch");
+        trainingBolt.Advance(1);
+        Check(frontier.PracticeHits==1&&a.State.GuardianHits==0&&quest.Coins==trainingCoins,"training no progression or reward");
+        combat.Tick(5);
         Check(!WorldAtlas.CanTravel("lostcity","greenhaven",save.Capture("lostcity")),"unsafe origin cannot teleport");
         for(int i=0;i<3;i++){At(frontier,"Fragment"+i);Check(frontier.TryInteract()&&a.FragmentCount==i+1,"discover fragment "+i);}
         Check(!a.Discover(1),"no duplicate fragments");
