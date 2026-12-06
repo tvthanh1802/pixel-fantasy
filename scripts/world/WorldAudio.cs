@@ -20,6 +20,10 @@ public partial class WorldAudio : Node2D
     private double _stepTime;
     private TileMapLayer _ground;
     private bool _mine;
+    private AudioStreamPlayer _nature;
+    private FarmingModel _farm;
+    private bool? _natureNight;
+    private AudioStreamWav _birds,_insects;
     private int _voice;
     private bool _restored;
     public int CueCount { get; private set; }
@@ -39,6 +43,8 @@ public partial class WorldAudio : Node2D
             AddChild(_voices[i]);
         }
         if(mine)return; // Underground uses existing local SFX, no surface ambience or water channel.
+        _farm=GetNode<FarmingSession>("/root/FarmingSession").Farm;
+        if(ambientVariant!="cottage"){_nature=new AudioStreamPlayer{Name="NatureAmbience",Bus="Ambience",VolumeDb=-17};AddChild(_nature);RefreshNature();}
         AmbiencePath=$"res://assets/audio/world/{(ambientVariant??(forest?"forest":"village"))}_ambience.ogg";
         _ambience=new AudioStreamPlayer{Name="RegionAmbience",Bus="Ambience",VolumeDb=-12,Stream=Loop(AmbiencePath)};AddChild(_ambience);
         if(!localFlow){if(!Headless)_ambience.Play();return;}
@@ -83,8 +89,18 @@ public partial class WorldAudio : Node2D
         var tile=_ground.GetCellAtlasCoords(_ground.LocalToMap(_ground.ToLocal(position)));
         return tile.Y==0?.92f:tile.Y==1?1.12f:1f;
     }
+    private void RefreshNature()
+    {
+        if(_nature==null)return;
+        if(_farm.Weather==WeatherKind.Rainy){_nature.Stop();_natureNight=null;return;}
+        bool night=_farm.MinuteOfDay>=1140;
+        if(_natureNight==night)return;
+        _natureNight=night;
+        if(!Headless){_nature.Stream=night?(_insects??=NatureScore.Create(true)):(_birds??=NatureScore.Create(false));_nature.Play();}
+    }
     public override void _Process(double delta)
     {
+        RefreshNature();
         if(_player is null||_player.InputLocked||_player.GetRealVelocity().LengthSquared()<4)
         { _stepTime=0;return; }
         _stepTime+=delta;
@@ -96,5 +112,6 @@ public partial class WorldAudio : Node2D
         foreach(var voice in _voices)if(GodotObject.IsInstanceValid(voice))voice.Stop();
         if(GodotObject.IsInstanceValid(_ambience))_ambience.Stop();
         if(GodotObject.IsInstanceValid(_flow))_flow.Stop();
+        if(GodotObject.IsInstanceValid(_nature))_nature.Stop();
     }
 }

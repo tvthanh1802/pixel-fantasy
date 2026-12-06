@@ -7,7 +7,7 @@ namespace PixelFantasy.Systems;
 public static class CozyScore
 {
     public const int Rate = 22050;
-    public static readonly string[] Tracks = { "menu", "village", "farm", "forest", "mine", "cottage", "mistwood", "frostlands", "island", "ancient", "evening", "rain", "combat", "festival", "restore" };
+    public static readonly string[] Tracks = { "menu", "village", "farm", "forest", "mine", "cottage", "mistwood", "frostlands", "island", "ancient", "evening", "rain", "combat", "festival", "restore", "forest_night", "island_night" };
     private static readonly int[][] Motifs =
     {
         new[]{0,4,7,9,7,4,2,7}, new[]{0,2,4,7,9,7,4,2},
@@ -16,18 +16,19 @@ public static class CozyScore
         new[]{0,5,3,7,10,5,2,3}, new[]{0,7,12,9,4,2,7,4},
         new[]{0,4,7,12,9,7,4,2}, new[]{0,3,7,10,12,7,5,3},
         new[]{0,7,4,2,5,9,7,2}, new[]{0,2,7,4,9,5,2,4},
-        new[]{0,3,7,10,7,3,5,2}, new[]{0,4,7,12,9,7,4,7}, new[]{0,2,4,7,12,9,7,4}
+        new[]{0,3,7,10,7,3,5,2}, new[]{0,4,7,12,9,7,4,7}, new[]{0,2,4,7,12,9,7,4},
+        new[]{0,3,7,5,3,2,7,0}, new[]{0,7,9,4,2,4,7,0}
     };
 
     public static AudioStreamWav Create(string track)
     {
         int index = Array.IndexOf(Tracks, track);
         if (index < 0) index = 0;
-        int beat = (int)(Rate * (index == 12 ? .32 : index is 3 or 4 or 6 or 9 ? .64 : .54));
+        int beat = (int)(Rate * (index >= 15 ? .78 : index == 12 ? .32 : index is 3 or 4 or 6 or 9 ? .64 : .54));
         int length = beat * 32;
         float[] samples = new float[length];
         int root = 48 + index % 5;
-        bool minor = index is 3 or 4 or 6 or 9 or 12;
+        bool minor = index is 3 or 4 or 6 or 9 or 12 or 15;
         int[] chords = { 0, 5, 7, 0 };
         for (int bar = 0; bar < 8; bar++)
         {

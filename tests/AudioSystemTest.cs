@@ -16,6 +16,11 @@ public partial class AudioSystemTest : Node
         Check(AudioManager.SelectTrack("res://scenes/world/greenhaven.tscn", 400, true) == "rain", "Rain");
         Check(AudioManager.SelectTrack("res://scenes/world/ancient_mine.tscn", 400, true) == "mine", "Mine");
         Check(AudioManager.SelectTrack("", 400, false) == "", "Unknown");
+        Check(AudioManager.SelectTrack("res://scenes/world/greenwood.tscn",1200,false)=="forest_night","Forest night");
+        Check(AudioManager.SelectTrack("res://scenes/world/farm_island.tscn",1200,false)=="island_night","Island night");
+        Check(PixelFantasy.World.AtmosphereOverlay.FogAt(360)>0 && PixelFantasy.World.AtmosphereOverlay.FogAt(720)==0,"Morning fog");
+        Check(PixelFantasy.World.AtmosphereOverlay.SunAt(480,WeatherKind.Rainy)==0,"Rain suppresses rays");
+        using(var birds=NatureScore.Create(false))using(var insects=NatureScore.Create(true))Check(birds.GetLength()==8 && insects.GetLength()==8 && !birds.Data.AsSpan().SequenceEqual(insects.Data),"Original nature loops");
         foreach (string track in CozyScore.Tracks)
         {
             using AudioStreamWav clip = CozyScore.Create(track);

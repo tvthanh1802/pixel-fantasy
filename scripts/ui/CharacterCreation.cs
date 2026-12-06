@@ -43,6 +43,7 @@ public partial class CharacterCreation : Control
         _preferences=GetNode<PreferenceSession>("/root/PreferenceSession");
         var background=new TextureRect {Name="TravellingSeason",Texture=GD.Load<Texture2D>("res://assets/sprites/ui/travelling_season_v58.png"),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.Scale,Size=new Vector2(640,360),MouseFilter=MouseFilterEnum.Ignore};
         AddChild(background);
+        var atmosphere=new TitleAtmosphere{Name="CinematicAtmosphere"};AddChild(atmosphere);atmosphere.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         _form=new Control {Name="Form",Size=new Vector2(640,360)};AddChild(_form);
         var plate=GD.Load<Texture2D>("res://assets/sprites/ui/character_creator_backplate.png");
         _form.AddChild(new TextureRect{Name="CreatorBackplate",Texture=plate,Size=new Vector2(640,360),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.Scale,MouseFilter=MouseFilterEnum.Ignore});

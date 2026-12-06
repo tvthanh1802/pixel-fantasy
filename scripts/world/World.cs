@@ -95,6 +95,8 @@ public partial class World : Node2D
             }
         }
         camera.ForceUpdateScroll();
+        if(this is GreenhavenWorld or GreenwoodWorld or FarmIslandWorld or MistwoodWorld)
+            AddChild(new AtmosphereOverlay{Name="AtmosphereOverlay",Bounds=CameraBounds,Forest=this is GreenwoodWorld or MistwoodWorld,ZIndex=3});
         if(this is GreenhavenWorld or GreenwoodWorld or FarmIslandWorld or MistwoodWorld)AddChild(new AmbientMotes{Name="AmbientMotes",Bounds=CameraBounds,ZIndex=2});
     }
 }

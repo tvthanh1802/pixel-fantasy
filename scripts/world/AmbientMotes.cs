@@ -44,8 +44,8 @@ public partial class AmbientMotes : Node2D
         for(int i=0;i<ParticleCount;i++)
         {
             float phase=(float)_time*.65f+i*1.79f;
-            float x=Bounds.Position.X+(i*97+29)%Bounds.Size.X+Mathf.Sin(phase)*4;
-            float y=Bounds.Position.Y+(i*61+47)%Bounds.Size.Y+Mathf.Cos(phase)*4;
+            float x=Bounds.Position.X+(i*97+29)%Bounds.Size.X+Mathf.Sin(phase)*4+(Season==2&&!NightGlow?(float)(_time*3%20):0);
+            float y=Bounds.Position.Y+(i*61+47)%Bounds.Size.Y+Mathf.Cos(phase)*4+(Season==2&&!NightGlow?(float)(_time*2%16):0);
             float alpha=.20f+.36f*Mathf.Pow(Mathf.Max(0,Mathf.Sin(phase)),2);
             Vector2 pos=new(Mathf.Round(x),Mathf.Round(y));
             if(NightGlow)DrawRect(new Rect2(pos-Vector2.One,new Vector2(3,3)),new Color(tint,.12f));
