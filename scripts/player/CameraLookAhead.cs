@@ -21,6 +21,7 @@ public partial class CameraLookAhead : Node
         current.Lerp(target, 1f-Mathf.Exp(-9f*(float)System.Math.Max(0,delta)));
     public Vector2 Lead => _appliedLead;
     public static Vector2 SnapPosition(Vector2 playerPosition, Vector2 lead) => (playerPosition + lead).Round();
+    public static Vector2 PixelTarget(Vector2 playerPosition, Vector2 lead) => SnapPosition(playerPosition, lead);
     public override void _Ready()
     {
         _camera=GetParent<Camera2D>();
@@ -49,6 +50,7 @@ public partial class CameraLookAhead : Node
     private void StopSmoothing()
     {
         _camera.TopLevel=true;
+        _camera.ProcessCallback=Camera2D.Camera2DProcessCallback.Physics;
         _camera.PositionSmoothingEnabled=false;
         _camera.Offset=Vector2.Zero;
     }

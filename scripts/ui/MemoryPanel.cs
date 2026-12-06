@@ -65,7 +65,7 @@ public partial class MemoryPanel : Control
         _hint.Text=_withLyra?L.T("Bring discoveries to me. We will compare the evidence."):L.T("Record clues in the world; speak to Lyra to interpret them.");
         if(_model.ReviewedCount==MemoryJournal.Count)
             _hint.Text=L.T(LeylineProgress.StoryLead(GetNode<NpcSession>("/root/NpcSession")));
-        _art.Texture=GD.Load<Texture2D>(_withLyra?"res://assets/sprites/npc/lyra/portrait.png":"res://assets/sprites/ui/memory/journal.png");
+        _art.Texture=GD.Load<Texture2D>(_withLyra?(_model.ReviewedCount>0?"res://assets/sprites/npc/lyra/production_happy.png":"res://assets/sprites/npc/lyra/production_neutral.png"):"res://assets/sprites/ui/memory/journal.png");
         for(int i=0;i<MemoryJournal.Count;i++)
         {
             var spec=MemoryJournal.Spec(i);bool found=_model.Found(spec.Id),reviewed=_model.Reviewed(spec.Id);

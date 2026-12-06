@@ -35,7 +35,7 @@ public partial class ToolAction : Node2D
     {
         _pose=pose;_activeIcon=pose==ToolPose.Water&&_bag.Count(CraftingModel.WandId)>0?_wand:pose==ToolPose.Mine&&_bag.Count(GatheringModel.CopperPickaxeId)>0?_copper:_icons[(int)pose];_direction=(target-_player.GlobalPosition).Normalized();
         if(_direction.IsZeroApprox())_direction=_player.FacingDirection;
-        _remaining=Duration;PlayCount++;_player.GetNode<PlayerAnimation>("AnimatedSprite2D").PlayAction(_direction,pose switch {ToolPose.Plant=>CharacterAction.Plant,ToolPose.Harvest=>CharacterAction.Harvest,ToolPose.Water=>CharacterAction.Water,ToolPose.Chop=>CharacterAction.Chop,_=>CharacterAction.Mine},(float)Duration);
+        _remaining=Duration;PlayCount++;_player.GetNode<PlayerAnimation>("AnimatedSprite2D").PlayAction(_direction,pose switch {ToolPose.Plant=>CharacterAction.Plant,ToolPose.Harvest=>CharacterAction.Harvest,ToolPose.Water=>_activeIcon==_wand?CharacterAction.WaterWand:CharacterAction.Water,ToolPose.Chop=>CharacterAction.Chop,_=>_activeIcon==_copper?CharacterAction.MineCopper:CharacterAction.Mine},(float)Duration);
         SetProcess(true);QueueRedraw();
     }
     public override void _Process(double delta)
@@ -46,10 +46,7 @@ public partial class ToolAction : Node2D
     {
         if(!Active)return;
         float t=(float)(1-_remaining/Duration);bool reduced=_prefs.Current.ReducedMotion;
-        float arc=reduced?0:Mathf.Sin(t*Mathf.Pi)*8;
-        float reach=reduced?14:10+8*Mathf.Sin(t*Mathf.Pi);
-        Vector2 center=(_direction*reach+new Vector2(0,-11-arc)).Round();
-        DrawTextureRect(_activeIcon,new Rect2(center-new Vector2(8,8),new Vector2(16,16)),false);
+        // The production atlas now draws the actual held tool; keep particles only.
         Color c=_pose==ToolPose.Water?new Color("83d8ec"):_pose==ToolPose.Mine?new Color("e9cf9e"):new Color("c9d594");
         for(int i=0;i<(reduced?3:5);i++)
         {

@@ -153,7 +153,7 @@ public partial class FrontierWorld : QuietRegionWorld
         if(_bolt.InFlight||!AetherPulse.CanReach(Player,_guardian,reach,false)||
            !(IsVault?_awakening.BeginVaultAttack(from.DistanceTo(to),_combat,skill,charged):_awakening.BeginCityAttack(from.DistanceTo(to),_combat,charged)))
         {Hud.Notify("Out of reach, blocked or recovering.");return;}
-        Player.GetNode<PlayerAnimation>("AnimatedSprite2D").PlayAction(direction,CharacterAction.Attack,SwingArc.Lifetime);
+        Player.GetNode<PlayerAnimation>("AnimatedSprite2D").PlayAction(direction,style==AetherStyle.Bow?CharacterAction.Bow:style==AetherStyle.Staff||skill?CharacterAction.Magic:CharacterAction.Attack,SwingArc.Lifetime);
         bool melee=style==AetherStyle.Blade&&!skill;
         void Hit()
         {

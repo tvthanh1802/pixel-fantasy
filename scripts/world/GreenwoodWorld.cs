@@ -267,6 +267,7 @@ public partial class GreenwoodWorld : World
         if(!_combat.TrySwing(true,true))return false;
         var origin=_player.GlobalPosition+new Vector2(0,-8);
         AddChild(new AetherPulse{Position=ToLocal(origin),End=_slime.GlobalPosition+new Vector2(0,-8)-origin});
+        _player.GetNode<PlayerAnimation>("AnimatedSprite2D").PlayAction(_player.FacingDirection,CharacterAction.Magic);
         _player.GetNode<PlayerAnimation>("AnimatedSprite2D").PlayAction(_player.FacingDirection);
         _audio.Emit(WorldCue.Restore,origin);_slime.Visible=!_combat.IsDefeated;_hud.Notify("Aether Pulse!");
         return true;

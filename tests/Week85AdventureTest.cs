@@ -44,7 +44,7 @@ public partial class Week85AdventureTest : Node
         Check("TC-1588",terrain.MarkCount>0&&!terrain.IsProcessing());
         Check("TC-1589",player.GetChild(0) is CharacterShadow);
         var anim=player.GetNode<PlayerAnimation>("AnimatedSprite2D");var anchor=anim.Position;
-        anim.PlayAction(Vector2.Right);Check("TC-1590",anim.Position==anchor+Vector2.Right);
+        anim.PlayAction(Vector2.Right);Check("TC-1590",anim.Position==anchor); // Authored animation retains its foot pivot.
         anim._Process(.2);Check("TC-1591",anim.Position==anchor);
         prefs.TryCommit(prefs.Current with{ReducedMotion=true});anim.PlayAction(Vector2.Left);
         Check("TC-1592",anim.Position==anchor);prefs.TryCommit(PlayerPreferences.Defaults);

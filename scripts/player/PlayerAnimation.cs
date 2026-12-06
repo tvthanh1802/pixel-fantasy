@@ -2,7 +2,7 @@ using Godot;
 
 namespace PixelFantasy.Player;
 
-public enum CharacterAction { Attack, Chop, Mine, Water, Plant, Fish, Harvest, Craft, Sit, Sleep, Interact, Dodge, Hit }
+public enum CharacterAction { Attack, Chop, Mine, Water, Plant, Fish, Harvest, Craft, Sit, Sleep, Interact, Dodge, Hit, Bow, Magic, MineCopper, WaterWand }
 
 // Presentation only: physics retains ownership of movement and facing.
 public partial class PlayerAnimation : AnimatedSprite2D
@@ -16,7 +16,8 @@ public partial class PlayerAnimation : AnimatedSprite2D
     private CharacterAction? _displayedPose;
     private int _displayedPhase=-1;
     private Texture2D _displayedSource;
-    private bool _displayedLeft;
+    private PixelFantasy.Systems.CharacterAppearance _displayedAppearance;
+    private int _displayedDirection=-1, _displayedGender=-1, _displayedWardrobe=-1;
     private PixelFantasy.Systems.CombatModel _combat;
     private int _lastHealth;
     private float _hurtTime;
@@ -38,7 +39,7 @@ public partial class PlayerAnimation : AnimatedSprite2D
         _anchor=Position;_prefs=GetNodeOrNull<PixelFantasy.Systems.PreferenceSession>("/root/PreferenceSession");
         _combat=GetNodeOrNull<PixelFantasy.Systems.CombatSession>("/root/CombatSession")?.State;
         _lastHealth=_combat?.Health??0;
-        _held=new Sprite2D{Name="HeldGear",Visible=false,TextureFilter=TextureFilterEnum.Nearest,Scale=new Vector2(.65f,.65f)};AddChild(_held);
+        _held=new Sprite2D{Name="HeldGear",Visible=false,TextureFilter=TextureFilterEnum.Nearest,Scale=new Vector2(.5f,.5f)};AddChild(_held);
         _poseArt=new Sprite2D{Name="ActionPoseArt",Visible=false,TextureFilter=TextureFilterEnum.Nearest,Centered=Centered,Offset=Offset};AddChild(_poseArt);
         UpdatePose(Vector2.Down, false);
     }
@@ -46,8 +47,14 @@ public partial class PlayerAnimation : AnimatedSprite2D
     public void SetHeldGear(Texture2D texture)
     {
         if(_held==null)return;
-        _held.Texture=texture;_held.Visible=texture!=null&&_actionTime<=0;
+        _held.Texture=texture;RefreshHeldGear();
         _held.Position=GearAnchor(_facing);_held.ZIndex=_facing.Y<-.4f?-1:1;
+    }
+    // Half scale at the fixed 2x world camera gives one logical screen pixel per icon texel.
+    // Authored action cells already own their tools; dodge/hurt must not show a second tool.
+    private void RefreshHeldGear()
+    {
+        if(_held!=null)_held.Visible=_held.Texture!=null&&!ActionActive&&_poseArt?.Visible!=true;
     }
     public static Vector2 GearAnchor(Vector2 facing)=>new((facing.X<-.4f?-1:1)*10, facing.Y<-.4f?-3:5);
     public void PlayAction(Vector2 direction, CharacterAction action=CharacterAction.Attack, float duration=.16f)
@@ -58,7 +65,7 @@ public partial class PlayerAnimation : AnimatedSprite2D
         if(_held!=null)_held.Hide();
         ShowPose(action,direction,0);
         _actionDirection=direction;
-        Position=_prefs?.Current.ReducedMotion==true?_anchor:_anchor+direction.Round();
+        Position=_anchor;
     }
     public override void _Process(double delta)
     {
@@ -66,47 +73,39 @@ public partial class PlayerAnimation : AnimatedSprite2D
         if(_hurtTime>0){_hurtTime=Mathf.Max(0,_hurtTime-(float)delta);SelfModulate=_hurtTime>0&&_prefs?.Current.ReducedMotion!=true?new Color(1,.65f,.65f):Colors.White;}
         if(_actionTime<=0)
         {
-            if(GetParentOrNull<PlayerController>()?.IsDodging==true)ShowPose(CharacterAction.Dodge,_facing,1);
-            else if(_hurtTime>0)ShowPose(CharacterAction.Hit,_facing,1);
+            if(GetParentOrNull<PlayerController>() is PlayerController player&&player.IsDodging)ShowPose(CharacterAction.Dodge,_facing,_prefs?.Current.ReducedMotion==true?0:Mathf.Min(3,(int)((1-player.DodgeRemaining/PixelFantasy.Systems.CombatModel.DodgeDuration)*4)));
+            else if(_hurtTime>0)ShowPose(CharacterAction.Hit,_facing,_prefs?.Current.ReducedMotion==true?0:Mathf.Min(3,(int)((1-_hurtTime/.22f)*4)));
             else HidePose();
             return;
         }
         _actionTime=Mathf.Max(0,_actionTime-(float)delta);
-        if(_actionTime<=0){if(_held!=null)_held.Visible=_held.Texture!=null;HidePose();}
+        if(_actionTime<=0)HidePose();
         else ShowPose(CurrentAction,_actionDirection,_prefs?.Current.ReducedMotion==true?0:Mathf.Min(3,(int)((1-_actionTime/_actionDuration)*4)));
-        if(_actionTime<=0||_prefs?.Current.ReducedMotion==true)Position=_anchor;
-        else
-        {
-            float t=1-_actionTime/_actionDuration;
-            float arc=Mathf.Sin(Mathf.Pi*t);
-            if(CurrentAction!=CharacterAction.Attack)Frame=Mathf.Min(3,(int)(t*4));
-            Vector2 offset=CurrentAction switch {
-                CharacterAction.Chop or CharacterAction.Mine=>_actionDirection*2*arc,
-                CharacterAction.Plant or CharacterAction.Harvest or CharacterAction.Sit=>Vector2.Down*arc,
-                CharacterAction.Sleep=>Vector2.Zero,
-                CharacterAction.Water or CharacterAction.Fish=>_actionDirection*arc,
-                _=>_actionDirection*2*arc};
-            Position=_anchor+offset.Round();
-        }
+        // The authored cells already include the movement arc. Keep the shared foot pivot.
+        Position=_anchor;
     }
 
     private void ShowPose(CharacterAction action,Vector2 direction,int phase)
     {
         if(_poseArt==null||SpriteFrames==null)return;
         var source=SpriteFrames.GetFrameTexture(ResolveAnimation(direction,false),0);
-        bool left=direction.X<0;
-        if(_displayedPose!=action||_displayedPhase!=phase||_displayedSource!=source||_displayedLeft!=left)
+        int facing=ActionPoseArt.Direction(direction);
+        var profile=GetNodeOrNull<PixelFantasy.Systems.ProfileSession>("/root/ProfileSession");
+        int gender=profile?.Gender=="female"?1:0, wardrobe=profile?.Appearance.Wardrobe??0;
+        var appearance=profile?.Appearance??default;
+        if(wardrobe==0)wardrobe=profile?.Outfit switch {"azure"=>3,"ember"=>1,"violet"=>7,"sunset"=>5,_=>0};
+        if(_displayedPose!=action||_displayedPhase!=phase||_displayedSource!=source||_displayedDirection!=facing||_displayedGender!=gender||_displayedWardrobe!=wardrobe||_displayedAppearance!=appearance)
         {
-            _poseArt.Texture=ActionPoseArt.Frame(source,action,phase,left);
-            _displayedPose=action;_displayedPhase=phase;_displayedSource=source;_displayedLeft=left;
+            _poseArt.Texture=ActionPoseArt.Frame(source,action,phase,facing,gender,wardrobe,appearance);
+            _displayedPose=action;_displayedPhase=phase;_displayedSource=source;_displayedDirection=facing;_displayedGender=gender;_displayedWardrobe=wardrobe;_displayedAppearance=appearance;
         }
-        _poseArt.Visible=true;SelfModulate=new Color(1,1,1,0);
+        _poseArt.Visible=true;RefreshHeldGear();SelfModulate=new Color(1,1,1,0);
         _poseArt.SelfModulate=_hurtTime>0&&_prefs?.Current.ReducedMotion!=true?new Color(1,.65f,.65f):Colors.White;
     }
     private void HidePose()
     {
         if(_poseArt==null||!_poseArt.Visible)return;
-        _poseArt.Hide();SelfModulate=Colors.White;
+        _poseArt.Hide();SelfModulate=Colors.White;RefreshHeldGear();
     }
     public static StringName ResolveAnimation(Vector2 facing, bool moving)
     {

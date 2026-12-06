@@ -13,6 +13,7 @@ public partial class PlayerController : CharacterBody2D
     private double _dodgeTime;
     private Vector2 _dodgeDirection;
     public bool IsDodging=>_dodgeTime>0;
+    public double DodgeRemaining=>_dodgeTime;
     public void BeginDodge()
     {
         _dodgeDirection=(MoveDirection.IsZeroApprox()?FacingDirection:MoveDirection).Normalized();
