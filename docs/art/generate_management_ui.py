@@ -28,3 +28,19 @@ for name,edge,high,fill in [('normal',13,14,12),('hover',14,16,13),('pressed',3,
     d.rounded_rectangle((3,3,28,28),radius=2,fill=p[fill])
     d.line((4,2,27,2),fill=p[high]);d.line((2,4,2,27),fill=p[high])
     d.line((4,29,27,29),fill=p[0]);im.save(out/f'slot_{name}.png')
+# Richer carved borders: grain only in fixed corner patches, uninterrupted slice lines.
+for name,inside in [('frame_wood',p[12]),('frame_moss',p[12])]:
+    im=Image.open(out/f'{name}.png');d=ImageDraw.Draw(im)
+    for x in range(11,37):
+        d.point((x,2),fill=p[3]);d.point((x,3),fill=p[2]);d.point((x,44),fill=p[6])
+    for y in range(11,37):
+        d.point((2,y),fill=p[3]);d.point((3,y),fill=p[2]);d.point((44,y),fill=p[6])
+    im.save(out/f'{name}.png')
+# Standalone header plaque, repeating center with fixed leaf ornaments.
+im=Image.new('RGBA',(64,24));d=ImageDraw.Draw(im)
+d.rounded_rectangle((0,0,63,23),radius=5,fill=p[0]);d.rounded_rectangle((1,1,62,22),radius=5,fill=p[2]);d.rounded_rectangle((3,3,60,20),radius=4,fill=p[1]);d.line((7,2,56,2),fill=p[9]);d.line((7,21,56,21),fill=p[3])
+for ox,sx in [(0,1),(63,-1)]:
+    for x,y in [(2,5),(3,4),(4,3),(4,6),(5,5),(6,4),(7,3),(3,8),(4,9),(5,8)]:
+        d.point((ox+sx*x,y),fill=p[14])
+    for x,y in [(4,3),(5,5),(7,3)]:d.point((ox+sx*x,y),fill=p[16])
+im.save(out/'header_plaque.png')

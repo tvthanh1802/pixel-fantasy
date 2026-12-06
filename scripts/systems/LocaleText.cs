@@ -15,6 +15,7 @@ public static class LocaleText
     private static readonly Dictionary<string,string> Vietnamese = new()
     {
         ["Split"]="Chia",
+        ["Overview"]="Tổng quan",
         ["NPC schedule"]="Lịch NPC",
         ["Recipes"]="Công thức",
         ["Trade prices"]="Giá giao dịch",

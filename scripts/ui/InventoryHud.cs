@@ -198,11 +198,11 @@ public partial class InventoryHud : CanvasLayer
         _panel.AddChild(_categoryFilter);
         _categoryFilter.ItemSelected += _ => { _hovered = null; Refresh(); };
         RefreshCategories();
-        MakeLabel(_panel, "Backpack", new Vector2(20, 7), new Vector2(90, 25), 14);
+        ManagementSkin.Header(_panel,"BagHeader",L.T("Backpack"),PFIcon.Bag,new Vector2(13,5),new Vector2(162,25));
         _bag = MakeGrid(_panel, 20, 35, false);
         _chestArea = new Control { Name = "Chest", Position = new Vector2(260, 0), Size = new Vector2(250, 192) };
         _panel.AddChild(_chestArea);
-        MakeLabel(_chestArea, "Storage chest", new Vector2(14, 7), new Vector2(230, 25), 16);
+        ManagementSkin.Header(_chestArea,"ChestHeader",L.T("Storage chest"),PFIcon.Chest,new Vector2(6,5),new Vector2(235,25));
         HubSkin.Plate(_chestArea,"ChestInset",new Vector2(6,30),new Vector2(152,133),"moss").AddThemeStyleboxOverride("panel",ManagementSkin.Frame("card_moss"));
         _chest = MakeGrid(_chestArea, 14, 35, true);
         _bagPageLabel=MakeLabel(_panel,"",new Vector2(179,36),new Vector2(75,22),12,true);
@@ -237,7 +237,7 @@ public partial class InventoryHud : CanvasLayer
         _inspectName.Name="ItemName";_inspectName.AutowrapMode=TextServer.AutowrapMode.WordSmart;
         _inspectType=MakeLabel(_inspectPanel,"",new Vector2(13,60),new Vector2(222,23),12);_inspectType.Name="ItemType";
         _inspectDetail=MakeLabel(_inspectPanel,"",new Vector2(13,84),new Vector2(222,52),12);_inspectDetail.Name="ItemDetail";_inspectDetail.AddThemeFontSizeOverride("font_size",10);_inspectDetail.AutowrapMode=TextServer.AutowrapMode.WordSmart;
-        _capacity=MakeLabel(_panel,"",new Vector2(110,8),new Vector2(65,22),11,true);_capacity.Name="BagCapacity";
+        _capacity=MakeLabel(_panel,"",new Vector2(179,36),new Vector2(65,22),11,true);_capacity.Name="BagCapacity";
         SmallButton(_panel,"CloseBag",179,130,71,L.T("Close"),()=>QuickAction(PixelFantasy.Core.InputActions.Inventory)).Visible=false;
         _movePad=new MovementPad{Name="MovementPad",Position=new Vector2(8,250),Size=new Vector2(100,100)};
         _root.AddChild(_movePad);_movePad.Configure(_player,_prefs);
@@ -681,10 +681,12 @@ public partial class InventoryHud : CanvasLayer
         _panel.GetNode<Button>("ToHotbar").Visible=!ChestOpen&&_selectedIndex>=8&&SelectedItem!=null;
         int occupied=0;for(int i=0;i<_session.Bag.Capacity;i++)if(_session.Bag.GetSlot(i)!=null)occupied++;
         _capacity.Text=$"{occupied}/{_session.Bag.Capacity}";
+        _capacity.Position=new Vector2(179,154);_capacity.Visible=false;
+        _bagPageLabel.TooltipText=_capacity.Text;
         RefreshInspector();
         UpdateQuickActions();
-        _detail.Text = ChestOpen ? L.T("Click to transfer · Drag to a slot · I / Esc: close.")
-            : (selection is ItemStack stack ? L.T(stack.Item.DisplayName) + " x" + stack.Quantity : L.T("Empty slot")) + "   |   "+L.T("Drag to move · I / Esc: close");
+        _detail.Text = _capacity.Text+"  |  "+(ChestOpen ? L.T("Click to transfer · Drag to a slot · I / Esc: close.")
+            : (selection is ItemStack stack ? L.T(stack.Item.DisplayName) + " x" + stack.Quantity : L.T("Empty slot")) + "   |   "+L.T("Drag to move · I / Esc: close"));
     }
 
     private void Render(Slot slot, ItemStack? stack, bool selected)
