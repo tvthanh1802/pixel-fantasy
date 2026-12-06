@@ -44,3 +44,13 @@ This revision extends the original two commits without rewriting their history. 
 5. Frontier: confirm style buttons and 3 distinct silhouettes after merge with AI00, optional practice, no duplicate cache/coins/XP; alternative material route unchanged. Reduced Motion: static animation poses and readable warning markers, no timing change.
 6. Check 14 days/season, 56 days/year and unchanged world unlock logic (files not edited).
 No build/test/screenshot was run per owner direction. Final verified runtime feedback, exact visual acceptance and V7.7 cross-AI balance are open.
+
+## Art direction addendum (2026-12-06, owner instruction)
+
+Applies to future AI02 images and assets; original PixelFantasy designs, using broad classic 16-bit cozy farming RPG conventions rather than reproducing any existing game's artwork.
+
+- Pure 2D pixel art, top-down three-quarter view, 16×16 tile grid, nearest-neighbor filtering. Player/NPC visible silhouette approximately 16×32, large readable head, compact body; retain existing 32×32 animation cell and foot pivot (16,30) to preserve the AI00 integration contract. Enemy dimensions may vary by role, but use tile-relative scale and legible attack silhouettes.
+- Use warm saturated greens, earth browns and sunlit ochre/gold, keeping Bright Cozy's approved palette. Seasonal accents: fresh spring greens, fuller summer foliage, warm autumn amber, cool winter whites balanced by warm wood/light. Combat readability and enemy warning colors remain consistent in every season; do not recolor collision masks or change attack timing.
+- Runtime sprite and detailed anime-style dialogue portrait are different asset classes. Do not use portrait or illustration art as a playable sprite.
+- Static PNG/SVG assets are not animations. Each movement direction uses four actual frames (down/left/right/up); weapon actions use four frames (0 wind-up, 1 preparation, 2 contact/release, 3 recovery) in the existing AI00 atlas, driven by CombatActionClock rather than a visual-only timer. Any stand-alone enemy or combat effect sheet must contain its intended distinct frames and define cell size, pivot, rate, and loop/one-shot behavior. World foliage/water motion belongs to code where practical.
+- AI02 will not modify AI00's character sprite atlases. Asset manifest must distinguish generated reference sheets from runtime files, and each supplied preview must be viewable directly in the project conversation. Full silhouettes, seasonal palette variants and combat animation readability remain visual integration checkpoints, not claims of acceptance.
