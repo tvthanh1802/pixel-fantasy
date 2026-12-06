@@ -46,6 +46,20 @@ public partial class LivingWorldArt : Node2D
             DetailCount++;
         }
 
+        // A separate paved plaza overlay: only existing dry grass/path cells.
+        var plaza = new TileMapLayer { Name = "WellPlaza", CollisionEnabled = false, NavigationEnabled = false,
+            TileSet = ground.TileSet, ZIndex = 1 };
+        ground.AddChild(plaza);
+        Vector2I center = ground.LocalToMap(ground.ToLocal(world.Entities.GetNode<Node2D>("VillageWell").GlobalPosition));
+        for (int y = -2; y <= 2; y++)
+            for (int x = -3; x <= 3; x++)
+            {
+                Vector2I cell = center + new Vector2I(x, y);
+                if (Mathf.Abs(x) + Mathf.Abs(y) > 4 || water.GetCellSourceId(cell) >= 0 ||
+                    ground.GetCellSourceId(cell) != 0 || ground.GetCellAtlasCoords(cell).Y > 1) continue;
+                plaza.SetCell(cell, 0, new Vector2I((x + y + 8) % 4, 1));
+            }
+
         foreach (Node child in world.Entities.GetChildren())
         {
             string name = child.Name.ToString();

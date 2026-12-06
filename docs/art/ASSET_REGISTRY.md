@@ -167,3 +167,5 @@ without Gender default to male; new profiles persist male/female per slot.
 Original six-object OpenAI image generation atlas: cottage, forge, well, oak, pine and stone arch. Cropped, alpha-thresholded, nearest-resized and mapped to locked 32-color palette; moss pine is a derived variant. Existing canvas sizes and bottom anchors retained. [Source hash, crop and bounds](V57_GENERATED_WORLD_ART.json); importer `tools/import_v57_world_art.py`. Concept mockup is not a playable scene texture. No third-party asset.
 
 V5.7 detail pass: original generated environment and furniture sheets, 12 runtime sprites. Existing footprint/canvas retained; dormant planter remains distinct from restored lush planter. See [detail provenance](V57_DETAIL_ART.json) and `tools/import_v57_detail_art.py`.
+
+V5.7 plaza polish: original procedural stone paving replaces path row in five village atlases, matching all seasons. WellPlaza is a separate non-colliding tile layer restricted to existing dry walkable tiles. Generator: `tools/polish_v57_terrain.py`.

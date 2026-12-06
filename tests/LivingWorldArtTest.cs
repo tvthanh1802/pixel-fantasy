@@ -23,6 +23,8 @@ public partial class LivingWorldArtTest : Node
             await ToSignal(tree, SceneTree.SignalName.ProcessFrame);
             Check(world.GetNode<TileMapLayer>("Environment/Ground").TileSet.ResourcePath.EndsWith("season_village_spring.tres"), "village terrain");
             Check(world.Entities.HasNode("ForestGate/GateArt"), "village gate artwork");
+            var plaza = world.GetNode<TileMapLayer>("Environment/Ground/WellPlaza");
+            Check(plaza.GetUsedCells().Count > 0 && !plaza.CollisionEnabled && !plaza.NavigationEnabled, "separate walkable plaza");
             var art = world.GetNode<LivingWorldArt>("LivingWorldArt");
             Check(art.SmokeCount == 6 && art.WindowCount == 2 && art.FoliageCount > 10 && art.DetailCount > 20, "authored world decorations");
             var ecosystem = world.GetNode<SeasonalEcosystem>("Environment/Water/SeasonalEcosystem");
