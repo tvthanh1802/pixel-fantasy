@@ -31,6 +31,7 @@ public partial class CookingHud : CanvasLayer
         _root.AddChild(new ColorRect{Size=new Vector2(640,360),Color=new Color(0,0,0,.45f),MouseFilter=Control.MouseFilterEnum.Stop});
         _panel=new Panel{Name="Panel",Position=new Vector2(28,25),Size=new Vector2(584,310)};
         _root.AddChild(_panel);
+        _panel.AddThemeStyleboxOverride("panel", HubSkin.Frame());
         _panel.AddChild(new TextureRect{Name="Hearth",Position=new Vector2(13,10),Size=new Vector2(77,77),Texture=_hearthArt??=GD.Load<Texture2D>("res://assets/sprites/environment/homestead/cooking_hearth.png"),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCentered,TextureFilter=CanvasItem.TextureFilterEnum.Nearest,MouseFilter=Control.MouseFilterEnum.Ignore});
         _title=LabelAt("Title",102,10,290,26,19);
         _hint=LabelAt("Hint",102,40,460,52,14);_hint.AutowrapMode=TextServer.AutowrapMode.WordSmart;
@@ -98,7 +99,7 @@ public partial class CookingHud : CanvasLayer
             _cook[i].ThemeTypeVariation=AetherButtonSkin.Primary;
             _names[i].AddThemeColorOverride("font_color",ItemPresentation.ColorFor(ItemPresentation.Rarity(item.Id)));
             _costs[i].AddThemeColorOverride("font_color",result==CraftResult.MissingMaterials?new Color("f2ab91"):new Color("c4e7b8"));
-            _cook[i].TooltipText=_costs[i].Text;
+            _cook[i].TooltipText=ItemPresentation.Tooltip(_model.Output(i))+"\n"+_costs[i].Text;
             if(visible){visibleCount++;if(result==CraftResult.Success)ready++;}
 
         }

@@ -33,6 +33,7 @@ public partial class CraftingHud : CanvasLayer
         _root.AddChild(new ColorRect{Size=new Vector2(640,360),Color=new Color(0,0,0,.45f),MouseFilter=Control.MouseFilterEnum.Stop});
         _panel=new Panel{Name="Panel",Position=new Vector2(28,25),Size=new Vector2(584,310)};
         _root.AddChild(_panel);
+        _panel.AddThemeStyleboxOverride("panel", HubSkin.Frame());
         _panel.AddChild(new TextureRect{Name="Portrait",Position=new Vector2(12,12),Size=new Vector2(77,77),Texture=GD.Load<Texture2D>("res://assets/sprites/npc/garrick/portrait.png"),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCentered,TextureFilter=CanvasItem.TextureFilterEnum.Nearest,MouseFilter=Control.MouseFilterEnum.Ignore});
         _title=LabelAt("Title",102,10,290,26,19);
         _hint=LabelAt("Hint",102,40,460,52,14);_hint.AutowrapMode=TextServer.AutowrapMode.WordSmart;
@@ -103,7 +104,7 @@ public partial class CraftingHud : CanvasLayer
             _craft[i].ThemeTypeVariation=AetherButtonSkin.Primary;
             _names[i].AddThemeColorOverride("font_color",ItemPresentation.ColorFor(ItemPresentation.Rarity(_model.Output(i).Item.Id)));
             _requirements[i].AddThemeColorOverride("font_color",result==CraftResult.MissingMaterials?new Color("f2ab91"):new Color("c4e7b8"));
-            _craft[i].TooltipText=_requirements[i].Text;
+            _craft[i].TooltipText=ItemPresentation.Tooltip(_model.Output(i))+"\n"+_requirements[i].Text;
             if(visible){visibleCount++;if(result==CraftResult.Success)ready++;}
 
         }

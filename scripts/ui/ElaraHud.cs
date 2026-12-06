@@ -11,6 +11,11 @@ public partial class ElaraHud : CanvasLayer
     private Panel _panel;
     private ColorRect _shield;
     private Label _dialogue;
+    private string _speech = "";
+    private double _revealed;
+    private Button _skipSpeech;
+    private Label _shopCategory;
+    private readonly System.Collections.Generic.Dictionary<Button, ItemDefinition> _shopItems = new();
     private Label _balance;
     private Label _objective;
     private Label _feedback;
@@ -64,6 +69,10 @@ public partial class ElaraHud : CanvasLayer
         _dialogue = MakeLabel(_panel, "Dialogue", new Vector2(138, 42), new Vector2(404, 100), 15);
         _dialogue.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         _dialogue.VerticalAlignment=VerticalAlignment.Top;
+        _panel.AddThemeStyleboxOverride("panel", HubSkin.Frame());
+        _skipSpeech = MakeButton("SkipSpeech", "Show full text", 398, 144, 150, RevealSpeech);
+        _shopCategory = MakeLabel(_panel, "ShopCategory", new Vector2(400, 147), new Vector2(148, 24), 12);
+        _shopCategory.HorizontalAlignment = HorizontalAlignment.Right;
         _balance = MakeLabel(_panel, "Balance", new Vector2(14, 178), new Vector2(530, 22), 14);
         _feedback = MakeLabel(_panel, "Feedback", new Vector2(14, 278), new Vector2(530, 24), 13);
         _feedback.AddThemeColorOverride("font_color", new Color("f7dc93"));
@@ -154,6 +163,40 @@ public partial class ElaraHud : CanvasLayer
         Button button = new() { Name = name, Text = L.T(text), Position = new Vector2(x,y>=186?y+18:y), Size = new Vector2(width,32), FocusMode = Control.FocusModeEnum.None };
         button.AddThemeFontSizeOverride("font_size", 13);
         button.Pressed += action;
+        string itemId = name switch
+        {
+            "BuySeed" => "moonroot_seed", "SellCrop" => "moonroot",
+            "SellWood" => "wood", "SellStone" => "stone",
+            "SellPlank" => "wooden_plank", "SellFitting" => "stone_fitting",
+            "BuySunberry" => "sunberry_seed", "SellSunberry" => "sunberry",
+            "BuyFrostbloom" => "frostbloom_seed", "SellFrostbloom" => "frostbloom",
+            "BuyWheat" => "goldenwheat_seed", "SellWheat" => "goldenwheat",
+            "SellFlour" => "wheat_flour", "SellThread" => "aether_thread",
+            "BuyJadeleaf" => "jadeleaf_seed", "SellJadeleaf" => "jadeleaf",
+            "SellTea" => "jade_tea", "SellSunpear" => "sunpear", "SellSunhoney" => "sunhoney",
+            "SellEgg" => "farm_egg", "SellMilk" => "meadow_milk", "SellCheese" => "meadow_cheese",
+            "SellOmelet" => "golden_omelet", "SellSilverfin" => "silverfin",
+            "SellAmberfin" => "amberfin", "SellHerbFish" => "herb_fish", "SellMooncap" => "mooncap",
+            "SellDuckEgg" => "duck_egg", "SellDuckPastry" => "duck_pastry",
+            "SellSoup" => "mooncap_soup", "SellTideflower" => "tideflower",
+            "BuyStarleaf" => "starleaf_seed", "SellStarleaf" => "starleaf",
+            "SellTonic" => "starleaf_tonic", "SellJuice" => "sunpear_juice",
+            _ => null
+        };
+        if (itemId != null)
+        {
+            var item = GD.Load<ItemDefinition>($"res://resources/items/{itemId}.tres");
+            if (item != null)
+            {
+                _shopItems.Add(button, item);
+                button.Icon = item.Icon;
+                button.ExpandIcon = true;
+                button.AddThemeConstantOverride("icon_max_width", 18);
+                button.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
+            }
+        }
+        if (name.StartsWith("Buy")) button.ThemeTypeVariation = AetherButtonSkin.Primary;
+        if (name.StartsWith("Sell")) button.ThemeTypeVariation = AetherButtonSkin.Secondary;
         _panel.AddChild(button);
         return button;
     }
@@ -162,6 +205,7 @@ public partial class ElaraHud : CanvasLayer
     {
         _shield.Show();
         _panel.Show();
+        _speech = "";
         ShowDialogue();
     }
 
@@ -181,6 +225,7 @@ public partial class ElaraHud : CanvasLayer
 
     public void Advance()
     {
+        if (!_shopping && _dialogue.VisibleRatio < 1) { RevealSpeech(); return; }
         if (!_shopping && (_model.Quest == FirstFlowStage.NotStarted || _model.Quest == FirstFlowStage.FlowRestored)) AcceptQuest();
         else if (!_shopping) Close();
     }
@@ -233,6 +278,21 @@ public partial class ElaraHud : CanvasLayer
         Refresh();
     }
 
+    private void RevealSpeech()
+    {
+        _revealed = _speech.Length;
+        _dialogue.VisibleRatio = 1;
+        _skipSpeech.Hide();
+    }
+
+    public override void _Process(double delta)
+    {
+        if (!IsOpen || _shopping || _dialogue.VisibleRatio >= 1) return;
+        _revealed += delta * 48;
+        _dialogue.VisibleCharacters = (int)_revealed;
+        if (_dialogue.VisibleCharacters >= _dialogue.GetTotalCharacterCount()) RevealSpeech();
+    }
+
     private void Refresh()
     {
         _dialogue.AddThemeFontSizeOverride("font_size",_preferences.Current.LargeDialogue?18:15);
@@ -243,8 +303,14 @@ public partial class ElaraHud : CanvasLayer
             FirstFlowStage.RewardClaimed => "THE FIRST FLOW: Complete",
             _ => "THE FIRST FLOW: Find Greenwood's source"
         });
+        foreach (var pair in _shopItems)
+        {
+            int count = _bag.Count(pair.Value.Id);
+            pair.Key.TooltipText = pair.Key.Text + "\n" + L.T(pair.Value.DisplayName) + "\n" +
+                L.F("In backpack: {0}", count);
+        }
         _balance.Text = L.F("Coins: {0}    |    Seeds: {1}    Moonroot: {2}",_model.Coins,_bag.Count("moonroot_seed"),_bag.Count("moonroot"));
-        _dialogue.Text = L.T(_shopping
+        string speech = L.T(_shopping
             ? (_shopPage==8 ? "Starleaf grows in spring and winter; the greenhouse grows crops out of season." : _shopPage==7 ? "Reed ducks live near the island fishpond." : _shopPage==6 ? "I buy fish and cooked fish from Willow Isle." : _shopPage==5 ? "I buy eggs, milk, cheese and omelets from your island farm." : _shopPage==4 ? "Sunpear trees and honey come from Willow Isle. I buy both." : _shopPage==3 ? "Jadeleaf grows in spring and autumn, in 3 watered days. Brew tea at the garden." : _shopPage==2 ? "Goldenwheat grows in spring, summer and autumn, in 3 watered days. Grind at the village mill." : _shopPage==1 ? "Sunberry: spring/summer, 3 watered days. Frostbloom: autumn/winter, 4 watered days." : "I buy your harvest, raw resources and crafted components. What would you like?")
             : _model.Quest == FirstFlowStage.NotStarted
             ? "Welcome, traveller! My research garden is drying out. The old channel runs from Greenwood. Could you find out why the water stopped?"
@@ -255,6 +321,18 @@ public partial class ElaraHud : CanvasLayer
             : _model.Quest == FirstFlowStage.RewardClaimed
             ? (_model.HasNewGarden(_farm.Day) ? "Look at the new Moonroot seedlings! The garden is recovering." : "Thank you! Come back tomorrow to see what grows.")
             : "The source is in Greenwood. Look for the old water channel; the rare plants need its flow. Come back when you know more.");
+        if (_speech != speech || _dialogue.Text != speech)
+        {
+            _speech = speech;
+            _dialogue.Text = speech;
+            _revealed = 0;
+            _dialogue.VisibleCharacters = 0;
+        }
+        if (_shopping || !IsOpen || _preferences.Current.ReducedMotion) RevealSpeech();
+        _skipSpeech.Text = L.T("Show full text");
+        _skipSpeech.Visible = IsOpen && !_shopping && _dialogue.VisibleRatio < 1;
+        _shopCategory.Visible = _shopping;
+        _shopCategory.Text = L.F("Category {0}/9", _shopPage + 1);
         _accept.Visible = !_shopping && (_model.Quest == FirstFlowStage.NotStarted || _model.Quest == FirstFlowStage.FlowRestored);
         _accept.Text = L.T(_model.Quest == FirstFlowStage.FlowRestored ? "Claim 3 Moonroot seeds" : "Accept The First Flow");
         _trade.Visible = !_shopping;

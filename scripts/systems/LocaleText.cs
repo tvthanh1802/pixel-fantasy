@@ -14,6 +14,10 @@ public static class LocaleText
     public static int TranslationCount => Vietnamese.Count;
     private static readonly Dictionary<string,string> Vietnamese = new()
     {
+        ["In backpack: {0}"]="Trong túi: {0}",
+        ["All items"]="Tất cả",
+        ["Show full text"]="Hiện cả câu",
+        ["Category {0}/9"]="Nhóm {0}/9",
         ["Farmstead"]="Trang trại lớn",
         ["Sunscar"]="Miền Sunscar",
         ["Lost City"]="Thành phố thất lạc",

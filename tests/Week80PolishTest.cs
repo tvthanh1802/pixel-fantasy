@@ -48,6 +48,11 @@ public partial class Week80PolishTest : Node
         Check("TC-1544",ItemPresentation.Tooltip(new ItemStack(Item("moonroot_seed"),3)).Contains("Watered days: 2"));
         bag.TryAdd(Item("tide_elixir"),2);bag.TryAdd(Item("wood"),3);
         hud.Open(false);hud.Select(0);
+        var category=panel.GetNode<OptionButton>("CategoryFilter");
+        category.Select((int)ItemCategory.Food+1);
+        category.EmitSignal(OptionButton.SignalName.ItemSelected,(long)category.Selected);
+        Check("V29-filter",panel.GetNode<TextureButton>("BagSlot0").Modulate.A==1 && panel.GetNode<TextureButton>("BagSlot1").Modulate.A<.5f);
+        category.Select(0);category.EmitSignal(OptionButton.SignalName.ItemSelected,0L);
         Check("TC-1545",inspector.Visible&&inspector.GetNode<Label>("ItemName").Text==Item("tide_elixir").DisplayName);
         Check("TC-1546",inspector.GetNode<Label>("ItemDetail").Text.Contains("+5 HP")&&panel.GetNode<Label>("BagCapacity").Text=="2/32");
         var slot0=panel.GetNode<TextureButton>("BagSlot0");var slot1=panel.GetNode<TextureButton>("BagSlot1");
