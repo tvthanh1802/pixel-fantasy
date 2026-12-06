@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using Godot;
 using PixelFantasy.Systems;
 
@@ -25,7 +26,12 @@ public partial class QaRealSaveProbe : Node
                 || !save.TrySave(source.Region, out _) || !save.TryRead(out var roundTrip, out _))
                 throw new InvalidOperationException("Migration or round-trip failed.");
             if (source.Coins != roundTrip.Coins || source.Day != roundTrip.Day || source.Tier != roundTrip.Tier
-                || source.Quest != roundTrip.Quest || source.Region != roundTrip.Region)
+                || source.Quest != roundTrip.Quest || source.Region != roundTrip.Region
+                || source.RestoredDay != roundTrip.RestoredDay || source.Health != roundTrip.Health
+                || source.SlimeHealth != roundTrip.SlimeHealth || source.Awakening != roundTrip.Awakening
+                || !source.Plots.SequenceEqual(roundTrip.Plots) || !source.Runes.SequenceEqual(roundTrip.Runes)
+                || !source.Bag.SequenceEqual(roundTrip.Bag.Take(source.Bag.Length))
+                || !source.Chest.SequenceEqual(roundTrip.Chest.Take(source.Chest.Length)))
                 throw new InvalidOperationException("Checkpoint invariant failed.");
             GD.Print($"QA_REAL_SAVE input_schema={source.Schema} output_schema={roundTrip.Schema} bytes={new FileInfo(local).Length} result=PASS");
             result = 0;

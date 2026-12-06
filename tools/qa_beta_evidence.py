@@ -32,10 +32,21 @@ def inspect_save(path):
 
 def inventory():
     assets = []
+    documents = {p.relative_to(ROOT).as_posix(): p.read_text(errors="replace")
+                 for p in (ROOT/"docs/art").glob("*")
+                 if p.suffix in {".md", ".json", ".py"}}
+    documents["THIRD_PARTY_AUDIO_LICENSES.md"] = (ROOT/"THIRD_PARTY_AUDIO_LICENSES.md").read_text()
+
     for p in sorted((ROOT / "assets").rglob("*")):
         if p.suffix.lower() in {".png", ".svg", ".ttf", ".ogg", ".wav", ".mp3"}:
-            assets.append({"path": p.relative_to(ROOT).as_posix(),
-                           "sha256": hashlib.sha256(p.read_bytes()).hexdigest()})
+            path = p.relative_to(ROOT).as_posix()
+            refs = sorted(name for name, content in documents.items() if path in content or p.name in content)
+            license_status = "pending_owner_review"
+            if p.suffix.lower() == ".ttf" and p.name in {"NotoSans-Regular.ttf", "NotoSerif-Regular.ttf"}:
+                refs.append("assets/fonts/NotoSans-LICENSE.txt")
+                license_status = "OFL_notice_present_verify_font_identity"
+            assets.append({"path": path, "sha256": hashlib.sha256(p.read_bytes()).hexdigest(),
+                           "provenance_candidates": refs, "license_status": license_status})
     source = (ROOT / "scripts/systems/LocaleText.cs").read_text()
     keys = re.findall(r'^\s*\["((?:\\.|[^"\\])*)"\]\s*=', source, re.M)
     duplicates = sorted({k for k in keys if keys.count(k) > 1})

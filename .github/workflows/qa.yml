@@ -45,14 +45,23 @@ jobs:
           git fetch origin integration/v3.0-bright-cozy-rc
           python3 tools/qa_art_delta.py --base FETCH_HEAD
       - name: Regression suite
+        id: regression
         run: python3 tools/qa_run.py --godot "$GODOT" --jobs 2
+      - name: Render gameplay evidence (virtual display, not hardware certification)
+        if: success()
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb libgl1-mesa-dri
+          LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s "-screen 0 3840x2160x24" python3 tools/qa_render.py --godot "$GODOT"
       - name: Install matching Windows export templates
+        if: always() && steps.regression.outcome == 'success'
         run: |
           curl --fail --location --retry 3 https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/Godot_v4.7.2-stable_mono_export_templates.tpz -o /tmp/templates.tpz
           unzip -q /tmp/templates.tpz -d /tmp/pf-templates
           mkdir -p "$HOME/.local/share/godot/export_templates/4.7.2.stable.mono"
           cp -a /tmp/pf-templates/templates/. "$HOME/.local/share/godot/export_templates/4.7.2.stable.mono/"
       - name: Export Windows and verify release gate
+        if: always() && steps.regression.outcome == 'success'
         run: |
           python3 tools/qa_package.py --godot "$GODOT"
           package=$(find builds/packages -maxdepth 1 -name '*.zip' -print -quit)
@@ -70,6 +79,8 @@ jobs:
           path: |
             builds/qa/
             builds/qa-release/
+            builds/qa-render/render.log
+            builds/qa-render/**/*.png
             builds/packages/*.json
             import*.log
             build.log
