@@ -80,9 +80,9 @@ public partial class MistwoodWorld : QuietRegionWorld
     {
         if(Hud==null)return;Cycle.Tick(delta);if(_lastDay!=Farm.Day)Refresh();
         var near=Nearest(_targets);string prompt=near==_exit?"E  Return to Greenwood":near==_shelter?"E  Brew Mistleaf tea (2 leaves)":near==_frostGate&&_mist.Delivered?(_archive.Opened?"E  Enter Frostlands":"E  Repair Frostlands pass (2 Mistleaf + 3 stone)"):"";
-        for(int i=0;i<3;i++)if(near==_stones[i])prompt=_mist.Complete&&!_mist.GroveAwakened?"E  Awaken "+new[]{"Canopy","Root","Seed"}[i]:_mist.Surveyed(i)?"Echo stone recorded":"E  Record echo stone";
+        for(int i=0;i<3;i++)if(near==_stones[i])prompt=_mist.Complete&&!_mist.GroveAwakened?new[]{"E  Awaken Canopy","E  Awaken Root","E  Awaken Seed"}[i]:_mist.Surveyed(i)?"Echo stone recorded":"E  Record echo stone";
         for(int i=0;i<2;i++)if(near==_herbs[i])prompt=_mist.CanHarvest(i,Farm.Day)?"E  Gather Mistleaf":"Mistleaf regrows tomorrow";
-        Hud.SetPrompt(prompt,near?.GlobalPosition);
+        Hud.SetPrompt(L.T(prompt),near?.GlobalPosition);
     }
     public override bool TryInteract()
     {
@@ -93,24 +93,24 @@ public partial class MistwoodWorld : QuietRegionWorld
         {
             if(!_mist.Delivered)return false;
             if(_archive.Opened)return Scenes.ChangeScene(FrostlandsWorld.Path)==Error.Ok;
-            bool opened=_archive.Open(_mist,Inventory.Bag);Hud.Notify(opened?"Frostlands pass opened":"Need 2 Mistleaf and 3 stone");
+            bool opened=_archive.Open(_mist,Inventory.Bag);Hud.Notify(L.T(opened?"Frostlands pass opened":"Need 2 Mistleaf and 3 stone"));
             if(opened)Audio.Emit(WorldCue.Restore,near.GlobalPosition);return opened;
         }
         for(int i=0;i<3;i++)if(near==_stones[i])
         {
             if(_mist.Complete&&!_mist.GroveAwakened){bool aligned=_mist.TouchGrove(i);Hud.Notify(_mist.GroveAwakened?L.T("The grove awakens! Return to Greenhaven."):aligned?L.F("Grove resonance {0}/3",_mist.Grove.Step):L.T("Listen: root, canopy, seed."));return aligned;}
-            bool ok=_mist.Survey(i);Hud.Notify(ok?L.F("Echo recorded: {0}/3",_mist.SurveyCount):"Echo stone recorded");
+            bool ok=_mist.Survey(i);Hud.Notify(ok?L.F("Echo recorded: {0}/3",_mist.SurveyCount):L.T("Echo stone recorded"));
             if(ok)Audio.Emit(WorldCue.Restore,near.GlobalPosition);return ok;
         }
         for(int i=0;i<2;i++)if(near==_herbs[i])
         {
             bool ready=_mist.CanHarvest(i,Farm.Day),ok=_mist.Harvest(i,Farm.Day,Inventory.Bag);
-            Hud.Notify(ok?L.F("+{0} Mistleaf",_mist.HarvestYield(i)):ready?"Backpack is full":"Mistleaf regrows tomorrow");
+            Hud.Notify(ok?L.F("+{0} Mistleaf",_mist.HarvestYield(i)):L.T(ready?"Backpack is full":"Mistleaf regrows tomorrow"));
             if(ok){Audio.Emit(WorldCue.Harvest,near.GlobalPosition);Hud.PlayTool(PixelFantasy.Player.ToolPose.Harvest,near.GlobalPosition);}return ok;
         }
         if(near==_shelter)
         {
-            var result=_mist.Brew(Inventory.Bag);Hud.Notify(result==CraftResult.Success?"Brewed Mistleaf tea":result==CraftResult.BackpackFull?"Backpack is full":"Need 2 Mistleaf");
+            var result=_mist.Brew(Inventory.Bag);Hud.Notify(L.T(result==CraftResult.Success?"Brewed Mistleaf tea":result==CraftResult.BackpackFull?"Backpack is full":"Need 2 Mistleaf"));
             if(result==CraftResult.Success)Audio.Emit(WorldCue.Pickup,near.GlobalPosition);return result==CraftResult.Success;
         }
         return false;

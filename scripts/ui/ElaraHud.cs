@@ -64,6 +64,7 @@ public partial class ElaraHud : CanvasLayer
         HubSkin.Plate(_panel,"PortraitFrame",new Vector2(9,10),new Vector2(120,120),"wood");
         HubSkin.Plate(_panel,"SpeechFrame",new Vector2(132,36),new Vector2(416,108),"moss");
         TextureRect portrait = new() { Name = "Portrait", Position = new Vector2(14, 15), Size = new Vector2(110, 110),
+            // Shared AI00 production art; event selection is owned by AI04.
             Texture = NpcDialoguePortrait.Load(FriendNpc.Elara,DialogueExpression.Neutral),
             ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
             MouseFilter = Control.MouseFilterEnum.Ignore };

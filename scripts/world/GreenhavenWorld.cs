@@ -335,38 +335,50 @@ public partial class GreenhavenWorld : World
     }
     private readonly System.Collections.Generic.Dictionary<Node2D,(Vector2 Goal,System.Collections.Generic.Queue<Vector2> Path)> _routes=new();
     private readonly System.Collections.Generic.Dictionary<Node2D,double> _retry=new();
+    // Used by both live movement and the integration regression on the loaded map.
+    internal bool NpcEdgeClear(StaticBody2D body,Vector2 from,Vector2 to)
+    {
+        var water=GetNode<TileMapLayer>("Environment/Water");
+        var ground=GetNode<TileMapLayer>("Environment/Ground");
+        int samples=Mathf.Max(1,Mathf.CeilToInt(from.DistanceTo(to)/4f));
+        for(int i=1;i<=samples;i++)
+        {
+            var point=from.Lerp(to,i/(float)samples);
+            // Cover the actor's feet as well as its center.
+            foreach(var offset in NpcFootSamples)
+            {
+                var worldPoint=Entities.ToGlobal(point+offset);
+                if(water.GetCellSourceId(water.LocalToMap(water.ToLocal(worldPoint)))!=-1||
+                    ground.GetCellSourceId(ground.LocalToMap(ground.ToLocal(worldPoint)))==-1)return false;
+            }
+        }
+        uint mask=body.CollisionMask;
+        try
+        {
+            body.CollisionMask=uint.MaxValue;
+            var transform=body.GlobalTransform;transform.Origin=Entities.ToGlobal(from);
+            return !body.TestMove(transform,Entities.ToGlobal(to)-transform.Origin,null,.08f,true);
+        }
+        finally{body.CollisionMask=mask;}
+    }
+    private static readonly Vector2[] NpcFootSamples={Vector2.Zero,new(-5,-7),new(5,-7),new(-5,-1),new(5,-1)};
+    internal System.Collections.Generic.Queue<Vector2> PlanNpcRoute(StaticBody2D npc,Vector2 start,Vector2 goal)=>
+        VillageRoute.Find(start,goal,(a,b)=>NpcEdgeClear(npc,a,b),CameraBounds,VillageRoute.StationApproachRadius);
+
     private void WalkStation(Node2D npc,Vector2 target,double delta)
     {
         if(npc is not StaticBody2D body||npc.Position.IsEqualApprox(target))return;
         if(_player.GlobalPosition.DistanceTo(npc.GlobalPosition)<24)return;
-        bool Clear(Vector2 from,Vector2 to)
-        {
-            var water=GetNode<TileMapLayer>("Environment/Water");
-            // Sample the whole edge, including diagonal final approaches, not merely the endpoint.
-            int samples=Mathf.Max(1,Mathf.CeilToInt(from.DistanceTo(to)/4f));
-            for(int i=1;i<=samples;i++)
-            {
-                var point=from.Lerp(to,i/(float)samples);
-                if(water.GetCellSourceId(water.LocalToMap(water.ToLocal(Entities.ToGlobal(point))))!=-1)return false;
-            }
-            uint mask=body.CollisionMask;
-            try
-            {
-                body.CollisionMask=uint.MaxValue;
-                var transform=body.GlobalTransform;transform.Origin=Entities.ToGlobal(from);
-                return !body.TestMove(transform,Entities.ToGlobal(to)-transform.Origin);
-            }
-            finally{body.CollisionMask=mask;}
-        }
         if(!_routes.TryGetValue(npc,out var route)||route.Goal!=target||route.Path.Count==0)
         {
-            if(_retry.TryGetValue(npc,out var remaining)&&remaining>0){_retry[npc]=remaining-delta;return;}
-            route=(target,VillageRoute.Find(npc.Position,target,Clear));_routes[npc]=route;_retry[npc]=.6;
+            if(route.Goal==target&&_retry.TryGetValue(npc,out var remaining)&&remaining>0){_retry[npc]=remaining-delta;return;}
+            route=(target,PlanNpcRoute(body,npc.Position,target));_routes[npc]=route;_retry[npc]=2;
         }
         if(route.Path.Count==0)return;
         var next=route.Path.Peek();
+        if(npc.Position.IsEqualApprox(next)){route.Path.Dequeue();return;}
         var destination=npc.Position.MoveToward(next,Mathf.Clamp((float)delta,0,.25f)*32);
-        if(!Clear(npc.Position,destination)){route.Path.Clear();return;}
+        if(!NpcEdgeClear(body,npc.Position,destination)){route.Path.Clear();return;}
         if(npc is Elara elara)elara.Face(destination-npc.Position);
         npc.Position=destination;
         if(destination.IsEqualApprox(next))route.Path.Dequeue();
@@ -426,7 +438,7 @@ public partial class GreenhavenWorld : World
             : nearest == _landBoard ? "E  Manage land"
             : nearest == _fairSite ? (LanternFairModel.IsCelebration(_farming.Farm)?"E  Lantern celebration today":"E  Spirit Lantern Fair")
             : nearest == _homeDoor ? "E  Enter your cottage"
-            : nearest == _mistResearch ? (_mist.Delivered?"Mistbloom garden restored":_mist.GroveAwakened?"E  Deliver Mistwood survey":"Survey and awaken the grove")
+            : nearest == _mistResearch ? L.T(_mist.Delivered?"Mistbloom garden restored":_mist.GroveAwakened?"E  Deliver Mistwood survey":"Survey and awaken the grove")
             : nearest == _cottage ? "E  Rest until tomorrow"
             : nearest is FarmPlot plot ? PlotPrompt(plot) : "",nearest?.GlobalPosition);
     }
@@ -539,7 +551,7 @@ public partial class GreenhavenWorld : World
         if(nearest==_mistResearch)
         {
             bool ok=_mist.Deliver(_quest);
-            _hud.Notify(ok?"Survey delivered! +15 coins · Mistbloom vase unlocked":_mist.Delivered?"Mistbloom garden restored":"Survey and awaken the grove");
+            _hud.Notify(L.T(ok?"Survey delivered! +15 coins · Mistbloom vase unlocked":_mist.Delivered?"Mistbloom garden restored":"Survey and awaken the grove"));
             if(ok)_audio.Emit(WorldCue.Restore,_mistResearch.GlobalPosition);return ok;
         }
         if(nearest==_islandDock&&_farming.Farm.IslandUnlocked)return _scenes.ChangeScene(FarmIslandWorld.Path)==Error.Ok;

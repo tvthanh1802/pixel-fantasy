@@ -67,6 +67,7 @@ public sealed class FriendshipModel
         return Dialogue(npc,state.Points);
     }
 
+    // PROVISIONAL ONLY: World Bible v4.1 specifies no birthdays.
     public static (int Season,int Day) Birthday(FriendNpc npc)=>npc switch{FriendNpc.Elara=>(0,6),FriendNpc.Garrick=>(1,8),FriendNpc.Lyra=>(2,5),_=>(3,10)};
     // World Bible v4.1 gives no birthdays; these dates are explicitly provisional.
     public static bool IsBirthday(FriendNpc npc,FarmingModel farm)=>IsKnown(npc)&&Birthday(npc)==(farm.SeasonIndex,farm.DayOfSeason);

@@ -209,6 +209,7 @@ public partial class SaveSession : Node
 
     public bool TryRestore(SaveData data)
     {
+        data?.MigrateV75();
         if(!Validate(data,out ItemStack?[] bag,out ItemStack?[] chest))return false;
         _inventory.Management.Restore(data.FavoriteItems,data.VisitedRegions,data.Region);
         _inventory.RestoreCollected(data.Collected);
@@ -308,6 +309,7 @@ public partial class SaveSession : Node
             using var stream=new FileStream(file,FileMode.Open,System.IO.FileAccess.Read,FileShare.Read);
             if(stream.Length>MaxBytes){message=LocaleText.T("Save file is too large.");return false;}
             SaveData candidate=JsonSerializer.Deserialize<SaveData>(stream,JsonOptions);
+            candidate?.MigrateV75();
             if(!Validate(candidate,out _,out _)){message=LocaleText.T("Save invalid or incompatible.");return false;}
             data=candidate;message=LocaleText.F("Day {0} / {1}",data.Day,LocaleText.T(RegionName(data.Region)));return true;
         }

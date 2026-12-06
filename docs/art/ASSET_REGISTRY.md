@@ -216,3 +216,6 @@ Four original NPC expression atlases and two visual comparison boards: [V75 NPC 
 
 ## V7.5 — Seasonal personal quest visual studies
 Four static concept images for the existing NPC personal quests; [reference manifest](V75_PERSONAL_QUEST_REFERENCES.md). Not imported as runtime terrain, animation or collision.
+
+## V7.5 independent review — shared AI00 NPC portrait assets
+Eight existing production PNGs and their Godot import sidecars copied byte-for-byte from AI00 branch feature/v7.1-7.8-production-character-art at bbec6227081cb1d7be7fdcae33d9d026ab70dd7b. [Per-file manifest, provenance, dimensions, rights and hashes](V75_SHARED_PORTRAIT_MANIFEST.json). Original AI04 expression atlases are reference only, no runtime consumers; all NPC UI resolves through NpcDialoguePortrait. No new third-party license or new art.

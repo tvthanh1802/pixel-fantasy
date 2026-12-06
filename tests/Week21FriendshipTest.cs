@@ -40,6 +40,10 @@ public partial class Week21FriendshipTest : Node
         Check("V75-mask",PersonalQuests.Valid(15)&&!PersonalQuests.Valid(16));
         Check("V75-route-unreachable",VillageRoute.Find(new Vector2(80,80),new Vector2(112,80),(a,b)=>false).Count==0);
         Check("V75-route-direct-goal",VillageRoute.Find(new Vector2(80,80),new Vector2(88,80),(a,b)=>true).Last()==new Vector2(88,80));
+        var approach=VillageRoute.Find(new Vector2(80,80),new Vector2(112,80),(a,b)=>b!=new Vector2(112,80),new Rect2I(0,0,144,144),20);
+        Check("V75-route-obstructed-station",approach.Count>0&&approach.Last()!=new Vector2(112,80)&&approach.Last().DistanceTo(new Vector2(112,80))<=20);
+        Check("V75-route-obstructed-beyond-reach",VillageRoute.Find(new Vector2(80,80),new Vector2(112,80),(a,b)=>b.X<90,new Rect2I(0,0,144,144),20).Count==0);
+        Check("V75-route-bounds",VillageRoute.Find(new Vector2(80,80),new Vector2(160,80),(a,b)=>true,new Rect2I(0,0,144,144)).Count==0);
         Check("V75-invalid-birthday",!FriendshipModel.IsBirthday((FriendNpc)99,new FarmingModel()));
         Check("V75-scenes",FirstFlowIllustration.Scene(FirstFlowStage.NotStarted,false,false,GuideFlags.None)==1
             &&FirstFlowIllustration.Scene(FirstFlowStage.NotStarted,false,false,GuideFlags.Water)==2
@@ -53,13 +57,15 @@ public partial class Week21FriendshipTest : Node
             &&NpcDialoguePortrait.ElaraExpression(FirstFlowStage.RewardClaimed,true)==DialogueExpression.Neutral);
         foreach(FriendNpc npc in Enum.GetValues<FriendNpc>())
         {
-            var atlas=GD.Load<Texture2D>(NpcDialoguePortrait.Path(npc));
-            Check("V75-portrait-atlas-"+npc,atlas!=null&&atlas.GetWidth()==256&&atlas.GetHeight()==256);
+            var neutral=NpcDialoguePortrait.Load(npc,DialogueExpression.Neutral);
+            var happy=NpcDialoguePortrait.Load(npc,DialogueExpression.Happy);
+            int size=npc is FriendNpc.Elara or FriendNpc.Garrick?96:64;
+            Check("V75-portrait-AI00-"+npc,neutral!=null&&happy!=null&&neutral.GetSize()==new Vector2(size,size)
+                &&happy.GetSize()==new Vector2(size,size)&&neutral.ResourcePath==NpcDialoguePortrait.Path(npc)
+                &&happy.ResourcePath==NpcDialoguePortrait.Path(npc,DialogueExpression.Happy)&&neutral.ResourcePath!=happy.ResourcePath);
+            Check("V75-portrait-fallback-"+npc,NpcDialoguePortrait.Path(npc,DialogueExpression.Concerned)==NpcDialoguePortrait.Path(npc)
+                &&NpcDialoguePortrait.Path(npc,DialogueExpression.Curious)==NpcDialoguePortrait.Path(npc));
         }
-        Check("V75-portrait-regions",NpcDialoguePortrait.Region(DialogueExpression.Neutral)==new Rect2(0,0,128,128)
-            &&NpcDialoguePortrait.Region(DialogueExpression.Happy)==new Rect2(128,0,128,128)
-            &&NpcDialoguePortrait.Region(DialogueExpression.Concerned)==new Rect2(0,128,128,128)
-            &&NpcDialoguePortrait.Region(DialogueExpression.Curious)==new Rect2(128,128,128,128));
         Check("V75-wood-illustration",FirstFlowIllustration.WoodScene(false)==7&&FirstFlowIllustration.WoodScene(true)==8);
         for(int i=1;i<=8;i++)
             Check("V75-illustration-"+i,GD.Load<Texture2D>(FirstFlowIllustration.Path(i)) is Texture2D art&&art.GetWidth()==640&&art.GetHeight()==360);
@@ -121,12 +127,40 @@ public partial class Week21FriendshipTest : Node
         Check("TC-836",InputMap.HasAction(InputActions.Friendship)&&InputMap.ActionGetEvents(InputActions.Friendship).OfType<InputEventKey>().Any(x=>x.PhysicalKeycode==Key.G));
         var save=tree.Root.GetNode<SaveSession>("SaveSession");save.ActivePath=_path;
         var prefs=tree.Root.GetNode<PreferenceSession>("PreferenceSession");prefs.ActivePath=_prefs;prefs.TryCommit(PlayerPreferences.Defaults with{Language="vi"});
+        string[] mistKeys={"Survey and awaken the grove","Mistbloom garden restored","E  Deliver Mistwood survey",
+            "E  Awaken Canopy","E  Awaken Root","E  Awaken Seed","Survey delivered! +15 coins · Mistbloom vase unlocked",
+            "Echo stone recorded","E  Record echo stone","E  Gather Mistleaf","Mistleaf regrows tomorrow",
+            "E  Brew Mistleaf tea (2 leaves)","Brewed Mistleaf tea","Need 2 Mistleaf","Frostlands pass opened",
+            "E  Repair Frostlands pass (2 Mistleaf + 3 stone)","Need 2 Mistleaf and 3 stone","E  Enter Frostlands",
+            "E  Enter Mistwood","E  Repair trail (2 wood + 1 stone)","Mistwood trail repaired","Need 2 wood and 1 stone","Restore the flow and chart the route"};
+        foreach(string key in mistKeys)Check("V75-vi-"+key,LocaleText.T(key)!=key);
         var inv=tree.Root.GetNode<SessionInventory>("SessionInventory");var scenes=tree.Root.GetNode<SceneManager>("SceneManager");
         var farm=tree.Root.GetNode<FarmingSession>("FarmingSession").Farm;
         model=tree.Root.GetNode<NpcSession>("NpcSession").Friendship;
         save.NewGame();tree.Root.GetNode<GameManager>("GameManager").StartGame();
         tree.ChangeSceneToFile(GreenwoodWorld.VillagePath);await Wait(tree,scenes,GreenwoodWorld.VillagePath);
         var village=(GreenhavenWorld)tree.CurrentScene;var player=village.GetNode<PlayerController>("Entities/Player");var hud=village.GetNode<FriendshipHud>("FriendshipHud");
+        player.GlobalPosition=new Vector2(320,180);
+        await ToSignal(tree,SceneTree.SignalName.PhysicsFrame);
+        var schedules=new (string Name,Vector2[] Goals)[]
+        {
+            ("Elara",new[]{new Vector2(408,112),new Vector2(432,108),new Vector2(416,110),new Vector2(286,128)}),
+            ("Garrick",new[]{new Vector2(380,273),new Vector2(392,273),new Vector2(380,261),new Vector2(310,128)}),
+            ("Lyra",new[]{new Vector2(480,205),new Vector2(468,205),new Vector2(480,217),new Vector2(334,128)}),
+            ("Alden",new[]{new Vector2(346,130),new Vector2(358,130),new Vector2(338,126),new Vector2(338,111)})
+        };
+        foreach(var schedule in schedules)
+        {
+            var body=village.Entities.GetNode<StaticBody2D>(schedule.Name);
+            foreach(var goal in schedule.Goals)
+            {
+                var start=body.Position;
+                var route=village.PlanNpcRoute(body,start,goal);
+                bool valid=route.Count>0&&route.Last().DistanceTo(goal)<=VillageRoute.StationApproachRadius;
+                foreach(var point in route){valid&=village.NpcEdgeClear(body,start,point);start=point;}
+                Check("V75-map-route-"+schedule.Name+"-"+goal,valid);
+            }
+        }
         Check("TC-837",hud.TryTalk()==FriendshipResult.Unavailable&&hud.TryGift(0)==FriendshipResult.Unavailable);
         player.GlobalPosition=new Vector2(320,180);
         Check("TC-838",village.TryOpenFriendship()&&hud.IsOpen&&hud.Target==null&&player.InputLocked);
@@ -137,6 +171,7 @@ public partial class Week21FriendshipTest : Node
         player.GlobalPosition=village.Entities.GetNode<Node2D>("Elara").GlobalPosition;
         village._UnhandledInput(new InputEventAction{Action=InputActions.Friendship,Pressed=true});
         Check("TC-843",hud.IsOpen&&hud.Target==e&&hud.GetNode<Label>("Root/Panel/Title").Text.Contains("Tình bạn"));
+        Check("V75-birthday-provisional-label",hud.GetNode<Label>("Root/Panel/Garrick").Text.Contains("tạm thời"));
         var chat=hud.GetNode<Button>("Root/Panel/Chat");var gift=hud.GetNode<Button>("Root/Panel/Gift1");
         Check("TC-844",!chat.Disabled&&gift.Disabled&&gift.Text.Contains("Nhật Dương"));
         chat.EmitSignal(BaseButton.SignalName.Pressed);
@@ -145,12 +180,14 @@ public partial class Week21FriendshipTest : Node
         Check("TC-846",model.Get(e).Points==14&&inv.Bag.Count("sunberry")==1&&gift.Disabled);
         Check("TC-847",hud.TryGift(1)==FriendshipResult.AlreadyToday&&inv.Bag.Count("sunberry")==1);
         prefs.TryCommit(prefs.Current with{Language="en"});
+        Check("V75-friendship-shared-portrait",hud.GetNode<TextureRect>("Root/Panel/ElaraPortrait").Texture.ResourcePath==NpcDialoguePortrait.Path(e,DialogueExpression.Happy));
         Check("TC-848",hud.GetNode<Label>("Root/Panel/Title").Text.Contains("Friendship")&&gift.Text.Contains("Sunberry"));
         hud.Close();player.GlobalPosition=village.Entities.GetNode<Node2D>("Garrick").GlobalPosition;
         Check("TC-849",village.TryOpenFriendship()&&hud.Target==g&&model.Get(g)==default);
         inv.Bag.TryAdd(Item("stone_fitting"),1);
         Check("TC-850",hud.TryGift(2)==FriendshipResult.Success&&model.Get(g).Points==12&&model.Get(e).Points==14);
         hud.Close();Check("TC-851",village.TryInteract()&&village.GetNode<CraftingHud>("CraftingHud").IsOpen);
+        Check("V75-shop-shared-portrait",village.GetNode<CraftingHud>("CraftingHud").GetNode<TextureRect>("Root/Panel/Portrait").Texture.ResourcePath==NpcDialoguePortrait.Path(g));
         village.GetNode<CraftingHud>("CraftingHud").Close();
         Check("TC-852",save.TrySave("greenhaven",out _)&&save.TryRead(out var snap,out _)&&snap.ElaraFriendship.Points==14&&snap.GarrickFriendship.Points==12);
         string file=ProjectSettings.GlobalizePath(_path);string original=File.ReadAllText(file);

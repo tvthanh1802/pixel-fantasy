@@ -1,0 +1,175 @@
+{
+  "source_branch": "feature/v7.1-7.8-production-character-art",
+  "source_commit": "bbec6227081cb1d7be7fdcae33d9d026ab70dd7b",
+  "assets": [
+    {
+      "path": "assets/sprites/npc/alden/production_happy.png",
+      "width": 64,
+      "height": 64,
+      "cell": [
+        64,
+        64
+      ],
+      "pivot": [
+        32,
+        32
+      ],
+      "pivot_note": "UI center",
+      "palette": "illustration scope, nearest-filtered",
+      "source": "OpenAI image generation, original Alden two-expression source sheet; tools/import_v71_alden_portraits.py",
+      "origin": "Original AI-generated artwork for PixelFantasy; cropped from equal halves of 1774×887 RGBA source, nearest resized to 64×64, binary alpha",
+      "license": "Project repository terms for output; no third-party artwork introduced; no SPDX license declared",
+      "sha256": "7b0d91f78fcb7f7b237ef1b27c5d4b030c6129bce5e5146e64bf3071e026cb84",
+      "source_commit": "bbec6227081cb1d7be7fdcae33d9d026ab70dd7b",
+      "license_note": "Inherited project repository terms / applicable OpenAI terms for original generated art; no new third-party license or general SPDX declaration."
+    },
+    {
+      "path": "assets/sprites/npc/alden/production_neutral.png",
+      "width": 64,
+      "height": 64,
+      "cell": [
+        64,
+        64
+      ],
+      "pivot": [
+        32,
+        32
+      ],
+      "pivot_note": "UI center",
+      "palette": "illustration scope, nearest-filtered",
+      "source": "OpenAI image generation, original Alden two-expression source sheet; tools/import_v71_alden_portraits.py",
+      "origin": "Original AI-generated artwork for PixelFantasy; cropped from equal halves of 1774×887 RGBA source, nearest resized to 64×64, binary alpha",
+      "license": "Project repository terms for output; no third-party artwork introduced; no SPDX license declared",
+      "sha256": "004f51b118893a77541e68454f613153b9694f16e9ad3e42ac632c3edd957e10",
+      "source_commit": "bbec6227081cb1d7be7fdcae33d9d026ab70dd7b",
+      "license_note": "Inherited project repository terms / applicable OpenAI terms for original generated art; no new third-party license or general SPDX declaration."
+    },
+    {
+      "path": "assets/sprites/npc/elara/production_happy.png",
+      "width": 96,
+      "height": 96,
+      "cell": [
+        96,
+        96
+      ],
+      "pivot": [
+        48,
+        48
+      ],
+      "pivot_note": "UI center",
+      "palette": "illustration scope, nearest-filtered",
+      "source": "tools/refine_v71_portraits.py; existing NPC portrait and locally painted expression, Elara existing happy art",
+      "origin": "Derived from project baseline portrait artwork; inherited provenance and rights; see ASSET_REGISTRY and Elara provenance",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "35c1a18545e608d820c12330d35abc53d57da6407cf4afb7a478d56a4f85fb99",
+      "source_commit": "bbec6227081cb1d7be7fdcae33d9d026ab70dd7b",
+      "license_note": "Inherited project repository terms / applicable OpenAI terms for original generated art; no new third-party license or general SPDX declaration."
+    },
+    {
+      "path": "assets/sprites/npc/elara/production_neutral.png",
+      "width": 96,
+      "height": 96,
+      "cell": [
+        96,
+        96
+      ],
+      "pivot": [
+        48,
+        48
+      ],
+      "pivot_note": "UI center",
+      "palette": "illustration scope, nearest-filtered",
+      "source": "tools/refine_v71_portraits.py; existing NPC portrait and locally painted expression, Elara existing happy art",
+      "origin": "Derived from project baseline portrait artwork; inherited provenance and rights; see ASSET_REGISTRY and Elara provenance",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "560d1db2bf42d8f1f0d10cec503cff898864e4c136571f7942285c63f2a270e1",
+      "source_commit": "bbec6227081cb1d7be7fdcae33d9d026ab70dd7b",
+      "license_note": "Inherited project repository terms / applicable OpenAI terms for original generated art; no new third-party license or general SPDX declaration."
+    },
+    {
+      "path": "assets/sprites/npc/garrick/production_happy.png",
+      "width": 96,
+      "height": 96,
+      "cell": [
+        96,
+        96
+      ],
+      "pivot": [
+        48,
+        48
+      ],
+      "pivot_note": "UI center",
+      "palette": "illustration scope, nearest-filtered",
+      "source": "tools/refine_v71_portraits.py; existing NPC portrait and locally painted expression, Elara existing happy art",
+      "origin": "Derived from project baseline portrait artwork; inherited provenance and rights; see ASSET_REGISTRY and Elara provenance",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "489e4c4cff40882e48e014f3042f80d762b4817654c5f3342175d44879248d50",
+      "source_commit": "bbec6227081cb1d7be7fdcae33d9d026ab70dd7b",
+      "license_note": "Inherited project repository terms / applicable OpenAI terms for original generated art; no new third-party license or general SPDX declaration."
+    },
+    {
+      "path": "assets/sprites/npc/garrick/production_neutral.png",
+      "width": 96,
+      "height": 96,
+      "cell": [
+        96,
+        96
+      ],
+      "pivot": [
+        48,
+        48
+      ],
+      "pivot_note": "UI center",
+      "palette": "illustration scope, nearest-filtered",
+      "source": "tools/refine_v71_portraits.py; existing NPC portrait and locally painted expression, Elara existing happy art",
+      "origin": "Derived from project baseline portrait artwork; inherited provenance and rights; see ASSET_REGISTRY and Elara provenance",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "bbbe4871a23164928d167d57f74d271840ab6b456095d04ac07895e2d00dd2f8",
+      "source_commit": "bbec6227081cb1d7be7fdcae33d9d026ab70dd7b",
+      "license_note": "Inherited project repository terms / applicable OpenAI terms for original generated art; no new third-party license or general SPDX declaration."
+    },
+    {
+      "path": "assets/sprites/npc/lyra/production_happy.png",
+      "width": 64,
+      "height": 64,
+      "cell": [
+        64,
+        64
+      ],
+      "pivot": [
+        32,
+        32
+      ],
+      "pivot_note": "UI center",
+      "palette": "illustration scope, nearest-filtered",
+      "source": "tools/refine_v71_portraits.py; existing NPC portrait and locally painted expression, Elara existing happy art",
+      "origin": "Derived from project baseline portrait artwork; inherited provenance and rights; see ASSET_REGISTRY and Elara provenance",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "a039321d8a447f6483a46618b9bab97691be07e19ef87b8a490522391175aed2",
+      "source_commit": "bbec6227081cb1d7be7fdcae33d9d026ab70dd7b",
+      "license_note": "Inherited project repository terms / applicable OpenAI terms for original generated art; no new third-party license or general SPDX declaration."
+    },
+    {
+      "path": "assets/sprites/npc/lyra/production_neutral.png",
+      "width": 64,
+      "height": 64,
+      "cell": [
+        64,
+        64
+      ],
+      "pivot": [
+        32,
+        32
+      ],
+      "pivot_note": "UI center",
+      "palette": "illustration scope, nearest-filtered",
+      "source": "tools/refine_v71_portraits.py; existing NPC portrait and locally painted expression, Elara existing happy art",
+      "origin": "Derived from project baseline portrait artwork; inherited provenance and rights; see ASSET_REGISTRY and Elara provenance",
+      "license": "Project repository terms; no independent third-party license; no SPDX license declared in baseline",
+      "sha256": "88da61a05dac0e99d1d4ff8b6e17a0d7182f9ec0ad9494d9f854a629f8b82fc0",
+      "source_commit": "bbec6227081cb1d7be7fdcae33d9d026ab70dd7b",
+      "license_note": "Inherited project repository terms / applicable OpenAI terms for original generated art; no new third-party license or general SPDX declaration."
+    }
+  ],
+  "note": "Exact AI00 bytes, copied with corresponding .import sidecars. No new portrait drawing. Prior AI04 expression atlases superseded for runtime; retained as reference."
+}

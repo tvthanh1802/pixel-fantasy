@@ -8,22 +8,16 @@ public enum DialogueExpression { Neutral, Happy, Concerned, Curious }
 // Static portrait cells, not animation frames. World character sprites remain untouched.
 public static class NpcDialoguePortrait
 {
-    public const int CellSize = 128;
-
-    public static string Path(FriendNpc npc) => "res://assets/illustrations/npc_v75/" + (npc switch
-    {
-        FriendNpc.Garrick => "garrick",
-        FriendNpc.Lyra => "lyra",
-        FriendNpc.Alden => "alden",
-        _ => "elara"
-    }) + "_expressions.png";
-
-    public static Rect2 Region(DialogueExpression expression)
-    {
-        int index = (int)expression;
-        if (index < 0 || index > 3) index = 0;
-        return new Rect2(index % 2 * CellSize, index / 2 * CellSize, CellSize, CellSize);
-    }
+    // AI00 owns the artwork. AI04 selects semantic expressions; until AI00
+    // provides concerned/curious art those states intentionally use neutral.
+    public static string Path(FriendNpc npc, DialogueExpression expression=DialogueExpression.Neutral) =>
+        "res://assets/sprites/npc/" + (npc switch
+        {
+            FriendNpc.Garrick => "garrick",
+            FriendNpc.Lyra => "lyra",
+            FriendNpc.Alden => "alden",
+            _ => "elara"
+        }) + (expression==DialogueExpression.Happy ? "/production_happy.png" : "/production_neutral.png");
 
     public static DialogueExpression ElaraExpression(FirstFlowStage stage, bool shopping) =>
         shopping ? DialogueExpression.Neutral : stage switch
@@ -45,5 +39,5 @@ public static class NpcDialoguePortrait
     }
 
     public static Texture2D Load(FriendNpc npc, DialogueExpression expression) =>
-        new AtlasTexture { Atlas = GD.Load<Texture2D>(Path(npc)), Region = Region(expression), FilterClip = true };
+        GD.Load<Texture2D>(Path(npc,expression));
 }

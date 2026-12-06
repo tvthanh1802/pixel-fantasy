@@ -25,7 +25,7 @@ public partial class MemoryPanel : Control
         _model=model;_prefs=GetNode<PreferenceSession>("/root/PreferenceSession");
         MouseFilter=MouseFilterEnum.Stop;SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         HubSkin.Plate(this,"MemoryFrame",new Vector2(4,4),new Vector2(632,352),"sky").MouseFilter=MouseFilterEnum.Stop;
-        _art=new TextureRect{Position=new Vector2(20,12),Size=new Vector2(60,60),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCentered,TextureFilter=TextureFilterEnum.Nearest,MouseFilter=MouseFilterEnum.Ignore};AddChild(_art);
+        _art=new TextureRect{Name="Portrait",Position=new Vector2(20,12),Size=new Vector2(60,60),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCentered,TextureFilter=TextureFilterEnum.Nearest,MouseFilter=MouseFilterEnum.Ignore};AddChild(_art);
         _title=LabelAt("Title",92,14,526,27,20);
         _hint=LabelAt("Hint",92,43,526,30,12);_hint.AutowrapMode=TextServer.AutowrapMode.WordSmart;
         for(int i=0;i<MemoryJournal.Count;i++)
@@ -65,7 +65,7 @@ public partial class MemoryPanel : Control
         _hint.Text=_withLyra?L.T("Bring discoveries to me. We will compare the evidence."):L.T("Record clues in the world; speak to Lyra to interpret them.");
         if(_model.ReviewedCount==MemoryJournal.Count)
             _hint.Text=L.T(LeylineProgress.StoryLead(GetNode<NpcSession>("/root/NpcSession")));
-        _art.Texture=GD.Load<Texture2D>(_withLyra?"res://assets/sprites/npc/lyra/portrait.png":"res://assets/sprites/ui/memory/journal.png");
+        _art.Texture=_withLyra?NpcDialoguePortrait.Load(FriendNpc.Lyra,_model.ReviewedCount>0?DialogueExpression.Happy:DialogueExpression.Curious):GD.Load<Texture2D>("res://assets/sprites/ui/memory/journal.png");
         for(int i=0;i<MemoryJournal.Count;i++)
         {
             var spec=MemoryJournal.Spec(i);bool found=_model.Found(spec.Id),reviewed=_model.Reviewed(spec.Id);

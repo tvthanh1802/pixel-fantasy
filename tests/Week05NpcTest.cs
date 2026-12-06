@@ -91,7 +91,8 @@ public partial class Week05NpcTest : Node
         Check("TC-205", world.GetNodeOrNull<StaticBody2D>("Entities/ResearchPlanter") != null &&
             world.GetNodeOrNull<StaticBody2D>("Entities/HerbWorkbench") != null && npc.GetNode<CollisionShape2D>("Collider").Shape != null);
         Check("TC-206", npc.GetNode<Sprite2D>("Sprite2D").Texture.GetSize() == new Vector2(32,32) &&
-            panel.GetNode<TextureRect>("Portrait").Texture.GetSize() == new Vector2(NpcDialoguePortrait.CellSize,NpcDialoguePortrait.CellSize));
+            panel.GetNode<TextureRect>("Portrait").Texture.GetSize() == new Vector2(96,96) &&
+            panel.GetNode<TextureRect>("Portrait").Texture.ResourcePath==NpcDialoguePortrait.Path(FriendNpc.Elara));
         player.GlobalPosition = new Vector2(50,210);
         Check("TC-207", !world.TryInteract() && !hud.IsOpen);
         player.GlobalPosition = npc.GlobalPosition + new Vector2(0,20);

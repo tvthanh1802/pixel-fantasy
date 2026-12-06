@@ -33,8 +33,8 @@ public partial class FriendshipHud : CanvasLayer
         HubSkin.Plate(_panel,"ElaraCard",new Vector2(8,48),new Vector2(280,54),"wood");
         HubSkin.Plate(_panel,"GarrickCard",new Vector2(294,48),new Vector2(280,54),"wood");
         HubSkin.Plate(_panel,"DialogueCard",new Vector2(8,103),new Vector2(568,69),"moss");
-        _leftPortrait=Icon("ElaraPortrait","res://assets/sprites/npc/elara/portrait.png",14,54,44);
-        _rightPortrait=Icon("GarrickPortrait","res://assets/sprites/npc/garrick/portrait.png",300,54,44);
+        _leftPortrait=Icon("ElaraPortrait",NpcDialoguePortrait.Path(FriendNpc.Elara),14,54,44);
+        _rightPortrait=Icon("GarrickPortrait",NpcDialoguePortrait.Path(FriendNpc.Garrick),300,54,44);
         _elara=LabelAt("Elara",66,54,222,44,13);_garrick=LabelAt("Garrick",352,54,218,44,13);
         _dialogue=LabelAt("Dialogue",14,109,556,60,14);_dialogue.AutowrapMode=TextServer.AutowrapMode.WordSmart;
         _giftArt=Icon("Gift","res://assets/sprites/ui/friendship/gift.png",14,215,34);

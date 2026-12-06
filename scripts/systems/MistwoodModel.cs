@@ -14,7 +14,10 @@ public sealed class MistwoodModel
     public bool Opened=>_state.Opened;
     public bool Delivered=>_state.Delivered;
     public WoodLeylinePuzzle Grove {get;}=new();
-    public bool GroveAwakened=>_state.GroveAwakened||Delivered;
+    public bool GroveAwakened=>_state.GroveAwakened;
+    // A delivered pre-V7.5 survey is already complete; never revoke its rewards.
+    public static MistwoodProgress MigrateLegacy(MistwoodProgress state)=>
+        state.Opened&&state.Delivered&&state.SurveyMask==SurveyAll?state with{GroveAwakened=true}:state;
     public bool TouchGrove(int index){if(!Complete||GroveAwakened)return false;bool ok=Grove.Touch(index);if(Grove.Solved)_state=_state with{GroveAwakened=true};Changed?.Invoke();return ok;}
     public bool Complete=>_state.SurveyMask==SurveyAll;
     public int SurveyCount=>System.Numerics.BitOperations.PopCount((uint)_state.SurveyMask);
@@ -59,5 +62,5 @@ public sealed class MistwoodModel
         return flow&&charted&&(state.SurveyMask&~SurveyAll)==0&&state.Harvest0>=0&&state.Harvest0<=day&&
             state.Harvest1>=0&&state.Harvest1<=day&&(!state.Delivered||state.SurveyMask==SurveyAll)&&(!state.GroveAwakened||state.SurveyMask==SurveyAll);
     }
-    internal void Restore(MistwoodProgress value){_state=value;Grove.Reset();Changed?.Invoke();}
+    internal void Restore(MistwoodProgress value){_state=MigrateLegacy(value);Grove.Reset();Changed?.Invoke();}
 }

@@ -51,7 +51,8 @@ public sealed class SaveData
     public FriendshipState GarrickFriendship { get; init; }
     public FriendshipState LyraFriendship {get;init;}
     public FriendshipState AldenFriendship {get;init;}
-    public int PersonalQuestMask {get;init;}
+    // Optional schema-3 extension: absent in pre-V7.5 saves.
+    public int PersonalQuestMask {get;init;}=0;
     public required int Coins { get; init; }
     public required FirstFlowStage Quest { get; init; }
     public required int RestoredDay { get; init; }
@@ -60,7 +61,9 @@ public sealed class SaveData
     public LanternFairProgress LanternFair {get;init;}
     public FrostArchiveProgress FrostArchive {get;init;}
     public HomeProgress Home {get;init;}
-    public MistwoodProgress Mistwood {get;init;}
+    private MistwoodProgress _mistwood;
+    public MistwoodProgress Mistwood {get=>_mistwood;init=>_mistwood=value;}
+    internal void MigrateV75()=>_mistwood=MistwoodModel.MigrateLegacy(_mistwood);
     public AwakeningProgress Awakening {get;init;}
     public MasteryProgress Mastery {get;init;}
     public required int Health { get; init; }

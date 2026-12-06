@@ -74,6 +74,7 @@ public partial class Week22RequestsTest : Node
         Check("V65-alden",alden.GetNode<Sprite2D>("Sprite2D").Texture!=null&&village.TryInteract()&&hud.IsOpen);hud.Close();
         player.GlobalPosition=board.GlobalPosition+new Vector2(0,18);
         Check("TC-879",village.FindNearest(player.GlobalPosition)==board&&village.TryInteract()&&hud.IsOpen&&player.InputLocked);
+        Check("V75-Alden-portrait-neutral",hud.GetNode<TextureRect>("Root/Panel/Portrait").Texture.ResourcePath==NpcDialoguePortrait.Path(FriendNpc.Alden));
         Check("TC-880",hud.GetNode<Label>("Root/Panel/Title").Text.Contains("Yêu cầu dân làng")&&!village.TryOpenFriendship()&&!village.TryEat()&&!village.TryInteract());
         double minute=farm.MinuteOfDay;village.GetNode<DayNightCycle>("DayNightCycle").Tick(10);Check("TC-881",farm.MinuteOfDay==minute);
         var action=hud.GetNode<Button>("Root/Panel/Action0");var detail=hud.GetNode<Label>("Root/Panel/Request0");
@@ -86,6 +87,7 @@ public partial class Week22RequestsTest : Node
         Check("TC-885",!action.Disabled&&detail.Text.Contains("2/2"));
         action.EmitSignal(BaseButton.SignalName.Pressed);
         Check("TC-886",requests.Status(0)==RequestStatus.Completed&&action.Disabled&&action.Text=="Đã giao"&&friends.Get(FriendNpc.Elara).Points==6);
+        Check("V75-Alden-portrait-happy",hud.GetNode<TextureRect>("Root/Panel/Portrait").Texture.ResourcePath==NpcDialoguePortrait.Path(FriendNpc.Alden,DialogueExpression.Happy));
         Check("TC-887",hud.Act(1)&&requests.Status(1)==RequestStatus.Accepted&&npc.Coins==28&&inv.Bag.Count("moonroot")==0);
         prefs.TryCommit(prefs.Current with{Language="en"});
         Check("TC-888",hud.GetNode<Label>("Root/Panel/Title").Text.Contains("Community requests")&&action.Text=="Delivered");
