@@ -38,6 +38,42 @@ public partial class Week21FriendshipTest : Node
         Check("V75-Lyra",extra.Talk(FriendNpc.Lyra,1,out _) == FriendshipResult.Success&&extra.Give(FriendNpc.Lyra,1,gifts,"stone",out _)==FriendshipResult.Success&&extra.Give(FriendNpc.Lyra,1,gifts,"stone",out _)==FriendshipResult.AlreadyToday);
         Check("V75-Alden",extra.Talk(FriendNpc.Alden,1,out _)==FriendshipResult.Success&&extra.Get(FriendNpc.Alden).Points==2);
         Check("V75-mask",PersonalQuests.Valid(15)&&!PersonalQuests.Valid(16));
+        Check("V75-route-unreachable",VillageRoute.Find(new Vector2(80,80),new Vector2(112,80),(a,b)=>false).Count==0);
+        Check("V75-route-direct-goal",VillageRoute.Find(new Vector2(80,80),new Vector2(88,80),(a,b)=>true).Last()==new Vector2(88,80));
+        Check("V75-invalid-birthday",!FriendshipModel.IsBirthday((FriendNpc)99,new FarmingModel()));
+        Check("V75-scenes",FirstFlowIllustration.Scene(FirstFlowStage.NotStarted,false,false,GuideFlags.None)==1
+            &&FirstFlowIllustration.Scene(FirstFlowStage.NotStarted,false,false,GuideFlags.Water)==2
+            &&FirstFlowIllustration.Scene(FirstFlowStage.InvestigateGreenwood,true,false,GuideFlags.Water)==3
+            &&FirstFlowIllustration.Scene(FirstFlowStage.ChannelDiscovered,true,false,GuideFlags.Water)==4
+            &&FirstFlowIllustration.Scene(FirstFlowStage.FlowRestored,false,false,GuideFlags.Water)==5
+            &&FirstFlowIllustration.Scene(FirstFlowStage.RewardClaimed,false,true,GuideFlags.Water)==6);
+        for(int i=1;i<=6;i++)
+            Check("V75-illustration-"+i,GD.Load<Texture2D>(FirstFlowIllustration.Path(i)) is Texture2D art&&art.GetWidth()==640&&art.GetHeight()==360);
+        var personalSession=new NpcSession();
+        try
+        {
+            var personalBag=new InventoryModel(12);
+            foreach(FriendNpc npc in Enum.GetValues<FriendNpc>())
+            {
+                var spec=PersonalQuests.Spec(npc);
+                personalBag.TryAdd(Item(spec.Item),spec.Quantity);
+                for(int day=1;day<=5;day++)personalSession.Friendship.Talk(npc,day,out _);
+                Check("V75-personal-before-flow-"+npc,!personalSession.PersonalQuests.CanDeliver(npc,personalSession,personalBag));
+            }
+            personalSession.State.Restore(12,FirstFlowStage.FlowRestored,1,new[]{Rune.Leaf,Rune.Water,Rune.Moon});
+            Check("V75-personal-lyra-gate",!personalSession.PersonalQuests.CanDeliver(FriendNpc.Lyra,personalSession,personalBag));
+            personalSession.Mistwood.Restore(new MistwoodProgress(true,7,0,0,true,true));
+            foreach(FriendNpc npc in Enum.GetValues<FriendNpc>())
+            {
+                var spec=PersonalQuests.Spec(npc);int coins=personalSession.State.Coins,quantity=personalBag.Count(spec.Item);
+                Check("V75-personal-deliver-"+npc,personalSession.PersonalQuests.Deliver(npc,personalSession,personalBag)
+                    &&personalSession.State.Coins==coins+10&&personalBag.Count(spec.Item)==quantity-spec.Quantity);
+                Check("V75-personal-once-"+npc,!personalSession.PersonalQuests.Deliver(npc,personalSession,personalBag)
+                    &&personalSession.State.Coins==coins+10);
+            }
+            Check("V75-personal-mask-all",personalSession.PersonalQuests.Mask==15);
+        }
+        finally { personalSession.Free(); }
         const FriendNpc e=FriendNpc.Elara,g=FriendNpc.Garrick;
         var model=new FriendshipModel();var bag=new InventoryModel(8);
         bag.TryAdd(Item("moonroot"),3);bag.TryAdd(Item("sunberry"),2);bag.TryAdd(Item("wood"),3);bag.TryAdd(Item("stone_fitting"),2);

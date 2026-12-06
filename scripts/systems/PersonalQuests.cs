@@ -11,8 +11,20 @@ public sealed class PersonalQuests
         FriendNpc.Lyra=>("Echoes of Worldseed","mistleaf",2),
         _=>("A lantern for newcomers","wood",3)
     };
+    public static string Motivation(FriendNpc npc,bool complete)=> (npc,complete) switch
+    {
+        (FriendNpc.Elara,false)=>"Help preserve Moonroot for future travellers.",
+        (FriendNpc.Elara,true)=>"These Moonroot will keep the seed collection growing.",
+        (FriendNpc.Garrick,false)=>"Help me rebuild an old tool with local timber.",
+        (FriendNpc.Garrick,true)=>"Together we can keep the old craft alive.",
+        (FriendNpc.Lyra,false)=>"Mistleaf will help me study how plants release Aether.",
+        (FriendNpc.Lyra,true)=>"Worldseed releases stored Aether gradually, like the living grove.",
+        (FriendNpc.Alden,false)=>"Bring wood so I can make another welcoming lantern.",
+        (FriendNpc.Alden,true)=>"Another traveller will find a warm welcome here.",
+        _=>""
+    };
     public bool Complete(FriendNpc npc)=>FriendshipModel.IsKnown(npc)&&(Mask&(1<<(int)npc))!=0;
-    public bool CanDeliver(FriendNpc npc,NpcSession session,InventoryModel bag)=>FriendshipModel.IsKnown(npc)&&!Complete(npc)&&session.State.IsFlowRestored&&session.Friendship.Get(npc).Points>=10&&(npc!=FriendNpc.Lyra||session.Mistwood.Delivered)&&bag.Count(Spec(npc).Item)>=Spec(npc).Quantity&&session.State.CanCredit(10);
+    public bool CanDeliver(FriendNpc npc,NpcSession session,InventoryModel bag)=>FriendshipModel.IsKnown(npc)&&session!=null&&bag!=null&&!Complete(npc)&&session.State.IsFlowRestored&&session.Friendship.Get(npc).Points>=10&&(npc!=FriendNpc.Lyra||session.Mistwood.Delivered)&&bag.Count(Spec(npc).Item)>=Spec(npc).Quantity&&session.State.CanCredit(10);
     public bool Deliver(FriendNpc npc,NpcSession session,InventoryModel bag)
     {
         if(!CanDeliver(npc,session,bag))return false;

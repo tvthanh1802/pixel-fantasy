@@ -16,7 +16,7 @@ public partial class FriendshipHud : CanvasLayer
     private Label _title,_elara,_garrick,_dialogue,_feedback;
     private Button _chat,_close,_personal;
     private Button[] _gifts;
-    private TextureRect _giftArt;
+    private TextureRect _giftArt,_leftPortrait,_rightPortrait;
     public FriendNpc? Target {get;private set;}
     public bool IsOpen=>_root is not null&&_root.Visible;
     public event Action Closed;
@@ -33,15 +33,15 @@ public partial class FriendshipHud : CanvasLayer
         HubSkin.Plate(_panel,"ElaraCard",new Vector2(8,48),new Vector2(280,54),"wood");
         HubSkin.Plate(_panel,"GarrickCard",new Vector2(294,48),new Vector2(280,54),"wood");
         HubSkin.Plate(_panel,"DialogueCard",new Vector2(8,103),new Vector2(568,69),"moss");
-        Icon("ElaraPortrait","res://assets/sprites/npc/elara/portrait.png",14,54,44);
-        Icon("GarrickPortrait","res://assets/sprites/npc/garrick/portrait.png",300,54,44);
+        _leftPortrait=Icon("ElaraPortrait","res://assets/sprites/npc/elara/portrait.png",14,54,44);
+        _rightPortrait=Icon("GarrickPortrait","res://assets/sprites/npc/garrick/portrait.png",300,54,44);
         _elara=LabelAt("Elara",66,54,222,44,13);_garrick=LabelAt("Garrick",352,54,218,44,13);
         _dialogue=LabelAt("Dialogue",14,109,556,60,14);_dialogue.AutowrapMode=TextServer.AutowrapMode.WordSmart;
         _giftArt=Icon("Gift","res://assets/sprites/ui/friendship/gift.png",14,215,34);
         _chat=ButtonAt("Chat",14,174,180,()=>TryTalk());
         _gifts=new Button[3];
         for(int i=0;i<3;i++){int index=i;_gifts[i]=ButtonAt("Gift"+i,56+i*172,215,166,()=>TryGift(index));}
-        _personal=ButtonAt("PersonalQuest",200,174,360,()=>{if(Target is FriendNpc npc){var session=GetNode<NpcSession>("/root/NpcSession");if(session.PersonalQuests.Deliver(npc,session,_bag))_feedback.Text=L.T("Personal task completed! +10 coins");Refresh();}});
+        _personal=ButtonAt("PersonalQuest",200,174,360,()=>{if(IsOpen&&!GetTree().Paused&&Target is FriendNpc npc){var session=GetNode<NpcSession>("/root/NpcSession");if(session.PersonalQuests.Deliver(npc,session,_bag))_feedback.Text=L.T("Personal task completed! +10 coins");Refresh();}});
         _feedback=LabelAt("Feedback",14,268,440,30,12);_feedback.AddThemeColorOverride("font_color",new Color("f7dc93"));
         _close=ButtonAt("Close",465,269,104,Close);
         _model.Changed+=Refresh;_bag.Changed+=Refresh;_farm.Changed+=Refresh;_prefs.Changed+=Refresh;_root.Hide();Refresh();
@@ -97,10 +97,19 @@ public partial class FriendshipHud : CanvasLayer
         _personal.Visible=active;_chat.Visible=active;_giftArt.Visible=active;
         foreach(var b in _gifts)b.Visible=active;
         _close.Text=L.T("Close (Esc)");
+        _rightPortrait.Visible=!active;
+        _leftPortrait.Texture=GD.Load<Texture2D>("res://assets/sprites/npc/elara/portrait.png");
         if(Target is not FriendNpc npc){_dialogue.Text=L.T("Visit a villager and press G to chat or give a daily gift.");return;}
         var session=GetNode<NpcSession>("/root/NpcSession");
         _elara.Text=Summary(npc);_garrick.Text=L.T("Birthday (provisional)")+" : "+(FriendshipModel.Birthday(npc).Season+1)+"/"+FriendshipModel.Birthday(npc).Day;
-        var task=PersonalQuests.Spec(npc);_personal.Text=session.PersonalQuests.Complete(npc)?L.T("Personal task completed"):L.T(task.Title)+" · "+_bag.Count(task.Item)+"/"+task.Quantity+" "+L.T(task.Item);_personal.Disabled=!session.PersonalQuests.CanDeliver(npc,session,_bag);_personal.TooltipText=L.T("Restore water and reach 10 friendship; Lyra also needs the restored grove.");
+        _leftPortrait.Texture=GD.Load<Texture2D>(npc switch
+        {
+            FriendNpc.Garrick=>"res://assets/sprites/npc/garrick/portrait.png",
+            FriendNpc.Lyra=>"res://assets/sprites/npc/lyra/portrait.png",
+            FriendNpc.Alden=>"res://assets/sprites/world_overhaul/alden_v65.png",
+            _=>session.State.IsFlowRestored?"res://assets/sprites/npc/elara/portrait_happy.png":"res://assets/sprites/npc/elara/portrait.png"
+        });
+        var task=PersonalQuests.Spec(npc);_personal.Text=session.PersonalQuests.Complete(npc)?L.T("Personal task completed"):L.T(task.Title)+" · "+_bag.Count(task.Item)+"/"+task.Quantity+" "+L.T(task.Item);_personal.Disabled=!session.PersonalQuests.CanDeliver(npc,session,_bag);_personal.TooltipText=L.T(PersonalQuests.Motivation(npc,session.PersonalQuests.Complete(npc)))+"\n"+L.T("Restore water and reach 10 friendship; Lyra also needs the restored grove.");
         _dialogue.Text=npc+": "+L.T(_model.ContextDialogue(npc,_farm,session.State,session.Requests));
         var talk=_model.PreviewTalk(npc,_farm.Day);_chat.Disabled=talk!=FriendshipResult.Success;
         _chat.Text=L.T(talk==FriendshipResult.Success?"Chat (+2)":Status(talk));

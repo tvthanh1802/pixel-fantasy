@@ -342,7 +342,13 @@ public partial class GreenhavenWorld : World
         bool Clear(Vector2 from,Vector2 to)
         {
             var water=GetNode<TileMapLayer>("Environment/Water");
-            if(water.GetCellSourceId(water.LocalToMap(water.ToLocal(Entities.ToGlobal(to))))!=-1)return false;
+            // Sample the whole edge, including diagonal final approaches, not merely the endpoint.
+            int samples=Mathf.Max(1,Mathf.CeilToInt(from.DistanceTo(to)/4f));
+            for(int i=1;i<=samples;i++)
+            {
+                var point=from.Lerp(to,i/(float)samples);
+                if(water.GetCellSourceId(water.LocalToMap(water.ToLocal(Entities.ToGlobal(point))))!=-1)return false;
+            }
             uint mask=body.CollisionMask;
             try
             {

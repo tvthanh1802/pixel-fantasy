@@ -52,6 +52,10 @@ public sealed class FriendshipModel
             return "Our new garden supplies let the channel water two dry plots each morning.";
         if(IsBirthday(npc,farm))return "Today is my birthday. Thank you for visiting!";
         if(LanternFairModel.IsCelebration(farm))return "Meet us at the lantern pavilion this evening.";
+        if(quest.IsFlowRestored&&npc==FriendNpc.Elara)return quest.HasNewGarden(farm.Day)
+            ? "Our new Moonroot bed grew because the channel flows again."
+            : "The water is back! I can prepare new seeds for tomorrow.";
+        if(quest.IsFlowRestored&&npc==FriendNpc.Garrick)return "You restored a local mechanism. We can learn from its design.";
         if(quest.IsFlowRestored&&npc==FriendNpc.Lyra)return "The restored channel is evidence of a sustainable local network.";
         if(quest.IsFlowRestored&&npc==FriendNpc.Alden)return "The garden is alive again because you helped.";
         if(farm.SeasonIndex==3&&npc==FriendNpc.Lyra)return "Winter is a good time to compare the old records.";
@@ -64,7 +68,8 @@ public sealed class FriendshipModel
     }
 
     public static (int Season,int Day) Birthday(FriendNpc npc)=>npc switch{FriendNpc.Elara=>(0,6),FriendNpc.Garrick=>(1,8),FriendNpc.Lyra=>(2,5),_=>(3,10)};
-    public static bool IsBirthday(FriendNpc npc,FarmingModel farm)=>Birthday(npc)==(farm.SeasonIndex,farm.DayOfSeason);
+    // World Bible v4.1 gives no birthdays; these dates are explicitly provisional.
+    public static bool IsBirthday(FriendNpc npc,FarmingModel farm)=>IsKnown(npc)&&Birthday(npc)==(farm.SeasonIndex,farm.DayOfSeason);
 
     public FriendshipResult PreviewTalk(FriendNpc npc,int day)
     {
