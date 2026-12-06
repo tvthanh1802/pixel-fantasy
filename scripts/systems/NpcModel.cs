@@ -68,6 +68,23 @@ public sealed class NpcModel
     public bool IsFlowRestored => Quest is FirstFlowStage.FlowRestored or FirstFlowStage.RewardClaimed;
     public const int RewardSeeds = 3;
     public bool HasNewGarden(int day) => IsFlowRestored && day > RestoredDay;
+    // Local channel supplies one dry homestead plot each morning; no extra growth.
+    internal int WaterFromRestoredChannel(FarmingModel farm) =>
+        farm != null && HasNewGarden(farm.Day) ? farm.WaterDryPlots(1,0,FarmingModel.PlotCount) : 0;
+
+    public string GardenDialogue(FarmingModel farm) => Quest switch
+    {
+        FirstFlowStage.NotStarted => "Welcome, traveller! My research garden is drying out. The old channel runs from Greenwood. Could you find out why the water stopped?",
+        FirstFlowStage.InvestigateGreenwood => "The source is in Greenwood. Look for the old water channel; the rare plants need its flow. Come back when you know more.",
+        FirstFlowStage.ChannelDiscovered => "You found the old channel! Align the ancient runes to restore its Aether mechanism.",
+        FirstFlowStage.FlowRestored => "Listen! Water is flowing again. Please take these three Moonroot seeds as thanks.",
+        _ when !HasNewGarden(farm.Day) => "Thank you! Come back tomorrow to see what grows.",
+        _ when farm.Weather == WeatherKind.Rainy => "The rain is tending your crops today. Take time to explore or trade.",
+        _ when farm.Day == RestoredDay+1 => "Look at the new Moonroot seedlings! The channel waters one dry farm plot each morning.",
+        _ when farm.Part == Daypart.Morning => "The channel helps your farm each morning. Keep the other seedlings watered.",
+        _ when farm.Part == Daypart.Afternoon => "Harvest mature Moonroot and save the returned seeds for your next planting.",
+        _ => "The garden is quiet tonight. Rest whenever you are ready."
+    };
 
     internal void Restore(int coins, FirstFlowStage stage, int day, Rune[] runes)
     {

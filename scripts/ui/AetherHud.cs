@@ -101,10 +101,14 @@ public partial class AetherHud : CanvasLayer
             Rune rune=_quest.Puzzle.GetRune(i);
             _dials[i].Text=L.T(rune.ToString());
             _dials[i].Icon=_icons[(int)rune];
-            bool correct=(int)rune==i;if(correct)aligned++;
+            bool correct=_quest.Puzzle.IsCorrect(i);if(correct)aligned++;
             _dials[i].ThemeTypeVariation=correct?AetherButtonSkin.Selected:"";
         }
         _alignment.SetFraction(aligned/3f,true);
         _alignmentLabel.Text=L.F("Runes aligned: {0}/3",aligned);
+        _panel.GetNode<Button>("Activate").TooltipText=L.T(_quest.Puzzle.IsAligned
+            ? "All runes aligned. Activate the channel."
+            : "Rotate the incorrect runes before activating.");
+        _feedback.Text=L.T(_quest.Puzzle.IsAligned ? "All runes aligned. Activate the channel." : "Rotate the incorrect runes before activating.");
     }
 }

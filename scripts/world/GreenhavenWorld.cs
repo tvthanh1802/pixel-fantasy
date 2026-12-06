@@ -304,7 +304,7 @@ public partial class GreenhavenWorld : World
 
     private void RefreshSchedule()
     {
-        Vector2 target=ElaraSchedule.Anchor(_farming.Farm.Part);
+        Vector2 target=ElaraSchedule.Anchor(_farming.Farm.Part,_farming.Farm.Weather);
         if(_elara.Position.IsEqualApprox(target) || _player.InputLocked) return;
         // Discreetly relocate between anchor points only when the player is not
         // close enough to interact or standing on the destination collider.
@@ -330,7 +330,7 @@ public partial class GreenhavenWorld : World
         }
         return state.Stage switch
         {
-            CropStage.Empty => "E  Plant Moonroot (seed from chest)",
+            CropStage.Empty => _session.Bag.Count(SelectedSeed.Id)>0 ? "E  Plant Moonroot" : "Take or buy Moonroot seeds first",
             CropStage.Mature => "E  Harvest Moonroot",
             _ => state.Watered ? (_farming.Farm.Weather==WeatherKind.Rainy ? "Watered by rain - rest at the cottage" : "Watered - rest at the cottage") : "E  Water Moonroot"
         };
@@ -355,11 +355,11 @@ public partial class GreenhavenWorld : World
             : nearest == _sanctuarySite ? "E  Living sanctuary"
             : nearest == _mill ? "E  Grind 2 Goldenwheat into flour"
             : nearest == _forge ? "E  Use forge"
-            : nearest == _lyra ? "E  Talk to Lyra"
+            : nearest == _lyra ? "E  " + L.T(ElaraSchedule.LyraActivity(_farming.Farm.Part,_quest.IsFlowRestored))
             : nearest == _mineGate ? "E  Enter Ancient Mine"
             : nearest == _forestGate ? "E  Enter Greenwood"
             : nearest == _elara ? "E  Talk to Elara  |  G  Friendship"
-            : nearest == _garrick ? "E  Workshop  |  G  Friendship"
+            : nearest == _garrick ? "E  " + L.T(ElaraSchedule.GarrickActivity(_farming.Farm.Part)) + "  |  G"
             : nearest == _workbench ? "E  Open workshop"
             : nearest == _chest ? "E  Open storage chest"
             : nearest == _requestBoard ? "E  Community requests"

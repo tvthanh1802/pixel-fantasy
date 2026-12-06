@@ -56,6 +56,37 @@ public partial class Week08SaveTest : Node
         encounter.Tick(CombatModel.AttackInterval);
         Check("V35-combat-optional",encounter.TrySwing(true)&&encounter.IsDefeated&&!encounter.TryContact());
         Check("V35-guide-before-rest",QuestJournal.VillageGuide(GuideFlags.Chest|GuideFlags.Plant|GuideFlags.Water,loopFarm,loopNpc).Contains("Elara"));
+        // Seven consecutive mornings: real model actions, fixed weather, bounded rewards.
+        var weekFarm=new FarmingModel();var weekNpc=new NpcModel();var weekBag=new InventoryModel(8);
+        var weekGather=new GatheringModel(weekBag);int harvested=0;
+        Check("V36-start",weekNpc.BuySeed(weekBag,seed,2)==TradeResult.Success);
+        weekNpc.AcceptFirstFlow();weekNpc.DiscoverChannel();
+        Check("V36-incorrect-runes",weekNpc.Puzzle.AlignedCount==0&&!weekNpc.RestoreFlow(1));
+        for(int i=0;i<3;i++){weekNpc.RotateRune(i);weekNpc.RotateRune(i);}
+        Check("V36-restore",weekNpc.Puzzle.AlignedCount==3&&weekNpc.RestoreFlow(1)&&!weekNpc.RestoreFlow(1));
+        Check("V36-reward",weekNpc.ClaimFlowReward(weekBag,seed)&&!weekNpc.ClaimFlowReward(weekBag,seed));
+        weekFarm.DayAdvanced+=()=>weekNpc.WaterFromRestoredChannel(weekFarm);
+        for(int day=1;day<=7;day++)
+        {
+            Check($"V36-day-{day}",weekFarm.Day==day);
+            for(int i=0;i<2;i++)
+            {
+                if(weekFarm.GetPlot(i).Stage==CropStage.Mature)
+                {Check($"V36-harvest-{day}-{i}",weekFarm.TryHarvest(i,weekBag,moonroot,seed));harvested++;}
+                if(weekFarm.GetPlot(i).Stage==CropStage.Empty)Check($"V36-plant-{day}-{i}",weekFarm.TryPlant(i,weekBag,seed));
+                if(!weekFarm.GetPlot(i).Watered)Check($"V36-water-{day}-{i}",weekFarm.TryWater(i));
+            }
+            int available=weekBag.Count("moonroot");
+            if(available>0)Check($"V36-trade-{day}",weekNpc.Sell(weekBag,"moonroot",available)==TradeResult.Success);
+            var result=weekGather.Gather("greenhaven/deadwood",day,out _);
+            Check($"V36-recovery-{day}",result==(day%2==1?GatherResult.Success:GatherResult.Recovering));
+            if(day<7)weekFarm.AdvanceDay();
+            if(day==1)Check("V36-channel-dawn",weekFarm.GetPlot(0).Watered&&!weekFarm.GetPlot(1).Watered);
+        }
+        Check("V36-economy",harvested==6&&weekNpc.Coins==42&&weekBag.Count(seed.Id)==3);
+        Check("V36-rain-schedule",ElaraSchedule.Anchor(Daypart.Afternoon,WeatherKind.Rainy)==ElaraSchedule.Anchor(Daypart.Evening));
+        var ward=new CombatModel();ward.TryWard();Check("V36-ward",!ward.TryDamage()&&!ward.TryDamage()&&ward.Health==5);
+        ward.Tick(CombatModel.WardBlockInterval);Check("V36-ward-expiry",ward.TryDamage()&&ward.Health==4);
         Check("TC-293", (string)ProjectSettings.GetSetting("application/run/main_scene")==SaveSession.MenuPath);
         Check("TC-294", !save.TryRead(out _,out _,_path));
         tree.ChangeSceneToFile(SaveSession.MenuPath);await Wait(tree,scenes,SaveSession.MenuPath);
@@ -121,7 +152,7 @@ public partial class Week08SaveTest : Node
         Check("TC-319", npc.Quest==FirstFlowStage.RewardClaimed && inv.Bag.Count(seed.Id)==4);
         player.GlobalPosition=new Vector2(171,240);village.TryInteract();
         Check("V35-morning",QuestJournal.MorningMessage(farming.Farm,npc,true).Contains("garden")&&QuestJournal.MorningMessage(farming.Farm,npc,false).Contains("failed"));
-        Check("V35-crop-growth",farming.Farm.GetPlot(0).Stage==CropStage.Young&&!farming.Farm.GetPlot(0).Watered);
+        Check("V35-crop-growth",farming.Farm.GetPlot(0).Stage==CropStage.Young&&farming.Farm.GetPlot(0).Watered);
         Check("V35-reward-once",!npc.ClaimFlowReward(inv.Bag,seed));
         Check("V35-recovery-save",save.TryReadRecovery(out var recovery,out _)&&recovery.Day==2&&recovery.Quest==FirstFlowStage.RewardClaimed);
         Check("TC-320", farming.Farm.Day==2 && village.GetNode<Sprite2D>("Entities/NewMoonrootBed/Sprite2D").Visible);
@@ -143,8 +174,28 @@ public partial class Week08SaveTest : Node
         village=(GreenhavenWorld)tree.CurrentScene;
         Check("TC-327", npc.Quest==FirstFlowStage.RewardClaimed && farming.Farm.Day==2 && inv.Bag.Count(seed.Id)==4 && !npc.ClaimFlowReward(inv.Bag,seed));
         Check("TC-328", village.GetNode<Sprite2D>("Entities/NewMoonrootBed/Sprite2D").Visible && village.GetNode<Sprite2D>("Entities/ResearchPlanter/Sprite2D").Texture.ResourcePath.EndsWith("lush_planter.png"));
-        Check("TC-329", farming.Farm.GetPlot(0).Stage==CropStage.Young && !farming.Farm.GetPlot(0).Watered);
+        Check("TC-329", farming.Farm.GetPlot(0).Stage==CropStage.Young && farming.Farm.GetPlot(0).Watered);
         Check("TC-330", combat.SlimeHealth==2 && npc.Puzzle.IsAligned && npc.RestoredDay==1);
+        // Keep the real village session alive, sleep and reload the recovery
+        // checkpoint each day; verifies serialization, not only the pure model.
+        for(int day=3;day<=7;day++)
+        {
+            var farm=farming.Farm;
+            if(farm.GetPlot(0).Stage==CropStage.Mature)
+            {
+                Check($"V36-live-harvest-{day}",farm.TryHarvest(0,inv.Bag,moonroot,seed));
+                Check($"V36-live-sell-{day}",npc.Sell(inv.Bag,"moonroot")==TradeResult.Success);
+            }
+            if(farm.GetPlot(0).Stage==CropStage.Empty)Check($"V36-live-plant-{day}",farm.TryPlant(0,inv.Bag,seed));
+            if(!farm.GetPlot(0).Watered)farm.TryWater(0);
+            int coins=npc.Coins;
+            player=village.GetNode<PlayerController>("Entities/Player");
+            player.GlobalPosition=new Vector2(171,240);
+            Check($"V36-live-sleep-{day}",village.TryInteract()&&farm.Day==day);
+            Check($"V36-live-save-{day}",save.TryReadRecovery(out var daily,out _)&&daily.Day==day&&daily.Coins==coins&&daily.Quest==FirstFlowStage.RewardClaimed&&daily.Plots[0]==farm.GetPlot(0));
+            if(daily!=null)Check($"V36-live-reload-{day}",save.TryRestore(daily)&&farm.Day==day&&npc.Coins==coins&&!npc.ClaimFlowReward(inv.Bag,seed));
+        }
+
     }
     private static async Task FinishCreation(SceneTree tree,SceneManager scenes)
     {
