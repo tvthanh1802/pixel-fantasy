@@ -50,6 +50,18 @@ public partial class Week06GreenwoodTest : Node
         Check("V54-05",!charged.BeginCharge());
         charged.Tick(1);
         Check("V54-06",charged.BeginCharge()&&charged.TryDodge()&&!charged.Charging);
+        CombatModel evolution=new();
+        Check("V67-01",evolution.BeginCharge(AetherStyle.Bow)&&evolution.RequiredCharge==.8);
+        evolution.Tick(.65);
+        Check("V67-02",!evolution.ReleaseCharge()&&evolution.BeginCharge(AetherStyle.Staff));
+        evolution.Tick(1);
+        Check("V67-03",evolution.ReleaseCharge()&&evolution.TryAttackAction(false,AetherStyle.Staff,true)&&evolution.AttackCooldown==1);
+        evolution.Tick(1);
+        Check("V67-04",evolution.TryDodge()&&!evolution.TryDodge()&&!evolution.BeginCharge());
+        var patrol=new SlimeBehavior();
+        Check("V67-05",patrol.PatrolTarget(Vector2.Zero,Vector2.Zero,new Vector2(20,0),1,false)!=Vector2.Zero&&patrol.Intent==SlimeIntent.Patrol);
+        Check("V67-06",patrol.PatrolTarget(Vector2.Zero,Vector2.Zero,new Vector2(20,0),1,true)==new Vector2(20,0)&&patrol.Intent==SlimeIntent.Pursue);
+        Check("V67-07",patrol.PatrolTarget(Vector2.Zero,new Vector2(20,0),new Vector2(40,0),1,false)==Vector2.Zero&&patrol.Intent==SlimeIntent.Return);
         CombatModel m = new();
         Check("TC-223", m.Health == 5 && m.SlimeHealth == 3);
         Check("TC-224", m.TrySwing(false) && m.SlimeHealth == 3);

@@ -437,7 +437,7 @@ public partial class InventoryHud : CanvasLayer
         _chargeFrame.Visible=canPlay&&_combatRegion&&_combat.Charging&&!_promptFrame.Visible;
         if(_chargeFrame.Visible)
         {
-            float fraction=(float)System.Math.Clamp(_combat.ChargeTime/CombatModel.ChargeDuration,0,1);
+            float fraction=(float)System.Math.Clamp(_combat.ChargeTime/_combat.RequiredCharge,0,1);
             _chargeFill.Size=new Vector2(Mathf.Round(116*fraction),6);
             _chargeFill.Color=new Color(fraction>=1?"DDF5EA":"75B7B7");
             _heldName.Hide();

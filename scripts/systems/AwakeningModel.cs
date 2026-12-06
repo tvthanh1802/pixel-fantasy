@@ -60,10 +60,10 @@ public sealed class AwakeningModel
         if(!State.CityOpen||!Enum.IsDefined(style))return false;Update(State with{Style=style});return true;
     }
     public float Reach=>State.Style switch{AetherStyle.Blade=>30,AetherStyle.Bow=>70,_=>96};
-    public bool Strike(float distance,CombatModel combat)
+    public bool Strike(float distance,CombatModel combat,bool charged=false)
     {
-        if(!State.CityOpen||State.Restored||State.GuardianHits>=6||!float.IsFinite(distance)||distance<0||distance>Reach||!combat.TryAttackAction(State.Style==AetherStyle.Staff,State.Style))return false;
-        Update(State with{GuardianHits=Math.Min(6,State.GuardianHits+(State.Style==AetherStyle.Staff?2:1))});return true;
+        if(!State.CityOpen||State.Restored||State.GuardianHits>=6||!float.IsFinite(distance)||distance<0||distance>Reach||!combat.TryAttackAction(State.Style==AetherStyle.Staff,State.Style,charged))return false;
+        Update(State with{GuardianHits=Math.Min(6,State.GuardianHits+(State.Style==AetherStyle.Staff?2:1)+(charged?1:0))});return true;
     }
     public bool RestoreCity(InventoryModel bag)
     {
@@ -91,14 +91,14 @@ public sealed class AwakeningModel
     public const int VaultMaxHits=12;
     public float VaultReach=>Reach+Rank(State.Style)*8;
     public bool CanVaultAttack=>State.VaultOpen&&State.VaultHits<VaultMaxHits;
-    public bool BeginVaultAttack(float range,CombatModel combat,bool skill=false)
+    public bool BeginVaultAttack(float range,CombatModel combat,bool skill=false,bool charged=false)
     {
-        return CanVaultAttack&&float.IsFinite(range)&&range>=0&&range<=VaultReach&&(!skill||Rank(State.Style)>0)&&combat.TryAttackAction(skill||State.Style==AetherStyle.Staff,State.Style);
+        return CanVaultAttack&&float.IsFinite(range)&&range>=0&&range<=VaultReach&&(!skill||Rank(State.Style)>0)&&combat.TryAttackAction(skill||State.Style==AetherStyle.Staff,State.Style,charged);
     }
-    public bool ResolveVaultHit(AetherStyle style,bool skill)
+    public bool ResolveVaultHit(AetherStyle style,bool skill,bool charged=false)
     {
         if(!CanVaultAttack||!Enum.IsDefined(style))return false;
-        int damage=1+(Rank(style)>=2?1:0)+(skill?1:0);
+        int damage=1+(Rank(style)>=2?1:0)+(skill?1:0)+(charged?1:0);
         Update(State with{VaultHits=Math.Min(VaultMaxHits,State.VaultHits+damage)});return true;
     }
     public bool ClaimVault(InventoryModel bag,ItemDefinition crystal,ItemDefinition fitting)

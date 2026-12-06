@@ -152,9 +152,9 @@ public partial class GreenwoodWorld : World
 
         if (!_combat.IsDefeated && !_combat.NeedsRetreat)
         {
-            Vector2 target = _behavior.Target(_slimeHome,_slime.GlobalPosition,_player.GlobalPosition);
+            Vector2 target = _behavior.PatrolTarget(_slimeHome,_slime.GlobalPosition,_player.GlobalPosition,delta,AetherPulse.CanReach(_player,_slime,SlimeBehavior.ReleaseRadius,false));
             Vector2 move = target - _slime.GlobalPosition;
-            _slime.Velocity = !_behavior.Telegraphing && !_behavior.Recovering && move.Length() > 4 ? move.Normalized() * 30 : Vector2.Zero;
+            _slime.Velocity = !_behavior.Telegraphing && !_behavior.Recovering && move.Length() > 4 ? move.Normalized() * (_behavior.Intent==SlimeIntent.Patrol?15:30) : Vector2.Zero;
             _slime.MoveAndSlide();
             int frame = SlimeFrame(_time, _slime.Velocity.LengthSquared() > 4, _prefs.Current.ReducedMotion);
             _slimeSprite.Texture = frame == 1 ? _slimeSquash : frame == 2 ? _slimeRise : _slimeIdle;
