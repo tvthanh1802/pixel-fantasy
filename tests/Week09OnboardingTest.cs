@@ -43,7 +43,7 @@ public partial class Week09OnboardingTest : Node
         Check("TC-340",save.TrySave("greenhaven",out _,_path));
         string local=ProjectSettings.GlobalizePath(_path);string original=File.ReadAllText(local);
         tree.ChangeSceneToFile(SaveSession.MenuPath);await Wait(tree,scenes,SaveSession.MenuPath);
-        var menu=(TitleMenu)tree.CurrentScene;menu.StartNew();await Wait(tree,scenes,CharacterCreation.Path);
+        var menu=(TitleMenu)tree.CurrentScene;Check("V32-confirm-new",!menu.StartNew()&&menu.StartNew());await Wait(tree,scenes,CharacterCreation.Path);
         var create=(CharacterCreation)tree.CurrentScene;
         Check("TC-341",create.GetNode<TextureRect>("TravellingSeason").Texture.GetSize()==new Vector2(320,180));
         Check("TC-342",profile.PlayerName=="Old" && farm.Farm.Day==2);
@@ -54,7 +54,7 @@ public partial class Week09OnboardingTest : Node
         create.Back();create.Back();Check("TC-346",create.GetNode<Control>("Form").Visible);
         create.Cancel();await Wait(tree,scenes,SaveSession.MenuPath);
         Check("TC-347",profile.PlayerName=="Old"&&farm.Farm.Day==2&&File.ReadAllText(local)==original);
-        ((TitleMenu)tree.CurrentScene).StartNew();await Wait(tree,scenes,CharacterCreation.Path);
+        menu=(TitleMenu)tree.CurrentScene;Check("V32-confirm-retry",!menu.StartNew()&&menu.StartNew());await Wait(tree,scenes,CharacterCreation.Path);
         create=(CharacterCreation)tree.CurrentScene;create.GetNode<LineEdit>("Form/NameInput").Text="  Neri  ";create.SelectOutfit(1);
         Check("TC-348",create.ConfirmProfile()&&create.AdvanceStory()&&create.AdvanceStory()&&create.AdvanceStory());
         await Wait(tree,scenes,GreenwoodWorld.VillagePath);

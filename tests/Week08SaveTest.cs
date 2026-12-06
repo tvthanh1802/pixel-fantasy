@@ -135,7 +135,7 @@ public partial class Week08SaveTest : Node
         Check("TC-323", menuButton.Text=="Leave?" && !scenes.IsTransitioning);menuButton.EmitSignal(BaseButton.SignalName.Pressed);
         await Wait(tree,scenes,SaveSession.MenuPath);
         menu=(TitleMenu)tree.CurrentScene;
-        Check("TC-324", menu.StartNew());await FinishCreation(tree,scenes);
+        Check("TC-324", !menu.StartNew() && menu.StartNew());await FinishCreation(tree,scenes);
         Check("TC-325", npc.Quest==FirstFlowStage.NotStarted && farming.Farm.Day==1 && inv.Bag.Count(seed.Id)==0 && !inv.IsCollected("greenhaven/wood1") && combat.SlimeHealth==3 && inv.Chest.Count(seed.Id)==6);
         Check("TC-326", save.TryRead(out SaveData kept,out _,_path) && kept.Quest==FirstFlowStage.RewardClaimed && kept.Day==2);
         scenes.ChangeScene(SaveSession.MenuPath);await Wait(tree,scenes,SaveSession.MenuPath);

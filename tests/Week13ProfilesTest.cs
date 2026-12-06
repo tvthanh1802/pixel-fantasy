@@ -89,7 +89,7 @@ public partial class Week13ProfilesTest : Node
         Check("TC-501",title.SelectSlot(1)&&title.ContinueGame());await Wait(tree,scenes,GreenwoodWorld.VillagePath);
         Check("TC-502",profile.PlayerName=="Alden"&&farm.Day==2&&npc.Quest==FirstFlowStage.NotStarted);
         scenes.ChangeScene(SaveSession.MenuPath);await Wait(tree,scenes,SaveSession.MenuPath);title=(TitleMenu)tree.CurrentScene;
-        Check("TC-503",title.SelectSlot(3)&&title.StartNew());await Wait(tree,scenes,CharacterCreation.Path);
+        Check("TC-503",title.SelectSlot(3)&&!title.StartNew()&&title.StartNew());await Wait(tree,scenes,CharacterCreation.Path);
         var creation=(CharacterCreation)tree.CurrentScene;creation.GetNode<LineEdit>("Form/NameInput").Text="Mai";
         creation.ConfirmProfile();creation.AdvanceStory();creation.AdvanceStory();creation.AdvanceStory();
         await Wait(tree,scenes,GreenwoodWorld.VillagePath);
