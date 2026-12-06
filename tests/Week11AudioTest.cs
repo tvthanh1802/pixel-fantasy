@@ -59,7 +59,17 @@ public partial class Week11AudioTest : Node
         Check("TC-404",settings.Apply()&&prefs.Current.SfxVolume==55&&prefs.Current.AmbienceVolume==30&&!AudioServer.IsBusMute(AudioServer.GetBusIndex("SFX")));
         prefs.TryCommit(PlayerPreferences.Defaults);
         menu.StartNew();await Wait(tree,scenes,CharacterCreation.Path);
-        var creation=(CharacterCreation)tree.CurrentScene;creation.ConfirmProfile();creation.AdvanceStory();creation.AdvanceStory();creation.AdvanceStory();
+        var creation=(CharacterCreation)tree.CurrentScene;
+        Check("TC-V74-INTRO-01",creation.ConfirmProfile()&&creation.ProloguePage==0&&creation.GetNode<TextureRect>("MovingCaravan").Visible);
+        var art=creation.GetNode<TextureRect>("CinematicArt");
+        Check("TC-V74-INTRO-02",art.Visible&&art.Texture.ResourcePath==CharacterCreation.CinematicArtPath(0));
+        prefs.TryCommit(prefs.Current with{ReducedMotion=true,LargeDialogue=true});
+        Check("TC-V74-INTRO-03",art.Modulate==Colors.White&&!creation.IsProcessing());
+        Check("TC-V74-INTRO-04",creation.AdvanceStory()&&creation.ProloguePage==1&&art.Texture.ResourcePath==CharacterCreation.CinematicArtPath(1)&&!creation.GetNode<TextureRect>("MovingCaravan").Visible);
+        Check("TC-V74-INTRO-05",creation.AdvanceStory()&&creation.ProloguePage==2&&art.Texture.ResourcePath==CharacterCreation.CinematicArtPath(2));
+        creation.Back();Check("TC-V74-INTRO-06",creation.ProloguePage==1);
+        prefs.TryCommit(PlayerPreferences.Defaults);
+        creation.AdvanceStory();creation.AdvanceStory();
         await Wait(tree,scenes,GreenwoodWorld.VillagePath);
         var village=(GreenhavenWorld)tree.CurrentScene;var player=village.GetNode<PlayerController>("Entities/Player");var audio=village.GetNode<WorldAudio>("WorldAudio");
         Check("TC-405",audio.AmbiencePath.EndsWith("village_ambience.ogg")&&!audio.FlowEnabled&&audio.CueCount==0);
@@ -102,6 +112,8 @@ public partial class Week11AudioTest : Node
         Check("TC-426",forest.TryInteract()&&audio.LastCue==WorldCue.Talk);
         for(int i=0;i<3;i++){npc.RotateRune(i);npc.RotateRune(i);}
         Check("TC-427",npc.RestoreFlow(farm.Farm.Day)&&audio.FlowEnabled&&audio.LastCue==WorldCue.Restore);
+        var restored=audio.GetNode<AudioStreamPlayer2D>("FlowAmbience");
+        Check("TC-V74-FLOW-01",restored.Stream is AudioStreamOggVorbis restoredClip&&restoredClip.Loop&&restoredClip.GetLength()>7&&restored.Bus=="Ambience");
         count=audio.CueCount;Check("TC-428",!npc.RestoreFlow(farm.Farm.Day)&&audio.CueCount==count);
         Check("TC-429",save.TrySave("greenwood",out _,_savePath));
         scenes.ChangeScene(SaveSession.MenuPath);await Wait(tree,scenes,SaveSession.MenuPath);

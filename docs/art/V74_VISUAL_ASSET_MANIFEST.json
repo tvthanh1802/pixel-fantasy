@@ -1,0 +1,88 @@
+{
+  "version": "V7.4",
+  "palette": "docs/art/PALETTE_BRIGHT_COZY.json, 32 source colors, nearest, no dithering",
+  "source": "Original AI-generated PixelFantasy illustrations from this V7.4 commission; no third-party references supplied to generator. Technical crop/resize/palette conversion by AI03.",
+  "license": "Project-specific original generated artwork, subject to applicable generation service and project terms; no separate third-party asset license identified. Art approval pending.",
+  "assets": [
+    {
+      "path": "assets/sprites/ui/cinematic_v74/road.png",
+      "source": "AI-generated Travelling Season / road",
+      "license": "Project-specific original generated artwork, subject to applicable generation service and project terms; no separate third-party asset license identified. Art approval pending.",
+      "sha256": "4b3615e2db4c6c0a75dcf68c519dd803398f163f830b354515ffe530920b6f1d",
+      "width": 640,
+      "height": 208,
+      "pivot": "top-left (0,0), full-width illustration, not collision or playable map",
+      "status": "runtime art candidate, no baked text/UI"
+    },
+    {
+      "path": "assets/sprites/ui/cinematic_v74/welcome.png",
+      "source": "AI-generated Travelling Season / welcome",
+      "license": "Project-specific original generated artwork, subject to applicable generation service and project terms; no separate third-party asset license identified. Art approval pending.",
+      "sha256": "be95a3247f96b781665f47e98721e9d1ce4ab943a07327bc3932b4ec77d362c2",
+      "width": 640,
+      "height": 208,
+      "pivot": "top-left (0,0), full-width illustration, not collision or playable map",
+      "status": "runtime art candidate, no baked text/UI"
+    },
+    {
+      "path": "assets/sprites/ui/cinematic_v74/homestead.png",
+      "source": "AI-generated Travelling Season / homestead",
+      "license": "Project-specific original generated artwork, subject to applicable generation service and project terms; no separate third-party asset license identified. Art approval pending.",
+      "sha256": "2e9880dad8cf78db21f99fc41a2ae9abe503ac42d9839b71865012e1396cecea",
+      "width": 640,
+      "height": 208,
+      "pivot": "top-left (0,0), full-width illustration, not collision or playable map",
+      "status": "runtime art candidate, no baked text/UI"
+    },
+    {
+      "path": "docs/art/references/v74/",
+      "source": "AI-generated Bright Cozy atmospheric reference",
+      "license": "Project-specific original generated artwork, subject to applicable generation service and project terms; no separate third-party asset license identified. Art approval pending.",
+      "sha256": "cd91aee8761649e1919c361817930b4418b2179914afd9c758453a8d1f7b216a",
+      "width": 480,
+      "height": 270,
+      "pivot": "not applicable",
+      "status": "concept reference only, not a runtime screenshot or map"
+    },
+    {
+      "path": "docs/art/references/v74/",
+      "source": "AI-generated Bright Cozy atmospheric reference",
+      "license": "Project-specific original generated artwork, subject to applicable generation service and project terms; no separate third-party asset license identified. Art approval pending.",
+      "sha256": "b7d4708ee44a49c6eca09330c5d1a359e5ee8955c70c1366c9dddc408f80e9d8",
+      "width": 480,
+      "height": 270,
+      "pivot": "not applicable",
+      "status": "concept reference only, not a runtime screenshot or map"
+    },
+    {
+      "path": "docs/art/references/v74/",
+      "source": "AI-generated Bright Cozy atmospheric reference",
+      "license": "Project-specific original generated artwork, subject to applicable generation service and project terms; no separate third-party asset license identified. Art approval pending.",
+      "sha256": "507462291331f45349aa5da9df1bc607aebddffd028d94951ff1d1dc847b5d59",
+      "width": 480,
+      "height": 270,
+      "pivot": "not applicable",
+      "status": "concept reference only, not a runtime screenshot or map"
+    },
+    {
+      "path": "docs/art/references/v74/",
+      "source": "AI-generated Bright Cozy atmospheric reference",
+      "license": "Project-specific original generated artwork, subject to applicable generation service and project terms; no separate third-party asset license identified. Art approval pending.",
+      "sha256": "f677645627e3915a46c6faa54f883db38eb453bd3bab47ae7c050c78309b0979",
+      "width": 480,
+      "height": 270,
+      "pivot": "not applicable",
+      "status": "concept reference only, not a runtime screenshot or map"
+    },
+    {
+      "path": "docs/art/references/v74/",
+      "source": "AI-generated Bright Cozy atmospheric reference",
+      "license": "Project-specific original generated artwork, subject to applicable generation service and project terms; no separate third-party asset license identified. Art approval pending.",
+      "sha256": "e748fe5cc3f5eff9c81e7538d7c43146bf37de20cb3a2689cbf9439f9a80195f",
+      "width": 480,
+      "height": 270,
+      "pivot": "not applicable",
+      "status": "concept reference only, not a runtime screenshot or map"
+    }
+  ]
+}

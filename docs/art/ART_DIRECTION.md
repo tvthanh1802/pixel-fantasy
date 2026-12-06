@@ -31,3 +31,9 @@ Ground decals and FX may use small opaque clusters inside transparent 16px cells
 
 ## V4.1 Character system handoff
 Keep 32×32 cells, 8 directional idle/walk clips, foot pivot (16,30). Hair/eyes/skin are semantic masks, not whole-sprite tint. Do not modify their marker palette or dimensions without regenerating and testing both genders and all outfits. Gear anchor is presentation-only; inventory still owns items and combat owns hit logic. The V4.1 title artwork and logo can be assigned to TitleMenu's exported properties by AI03 without touching player state.
+
+## V7.4 — Bright Cozy, 16-bit gameplay scale (owner steering)
+- Original top-down 3/4 pixel art, warm saturated moss, earthy brown, honey sunlight; 16×16 tiles. Distinct spring/summer/autumn/winter palettes. Keep source world assets within PALETTE_BRIGHT_COZY.json; seasonal/time/weather modulation is runtime presentation.
+- Compact chibi proportions: readable large heads, approximately 16×32 visible character footprint within existing 32×32 atlas cell; keep pivot (16,30). Do not change AI00's atlas contract. Detailed anime-style dialogue portraits are a different presentation scale and are owned by AI00/AI04.
+- Illustrations are static. Walk uses four directions × four frames; tool actions use 3–4 frames when AI00 delivers them. No simulated animation in PNG. Trees, water, fog, rain, wind and lights are bounded code-driven presentation; no new collision or save state.
+- Cinematic uses three separate native-size static illustrations, runtime caravan/traveller overlay and cancellable transitions. No baked text or UI, no existing game artwork copied. V7.8 review must compare actual game scale, palette, silhouette, visibility, reduced-motion and EN/VI dialogue readability. Concept references are not screenshots or playable maps.

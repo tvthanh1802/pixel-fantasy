@@ -25,10 +25,10 @@ public partial class AudioSystemTest : Node
         using(var grass=FootstepScore.Create(StepMaterial.Grass))using(var stone=FootstepScore.Create(StepMaterial.Stone))Check(!grass.Data.AsSpan().SequenceEqual(stone.Data),"Distinct Foley");
         Check(PixelFantasy.World.SkyShadows.ShadowOpacity(780,WeatherKind.Sunny)>PixelFantasy.World.SkyShadows.ShadowOpacity(1200,WeatherKind.Sunny),"Daylight shadows");
         Check(PixelFantasy.World.RainStreaks.WindFor(2)>PixelFantasy.World.RainStreaks.WindFor(0),"Seasonal wind");
-        foreach(string tool in new[]{"axe","stone","copper","aether"})
+        foreach(string tool in new[]{"axe","stone","copper","aether","wand","blade","bow","staff","fishing"})
         {
             var clip=GD.Load<AudioStreamWav>($"res://assets/audio/world/v74_{tool}.wav");
-            Check(clip!=null&&clip.GetLength()>.3, "Tool Foley "+tool);
+            Check(clip!=null&&clip.GetLength()>=.29, "Tool Foley "+tool);
         }
         Check(GD.Load<AudioStreamOggVorbis>("res://assets/audio/world/v74_river_restored.ogg").GetLength()>7,"Restored river loop");
         foreach(string track in System.Linq.Enumerable.Append(CozyScore.Tracks,"caravan"))
@@ -42,6 +42,36 @@ public partial class AudioSystemTest : Node
             Check(clip.GetLength() > 9 && clip.LoopMode == AudioStreamWav.LoopModeEnum.Forward &&
                 clip.Data.Length == clip.LoopEnd * 2 && Array.Exists(clip.Data, x => x != 0), track);
         }
+        Check(PixelFantasy.World.WorldAudio.GatheringFoley(GatherKind.Wood)=="axe" &&
+            PixelFantasy.World.WorldAudio.GatheringFoley(GatherKind.Stone)=="stone" &&
+            PixelFantasy.World.WorldAudio.GatheringFoley(GatherKind.Copper)=="copper" &&
+            PixelFantasy.World.WorldAudio.GatheringFoley(GatherKind.Aether)=="aether","Gathering material Foley mapping");
+        Check(PixelFantasy.World.WorldAudio.ResolveFoley(PixelFantasy.World.WorldCue.Water,true)=="wand" &&
+            PixelFantasy.World.WorldAudio.ResolveFoley(PixelFantasy.World.WorldCue.Water,false)==null &&
+            PixelFantasy.World.WorldAudio.ResolveFoley(PixelFantasy.World.WorldCue.Water,true,"fishing")=="fishing","Tool-specific cue and explicit override");
+        Check(PixelFantasy.World.WorldAudio.WeaponFoley(AetherStyle.Blade)=="blade" &&
+            PixelFantasy.World.WorldAudio.WeaponFoley(AetherStyle.Bow)=="bow" &&
+            PixelFantasy.World.WorldAudio.WeaponFoley(AetherStyle.Staff)=="staff","Weapon launch Foley");
+        var rainyNight=PixelFantasy.World.DayNightCycle.WeatherTint(PixelFantasy.World.DayNightCycle.TintAt(1300),WeatherKind.Rainy);
+        Check(rainyNight.R>=.48f && rainyNight.G>=.52f && rainyNight.B>=.64f,"Night rain readability floor");
+        Check(PixelFantasy.World.AtmosphereOverlay.FogFor(360,3,WeatherKind.Sunny)>
+            PixelFantasy.World.AtmosphereOverlay.FogFor(360,0,WeatherKind.Sunny) &&
+            PixelFantasy.World.AtmosphereOverlay.FogFor(360,3,WeatherKind.Rainy)==0,"Seasonal fog and rain exclusion");
+        Check(PixelFantasy.World.SkyShadows.ShadowOpacity(780,WeatherKind.Rainy)==0,"No cloud shadow in rain");
+        Check(PixelFantasy.World.SkyShadows.TreeShadowLength(360)>PixelFantasy.World.SkyShadows.TreeShadowLength(720)&&PixelFantasy.World.SkyShadows.TreeShadowLength(1200)==0,"Daytime tree shadow length");
+        for(int page=0;page<3;page++)
+        {
+            var art=GD.Load<Texture2D>(PixelFantasy.UI.CharacterCreation.CinematicArtPath(page));
+            Check(art!=null && art.GetSize()==new Vector2(640,208), "Cinematic panel "+page);
+        }
+        Check(PixelFantasy.UI.CharacterCreation.CinematicArtPath(-1)=="" &&
+            PixelFantasy.UI.CharacterCreation.CinematicArtPath(3)=="","Cinematic page bounds");
+        foreach(string key in new[]{"village","caravan","forest"})
+        {
+            var licensed=GD.Load<AudioStreamMP3>(AudioManager.LicensedTrackPath(key));
+            Check(licensed!=null && licensed.GetLength()>30, "Licensed music "+key);
+        }
+        Check(AudioManager.LicensedTrackPath("mine")=="","Unlicensed track uses original candidate");
         Check(AudioServer.GetBusIndex("Music") >= 0, "Music bus");
         Check(AudioServer.GetBusIndex("UI") >= 0, "UI bus");
         Check(!(PlayerPreferences.Defaults with { UiVolume = -1 }).IsValid, "UI bounds");

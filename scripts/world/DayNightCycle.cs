@@ -140,12 +140,18 @@ public partial class DayNightCycle : Node2D
         else _hud.SetCalendar(_farm);
     }
 
-    public static Color WeatherTint(Color tint,WeatherKind weather) => tint * (weather switch
+    public static Color WeatherTint(Color tint, WeatherKind weather)
     {
-        WeatherKind.Cloudy => new Color("d5e0e7"),
-        WeatherKind.Rainy => new Color("b0c5dc"),
-        _ => Colors.White
-    });
+        Color result = tint * (weather switch
+        {
+            WeatherKind.Cloudy => new Color("d5e0e7"),
+            WeatherKind.Rainy => new Color("b0c5dc"),
+            _ => Colors.White
+        });
+        // Night and weather stack, but must never hide paths and silhouettes.
+        return new Color(Mathf.Max(.48f, result.R), Mathf.Max(.52f, result.G),
+            Mathf.Max(.64f, result.B), result.A);
+    }
 
     public static float AmbientLanternEnergy(double minute)
     {

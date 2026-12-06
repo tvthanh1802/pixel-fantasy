@@ -7,7 +7,7 @@ public partial class AudioManager : Node
 {
     private readonly AudioStreamPlayer[] _players = new AudioStreamPlayer[2];
     private int _active;
-    private double _elapsed;
+    private double _elapsed=FadeSeconds;
     private float _outStart;
     private float _inStart;
     private double _poll;
@@ -53,6 +53,14 @@ public partial class AudioManager : Node
         };
     }
 
+    public static string LicensedTrackPath(string track) => track switch
+    {
+        "village" => "res://assets/audio/music/licensed/town_theme.mp3",
+        "caravan" => "res://assets/audio/music/licensed/bards_tale.mp3",
+        "forest" => "res://assets/audio/music/licensed/medieval_exploration.mp3",
+        _ => ""
+    };
+
     public void Refresh()
     {
         var farm = _farm.Farm;
@@ -65,6 +73,7 @@ public partial class AudioManager : Node
             else if (track is "village" or "evening" or "rain" && _npc.State.IsFlowRestored && LanternFairModel.IsCelebration(farm)) track="festival";
         }
         if (track == CurrentTrack) return;
+        // Coalesce rapid weather/scene requests while a crossfade is active.\n        // Refresh polls again after the fade, so the latest authoritative state wins.\n        if (DisplayServer.GetName() != "headless" && CurrentTrack.Length > 0 && _elapsed < FadeSeconds) return;
         CurrentTrack = track;
         if (DisplayServer.GetName() == "headless") return;
         int previous = _active;
@@ -77,7 +86,13 @@ public partial class AudioManager : Node
         if (track.Length > 0)
         {
             string path = $"res://assets/audio/music/{track}.ogg";
-            if (ResourceLoader.Exists(path) && GD.Load<AudioStreamOggVorbis>(path) is AudioStreamOggVorbis clip)
+            string licensed=LicensedTrackPath(track);
+            if (licensed.Length>0 && ResourceLoader.Exists(licensed) && GD.Load<AudioStreamMP3>(licensed) is AudioStreamMP3 music)
+            {
+                music.Loop=true;
+                incoming.Stream=music;
+            }
+            else if (ResourceLoader.Exists(path) && GD.Load<AudioStreamOggVorbis>(path) is AudioStreamOggVorbis clip)
             {
                 clip.Loop = true;
                 incoming.Stream = clip;

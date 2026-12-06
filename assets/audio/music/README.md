@@ -8,3 +8,6 @@ V5.8 adds combat, festival, restore. Each key may be overridden with a licensed 
 They take priority over the CozyScore fallback. They are **original soundtrack
 candidates**, not a certified final soundtrack. See
 `docs/art/V74_AUDIO_ASSET_MANIFEST.json` and the reproducible generator.
+
+
+AI03 V7.4 update: licensed MP3 preferred for village, caravan, forest; existing OGGs are fallback originals. The other 15 OGG arrangements are explicitly placeholders pending approval/replacement. See THIRD_PARTY_AUDIO_LICENSES.md. No claim of seamless MP3 loops prior to listening QA.

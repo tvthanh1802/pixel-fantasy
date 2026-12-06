@@ -9,6 +9,14 @@ namespace PixelFantasy.UI;
 public partial class CharacterCreation : Control
 {
     public bool IsPrologue=>_page>=0;
+    public int ProloguePage => _page;
+    public static string CinematicArtPath(int page) => page switch
+    {
+        0 => "res://assets/sprites/ui/cinematic_v74/road.png",
+        1 => "res://assets/sprites/ui/cinematic_v74/welcome.png",
+        2 => "res://assets/sprites/ui/cinematic_v74/homestead.png",
+        _ => ""
+    };
     public const string Path = "res://scenes/main/character_creation.tscn";
     private static readonly string[] Outfits = ProfileSession.Outfits;
     private static readonly string[] Story =
@@ -26,7 +34,9 @@ public partial class CharacterCreation : Control
     private static readonly string[] Directions = {"idle_down", "idle_left", "idle_up", "idle_right"};
     private bool _starting, _walking;
     private SpriteFrames _previewFrames;
-    private TextureRect _caravan,_traveller;
+    private TextureRect _caravan,_traveller,_cinematicArt,_previousArt;
+    private Tween _artFade;
+    private readonly Texture2D[] _storyArt=new Texture2D[3];
     private double _cinematicTime;
     private string _previewClip="idle_down";
     private double _previewTime;
@@ -46,6 +56,11 @@ public partial class CharacterCreation : Control
         _preferences=GetNode<PreferenceSession>("/root/PreferenceSession");
         var background=new TextureRect {Name="TravellingSeason",Texture=GD.Load<Texture2D>("res://assets/sprites/ui/travelling_season_v58.png"),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.Scale,Size=new Vector2(640,360),MouseFilter=MouseFilterEnum.Ignore};
         AddChild(background);
+        _previousArt=new TextureRect{Name="PreviousCinematicArt",Size=new Vector2(640,208),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.Scale,TextureFilter=TextureFilterEnum.Nearest,MouseFilter=MouseFilterEnum.Ignore,Visible=false};
+        AddChild(_previousArt);
+        _cinematicArt=new TextureRect{Name="CinematicArt",Size=new Vector2(640,208),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.Scale,TextureFilter=TextureFilterEnum.Nearest,MouseFilter=MouseFilterEnum.Ignore,Visible=false};
+        AddChild(_cinematicArt);
+        for(int i=0;i<_storyArt.Length;i++)_storyArt[i]=GD.Load<Texture2D>(CinematicArtPath(i));
         _caravan=new TextureRect{Name="MovingCaravan",Texture=GD.Load<Texture2D>("res://assets/sprites/environment/awakening/caravan.png"),Size=new Vector2(96,72),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCentered,MouseFilter=MouseFilterEnum.Ignore,Visible=false};AddChild(_caravan);
         _traveller=new TextureRect{Name="MovingTraveller",Size=new Vector2(48,48),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCentered,MouseFilter=MouseFilterEnum.Ignore,Visible=false};AddChild(_traveller);
         var atmosphere=new TitleAtmosphere{Name="CinematicAtmosphere"};AddChild(atmosphere);atmosphere.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
@@ -105,6 +120,8 @@ public partial class CharacterCreation : Control
         SelectOutfit(0);
         _name.TextSubmitted+=_=>ConfirmProfile();
         _name.CallDeferred(Control.MethodName.GrabFocus);
+        _preferences.Changed+=OnPreferencesChanged;
+        OnPreferencesChanged();
     }
 
     private void SelectColor(int index,int value)
@@ -238,15 +255,62 @@ public partial class CharacterCreation : Control
     private void RenderStory()
     {
         _form.Visible=_page<0;_prologue.Visible=_page>=0;
-        SetProcess((_page>=0||(_page<0&&_walking))&&!_preferences.Current.ReducedMotion);
+        SetProcess((_page==0||(_page<0&&_walking))&&!_preferences.Current.ReducedMotion);
         _cinematicTime=0;UpdateCinematic();
-        if(_page>=0){_chapter.Text=L.T("The Travelling Season")+"  ·  "+$"{_page+1} / {Story.Length}";_story.Text=L.T(Story[_page]);_next.Text=L.T(_page==Story.Length-1?"Begin adventure":"Next");_next.GrabFocus();MenuMotion.Enter(_prologue);}
+        ShowStoryArt();
+        if(_page>=0)
+        {
+            _chapter.Text=L.T("The Travelling Season")+"  ·  "+$"{_page+1} / {Story.Length}";
+            _story.Text=L.T(Story[_page]);_next.Text=L.T(_page==Story.Length-1?"Begin adventure":"Next");_next.GrabFocus();
+        }
+        GetNodeOrNull<AudioManager>("/root/AudioManager")?.Refresh();
     }
+    private void ShowStoryArt()
+    {
+        _artFade?.Kill();
+        if (_page < 0)
+        {
+            _cinematicArt.Hide(); _previousArt.Hide(); return;
+        }
+        _previousArt.Texture=_cinematicArt.Visible?_cinematicArt.Texture:null;
+        _previousArt.Visible=_previousArt.Texture!=null;
+        _cinematicArt.Texture=_storyArt[_page];
+        _cinematicArt.Visible=_cinematicArt.Texture!=null;
+        _cinematicArt.Modulate=Colors.White;
+        if (_preferences.Current.ReducedMotion || !_cinematicArt.Visible)
+        {
+            _previousArt.Hide(); return;
+        }
+        _cinematicArt.Modulate=new Color(1,1,1,0);
+        _artFade=CreateTween();
+        _artFade.TweenProperty(_cinematicArt,"modulate",Colors.White,.35);
+        _artFade.TweenCallback(Callable.From(_previousArt.Hide));
+    }
+
+    private void OnPreferencesChanged()
+    {
+        _story.AddThemeFontSizeOverride("font_size",_preferences.Current.LargeDialogue?16:14);
+        if (_preferences.Current.ReducedMotion)
+        {
+            _artFade?.Kill(); _cinematicArt.Modulate=Colors.White; _previousArt.Hide();
+            _cinematicTime=0; UpdateCinematic(); SetProcess(false);
+            if (_page<0) UpdatePreview();
+        }
+        else if (_page==0) SetProcess(true);
+        else if (_page<0) UpdatePreview();
+    }
+
+    public override void _ExitTree()
+    {
+        _artFade?.Kill();
+        if (_preferences!=null) _preferences.Changed-=OnPreferencesChanged;
+    }
+
     private void UpdateCinematic()
     {
-        _caravan.Visible=_traveller.Visible=_page>=0;
-        if(_page<0)return;
-        float t=_page>0||_preferences.Current.ReducedMotion?1:Mathf.Clamp((float)_cinematicTime/6,0,1);
+        _caravan.Visible=_traveller.Visible=_page==0;
+        if(_page!=0)return;
+        float t=_preferences.Current.ReducedMotion?1:Mathf.Clamp((float)_cinematicTime/6,0,1);
         t=t*t*(3-2*t);
         _caravan.Position=new Vector2(Mathf.Round(82+190*t),126+(_page==0?Mathf.Round(Mathf.Sin(t*12)*2*(1-t)):0));
         _traveller.Position=new Vector2(Mathf.Round(38+190*t+(_page==2?80:0)),153);

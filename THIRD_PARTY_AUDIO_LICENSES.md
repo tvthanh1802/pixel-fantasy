@@ -5,3 +5,9 @@ V3.1 introduces no downloaded audio or paid assets. The new placeholder score is
 V6.4–6.8: NatureScore.cs generates original bird-like and insect-like synthetic tones; CozyScore adds forest_night and island_night motifs. No external samples or downloads. These are placeholder sound designs, not field recordings.
 
 V6.8 completion: FootstepScore generates distinct original grass, dirt, stone and wood Foley via seeded noise and damped tones. No external recordings.
+
+## V7.4 CC0 licensed music
+- `assets/audio/music/licensed/bards_tale.mp3` — Medieval: The Bard's Tale, RandomMind, https://opengameart.org/content/medieval-the-bards-tale ; CC0 1.0 Universal.
+- `assets/audio/music/licensed/town_theme.mp3` — Town Theme RPG, cynicmusic (https://cynicmusic.com, https://pixelsphere.org), https://opengameart.org/content/town-theme-rpg ; CC0 1.0 Universal.
+- `assets/audio/music/licensed/medieval_exploration.mp3` — Medieval: Exploration, RandomMind, https://opengameart.org/content/medieval-exploration ; CC0 1.0 Universal.
+License text: https://creativecommons.org/publicdomain/zero/1.0/ . Exact mirror, source metadata, byte identity and trim info in docs/art/V74_AUDIO_ASSET_MANIFEST.json. No paid assets. These are licensed runtime candidates, not yet approved for listening/loop seam. Original generated OGGs remain placeholders (including fallback). Inherited assets are documented against their originating provenance/review and commit in the manifest; owner release sign-off remains pending.

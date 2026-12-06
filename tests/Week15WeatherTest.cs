@@ -79,6 +79,11 @@ public partial class Week15WeatherTest : Node
         Check("TC-572",clock.WorldTint==DayNightCycle.WeatherTint(DayNightCycle.TintAt(farm.MinuteOfDay),WeatherKind.Rainy)&&village.GetNode<Label>("InventoryHud/HUD/Clock").Text.Contains("Mưa"));
         prefs.TryCommit(prefs.Current with{ReducedMotion=true});weather.Refresh();
         Check("TC-573",!weather.RainMotionVisible&&weather.PuddlesVisible&&weather.RainAudioEnabled);
+        var overlay=village.GetNode<AtmosphereOverlay>("AtmosphereOverlay");
+        overlay._Process(0);int drawCount=overlay.RedrawCount;overlay._Process(1);
+        Check("TC-V74-MOTION-01",overlay.RedrawCount==drawCount);
+        var shadows=village.GetNodeOrNull<TileMapLayer>("Ground")??village.GetNode<TileMapLayer>("Environment/Ground");
+        Check("TC-V74-MOTION-02",!shadows.GetNode<SkyShadows>("SkyShadows").Visible&&shadows.GetNode<SkyShadows>("SkyShadows").TreeAnchorCount>0);
         prefs.TryCommit(prefs.Current with{ReducedMotion=false});weather.Refresh();
         Check("TC-574",weather.RainMotionVisible);
         var journal=village.GetNode<AdventureHud>("AdventureHud");

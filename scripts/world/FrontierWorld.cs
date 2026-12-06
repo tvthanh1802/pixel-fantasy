@@ -152,6 +152,7 @@ public partial class FrontierWorld : QuietRegionWorld
         {Hud.Notify("Out of reach, blocked or recovering.");return;}
         Player.GetNode<PlayerAnimation>("AnimatedSprite2D").PlayAction(direction,CharacterAction.Attack,SwingArc.Lifetime);
         bool melee=style==AetherStyle.Blade&&!skill;
+        Audio.Emit(WorldCue.Swing,from,WorldAudio.WeaponFoley(style));
         void Hit()
         {
             if(!Active||_guardian.GlobalPosition.DistanceTo(to)>12)return;

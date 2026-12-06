@@ -13,7 +13,7 @@ public partial class WaterGlints : Node2D
     [Export] public float Length { get; set; } = 22;
     public override void _Process(double delta)
     {
-        if(!IsVisibleInTree())return;
+        if(!IsVisibleInTree() || Length < 6)return;
         if(_preferences.Current.ReducedMotion)
         {
             if(!_static){_static=true;_phase=0;_lastPixel=-1;QueueRedraw();}
@@ -26,11 +26,12 @@ public partial class WaterGlints : Node2D
     }
     public override void _Draw()
     {
+        if (Length < 6) return;
         for(int i=0;i<3;i++)
         {
-            float x=(float)((_phase+i*Length/3)%Length)-Length/2;
-            DrawRect(new Rect2(Mathf.Floor(x),i%2*2,3,1),new Color("b3f4e4"));
-            DrawRect(new Rect2(Mathf.Floor(x)-2,i%2*2+1,2,1),new Color("77c5c3"));
+            float x=Mathf.Clamp((float)((_phase+i*Length/3)%Length)-Length/2,-Length/2+2,Length/2-3);
+            DrawRect(new Rect2(Mathf.Floor(x),i%2*2,3,1),new Color("DDF5EA"));
+            DrawRect(new Rect2(Mathf.Floor(x)-2,i%2*2+1,2,1),new Color("75B7B7"));
         }
     }
 }

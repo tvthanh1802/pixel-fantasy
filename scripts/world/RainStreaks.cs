@@ -24,8 +24,9 @@ public partial class RainStreaks : Control
         {
             float speed=80+i%5*15;
             float y=(float)((i*73+_time*speed)%(Size.Y+12))-6;
-            float x=(float)((i*137+_time*WindFor(SeasonIndex))%(Size.X+12))-6;
-            DrawLine(new Vector2(x,y),new Vector2(x-Mathf.Round(WindFor(SeasonIndex)/9),y+7),new Color(.66f,.82f,.98f,.42f),1);
+            float x=Mathf.Floor((float)((i*137+_time*WindFor(SeasonIndex))%(Size.X+12))-6);
+            y=Mathf.Floor(y);
+            DrawLine(new Vector2(x,y),new Vector2(x+Mathf.Round(WindFor(SeasonIndex)/9),y+7),new Color(.66f,.82f,.98f,.42f),1);
         }
         // Small screen-space splashes complement streaks; fixed count.
         for(int i=0;i<12;i++)
