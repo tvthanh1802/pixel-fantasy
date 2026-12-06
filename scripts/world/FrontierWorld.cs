@@ -152,7 +152,7 @@ public partial class FrontierWorld : QuietRegionWorld
             if(!(IsVault?_awakening.ResolveVaultHit(style,skill,charged):_awakening.ResolveCityHit(style,charged)))return;
             int damage=(IsVault?_awakening.State.VaultHits:_awakening.State.GuardianHits)-before;
             Audio.Emit(WorldCue.Hit,_guardian.GlobalPosition);
-            var spark=new ImpactSpark{Damage=damage,Direction=direction};AddChild(spark);spark.GlobalPosition=_guardian.GlobalPosition+new Vector2(0,-8);
+            var spark=new ImpactSpark{Damage=damage,Direction=direction,Style=style};AddChild(spark);spark.GlobalPosition=_guardian.GlobalPosition+new Vector2(0,-8);
             GetNode<SaveSession>("/root/SaveSession").Mastery.Award(MasteryKind.Adventure);
         }
         if(melee)

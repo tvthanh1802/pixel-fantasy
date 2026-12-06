@@ -6,8 +6,8 @@ namespace PixelFantasy.World;
 public partial class AetherBolt : Node2D
 {
     private Vector2 _from,_to;
-    private Texture2D _orb,_arrow;
-    public override void _Ready(){TextureFilter=TextureFilterEnum.Nearest;_orb=GD.Load<Texture2D>("res://assets/sprites/combat/aether_orb.svg");_arrow=GD.Load<Texture2D>("res://assets/sprites/combat/arrow.svg");}
+    private Texture2D _orb,_arrow,_chargedOrb,_chargedArrow;
+    public override void _Ready(){_chargedOrb=GD.Load<Texture2D>("res://assets/sprites/combat/charged_orb.svg");_chargedArrow=GD.Load<Texture2D>("res://assets/sprites/combat/charged_arrow.svg");TextureFilter=TextureFilterEnum.Nearest;_orb=GD.Load<Texture2D>("res://assets/sprites/combat/aether_orb.svg");_arrow=GD.Load<Texture2D>("res://assets/sprites/combat/arrow.svg");}
     private float _progress;
     private Action _hit;
     private Color _color;
@@ -33,9 +33,9 @@ public partial class AetherBolt : Node2D
         if(_color.R>_color.B&&_arrow!=null)
         {
             DrawSetTransform(Vector2.Zero,(_to-_from).Angle(),Vector2.One);
-            DrawTextureRect(_arrow,new Rect2(-12,-4,16,8),false);
+            DrawTextureRect(_charged?_chargedArrow:_arrow,_charged?new Rect2(-21,-6,24,12):new Rect2(-12,-4,16,8),false);
             DrawSetTransform(Vector2.Zero,0,Vector2.One);
         }
-        else if(_orb!=null)DrawTextureRect(_orb,new Rect2(-6,-6,12,12),false,Colors.White);
+        else if(_orb!=null)DrawTextureRect(_charged?_chargedOrb:_orb,_charged?new Rect2(-10,-10,20,20):new Rect2(-6,-6,12,12),false,Colors.White);
     }
 }
