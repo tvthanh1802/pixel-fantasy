@@ -73,8 +73,10 @@ public partial class SceneManager : Node
 
         if (!_sceneCache.TryGetValue(scenePath,out PackedScene scene))
         {
-            // Bypass stale native subresource handles on first visit; own the resulting pack for future visits.
-            scene=ResourceLoader.Load(scenePath,"PackedScene",ResourceLoader.CacheMode.IgnoreDeep) as PackedScene;
+            // Seasonal worlds have replaceable TileSets and stale native subresource handles on first load.
+            // Preserve shared resource identity in other scenes.
+            var mode=scenePath is "res://scenes/world/greenhaven.tscn" or "res://scenes/world/greenwood.tscn"?ResourceLoader.CacheMode.IgnoreDeep:ResourceLoader.CacheMode.Reuse;
+            scene=ResourceLoader.Load(scenePath,"PackedScene",mode) as PackedScene;
             if(scene==null)return ReportFailure(scenePath,Error.InvalidData);
             _sceneCache.Add(scenePath,scene);
         }
