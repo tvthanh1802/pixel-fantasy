@@ -1,4 +1,5 @@
 using Godot;
+using System;
 namespace PixelFantasy.Systems;
 
 public enum SlimeIntent { Rest, Pursue, Return }
@@ -7,6 +8,26 @@ public enum SlimeIntent { Rest, Pursue, Return }
 public sealed class SlimeBehavior
 {
     public const float DetectRadius=78,LeashRadius=110,ReleaseRadius=94;
+    public const double Windup=.45, Recovery=.9;
+    public const float StrikeRadius=18;
+    private double _windup,_recovery;
+    public bool Telegraphing=>_windup>0;
+    public float Charge=>Telegraphing?(float)(1-_windup/Windup):0;
+    public bool TickStrike(double delta,float distance,bool pursuing)
+    {
+        if(!double.IsFinite(delta)||delta<=0)return false;
+        if(!pursuing){_windup=0;_recovery=0;return false;}
+        if(_windup>0)
+        {
+            _windup=Math.Max(0,_windup-delta);
+            if(_windup>0)return false;
+            _recovery=Recovery;
+            return distance<StrikeRadius;
+        }
+        _recovery=Math.Max(0,_recovery-delta);
+        if(_recovery<=0&&distance<14)_windup=Windup;
+        return false;
+    }
     public SlimeIntent Intent {get;private set;}
     public Vector2 Target(Vector2 home,Vector2 actor,Vector2 player)
     {

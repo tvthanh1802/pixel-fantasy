@@ -70,7 +70,7 @@ public partial class GreenwoodWorld : World
         AddChild(livingArt);
         livingArt.Configure(this, _ruin);
         _slime = Entities.GetNode<CharacterBody2D>("Slime");
-        _slimeHome = _slime.Position;
+        _slimeHome = _slime.GlobalPosition;
         _enemyIndicator=new EncounterIndicator{Name="EncounterIndicator",ZIndex=4};_slime.AddChild(_enemyIndicator);
         _slimeSprite = _slime.GetNode<Sprite2D>("Sprite2D");
         _slimeIdle = _slimeSprite.Texture;
@@ -153,15 +153,15 @@ public partial class GreenwoodWorld : World
         {
             Vector2 target = _behavior.Target(_slimeHome,_slime.GlobalPosition,_player.GlobalPosition);
             Vector2 move = target - _slime.GlobalPosition;
-            _slime.Velocity = move.Length() > 4 ? move.Normalized() * 30 : Vector2.Zero;
+            _slime.Velocity = !_behavior.Telegraphing && move.Length() > 4 ? move.Normalized() * 30 : Vector2.Zero;
             _slime.MoveAndSlide();
             int frame = SlimeFrame(_time, _slime.Velocity.LengthSquared() > 4, _prefs.Current.ReducedMotion);
             _slimeSprite.Texture = frame == 1 ? _slimeSquash : frame == 2 ? _slimeRise : _slimeIdle;
-            if (_player.GlobalPosition.DistanceTo(_slime.GlobalPosition) < 14 && _combat.TryContact())
+            if (_behavior.TickStrike(delta,_player.GlobalPosition.DistanceTo(_slime.GlobalPosition),_behavior.Intent==SlimeIntent.Pursue) && _combat.TryContact())
             { _hud.Notify("Slime bumps you! Step away.");_audio.Emit(WorldCue.Hit,_player.GlobalPosition); }
         }
         _slime.Visible = !_combat.IsDefeated;
-        _enemyIndicator.UpdateState(_combat.SlimeHealth,CombatModel.SlimeMaxHealth,_behavior.Intent==SlimeIntent.Pursue||_combat.SlimeHealth<CombatModel.SlimeMaxHealth);
+        _enemyIndicator.UpdateState(_combat.SlimeHealth,CombatModel.SlimeMaxHealth,_behavior.Intent==SlimeIntent.Pursue||_combat.SlimeHealth<CombatModel.SlimeMaxHealth,_behavior.Telegraphing?Mathf.Max(.02f,_behavior.Charge):0,SlimeBehavior.StrikeRadius);
         if (_combat.NeedsRetreat)
         {
             _player.InputLocked = true;
@@ -277,13 +277,13 @@ public partial class GreenwoodWorld : World
         _sword.Visible = true;
         _swingTime = 0.16;
         _player.GetNode<PlayerAnimation>("AnimatedSprite2D").PlayAction(_player.FacingDirection);
-        var arc=new SwingArc{Facing=_player.FacingDirection};AddChild(arc);arc.GlobalPosition=_player.GlobalPosition+new Vector2(0,-9);
+        var arc=new SwingArc{Facing=_player.FacingDirection,ComboStep=_combat.ComboStep};AddChild(arc);arc.GlobalPosition=_player.GlobalPosition+new Vector2(0,-9);
         _audio.Emit(prior!=_combat.SlimeHealth?WorldCue.Hit:WorldCue.Swing,_player.GlobalPosition);
         if (prior != _combat.SlimeHealth)
         {
             AddChild(new ImpactSpark{Position=_slime.GlobalPosition+new Vector2(0,-8),Direction=_player.FacingDirection});
             _slime.Visible = !_combat.IsDefeated;
-            _hud.Notify(_combat.IsDefeated ? "Slime retreats into the forest!" : "Hit!");
+            _hud.Notify(_combat.IsDefeated ? "Slime retreats into the forest!" : _combat.ComboStep>1?$"Combo ×{_combat.ComboStep}":"Hit!");
         }
         return true;
     }

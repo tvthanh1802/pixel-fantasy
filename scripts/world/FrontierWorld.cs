@@ -125,12 +125,12 @@ public partial class FrontierWorld : QuietRegionWorld
             var style=_awakening.State.Style;Vector2 from=Player.GlobalPosition,to=_guardian.GlobalPosition;
             var ray=PhysicsRayQueryParameters2D.Create(from,to,1);ray.Exclude=new Godot.Collections.Array<Rid>{Player.GetRid()};
             if(_bolt.InFlight||GetWorld2D().DirectSpaceState.IntersectRay(ray).Count>0||!_awakening.BeginVaultAttack(from.DistanceTo(to),_combat,skill)){Hud.Notify("Out of reach, blocked or recovering.");return;}
-            void Hit(){if(_guardian.GlobalPosition.DistanceTo(to)<=28&&_awakening.ResolveVaultHit(style,skill)){Audio.Emit(WorldCue.Hit,_guardian.GlobalPosition);GetNode<SaveSession>("/root/SaveSession").Mastery.Award(MasteryKind.Adventure);}}
-            if(style==AetherStyle.Blade&&!skill){var arc=new SwingArc{Facing=(to-from).Normalized()};AddChild(arc);arc.GlobalPosition=from+new Vector2(0,-9);Hit();}
+            void Hit(){if(_guardian.GlobalPosition.DistanceTo(to)<=28&&_awakening.ResolveVaultHit(style,skill)){Audio.Emit(WorldCue.Hit,_guardian.GlobalPosition);var spark=new ImpactSpark();AddChild(spark);spark.GlobalPosition=_guardian.GlobalPosition+new Vector2(0,-8);GetNode<SaveSession>("/root/SaveSession").Mastery.Award(MasteryKind.Adventure);}}
+            if(style==AetherStyle.Blade&&!skill){var arc=new SwingArc{Facing=(to-from).Normalized(),ComboStep=_combat.ComboStep};AddChild(arc);arc.GlobalPosition=from+new Vector2(0,-9);Hit();}
             else _bolt.Launch(from+new Vector2(0,-8),to+new Vector2(0,-8),style==AetherStyle.Bow?new Color("f1d088"):new Color("82e8df"),Hit);
             return;
         }
-        if(_awakening.Strike(Player.GlobalPosition.DistanceTo(_guardian.GlobalPosition),_combat)){var arc=new SwingArc{Facing=( _guardian.GlobalPosition-Player.GlobalPosition).Normalized()};AddChild(arc);arc.GlobalPosition=Player.GlobalPosition+new Vector2(0,-9);Audio.Emit(WorldCue.Hit,_guardian.GlobalPosition);GetNode<SaveSession>("/root/SaveSession").Mastery.Award(MasteryKind.Adventure);}
+        if(_awakening.Strike(Player.GlobalPosition.DistanceTo(_guardian.GlobalPosition),_combat)){var arc=new SwingArc{Facing=( _guardian.GlobalPosition-Player.GlobalPosition).Normalized(),ComboStep=_combat.ComboStep};AddChild(arc);arc.GlobalPosition=Player.GlobalPosition+new Vector2(0,-9);Audio.Emit(WorldCue.Hit,_guardian.GlobalPosition);var spark=new ImpactSpark();AddChild(spark);spark.GlobalPosition=_guardian.GlobalPosition+new Vector2(0,-8);GetNode<SaveSession>("/root/SaveSession").Mastery.Award(MasteryKind.Adventure);}
         else Hud.Notify("Out of reach or recovering.");
     }
     public override void _UnhandledInput(InputEvent input)

@@ -62,7 +62,7 @@ public sealed class AwakeningModel
     public float Reach=>State.Style switch{AetherStyle.Blade=>30,AetherStyle.Bow=>70,_=>96};
     public bool Strike(float distance,CombatModel combat)
     {
-        if(!State.CityOpen||State.Restored||State.GuardianHits>=6||!float.IsFinite(distance)||distance<0||distance>Reach||!combat.TryAttackAction(State.Style==AetherStyle.Staff))return false;
+        if(!State.CityOpen||State.Restored||State.GuardianHits>=6||!float.IsFinite(distance)||distance<0||distance>Reach||!combat.TryAttackAction(State.Style==AetherStyle.Staff,State.Style))return false;
         Update(State with{GuardianHits=Math.Min(6,State.GuardianHits+(State.Style==AetherStyle.Staff?2:1))});return true;
     }
     public bool RestoreCity(InventoryModel bag)
@@ -93,7 +93,7 @@ public sealed class AwakeningModel
     public bool CanVaultAttack=>State.VaultOpen&&State.VaultHits<VaultMaxHits;
     public bool BeginVaultAttack(float range,CombatModel combat,bool skill=false)
     {
-        return CanVaultAttack&&float.IsFinite(range)&&range>=0&&range<=VaultReach&&(!skill||Rank(State.Style)>0)&&combat.TryAttackAction(skill||State.Style==AetherStyle.Staff);
+        return CanVaultAttack&&float.IsFinite(range)&&range>=0&&range<=VaultReach&&(!skill||Rank(State.Style)>0)&&combat.TryAttackAction(skill||State.Style==AetherStyle.Staff,State.Style);
     }
     public bool ResolveVaultHit(AetherStyle style,bool skill)
     {
