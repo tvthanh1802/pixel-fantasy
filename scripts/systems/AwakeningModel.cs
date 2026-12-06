@@ -62,8 +62,17 @@ public sealed class AwakeningModel
     public float Reach=>State.Style switch{AetherStyle.Blade=>30,AetherStyle.Bow=>70,_=>96};
     public bool Strike(float distance,CombatModel combat,bool charged=false)
     {
-        if(!State.CityOpen||State.Restored||State.GuardianHits>=6||!float.IsFinite(distance)||distance<0||distance>Reach||!combat.TryAttackAction(State.Style==AetherStyle.Staff,State.Style,charged))return false;
-        Update(State with{GuardianHits=Math.Min(6,State.GuardianHits+(State.Style==AetherStyle.Staff?2:1)+(charged?1:0))});return true;
+        var style=State.Style;
+        return BeginCityAttack(distance,combat,charged)&&ResolveCityHit(style,charged);
+    }
+    public bool BeginCityAttack(float distance,CombatModel combat,bool charged=false)
+    {
+        return State.CityOpen&&!State.Restored&&State.GuardianHits<6&&float.IsFinite(distance)&&distance>=0&&distance<=Reach&&combat.TryAttackAction(State.Style==AetherStyle.Staff,State.Style,charged);
+    }
+    public bool ResolveCityHit(AetherStyle style,bool charged=false)
+    {
+        if(!State.CityOpen||State.Restored||State.GuardianHits>=6||!Enum.IsDefined(style))return false;
+        Update(State with{GuardianHits=Math.Min(6,State.GuardianHits+(style==AetherStyle.Staff?2:1)+(charged?1:0))});return true;
     }
     public bool RestoreCity(InventoryModel bag)
     {

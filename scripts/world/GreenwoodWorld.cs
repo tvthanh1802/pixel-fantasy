@@ -278,7 +278,7 @@ public partial class GreenwoodWorld : World
         _sword.Visible = true;
         _swingTime = 0.16;
         _player.GetNode<PlayerAnimation>("AnimatedSprite2D").PlayAction(_player.FacingDirection);
-        var arc=new SwingArc{Facing=_player.FacingDirection,ComboStep=charged?3:_combat.ComboStep};AddChild(arc);arc.GlobalPosition=_player.GlobalPosition+new Vector2(0,-9);
+        var arc=new SwingArc{Facing=_player.FacingDirection,ComboStep=charged?3:_combat.ComboStep,Charged=charged};AddChild(arc);arc.GlobalPosition=_player.GlobalPosition+new Vector2(0,-9);
         _audio.Emit(prior!=_combat.SlimeHealth?WorldCue.Hit:WorldCue.Swing,_player.GlobalPosition);
         if (prior != _combat.SlimeHealth)
         {

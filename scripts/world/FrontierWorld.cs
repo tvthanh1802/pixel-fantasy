@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Godot;
 using PixelFantasy.Core;
+using PixelFantasy.Player;
 using PixelFantasy.Systems;
 using PixelFantasy.UI;
 namespace PixelFantasy.World;
@@ -80,7 +81,7 @@ public partial class FrontierWorld : QuietRegionWorld
         }
         _targetArray=_targets.ToArray();base._Ready();_awakening=GetNode<NpcSession>("/root/NpcSession").Awakening;
         SetupRegion(RegionId,SaveSession.RegionName(RegionId),false,RegionId=="farmstead"?"village":"mistwood");
-        _combat=GetNode<CombatSession>("/root/CombatSession").State;if(_guardian!=null){Hud.SetCombatRegion();_bossIndicator=new EncounterIndicator{Name="BossIndicator",ZIndex=4};_guardian.AddChild(_bossIndicator);}
+        _combat=GetNode<CombatSession>("/root/CombatSession").State;if(_guardian!=null){if(_bolt==null){_bolt=new AetherBolt{Name="AetherBolt",ZIndex=6,Visible=false};AddChild(_bolt);}Hud.SetCombatRegion();_bossIndicator=new EncounterIndicator{Name="BossIndicator",ZIndex=4};_guardian.AddChild(_bossIndicator);}
         if(RegionId=="sunscar"){_panel=new AwakeningPanel{Name="CaravanPanel"};AddChild(_panel);_panel.Configure(Npcs,Farm,Inventory.Bag,false);_panel.Closed+=()=>Player.InputLocked=false;}
         _status=new Label{Name="FrontierStatus",Position=new Vector2(155,55),Size=new Vector2(330,23),MouseFilter=Control.MouseFilterEnum.Ignore};_status.AddThemeFontSizeOverride("font_size",12);Hud.GetNode<Control>("HUD").AddChild(_status);
         if(_guardian!=null)
@@ -119,7 +120,8 @@ public partial class FrontierWorld : QuietRegionWorld
         if(_guardian==null||!Active){_combat?.CancelCharge();return;}
         if(!Input.IsActionPressed(InputActions.ChargeAttack))_combat.CancelCharge();
         _combat.Tick(delta);
-        if(IsVault){_bolt.Advance(delta);_skill.Disabled=_awakening.Rank(_awakening.State.Style)==0||!_combat.CanPulse||_bolt.InFlight;
+        _bolt.Advance(delta);
+        if(IsVault){_skill.Disabled=_awakening.Rank(_awakening.State.Style)==0||!_combat.CanPulse||_bolt.InFlight;
             if(_awakening.CanVaultAttack&&_charge<=0&&_recovery<=0){_patrolTime+=(float)delta;_guardian.Position=_guardianHome+new Vector2(Mathf.Sin(_patrolTime/1.3f)*22,0);}}
         if(IsVault?!_awakening.CanVaultAttack:_awakening.State.Restored||_awakening.State.GuardianHits>=6){_charge=0;_bossIndicator.UpdateState(0,1,false);return;}
         float distance=Player.GlobalPosition.DistanceTo(_guardian.GlobalPosition);
@@ -135,19 +137,29 @@ public partial class FrontierWorld : QuietRegionWorld
     private void Strike(bool skill=false,bool charged=false)
     {
         if(!Active||_guardian==null)return;
-        if(IsVault)
+        var style=_awakening.State.Style;
+        Vector2 from=Player.GlobalPosition,to=_guardian.GlobalPosition,direction=(to-from).Normalized();
+        float reach=IsVault?_awakening.VaultReach:_awakening.Reach;
+        if(_bolt.InFlight||!AetherPulse.CanReach(Player,_guardian,reach,false)||
+           !(IsVault?_awakening.BeginVaultAttack(from.DistanceTo(to),_combat,skill,charged):_awakening.BeginCityAttack(from.DistanceTo(to),_combat,charged)))
+        {Hud.Notify("Out of reach, blocked or recovering.");return;}
+        Player.GetNode<PlayerAnimation>("AnimatedSprite2D").PlayAction(direction,CharacterAction.Attack,SwingArc.Lifetime);
+        bool melee=style==AetherStyle.Blade&&!skill;
+        void Hit()
         {
-            var style=_awakening.State.Style;Vector2 from=Player.GlobalPosition,to=_guardian.GlobalPosition;
-            var ray=PhysicsRayQueryParameters2D.Create(from,to,1);ray.Exclude=new Godot.Collections.Array<Rid>{Player.GetRid()};
-            if(_bolt.InFlight||GetWorld2D().DirectSpaceState.IntersectRay(ray).Count>0||!_awakening.BeginVaultAttack(from.DistanceTo(to),_combat,skill,charged)){Hud.Notify("Out of reach, blocked or recovering.");return;}
-            void Hit(){int before=_awakening.State.VaultHits;if(_guardian.GlobalPosition.DistanceTo(to)<=28&&_awakening.ResolveVaultHit(style,skill,charged)){Audio.Emit(WorldCue.Hit,_guardian.GlobalPosition);var spark=new ImpactSpark{Damage=_awakening.State.VaultHits-before};AddChild(spark);spark.GlobalPosition=_guardian.GlobalPosition+new Vector2(0,-8);GetNode<SaveSession>("/root/SaveSession").Mastery.Award(MasteryKind.Adventure);}}
-            if(style==AetherStyle.Blade&&!skill){var arc=new SwingArc{Facing=(to-from).Normalized(),ComboStep=charged?3:_combat.ComboStep};AddChild(arc);arc.GlobalPosition=from+new Vector2(0,-9);Hit();}
-            else _bolt.Launch(from+new Vector2(0,-8),to+new Vector2(0,-8),style==AetherStyle.Bow?new Color("f1d088"):new Color("82e8df"),Hit);
-            return;
+            if(!Active||_guardian.GlobalPosition.DistanceTo(to)>12)return;
+            int before=IsVault?_awakening.State.VaultHits:_awakening.State.GuardianHits;
+            if(!(IsVault?_awakening.ResolveVaultHit(style,skill,charged):_awakening.ResolveCityHit(style,charged)))return;
+            int damage=(IsVault?_awakening.State.VaultHits:_awakening.State.GuardianHits)-before;
+            Audio.Emit(WorldCue.Hit,_guardian.GlobalPosition);
+            var spark=new ImpactSpark{Damage=damage,Direction=direction};AddChild(spark);spark.GlobalPosition=_guardian.GlobalPosition+new Vector2(0,-8);
+            GetNode<SaveSession>("/root/SaveSession").Mastery.Award(MasteryKind.Adventure);
         }
-        int prior=_awakening.State.GuardianHits;
-        if(AetherPulse.CanReach(Player,_guardian,_awakening.Reach,false)&&_awakening.Strike(Player.GlobalPosition.DistanceTo(_guardian.GlobalPosition),_combat,charged)){var arc=new SwingArc{Facing=( _guardian.GlobalPosition-Player.GlobalPosition).Normalized(),ComboStep=charged?3:_combat.ComboStep};AddChild(arc);arc.GlobalPosition=Player.GlobalPosition+new Vector2(0,-9);Audio.Emit(WorldCue.Hit,_guardian.GlobalPosition);var spark=new ImpactSpark{Damage=_awakening.State.GuardianHits-prior};AddChild(spark);spark.GlobalPosition=_guardian.GlobalPosition+new Vector2(0,-8);GetNode<SaveSession>("/root/SaveSession").Mastery.Award(MasteryKind.Adventure);}
-        else Hud.Notify("Out of reach or recovering.");
+        if(melee)
+        {
+            var arc=new SwingArc{Facing=direction,ComboStep=charged?3:_combat.ComboStep,Charged=charged};AddChild(arc);arc.GlobalPosition=from+new Vector2(0,-9);Hit();
+        }
+        else _bolt.Launch(from+new Vector2(0,-8),to+new Vector2(0,-8),style==AetherStyle.Bow?new Color("f1d088"):new Color("82e8df"),Hit,charged);
     }
     public override void _UnhandledInput(InputEvent input)
     {

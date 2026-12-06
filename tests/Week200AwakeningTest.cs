@@ -104,7 +104,8 @@ public partial class Week200AwakeningTest : Node
         Check(!a.Discover(1),"no duplicate fragments");
         Check(a.SelectStyle(AetherStyle.Blade)&&!a.Strike(31,combat)&&a.Strike(30,combat),"blade reach");
         Check(!a.Strike(1,combat),"attack cooldown");combat.Tick(4);
-        Check(a.SelectStyle(AetherStyle.Bow)&&a.Strike(70,combat),"bow reach");combat.Tick(4);
+        Check(a.SelectStyle(AetherStyle.Bow)&&a.BeginCityAttack(70,combat)&&a.State.GuardianHits==1,"bow launch does not damage");
+        Check(!a.BeginCityAttack(70,combat)&&a.ResolveCityHit(AetherStyle.Bow)&&a.State.GuardianHits==2,"bow arrival resolves one hit");combat.Tick(4);
         Check(a.SelectStyle(AetherStyle.Staff)&&a.Strike(96,combat)&&a.State.GuardianHits==4,"staff pulse");combat.Tick(4);
         Check(a.Strike(96,combat)&&a.State.GuardianHits==6&&!a.Strike(1,combat),"guardian calmed");
         At(frontier,"Core");Check(frontier.TryInteract()&&a.State.Restored,"restore core");

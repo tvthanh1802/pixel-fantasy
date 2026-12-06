@@ -62,6 +62,7 @@ public partial class Week06GreenwoodTest : Node
         Check("V67-05",patrol.PatrolTarget(Vector2.Zero,Vector2.Zero,new Vector2(20,0),1,false)!=Vector2.Zero&&patrol.Intent==SlimeIntent.Patrol);
         Check("V67-06",patrol.PatrolTarget(Vector2.Zero,Vector2.Zero,new Vector2(20,0),1,true)==new Vector2(20,0)&&patrol.Intent==SlimeIntent.Pursue);
         Check("V67-07",patrol.PatrolTarget(Vector2.Zero,new Vector2(20,0),new Vector2(40,0),1,false)==Vector2.Zero&&patrol.Intent==SlimeIntent.Return);
+        Check("V67-08",CameraLookAhead.HitKick(CameraLookAhead.HitDuration).Length()==2&&CameraLookAhead.HitKick(0)==Vector2.Zero);
         CombatModel m = new();
         Check("TC-223", m.Health == 5 && m.SlimeHealth == 3);
         Check("TC-224", m.TrySwing(false) && m.SlimeHealth == 3);
