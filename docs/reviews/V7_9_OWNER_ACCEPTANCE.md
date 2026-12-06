@@ -48,3 +48,15 @@ Asset-review.csv: từng file, SHA256, gợi ý tài liệu nguồn, quyền và
 
 ## Playtest và ký duyệt
 Lưu/thoát/nạp trước khôi phục nước, sau khôi phục và sau ngủ; trở lại Greenwood không nhận trùng thưởng. Kiểm tra Greenhaven an toàn, nhà cơ bản không cần boss, Meadow tùy chọn, tiền/nguyên liệu chính xác và lối đi không bị chặn. Ghi session 120 phút chủ động, ảnh và logs; 3–5 giờ là mục tiêu trải nghiệm, chỉ xác nhận khi quan sát. Ký từng B01–B11 với người duyệt, SHA, ngày, evidence path và PASS/FAIL. Không công bố nếu thiếu bằng chứng hoặc chưa có phê duyệt rõ ràng.
+
+## V8 integration re-verification (mandatory; not performed by AI06)
+After the project owner integrates all branches, use the integration checkout, not the feature checkout:
+```powershell
+git fetch origin
+git switch integration/v8.0-playable-beta-rc
+git pull --ff-only
+git rev-parse HEAD
+py tools/qa_run.py --plan --integrated
+py tools/qa_owner.py --godot $godot technical --integrated
+```
+One technical invocation runs build with warnings as errors, two imports, asset/architecture/inventory audits, evidence unit tests, every discovered regression suite serially, paired cold-save write/read, Windows package, and gate. The plan prints each suite's exact name and minimum expected PASS count; every row must have 0 FAIL, 0 engine errors and exit=0. New suites require at least one PASS; increase their floor in tools/qa_baseline.json after reviewing actual suite coverage. See builds/qa/plan.json versus summary.json and junit.xml, plus per-suite logs. No fixed V7 suite count is a substitute for actual discovery. For standalone regression: `py tools/qa_run.py --godot $godot --integrated --jobs 1`. Strict mode requires at least 33 PASS for qa_legacy_migration_test (21 legacy + 12 V8 checks) and both AI04 save fields; missing fields fail the migration suite. On feature-only checkout the absence of both fields is reported as pending, never certified.

@@ -33,6 +33,21 @@ public partial class QaRealSaveProbe : Node
                 || !source.Bag.SequenceEqual(roundTrip.Bag.Take(source.Bag.Length))
                 || !source.Chest.SequenceEqual(roundTrip.Chest.Take(source.Chest.Length)))
                 throw new InvalidOperationException("Checkpoint invariant failed.");
+            var grove = typeof(MistwoodProgress).GetProperty("GroveAwakened");
+            var personal = typeof(SaveData).GetProperty("PersonalQuestMask");
+            if (grove != null || personal != null)
+            {
+                if (grove == null || personal == null ||
+                    !Equals(personal.GetValue(source), personal.GetValue(roundTrip)) ||
+                    source.Mistwood.Delivered != roundTrip.Mistwood.Delivered ||
+                    source.Mistwood.Opened != roundTrip.Mistwood.Opened ||
+                    source.Mistwood.SurveyMask != roundTrip.Mistwood.SurveyMask ||
+                    source.Mistwood.Harvest0 != roundTrip.Mistwood.Harvest0 ||
+                    source.Mistwood.Harvest1 != roundTrip.Mistwood.Harvest1 ||
+                    ((source.Mistwood.Delivered || Equals(grove.GetValue(source.Mistwood), true)) !=
+                     (roundTrip.Mistwood.Delivered || Equals(grove.GetValue(roundTrip.Mistwood), true))))
+                    throw new InvalidOperationException("AI04 migration invariant failed.");
+            }
             GD.Print($"QA_REAL_SAVE input_schema={source.Schema} output_schema={roundTrip.Schema} bytes={new FileInfo(local).Length} result=PASS");
             result = 0;
         }

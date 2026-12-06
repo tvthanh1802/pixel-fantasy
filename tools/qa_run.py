@@ -21,6 +21,8 @@ def run_job(job, args, output, tmp, baseline):
     data = Path(tmp) / ("cold" if flags else label)
     data.mkdir(exist_ok=True)
     env = dict(os.environ, XDG_DATA_HOME=str(data), APPDATA=str(data))
+    if args.integrated:
+        env["PIXELFANTASY_QA_REQUIRE_V8"] = "1"
     start = time.monotonic()
     command = [args.godot, "--headless", "--path", str(ROOT), "res://tests/" + scene.name]
     if flags:
@@ -45,7 +47,9 @@ def run_job(job, args, output, tmp, baseline):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--godot", required=True)
+    parser.add_argument("--godot")
+    parser.add_argument("--plan", action="store_true", help="List every suite and minimum without running Godot")
+    parser.add_argument("--integrated", action="store_true", help="Require V8 cross-module contracts")
     parser.add_argument("--output", default="builds/qa")
     parser.add_argument("--timeout", type=int, default=180)
     parser.add_argument("--match", default="*")
@@ -54,6 +58,8 @@ def main():
     output = (ROOT / args.output).resolve()
     output.mkdir(parents=True, exist_ok=True)
     baseline = json.loads((ROOT / "tools/qa_baseline.json").read_text())
+    if args.integrated:
+        baseline["qa_legacy_migration_test"] = max(baseline.get("qa_legacy_migration_test", 1), 33)
     scenes = sorted((ROOT / "tests").glob(args.match + "_test.tscn"))
     probe = ROOT / "tests/week08_cold_save_probe.tscn"
     if not scenes:
@@ -66,6 +72,18 @@ def main():
         missing = sorted(set(baseline)-names)
         if missing:
             parser.error("Missing baseline suites: " + ", ".join(missing))
+    planned = jobs + ([(probe, ["--write"]), (probe, ["--read"])] if args.match == "*" and probe.exists() else [])
+    plan = [{"scene": scene.stem + ("_" + flags[0][2:] if flags else ""),
+             "minimum": baseline.get(scene.stem + ("_" + flags[0][2:] if flags else ""), 1),
+             "failed": 0, "engine_errors": 0, "exit_code": 0}
+            for scene, flags in planned]
+    (output / "plan.json").write_text(json.dumps(plan, indent=2), encoding="utf-8")
+    if args.plan:
+        for item in plan:
+            print(f"{item['scene']}: >= {item['minimum']} PASS, 0 FAIL, 0 errors, exit=0")
+        return 0
+    if not args.godot:
+        parser.error("--godot required unless --plan")
     with tempfile.TemporaryDirectory(prefix="pixelfantasy-qa-") as tmp:
         with ThreadPoolExecutor(max_workers=args.jobs) as pool:
             results = list(pool.map(lambda job: run_job(job,args,output,tmp,baseline), jobs))

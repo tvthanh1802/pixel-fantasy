@@ -1,0 +1,682 @@
+[
+  {
+    "path": "docs/qa/reference/01-e5120a3a.webp",
+    "source": "exec-e5120a3a-4b9a-47d2-8699-ded247cbd816.png",
+    "source_sha256": "0ede3564b7d8cd7e51a8307eec05f987195816f7b6ee5307a685f82dd985cd49",
+    "sha256": "f03fe422705d419971c966fa941cd5f2c3278dde3d8e03c358d97d00c0196eab",
+    "original_size": [
+      1536,
+      1024
+    ],
+    "reference_size": [
+      1400,
+      933
+    ],
+    "origin": "AI-generated for PixelFantasy QA",
+    "rights": "Project owner review pending; no third-party asset asserted",
+    "runtime_evidence": false
+  },
+  {
+    "path": "docs/qa/reference/02-f7d9b608.webp",
+    "source": "exec-f7d9b608-7a20-4d96-94af-79efc4212efb.png",
+    "source_sha256": "e391464086065b8bab1351edbf0a81aea2ad5866d438f00aaa5ec7e9bb7b112d",
+    "sha256": "a9abd769b30d26db3da842e49d00b40e876f5ef4e2e0d656cabc6cc6a12b2b04",
+    "original_size": [
+      1536,
+      1024
+    ],
+    "reference_size": [
+      1400,
+      933
+    ],
+    "origin": "AI-generated for PixelFantasy QA",
+    "rights": "Project owner review pending; no third-party asset asserted",
+    "runtime_evidence": false
+  },
+  {
+    "path": "docs/qa/reference/03-e1e78a8f.webp",
+    "source": "exec-e1e78a8f-58ec-48d9-93e2-2f8a47b11997.png",
+    "source_sha256": "73720b51ad916e0fe04ddcfc04561e9e5fc82c482114e7d2b6ccd66591799412",
+    "sha256": "8f3b8a465399ec53a685bcd10a76604d0dfa429f9074af96ccecf933f4144a39",
+    "original_size": [
+      1536,
+      1024
+    ],
+    "reference_size": [
+      1400,
+      933
+    ],
+    "origin": "AI-generated for PixelFantasy QA",
+    "rights": "Project owner review pending; no third-party asset asserted",
+    "runtime_evidence": false
+  },
+  {
+    "path": "docs/qa/reference/04-c7a2acd2.webp",
+    "source": "exec-c7a2acd2-7cbb-46c8-aa7e-068b6c5f938d.png",
+    "source_sha256": "ffa29b58f09f8ee5ebd5e1335894990e355d08cbaec77fb4e3c478c33698fb30",
+    "sha256": "8be5cdadd2e013b18cc8d05f9424108d24b275cfc73055109ec8387fa2748b1c",
+    "original_size": [
+      1536,
+      1024
+    ],
+    "reference_size": [
+      1400,
+      933
+    ],
+    "origin": "AI-generated for PixelFantasy QA",
+    "rights": "Project owner review pending; no third-party asset asserted",
+    "runtime_evidence": false
+  },
+  {
+    "path": "docs/qa/reference/05-9f705c35.webp",
+    "source": "exec-9f705c35-aa5d-4ed5-b471-5f69c2a1df3e.png",
+    "source_sha256": "fe45f309381c6679d8adcf5fce25105f14d523ec6002c1a32698a5ee29eaf189",
+    "sha256": "64c55fd1be5948119773b75b19e536c1eea56e9ed5b911be3dd968f712f2a4fd",
+    "original_size": [
+      1536,
+      1024
+    ],
+    "reference_size": [
+      1400,
+      933
+    ],
+    "origin": "AI-generated for PixelFantasy QA",
+    "rights": "Project owner review pending; no third-party asset asserted",
+    "runtime_evidence": false
+  },
+  {
+    "path": "docs/qa/reference/06-f238f3f0.webp",
+    "source": "exec-f238f3f0-97e3-4495-b5e9-74d482dd2a3a.png",
+    "source_sha256": "121e343d73f382feb84d19ebba07d02bcd2555f59bdc307edc78801c27d087a8",
+    "sha256": "2a19dfdda8d26504c040f05f388786baf5f8e4b1793078ed8e2e5b4853e753f5",
+    "original_size": [
+      1774,
+      887
+    ],
+    "reference_size": [
+      1400,
+      700
+    ],
+    "origin": "AI-generated for PixelFantasy QA",
+    "rights": "Project owner review pending; no third-party asset asserted",
+    "runtime_evidence": false
+  },
+  {
+    "path": "docs/qa/reference/07-7bb43eea.webp",
+    "source": "exec-7bb43eea-4ae8-4d18-80c1-4c8e8e42e4cb.png",
+    "source_sha256": "c0b2f6d2fd5b9dc078f7489cdbf75808c0f228b442c5f94493514d5c8693a5b8",
+    "sha256": "80bcc3730ac55e0432d58affc7acd75e6e01209e6b1f968c3bb1592bc27597a1",
+    "original_size": [
+      1672,
+      941
+    ],
+    "reference_size": [
+      1400,
+      788
+    ],
+    "origin": "AI-generated for PixelFantasy QA",
+    "rights": "Project owner review pending; no third-party asset asserted",
+    "runtime_evidence": false
+  },
+  {
+    "path": "docs/qa/reference/08-06c435df.webp",
+    "source": "exec-06c435df-1c26-4b17-82b6-cdfb942f0671.png",
+    "source_sha256": "7de6a1e89ebe3078caa9811e3964efb1b2f037619b4f3220e853ee325176ee91",
+    "sha256": "027485ab5fb30cb9f1df6edd843fc62fc5eb6c505cd2ba9a4d10a57d17057bc3",
+    "original_size": [
+      1672,
+      941
+    ],
+    "reference_size": [
+      1400,
+      788
+    ],
+    "origin": "AI-generated for PixelFantasy QA",
+    "rights": "Project owner review pending; no third-party asset asserted",
+    "runtime_evidence": false
+  },
+  {
+    "path": "docs/qa/reference/09-4aed79fc.webp",
+    "source": "exec-4aed79fc-76e0-4443-89ae-828dcf909958.png",
+    "source_sha256": "c146c2fcb1b71fb6d9af3bb916223911cd5bf58bfc86ed53f1e69ba44c0fed90",
+    "sha256": "2bf9f83949a7d245c539f2bf1953c9923870de6d718856fb898584fac1fd8ba0",
+    "original_size": [
+      1672,
+      941
+    ],
+    "reference_size": [
+      1400,
+      788
+    ],
+    "origin": "AI-generated for PixelFantasy QA",
+    "rights": "Project owner review pending; no third-party asset asserted",
+    "runtime_evidence": false
+  },
+  {
+    "path": "docs/qa/reference/10-c38a37ea.webp",
+    "source": "exec-c38a37ea-c4a2-4472-9b1c-e3fd7a1b6025.png",
+    "source_sha256": "7beb11cff6c1c02abf88a4c8b351fb95d19969da0abf736658e2ae1a6e4a8b8c",
+    "sha256": "0e337f5fa3b7e8ee93470d841652d652efd839b4f4d27b5029f789cd18411664",
+    "original_size": [
+      1774,
+      887
+    ],
+    "reference_size": [
+      1400,
+      700
+    ],
+    "origin": "AI-generated for PixelFantasy QA",
+    "rights": "Project owner review pending; no third-party asset asserted",
+    "runtime_evidence": false
+  },
+  {
+    "path": "docs/qa/reference/11-a2572b79.webp",
+    "source": "exec-a2572b79-a0c3-47cd-b6d3-7cbab5600535.png",
+    "source_sha256": "920cddbefeff28ea09ad84b2bd05d27a8bf1f0ed806c160ec5a3d4b7271b1957",
+    "sha256": "8f2b831a74da2a8a8c743b75e83690b47e08b6c69900ae092344e68b27eacb31",
+    "original_size": [
+      1672,
+      941
+    ],
+    "reference_size": [
+      1400,
+      788
+    ],
+    "origin": "AI-generated for PixelFantasy QA",
+    "rights": "Project owner review pending; no third-party asset asserted",
+    "runtime_evidence": false
+  },
+  {
+    "path": "docs/qa/reference/12-6054e7cd.webp",
+    "source": "exec-6054e7cd-d8d3-484e-9bdc-bd43f0df7158.png",
+    "source_sha256": "16ab2c2d34c9f4a4c2678f186162c52f235c8947da87493fe726bf778631866c",
+    "sha256": "cd3ae625892772dbd7166d22ae84a51b6247ae693c191a9790b0288b10ffe643",
+    "original_size": [
+      1774,
+      887
+    ],
+    "reference_size": [
+      1400,
+      700
+    ],
+    "origin": "AI-generated for PixelFantasy QA",
+    "rights": "Project owner review pending; no third-party asset asserted",
+    "runtime_evidence": false
+  },
+  {
+    "path": "docs/qa/reference/13-d23e7670.webp",
+    "source": "exec-d23e7670-5811-48fe-bea1-5d763c143989.png",
+    "source_sha256": "6094b3869de0ecc5738f27ea4d0a02c2f839f3ca15194da11e7f02db1ab81c0d",
+    "sha256": "0966e1a8272163f2a0eecb4558bd91865c1ae9086074e55b669248c4b6d7a2f4",
+    "original_size": [
+      1752,
+      897
+    ],
+    "reference_size": [
+      1400,
+      717
+    ],
+    "origin": "AI-generated for PixelFantasy QA",
+    "rights": "Project owner review pending; no third-party asset asserted",
+    "runtime_evidence": false
+  },
+  {
+    "path": "docs/qa/reference/14-3a6a8d47.webp",
+    "source": "exec-3a6a8d47-b6ae-4071-b837-93282e0ac6f4.png",
+    "source_sha256": "94c621c4a0e98d30b12ea9f34e58c3701e444d1493d6e65a58a9bb4e72b0c17d",
+    "sha256": "c5cbb351ec51888eca174d095708a563991c4d29de22f087550cd26c24fcd431",
+    "original_size": [
+      1536,
+      1024
+    ],
+    "reference_size": [
+      1400,
+      933
+    ],
+    "origin": "AI-generated for PixelFantasy QA",
+    "rights": "Project owner review pending; no third-party asset asserted",
+    "runtime_evidence": false
+  },
+  {
+    "path": "docs/qa/reference/15-21fafea2.webp",
+    "source": "exec-21fafea2-93d7-461d-911b-b2ba1c1cac48.png",
+    "source_sha256": "6b30ec8e08ff237d8d8e5a9611256d0a8a239fc1063cfd7c8a4a3a645201f100",
+    "sha256": "94b692612ce7cbe257c67fafcd62fc9e9499d75e155579c6bad02a3f0743c941",
+    "original_size": [
+      1312,
+      1199
+    ],
+    "reference_size": [
+      1312,
+      1199
+    ],
+    "origin": "AI-generated for PixelFantasy QA",
+    "rights": "Project owner review pending; no third-party asset asserted",
+    "runtime_evidence": false
+  },
+  {
+    "path": "docs/qa/reference/16-fae3652e.webp",
+    "source": "exec-fae3652e-219b-4a71-b728-03e622a43a47.png",
+    "source_sha256": "2b1628224e5e336744cc1806c0075ff72e9b96ae2ab2b37ab3ce25b9928fe227",
+    "sha256": "ae42b444ca46edd034606bf737d901dfebf22b64dbba510300471eec3d726569",
+    "original_size": [
+      1536,
+      1024
+    ],
+    "reference_size": [
+      1400,
+      933
+    ],
+    "origin": "AI-generated for PixelFantasy QA",
+    "rights": "Project owner review pending; no third-party asset asserted",
+    "runtime_evidence": false
+  },
+  {
+    "path": "docs/qa/reference/17-1c0b0cf4.webp",
+    "source": "exec-1c0b0cf4-d106-4a16-b0f3-2f273b4e5471.png",
+    "source_sha256": "5cea51bc57c04de118603b264cb4738706154a3c920c205f618e099a277892fe",
+    "sha256": "0d64376b5a9fa36597e6f1b60cded2328400f7b9edf0f1c23d8a844087ace0fb",
+    "original_size": [
+      1312,
+      1199
+    ],
+    "reference_size": [
+      1312,
+      1199
+    ],
+    "origin": "AI-generated for PixelFantasy QA",
+    "rights": "Project owner review pending; no third-party asset asserted",
+    "runtime_evidence": false
+  },
+  {
+    "path": "docs/qa/reference/18-494409b6.webp",
+    "source": "exec-494409b6-4b77-4a56-993d-160e70a08b87.png",
+    "source_sha256": "865ee44e06fa8f5d5ee0ac0c333d98b1911b9cc767eaf0b667d1aabcabffac03",
+    "sha256": "6f52aae623e331fd85714d326ee62c4fe2d4c22d41391ee6a6ce4972f2d8f04e",
+    "original_size": [
+      1672,
+      941
+    ],
+    "reference_size": [
+      1400,
+      788
+    ],
+    "origin": "AI-generated for PixelFantasy QA",
+    "rights": "Project owner review pending; no third-party asset asserted",
+    "runtime_evidence": false
+  },
+  {
+    "path": "docs/qa/reference/19-d46575e1.webp",
+    "source": "exec-d46575e1-4721-4451-a112-106129cbcab1.png",
+    "source_sha256": "0b33849068edd2598519652066b56bc198497e87ca440271cf789c25785d3cea",
+    "sha256": "c04f8216d2f80689913522aeaa892e668a1b4ba78cf2b060d8b2bba567f59097",
+    "original_size": [
+      1536,
+      1024
+    ],
+    "reference_size": [
+      1400,
+      933
+    ],
+    "origin": "AI-generated for PixelFantasy QA",
+    "rights": "Project owner review pending; no third-party asset asserted",
+    "runtime_evidence": false
+  },
+  {
+    "path": "docs/qa/reference/20-669d288c.webp",
+    "source": "exec-669d288c-fb94-4519-8a69-f0715a63b12d.png",
+    "source_sha256": "d22d9e004c567ce47c00da6f4327d42985f1ebf374751cbb5413304825eb051f",
+    "sha256": "e451503e9c4a6f76880924119deb1429b220ec6ae977ad3ad23456ec6db3c3f9",
+    "original_size": [
+      1672,
+      941
+    ],
+    "reference_size": [
+      1400,
+      788
+    ],
+    "origin": "AI-generated for PixelFantasy QA",
+    "rights": "Project owner review pending; no third-party asset asserted",
+    "runtime_evidence": false
+  },
+  {
+    "path": "docs/qa/reference/21-b06d1a58.webp",
+    "source": "exec-b06d1a58-2969-4379-a981-ac891331b116.png",
+    "source_sha256": "3f5606f785297e989d8a4a2af00137bd4c5459b669d7e7c43ef92b851ebbb32c",
+    "sha256": "141c4b173f0ad22759a2d5d79cab35112090031383fe03e7e7745704713887c7",
+    "original_size": [
+      1672,
+      941
+    ],
+    "reference_size": [
+      1400,
+      788
+    ],
+    "origin": "AI-generated for PixelFantasy QA",
+    "rights": "Project owner review pending; no third-party asset asserted",
+    "runtime_evidence": false
+  },
+  {
+    "path": "docs/qa/reference/22-558f588d.webp",
+    "source": "exec-558f588d-6160-42a8-9efb-1d4d547dfee8.png",
+    "source_sha256": "ef3bf848ff21e97439be098214ecbea4d4a46cad1395f7c2bfe4d00f9ff056ad",
+    "sha256": "e7b7de3d2f830d4af7989bfe9bef6d0638927b174420b9c50b042768ae50805e",
+    "original_size": [
+      1672,
+      941
+    ],
+    "reference_size": [
+      1400,
+      788
+    ],
+    "origin": "AI-generated for PixelFantasy QA",
+    "rights": "Project owner review pending; no third-party asset asserted",
+    "runtime_evidence": false
+  },
+  {
+    "path": "docs/qa/reference/23-bf76dda6.webp",
+    "source": "exec-bf76dda6-1a23-4da3-bc2a-4dcdc6e6ba25.png",
+    "source_sha256": "f3e2e44528c467557a7d76e49fd79504933cfe7e23133a1aa57f4984acf42c61",
+    "sha256": "18cfd4638db1dc21c6551786db8ebf278ee37f180a6683250d1abe5e3024b53c",
+    "original_size": [
+      1536,
+      1024
+    ],
+    "reference_size": [
+      1400,
+      933
+    ],
+    "origin": "AI-generated for PixelFantasy QA",
+    "rights": "Project owner review pending; no third-party asset asserted",
+    "runtime_evidence": false
+  },
+  {
+    "path": "docs/qa/reference/24-34b95863.webp",
+    "source": "exec-34b95863-9487-4c03-9016-5a3ff761f7cd.png",
+    "source_sha256": "84a19954e36a5ac04555f4366fd44fcd677846dff41bee6bb5a068e4b28dba5e",
+    "sha256": "0172cba07337dc5fb45e94c14dec28c81d6f846bcf24b7a2b45b3c5ae8215149",
+    "original_size": [
+      1536,
+      1024
+    ],
+    "reference_size": [
+      1400,
+      933
+    ],
+    "origin": "AI-generated for PixelFantasy QA",
+    "rights": "Project owner review pending; no third-party asset asserted",
+    "runtime_evidence": false
+  },
+  {
+    "path": "docs/qa/reference/25-be5a8235.webp",
+    "source": "exec-be5a8235-f596-4cc2-af5c-74eb2fbe6cdc.png",
+    "source_sha256": "4d3c31e5efeafe5b50efd306ce89518e442c4fdd9258baa250271495884a6b50",
+    "sha256": "ed9835dec26f94b4de21401ef4e338b9f4024de630759a8e4f2222b20b041446",
+    "original_size": [
+      1536,
+      1024
+    ],
+    "reference_size": [
+      1400,
+      933
+    ],
+    "origin": "AI-generated for PixelFantasy QA",
+    "rights": "Project owner review pending; no third-party asset asserted",
+    "runtime_evidence": false
+  },
+  {
+    "path": "docs/qa/reference/26-09aac2c7.webp",
+    "source": "exec-09aac2c7-3b3a-4bd1-b2b9-8a61ae1b4149.png",
+    "source_sha256": "2cda6877ecf27c90840ae0f6917db04c27cf2d81ca5b0d6604bd665ece45991e",
+    "sha256": "4d71f6598b5091d52d164d5d9af1a2565af19da4c9681ddeed849f5423528f57",
+    "original_size": [
+      1672,
+      941
+    ],
+    "reference_size": [
+      1400,
+      788
+    ],
+    "origin": "AI-generated for PixelFantasy QA",
+    "rights": "Project owner review pending; no third-party asset asserted",
+    "runtime_evidence": false
+  },
+  {
+    "path": "docs/qa/reference/27-f93a2ab0.webp",
+    "source": "exec-f93a2ab0-bb8a-4fe7-a788-3ee38247ea6a.png",
+    "source_sha256": "29d2aea4c45e84606af0e765933b9b60dee68885889e9723d3752a80b2976752",
+    "sha256": "a5d3fea6b3261c6c1fa5e5cd2a487724b2c2ea3eb093cf94d23a82af4072af56",
+    "original_size": [
+      1536,
+      1024
+    ],
+    "reference_size": [
+      1400,
+      933
+    ],
+    "origin": "AI-generated for PixelFantasy QA",
+    "rights": "Project owner review pending; no third-party asset asserted",
+    "runtime_evidence": false
+  },
+  {
+    "path": "docs/qa/reference/28-91309770.webp",
+    "source": "exec-91309770-b1db-4bc7-a35f-031733b90639.png",
+    "source_sha256": "2bbe07ed6c097cf79e4773d63024199143192630e51bd01731242bf27fc1b2e6",
+    "sha256": "e2b036549020264efeae2cc704695a7f311872eb9331fa771838cea2abdf882e",
+    "original_size": [
+      1536,
+      1024
+    ],
+    "reference_size": [
+      1400,
+      933
+    ],
+    "origin": "AI-generated for PixelFantasy QA",
+    "rights": "Project owner review pending; no third-party asset asserted",
+    "runtime_evidence": false
+  },
+  {
+    "path": "docs/qa/reference/29-3a7b6f72.webp",
+    "source": "exec-3a7b6f72-95f6-4642-bf0a-a32456cf9507.png",
+    "source_sha256": "4de6df8624b7b83939b12a4ff7b77ea29b3e09e9f073d1fe56ba2d48d8bb252b",
+    "sha256": "d2bbd6d8fe2974a3962f8338c319f9e5905a63ea45000d8f19adff87bfee3091",
+    "original_size": [
+      1536,
+      1024
+    ],
+    "reference_size": [
+      1400,
+      933
+    ],
+    "origin": "AI-generated for PixelFantasy QA",
+    "rights": "Project owner review pending; no third-party asset asserted",
+    "runtime_evidence": false
+  },
+  {
+    "path": "docs/qa/reference/30-1ae23abd.webp",
+    "source": "exec-1ae23abd-6ea4-44a0-a5e3-ded640684f9b.png",
+    "source_sha256": "0ffd1cd56dc9e55f702e666b93fe4b026fee40ffff91a10cf2fe97650a4477f5",
+    "sha256": "b1dc9507618a757f64705c614813f36c85de8146bf89475cb54207c588dd7f61",
+    "original_size": [
+      1672,
+      941
+    ],
+    "reference_size": [
+      1400,
+      788
+    ],
+    "origin": "AI-generated for PixelFantasy QA",
+    "rights": "Project owner review pending; no third-party asset asserted",
+    "runtime_evidence": false
+  },
+  {
+    "path": "docs/qa/reference/31-a87350c6.webp",
+    "source": "exec-a87350c6-a315-4e0a-b98a-078371aeffc4.png",
+    "source_sha256": "2c511482b8fe2106e69847c79a5ce664710f281bb5ed3b36b2bd3580216e1784",
+    "sha256": "3a41ca419b1a453cb7304362e4b5ef77354d9b824d96650a5f31e617aadb56cb",
+    "original_size": [
+      1536,
+      1024
+    ],
+    "reference_size": [
+      1400,
+      933
+    ],
+    "origin": "AI-generated for PixelFantasy QA",
+    "rights": "Project owner review pending; no third-party asset asserted",
+    "runtime_evidence": false
+  },
+  {
+    "path": "docs/qa/reference/32-84c6b024.webp",
+    "source": "exec-84c6b024-8105-41f3-b28f-85473070bfa4.png",
+    "source_sha256": "a8db3d09d3354582d29d9cdac4258a243dc977e27c017441f2e50c13295e0fb5",
+    "sha256": "8d057264375404754c8109e35539a2ad4fb75917ed36233f34e686e89c118277",
+    "original_size": [
+      1672,
+      941
+    ],
+    "reference_size": [
+      1400,
+      788
+    ],
+    "origin": "AI-generated for PixelFantasy QA",
+    "rights": "Project owner review pending; no third-party asset asserted",
+    "runtime_evidence": false
+  },
+  {
+    "path": "docs/qa/reference/33-f9f9784a.webp",
+    "source": "exec-f9f9784a-551a-40e2-9106-62bdd1ef120f.png",
+    "source_sha256": "5a916bf926eecb04e27837cece1438243d74746fe18e20d717c131f6abfa579b",
+    "sha256": "712c416af4ca8242f8837ace29c613c3420757a9851d2e62dfcb6de355bac327",
+    "original_size": [
+      1672,
+      941
+    ],
+    "reference_size": [
+      1400,
+      788
+    ],
+    "origin": "AI-generated for PixelFantasy QA",
+    "rights": "Project owner review pending; no third-party asset asserted",
+    "runtime_evidence": false
+  },
+  {
+    "path": "docs/qa/reference/34-5309ef37.webp",
+    "source": "exec-5309ef37-a513-45b7-aebf-25a8e099921a.png",
+    "source_sha256": "7b4449ef6522c4f60c6a2586acd59db137b64a723eee54c9f607a2546dbdcfff",
+    "sha256": "a102635fe54767d424c8f51ab12033665c8cbb717afdf1251c092936bc82e452",
+    "original_size": [
+      1672,
+      941
+    ],
+    "reference_size": [
+      1400,
+      788
+    ],
+    "origin": "AI-generated for PixelFantasy QA",
+    "rights": "Project owner review pending; no third-party asset asserted",
+    "runtime_evidence": false
+  },
+  {
+    "path": "docs/qa/reference/35-21aff307.webp",
+    "source": "exec-21aff307-5f37-4910-ac02-5cf7d32b0647.png",
+    "source_sha256": "ef5dbbbad26c1238cd265a5a175a463db65d6d301b370d88d8eaa26d85eda620",
+    "sha256": "2f536dd249ebc608ee1c60d56cf92b5ef2e919c03bf0f2ae72cf98dde943a8c2",
+    "original_size": [
+      1672,
+      941
+    ],
+    "reference_size": [
+      1400,
+      788
+    ],
+    "origin": "AI-generated for PixelFantasy QA",
+    "rights": "Project owner review pending; no third-party asset asserted",
+    "runtime_evidence": false
+  },
+  {
+    "path": "docs/qa/reference/36-4b5f3705.webp",
+    "source": "exec-4b5f3705-9b84-49b9-876f-d9cc61ebdd81.png",
+    "source_sha256": "81690604cd1df11d4aa614aa599bb0a6caec0f35bb2ffe57cd6188aee74fcf26",
+    "sha256": "f088c10c9022046b5cc2125011a8806fd94649233dfc1e8591630b07e9bcf1d9",
+    "original_size": [
+      1536,
+      1024
+    ],
+    "reference_size": [
+      1400,
+      933
+    ],
+    "origin": "AI-generated for PixelFantasy QA",
+    "rights": "Project owner review pending; no third-party asset asserted",
+    "runtime_evidence": false
+  },
+  {
+    "path": "docs/qa/reference/37-7a951d05.webp",
+    "source": "exec-7a951d05-017e-4ddd-ad03-a919c1ce5b80.png",
+    "source_sha256": "a88344c447bd3ac34d166848599d372b878ccd59613e3048bba5deaeadd8fcbb",
+    "sha256": "02846f1bd58620bc23949e2f1e788cb9c5407a3bebf397b40fcc6f006c9bdc8b",
+    "original_size": [
+      1672,
+      941
+    ],
+    "reference_size": [
+      1400,
+      788
+    ],
+    "origin": "AI-generated for PixelFantasy QA",
+    "rights": "Project owner review pending; no third-party asset asserted",
+    "runtime_evidence": false
+  },
+  {
+    "path": "docs/qa/reference/38-f2980324.webp",
+    "source": "exec-f2980324-3c5c-480c-8a57-472be157f617.png",
+    "source_sha256": "0bb1a641984a019dd4a0c98b1a24078ce784e4c2505f6291b1800709ef1ac4cf",
+    "sha256": "3810a0b979ba5c267e572114e8d859ecd90f79b7ebc3a3b7e907a273f0f7f43f",
+    "original_size": [
+      1672,
+      941
+    ],
+    "reference_size": [
+      1400,
+      788
+    ],
+    "origin": "AI-generated for PixelFantasy QA",
+    "rights": "Project owner review pending; no third-party asset asserted",
+    "runtime_evidence": false
+  },
+  {
+    "path": "docs/qa/reference/39-e9d04cd6.webp",
+    "source": "exec-e9d04cd6-5f89-4a83-a8d4-0e0fa79af570.png",
+    "source_sha256": "002b1945542bb251aef6a49de4672288432cf3feb21903da40156e49f6c3ea05",
+    "sha256": "04e0467e27f5fedaa77731545ad5573ca1651fe9b3131f8a6a8eb5ad06e5ba7d",
+    "original_size": [
+      1774,
+      887
+    ],
+    "reference_size": [
+      1400,
+      700
+    ],
+    "origin": "AI-generated for PixelFantasy QA",
+    "rights": "Project owner review pending; no third-party asset asserted",
+    "runtime_evidence": false
+  },
+  {
+    "path": "docs/qa/reference/40-ff6ac978.webp",
+    "source": "exec-ff6ac978-4474-46c9-9e22-c643d31ea9ae.png",
+    "source_sha256": "fdf4ff9dd3e892f09b204fb93df0d87724ac4dc8bb243c0a7106ab93fa34bd5e",
+    "sha256": "bad2d138faec22127f7ddd766db5650cceadca80fba4a1effe259750857a04a6",
+    "original_size": [
+      1536,
+      1024
+    ],
+    "reference_size": [
+      1400,
+      933
+    ],
+    "origin": "AI-generated for PixelFantasy QA",
+    "rights": "Project owner review pending; no third-party asset asserted",
+    "runtime_evidence": false
+  }
+]

@@ -1,0 +1,1748 @@
+[
+  {
+    "agent": "AI00",
+    "head": "bbec6227081cb1d7be7fdcae33d9d026ab70dd7b",
+    "review_png": 117,
+    "actual_changed_png": 117,
+    "assets": [
+      {
+        "status": "M",
+        "path": "assets/sprites/environment/meadow/basket.png",
+        "classification": "runtime",
+        "blob": "51bf7ac2140e2f8b304285757fe6d1d329eb751b"
+      },
+      {
+        "status": "M",
+        "path": "assets/sprites/environment/meadow/bench.png",
+        "classification": "runtime",
+        "blob": "0be07eda9261fdad527cf1d27901de8bb2672ebf"
+      },
+      {
+        "status": "M",
+        "path": "assets/sprites/environment/meadow/bird.png",
+        "classification": "runtime",
+        "blob": "9c897ced2e94763e14d3aa8be24381c4f0646907"
+      },
+      {
+        "status": "M",
+        "path": "assets/sprites/environment/meadow/flower_bed.png",
+        "classification": "runtime",
+        "blob": "6a769e9ba976c10f5f2da084be5d160618f71520"
+      },
+      {
+        "status": "M",
+        "path": "assets/sprites/environment/meadow/herb_bed.png",
+        "classification": "runtime",
+        "blob": "0de00f974addef94d3439f6637073d63bd4a57f2"
+      },
+      {
+        "status": "M",
+        "path": "assets/sprites/environment/meadow/waystone.png",
+        "classification": "runtime",
+        "blob": "43d8726f977a16c38a5daf2ef91e2d8ab1c5d17b"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/npc/alden/production_happy.png",
+        "classification": "runtime",
+        "blob": "763e5299a451e14ec6798b54eaec8a398d5add62"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/npc/alden/production_neutral.png",
+        "classification": "runtime",
+        "blob": "5db30c4db981b46dba10dc52bd43df205516cb3b"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/npc/elara/production_happy.png",
+        "classification": "runtime",
+        "blob": "ffa26630e6591f635264b38ee9316a9537ce97c8"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/npc/elara/production_neutral.png",
+        "classification": "runtime",
+        "blob": "2009831f4d6c83e5f23df802d12ca1ede69a70ad"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/npc/garrick/production_happy.png",
+        "classification": "runtime",
+        "blob": "c7a1db1b79d49bf9850b4f88d22d9d949ec43951"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/npc/garrick/production_neutral.png",
+        "classification": "runtime",
+        "blob": "4f254984fe8de17d568aa2645ff25eb8821a2ad4"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/npc/lyra/production_happy.png",
+        "classification": "runtime",
+        "blob": "ce9095e01bf2d8745b8528a6d785c38050002ab8"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/npc/lyra/production_neutral.png",
+        "classification": "runtime",
+        "blob": "a4cda808ce0cb06e86fd5605b9221fc922f734ba"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/player/production/action_0_0.png",
+        "classification": "runtime",
+        "blob": "203a38b1407af4e834d92dccc0132403699cdc79"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/player/production/action_0_0_appearance_mask.png",
+        "classification": "runtime",
+        "blob": "723d3135fa732dbaaef3a6720589915c20221513"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/player/production/action_0_1.png",
+        "classification": "runtime",
+        "blob": "ab07b9d2fa1936aadf1202a08086b3d0e874f08b"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/player/production/action_0_1_appearance_mask.png",
+        "classification": "runtime",
+        "blob": "645a56921010dad18ccfa4e7f76ec6fe33c690d1"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/player/production/action_0_2.png",
+        "classification": "runtime",
+        "blob": "a22b971c55b5e84cbee56f2436e3baac9b87ee19"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/player/production/action_0_2_appearance_mask.png",
+        "classification": "runtime",
+        "blob": "645a56921010dad18ccfa4e7f76ec6fe33c690d1"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/player/production/action_0_3.png",
+        "classification": "runtime",
+        "blob": "2824bfcd4c833668ddca3052f4aae99d91280bec"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/player/production/action_0_3_appearance_mask.png",
+        "classification": "runtime",
+        "blob": "645a56921010dad18ccfa4e7f76ec6fe33c690d1"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/player/production/action_0_4.png",
+        "classification": "runtime",
+        "blob": "5f767221a754ce7f213e3e261095de8534d37846"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/player/production/action_0_4_appearance_mask.png",
+        "classification": "runtime",
+        "blob": "645a56921010dad18ccfa4e7f76ec6fe33c690d1"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/player/production/action_0_5.png",
+        "classification": "runtime",
+        "blob": "e0714b330c159fa82f30a30128069689effeaab3"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/player/production/action_0_5_appearance_mask.png",
+        "classification": "runtime",
+        "blob": "645a56921010dad18ccfa4e7f76ec6fe33c690d1"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/player/production/action_0_6.png",
+        "classification": "runtime",
+        "blob": "fcc1d1ecf986a426134f582894709a59bb0f604e"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/player/production/action_0_6_appearance_mask.png",
+        "classification": "runtime",
+        "blob": "fa5a5a2609e7bf4ec38e3abacec5994ff6a9d89e"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/player/production/action_0_7.png",
+        "classification": "runtime",
+        "blob": "dd30e79285cd3897bc90b1c11fcacf050d57b770"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/player/production/action_0_7_appearance_mask.png",
+        "classification": "runtime",
+        "blob": "645a56921010dad18ccfa4e7f76ec6fe33c690d1"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/player/production/action_1_0.png",
+        "classification": "runtime",
+        "blob": "983c9fc639b2e5bb897eb630174c6c4b6c742147"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/player/production/action_1_0_appearance_mask.png",
+        "classification": "runtime",
+        "blob": "2e9f2b85f8f04f5c2b7c67e8b58e81865e3ea576"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/player/production/action_1_1.png",
+        "classification": "runtime",
+        "blob": "713d1b82fbf1aa4d8207d667c62ce54da95d7561"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/player/production/action_1_1_appearance_mask.png",
+        "classification": "runtime",
+        "blob": "6b2485ad73d90c11fa95d4166aa3e45093afcdb6"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/player/production/action_1_2.png",
+        "classification": "runtime",
+        "blob": "09faf17a7d824d4df22ee300a6551f5982ee4ff8"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/player/production/action_1_2_appearance_mask.png",
+        "classification": "runtime",
+        "blob": "6b2485ad73d90c11fa95d4166aa3e45093afcdb6"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/player/production/action_1_3.png",
+        "classification": "runtime",
+        "blob": "afd7960ced43a28ce023613408d59cf76bfc6871"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/player/production/action_1_3_appearance_mask.png",
+        "classification": "runtime",
+        "blob": "6b2485ad73d90c11fa95d4166aa3e45093afcdb6"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/player/production/action_1_4.png",
+        "classification": "runtime",
+        "blob": "9b34cb91b2fee2d0e96ee3b787735110f44e9bcf"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/player/production/action_1_4_appearance_mask.png",
+        "classification": "runtime",
+        "blob": "6b2485ad73d90c11fa95d4166aa3e45093afcdb6"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/player/production/action_1_5.png",
+        "classification": "runtime",
+        "blob": "8d97ee18ee3dc1f9da4b079713c9021920b81cd2"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/player/production/action_1_5_appearance_mask.png",
+        "classification": "runtime",
+        "blob": "6b2485ad73d90c11fa95d4166aa3e45093afcdb6"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/player/production/action_1_6.png",
+        "classification": "runtime",
+        "blob": "1e3762e87630ce18fdfab0f969918f3cb785345d"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/player/production/action_1_6_appearance_mask.png",
+        "classification": "runtime",
+        "blob": "2cdcc5c66746239fc594fc9248bf884fe00c95b5"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/player/production/action_1_7.png",
+        "classification": "runtime",
+        "blob": "e7710ff4713f1ee3caa23c5fb93ac1ff19bca48f"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/player/production/action_1_7_appearance_mask.png",
+        "classification": "runtime",
+        "blob": "6b2485ad73d90c11fa95d4166aa3e45093afcdb6"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/ui/inventory/aether_crystal.png",
+        "classification": "runtime",
+        "blob": "882bb5f10fcf081cf7eda0d399baaf8c0e55de2f"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/ui/inventory/aether_lantern.png",
+        "classification": "runtime",
+        "blob": "03529d06c98792bb7888ee07803c8793e6a83c69"
+      },
+      {
+        "status": "M",
+        "path": "assets/sprites/ui/inventory/aether_thread.png",
+        "classification": "runtime",
+        "blob": "ccce8bafcf9b1b180ef11e87c5bddcb8d5454cee"
+      },
+      {
+        "status": "M",
+        "path": "assets/sprites/ui/inventory/amberfin.png",
+        "classification": "runtime",
+        "blob": "6150ecaa208d635c2991d07a9239c4fee6091f82"
+      },
+      {
+        "status": "M",
+        "path": "assets/sprites/ui/inventory/ancient_core.png",
+        "classification": "runtime",
+        "blob": "0a4c1ec83d5669b7ff7bdbd2868763622de0b3c6"
+      },
+      {
+        "status": "M",
+        "path": "assets/sprites/ui/inventory/copper_ingot.png",
+        "classification": "runtime",
+        "blob": "c716689531a8e71259a622295685391cc7b68638"
+      },
+      {
+        "status": "M",
+        "path": "assets/sprites/ui/inventory/copper_ore.png",
+        "classification": "runtime",
+        "blob": "31758b74bdd2208f0248299285e7f56f83d87d3c"
+      },
+      {
+        "status": "M",
+        "path": "assets/sprites/ui/inventory/copper_pickaxe.png",
+        "classification": "runtime",
+        "blob": "17a9b579d7389a8612e0665075475f5dfe2bfd41"
+      },
+      {
+        "status": "M",
+        "path": "assets/sprites/ui/inventory/duck_egg.png",
+        "classification": "runtime",
+        "blob": "17f18f1660729fde9deeb17895cd2e4b9828b4c5"
+      },
+      {
+        "status": "M",
+        "path": "assets/sprites/ui/inventory/duck_pastry.png",
+        "classification": "runtime",
+        "blob": "5c6ed464fe8a9a4fffd4f9e3190e037a9075c069"
+      },
+      {
+        "status": "M",
+        "path": "assets/sprites/ui/inventory/dunemint.png",
+        "classification": "runtime",
+        "blob": "28b2447dd9930d0a29c2293e46b2586f319b56ba"
+      },
+      {
+        "status": "M",
+        "path": "assets/sprites/ui/inventory/dunemint_seed.png",
+        "classification": "runtime",
+        "blob": "04c9bbbb5f062f85286362a233c05c5074198d69"
+      },
+      {
+        "status": "M",
+        "path": "assets/sprites/ui/inventory/farm_egg.png",
+        "classification": "runtime",
+        "blob": "d404cccd04c805fcc35f456c4afa714c4ad1c36e"
+      },
+      {
+        "status": "M",
+        "path": "assets/sprites/ui/inventory/fern_feather.png",
+        "classification": "runtime",
+        "blob": "5a37e0170bb9124235884950987d808cb91637ee"
+      },
+      {
+        "status": "M",
+        "path": "assets/sprites/ui/inventory/field_axe.png",
+        "classification": "runtime",
+        "blob": "086759e971557adaf089d7bfe57d281fe906e7f9"
+      },
+      {
+        "status": "M",
+        "path": "assets/sprites/ui/inventory/field_pickaxe.png",
+        "classification": "runtime",
+        "blob": "9789db70aca07cc78f51dab0708bbfd8b966ed14"
+      },
+      {
+        "status": "M",
+        "path": "assets/sprites/ui/inventory/frostbloom.png",
+        "classification": "runtime",
+        "blob": "5a68099124de0d16a1580fd4e79f9ec68fe3c1ab"
+      },
+      {
+        "status": "M",
+        "path": "assets/sprites/ui/inventory/frostbloom_seed.png",
+        "classification": "runtime",
+        "blob": "b1c76696e1419ac3ece5b2367862972c1506ea2e"
+      },
+      {
+        "status": "M",
+        "path": "assets/sprites/ui/inventory/frostbloom_tea.png",
+        "classification": "runtime",
+        "blob": "c299c15112e359e4b006c0ee4d296ce11c1c75c4"
+      },
+      {
+        "status": "M",
+        "path": "assets/sprites/ui/inventory/garden_charm.png",
+        "classification": "runtime",
+        "blob": "c06111230cbf3c584d06710afb253ee1155c6ecb"
+      },
+      {
+        "status": "M",
+        "path": "assets/sprites/ui/inventory/golden_omelet.png",
+        "classification": "runtime",
+        "blob": "9af14ad6178e1f8c1dbc9a302156175591867f7c"
+      },
+      {
+        "status": "M",
+        "path": "assets/sprites/ui/inventory/goldenwheat.png",
+        "classification": "runtime",
+        "blob": "612635370bfbfa06d3e0066058a69f90060af321"
+      },
+      {
+        "status": "M",
+        "path": "assets/sprites/ui/inventory/goldenwheat_seed.png",
+        "classification": "runtime",
+        "blob": "1f8600d2a55cd5087690a985a0a68f2f2d3df116"
+      },
+      {
+        "status": "M",
+        "path": "assets/sprites/ui/inventory/hearth_bread.png",
+        "classification": "runtime",
+        "blob": "7c1285175ed44b46c7bf6cf8d2b28893aba086c2"
+      },
+      {
+        "status": "M",
+        "path": "assets/sprites/ui/inventory/herb_fish.png",
+        "classification": "runtime",
+        "blob": "1c228bedcb0b33f78a8a167f2b7f93e739e2d5be"
+      },
+      {
+        "status": "M",
+        "path": "assets/sprites/ui/inventory/jade_tea.png",
+        "classification": "runtime",
+        "blob": "7f65fdd1b8fc2f50c49f2986d8c77b837f39cc25"
+      },
+      {
+        "status": "M",
+        "path": "assets/sprites/ui/inventory/jadeleaf.png",
+        "classification": "runtime",
+        "blob": "45721305710fb421f230738981db359ec0ff0082"
+      },
+      {
+        "status": "M",
+        "path": "assets/sprites/ui/inventory/jadeleaf_seed.png",
+        "classification": "runtime",
+        "blob": "0ad42eeedd41b2cc0ba65ca18cc89c54d8139a79"
+      },
+      {
+        "status": "M",
+        "path": "assets/sprites/ui/inventory/meadow_cheese.png",
+        "classification": "runtime",
+        "blob": "311bc8efc46d1388cf16ad2687e12fb0703de879"
+      },
+      {
+        "status": "M",
+        "path": "assets/sprites/ui/inventory/meadow_milk.png",
+        "classification": "runtime",
+        "blob": "0f0df8f2e454e1788697802755a36bc7aaec72e7"
+      },
+      {
+        "status": "M",
+        "path": "assets/sprites/ui/inventory/mistleaf.png",
+        "classification": "runtime",
+        "blob": "84d9c30244bd6c2e4e0d32cc2c7fb250e13c35ee"
+      },
+      {
+        "status": "M",
+        "path": "assets/sprites/ui/inventory/mistleaf_tea.png",
+        "classification": "runtime",
+        "blob": "5d6eef6a5558d867163e8bd9e5d4c19e1cc51568"
+      },
+      {
+        "status": "M",
+        "path": "assets/sprites/ui/inventory/moon_fluff.png",
+        "classification": "runtime",
+        "blob": "e6f6717bb022c7784115750099f575b550b041ab"
+      },
+      {
+        "status": "M",
+        "path": "assets/sprites/ui/inventory/mooncap.png",
+        "classification": "runtime",
+        "blob": "9d6ba9e04e959e2564badef7f4d5e17c1cbc053d"
+      },
+      {
+        "status": "M",
+        "path": "assets/sprites/ui/inventory/mooncap_soup.png",
+        "classification": "runtime",
+        "blob": "50ed8bca5b49921653230a951611e4a1b0015c36"
+      },
+      {
+        "status": "M",
+        "path": "assets/sprites/ui/inventory/moonroot.png",
+        "classification": "runtime",
+        "blob": "d6954c7ad8558ee37e82c900f4364841a87c2fdc"
+      },
+      {
+        "status": "M",
+        "path": "assets/sprites/ui/inventory/moonroot_seed.png",
+        "classification": "runtime",
+        "blob": "501a95a33e7e22df5b6c84a9d8bc9e78ac4368ae"
+      },
+      {
+        "status": "M",
+        "path": "assets/sprites/ui/inventory/moonroot_stew.png",
+        "classification": "runtime",
+        "blob": "2160e36eb2d27ec6c6442bd89d9c182b38788331"
+      },
+      {
+        "status": "M",
+        "path": "assets/sprites/ui/inventory/silverfin.png",
+        "classification": "runtime",
+        "blob": "040d09e98a3f97af11b150e5e101c4ed8a99b8d9"
+      },
+      {
+        "status": "M",
+        "path": "assets/sprites/ui/inventory/starleaf.png",
+        "classification": "runtime",
+        "blob": "33244c9637fc15fceaf9231e36f4d2a8e71959b6"
+      },
+      {
+        "status": "M",
+        "path": "assets/sprites/ui/inventory/starleaf_seed.png",
+        "classification": "runtime",
+        "blob": "1004fc4505f7787e627ba37e7c92d061a36617c7"
+      },
+      {
+        "status": "M",
+        "path": "assets/sprites/ui/inventory/starleaf_tonic.png",
+        "classification": "runtime",
+        "blob": "decff843dbb2044f3f7e5baaceaecc11754adb15"
+      },
+      {
+        "status": "M",
+        "path": "assets/sprites/ui/inventory/stone.png",
+        "classification": "runtime",
+        "blob": "929ce67a91a8b2c3d3561adebefb7db69d7ea152"
+      },
+      {
+        "status": "M",
+        "path": "assets/sprites/ui/inventory/stone_fitting.png",
+        "classification": "runtime",
+        "blob": "c18a5f4dd1c40a23fb06d8a6f545e18211be2e36"
+      },
+      {
+        "status": "M",
+        "path": "assets/sprites/ui/inventory/sunberry.png",
+        "classification": "runtime",
+        "blob": "bd5b1f6fb89d27d97212e54e940ad432a37fa0da"
+      },
+      {
+        "status": "M",
+        "path": "assets/sprites/ui/inventory/sunberry_jam.png",
+        "classification": "runtime",
+        "blob": "90e36617748a06ec5aa83036017eb3e7bb51bf21"
+      },
+      {
+        "status": "M",
+        "path": "assets/sprites/ui/inventory/sunberry_seed.png",
+        "classification": "runtime",
+        "blob": "08a561b8b46f782e9e04361cc93a974d9ec04ce5"
+      },
+      {
+        "status": "M",
+        "path": "assets/sprites/ui/inventory/sunhoney.png",
+        "classification": "runtime",
+        "blob": "4a0a0d386223f874cd4e535bd1a105a0254e32be"
+      },
+      {
+        "status": "M",
+        "path": "assets/sprites/ui/inventory/sunpear.png",
+        "classification": "runtime",
+        "blob": "2e232c2ffc550ba87859035f8c32bb9801946332"
+      },
+      {
+        "status": "M",
+        "path": "assets/sprites/ui/inventory/sunpear_juice.png",
+        "classification": "runtime",
+        "blob": "8f5231ae8974067c26b01f64112409e8aac0a119"
+      },
+      {
+        "status": "M",
+        "path": "assets/sprites/ui/inventory/tide_elixir.png",
+        "classification": "runtime",
+        "blob": "3397aa6e7c186f6d4a7f8726efda07a371576eb5"
+      },
+      {
+        "status": "M",
+        "path": "assets/sprites/ui/inventory/tideflower.png",
+        "classification": "runtime",
+        "blob": "c0aa758a1cd5d405292f4b65a821f42d592d06fe"
+      },
+      {
+        "status": "M",
+        "path": "assets/sprites/ui/inventory/watering_can.png",
+        "classification": "runtime",
+        "blob": "5d6b8719b886195f91846db9dbc729c2a4e7026f"
+      },
+      {
+        "status": "M",
+        "path": "assets/sprites/ui/inventory/watering_wand.png",
+        "classification": "runtime",
+        "blob": "a86f4cbcabb8dfc96a65582da70293b35ec6c18e"
+      },
+      {
+        "status": "M",
+        "path": "assets/sprites/ui/inventory/waystone_shard.png",
+        "classification": "runtime",
+        "blob": "8bd841788bf6e9c161c98be9f9ee283ce30200e2"
+      },
+      {
+        "status": "M",
+        "path": "assets/sprites/ui/inventory/wheat_flour.png",
+        "classification": "runtime",
+        "blob": "3de02b28189941033bf9a1cc593dc20981579fb8"
+      },
+      {
+        "status": "M",
+        "path": "assets/sprites/ui/inventory/wood.png",
+        "classification": "runtime",
+        "blob": "a7f65413f8289905d32b3b4531ae6a55b69b91b5"
+      },
+      {
+        "status": "M",
+        "path": "assets/sprites/ui/inventory/wooden_plank.png",
+        "classification": "runtime",
+        "blob": "82f66fd53848174bcb931012cfee230f6860e38b"
+      },
+      {
+        "status": "M",
+        "path": "assets/sprites/world_overhaul/alden_v65.png",
+        "classification": "runtime",
+        "blob": "289908c7adccac5e0106b32e2bc87ccb8d3a947b"
+      },
+      {
+        "status": "A",
+        "path": "docs/art/references/v71_review/01_actions.png",
+        "classification": "reference",
+        "blob": "02de8cc60328a537a0d7a6e746a6efcc845af7b5"
+      },
+      {
+        "status": "A",
+        "path": "docs/art/references/v71_review/02_wardrobe.png",
+        "classification": "reference",
+        "blob": "4f67b832b7fe9a79555bf13d0ac92b6ed1fdb75c"
+      },
+      {
+        "status": "A",
+        "path": "docs/art/references/v71_review/03_npc.png",
+        "classification": "reference",
+        "blob": "c43d886f907d33641193ab418f3616daa8d02df5"
+      },
+      {
+        "status": "A",
+        "path": "docs/art/references/v71_review/04_icons.png",
+        "classification": "reference",
+        "blob": "673ac7413111dc474593a4f5eeb012dfab8d2cda"
+      },
+      {
+        "status": "A",
+        "path": "docs/art/references/v71_review/05_environment.png",
+        "classification": "reference",
+        "blob": "e3b931f5dab6dfc92e7f8b491c7e600a8ef938d1"
+      },
+      {
+        "status": "A",
+        "path": "docs/art/references/v71_review/06_alden_production.png",
+        "classification": "reference",
+        "blob": "fcf36d1900edd20bdb594bac3b3fdbe1a094c33a"
+      },
+      {
+        "status": "A",
+        "path": "docs/art/references/v71_review/07_male_life.png",
+        "classification": "reference",
+        "blob": "020147a07652ad8fbab79c34b579d3f3b6a244e7"
+      },
+      {
+        "status": "A",
+        "path": "docs/art/references/v71_review/08_male_combat.png",
+        "classification": "reference",
+        "blob": "ef49fa27f79ac61c69746afd6dc6955d1c0f6622"
+      },
+      {
+        "status": "A",
+        "path": "docs/art/references/v71_review/09_female_life.png",
+        "classification": "reference",
+        "blob": "23d971ce652c9e66e567b1ece7fed283fff40cff"
+      },
+      {
+        "status": "A",
+        "path": "docs/art/references/v71_review/10_female_combat.png",
+        "classification": "reference",
+        "blob": "c3596d68e21648a3bdb5688f58510fa2e8dadd6c"
+      },
+      {
+        "status": "A",
+        "path": "docs/art/references/v71_review/11_lyra_production.png",
+        "classification": "reference",
+        "blob": "cc20c6dd14238b539f9038c3f80a004f642dd812"
+      },
+      {
+        "status": "A",
+        "path": "docs/art/references/v71_review/alden_source.png",
+        "classification": "reference",
+        "blob": "edacfcc9bb71f4363617c0fa7c6c61711826135a"
+      }
+    ]
+  },
+  {
+    "agent": "AI01",
+    "head": "647d6343e315da46e50f23ffd621f748cc4fcbb3",
+    "review_png": 19,
+    "actual_changed_png": 19,
+    "assets": [
+      {
+        "status": "M",
+        "path": "assets/sprites/ui/aether/button_atlas.png",
+        "classification": "runtime",
+        "blob": "90b520dc66bcdb221a5457349353ee6e91ab20f2"
+      },
+      {
+        "status": "M",
+        "path": "assets/sprites/ui/management/card_moss.png",
+        "classification": "runtime",
+        "blob": "1eaeea401d2acf3eee6b604a083a16afbd96e29a"
+      },
+      {
+        "status": "M",
+        "path": "assets/sprites/ui/management/frame_moss.png",
+        "classification": "runtime",
+        "blob": "ce43ff37e94a62476b5f29bd25fa461cd04803d6"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/ui/management/frame_sky.png",
+        "classification": "runtime",
+        "blob": "f31ed809a9d73230146bed5e1a43780495b9deeb"
+      },
+      {
+        "status": "M",
+        "path": "assets/sprites/ui/management/frame_wood.png",
+        "classification": "runtime",
+        "blob": "936f4409685dfd2c5d4ce7a860ad92aa0751cac4"
+      },
+      {
+        "status": "M",
+        "path": "assets/sprites/ui/management/header_plaque.png",
+        "classification": "runtime",
+        "blob": "a89784b0164591eaa51ce82adbade6ab1bb5276f"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/ui/management/hud_compact.png",
+        "classification": "runtime",
+        "blob": "6e57f6e186f0a8191e44e81ff6df54f5969f1cf3"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/ui/management/meadow_card.png",
+        "classification": "runtime",
+        "blob": "c24de522454a957e29409c0538849670cabc588f"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/ui/management/search_field.png",
+        "classification": "runtime",
+        "blob": "183b8e3fd22e4f92f632ae482fc21964f601b214"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/ui/management/slot_disabled.png",
+        "classification": "runtime",
+        "blob": "3922a2e4e451191d56053fb4701a7123717b23b6"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/ui/management/slot_focus.png",
+        "classification": "runtime",
+        "blob": "c1395be4f18fb521d8ebfc817aa76c232f34e4fb"
+      },
+      {
+        "status": "M",
+        "path": "assets/sprites/ui/management/slot_hover.png",
+        "classification": "runtime",
+        "blob": "a96b12fe88f01f6eaa38588f891c1574a95f11c8"
+      },
+      {
+        "status": "M",
+        "path": "assets/sprites/ui/management/slot_normal.png",
+        "classification": "runtime",
+        "blob": "5706516979637ea0fe4ce364460c8ef0dd22224b"
+      },
+      {
+        "status": "M",
+        "path": "assets/sprites/ui/management/slot_pressed.png",
+        "classification": "runtime",
+        "blob": "559dc9dbb667da0b0d55f4d00f397e27c042553a"
+      },
+      {
+        "status": "M",
+        "path": "assets/sprites/ui/management/slot_selected.png",
+        "classification": "runtime",
+        "blob": "2091b47899daa43e569d17b6a6ed51a7efc3209a"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/ui/management/tooltip_frame.png",
+        "classification": "runtime",
+        "blob": "c365b8ed79205ab70f44ea96a2557df24939c1b7"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/ui/v72/requirement_missing.png",
+        "classification": "runtime",
+        "blob": "a6b49bbd471778d27cad10736f3e408f2ad09401"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/ui/v72/requirement_ready.png",
+        "classification": "runtime",
+        "blob": "6a27b9125334c2904742a428be6ad20f47cc10d4"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/ui/v72/season_seals.png",
+        "classification": "runtime",
+        "blob": "715e993609d730d3ba9627be5c925ddefd345554"
+      },
+      {
+        "status": "A",
+        "path": "docs/art/references/v72_ui/crafting.jpg",
+        "classification": "reference",
+        "blob": "027eac7cdf645954d64ff3d4d9e77e23e85e3299"
+      },
+      {
+        "status": "A",
+        "path": "docs/art/references/v72_ui/elara_shop.jpg",
+        "classification": "reference",
+        "blob": "abe088154b5fb0c9bd624647c7fcc99d02343387"
+      },
+      {
+        "status": "A",
+        "path": "docs/art/references/v72_ui/hud.jpg",
+        "classification": "reference",
+        "blob": "a3eab33e95d991808ebfa101a673b5f9a81f1979"
+      },
+      {
+        "status": "A",
+        "path": "docs/art/references/v72_ui/inventory.jpg",
+        "classification": "reference",
+        "blob": "98eb7b655e0bff0bacf1921b410fea42f37c9dec"
+      },
+      {
+        "status": "A",
+        "path": "docs/art/references/v72_ui/meadow.jpg",
+        "classification": "reference",
+        "blob": "b3ea38bdf947d3acb1922bc26db4aeb8371b2605"
+      },
+      {
+        "status": "A",
+        "path": "docs/art/references/v72_ui/pause.jpg",
+        "classification": "reference",
+        "blob": "c214de9d4af95a5c4ab05d68620a4fc2cf0f1875"
+      },
+      {
+        "status": "A",
+        "path": "docs/art/references/v72_ui/title.jpg",
+        "classification": "reference",
+        "blob": "0cee4d67898b837df57afc7a2b7da0b9365c716c"
+      }
+    ]
+  },
+  {
+    "agent": "AI02",
+    "head": "e897581641260e6f5b2255a52e08f6712d66c077",
+    "review_png": 9,
+    "actual_changed_png": 9,
+    "assets": [
+      {
+        "status": "A",
+        "path": "assets/sprites/combat/combat_cue_frames.png",
+        "classification": "runtime",
+        "blob": "aba197cdb797d07f907ed4fca578982ae185def4"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/combat/combat_impact_frames.png",
+        "classification": "runtime",
+        "blob": "cd5a5f80cf2f69c112defee36d1b5e8269f78cd5"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/combat/guardian_enemy_frames.png",
+        "classification": "runtime",
+        "blob": "61fa8868d03a9bee6a28d8d4446b82ea76151ad0"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/combat/guardian_restored.svg",
+        "classification": "runtime",
+        "blob": "b00d2a7755e694b9244a9b85443c826301c57459"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/combat/practice_court.png",
+        "classification": "runtime",
+        "blob": "e39e3f1117f7b85f639da9ebeb76fa935c862124"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/combat/practice_dummy.svg",
+        "classification": "runtime",
+        "blob": "c8a3e8ab0b23469fbbe4e0744d9a398cf5e7e7bc"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/combat/practice_floor.svg",
+        "classification": "runtime",
+        "blob": "a2b88e7c03cc4edf9ad94cb55c512ef02164e38e"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/combat/projectile_frames.png",
+        "classification": "runtime",
+        "blob": "47926c774ba7290e43adc453dfa37cfcd96b2c90"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/combat/slime_enemy_autumn.png",
+        "classification": "runtime",
+        "blob": "d74150660da0e6f9f8cbf96e1a1a223618ef2c5b"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/combat/slime_enemy_frames.png",
+        "classification": "runtime",
+        "blob": "9381c9142576f51090a3c1e562b29e26cec65ac0"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/combat/slime_enemy_summer.png",
+        "classification": "runtime",
+        "blob": "1fafbd18d66f8d906f46a4fe0030b3c77a1f0a87"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/combat/slime_enemy_winter.png",
+        "classification": "runtime",
+        "blob": "d10bcda8e0c9aa4cdc7f8ecc04ba35436876a835"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/combat/state_patrol.svg",
+        "classification": "runtime",
+        "blob": "b6217646148178eab55db0db7640471642e15660"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/combat/state_pursue.svg",
+        "classification": "runtime",
+        "blob": "3c896448bf4e001bd0d32424fe5e5793a1df65b8"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/combat/state_recover.svg",
+        "classification": "runtime",
+        "blob": "6b0383680cce14407ddab3e74d8fe1062bfe6c0f"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/combat/state_return.svg",
+        "classification": "runtime",
+        "blob": "02af4225e2a40d38b5930e7383b2a15f7906ad4e"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/combat/style_blade.svg",
+        "classification": "runtime",
+        "blob": "dd786887de8a4717f6929dbae3354f73cc51d6e7"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/combat/style_bow.svg",
+        "classification": "runtime",
+        "blob": "3370fdbe72bd164c5957b26a5d14607eeda97861"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/combat/style_staff.svg",
+        "classification": "runtime",
+        "blob": "07e2b924669080605358982d0df246939684aa77"
+      }
+    ]
+  },
+  {
+    "agent": "AI03",
+    "head": "7f556c59e96c70a99bb49c3d4bac5cdb230544e6",
+    "review_png": 10,
+    "actual_changed_png": 10,
+    "assets": [
+      {
+        "status": "A",
+        "path": "assets/audio/music/ancient.ogg",
+        "classification": "runtime",
+        "blob": "3ea0c623dcc9282810b5c8beb2c7a4a6dd3d014a"
+      },
+      {
+        "status": "A",
+        "path": "assets/audio/music/caravan.ogg",
+        "classification": "runtime",
+        "blob": "dbeaac3825605c45656e44d294995b0f282cd99a"
+      },
+      {
+        "status": "A",
+        "path": "assets/audio/music/combat.ogg",
+        "classification": "runtime",
+        "blob": "3ea97283ff1f15310a3bc97d4dda90796b303852"
+      },
+      {
+        "status": "A",
+        "path": "assets/audio/music/cottage.ogg",
+        "classification": "runtime",
+        "blob": "4a709ff6ebc88a47a93ca9ab524fe655cf5ab936"
+      },
+      {
+        "status": "A",
+        "path": "assets/audio/music/evening.ogg",
+        "classification": "runtime",
+        "blob": "f6468ad27761803fa56a2e8785e71f5175eada3e"
+      },
+      {
+        "status": "A",
+        "path": "assets/audio/music/farm.ogg",
+        "classification": "runtime",
+        "blob": "3ceb42b208d7af031df3f7432ebf1717b09e46c0"
+      },
+      {
+        "status": "A",
+        "path": "assets/audio/music/festival.ogg",
+        "classification": "runtime",
+        "blob": "01f480c179fc703bf80e1dc22164817c8bbc42de"
+      },
+      {
+        "status": "A",
+        "path": "assets/audio/music/forest.ogg",
+        "classification": "runtime",
+        "blob": "41da6437b11842dc2893ec40c2c50d69413cd2de"
+      },
+      {
+        "status": "A",
+        "path": "assets/audio/music/forest_night.ogg",
+        "classification": "runtime",
+        "blob": "0d2a72d205b3ee92bad5c491494bce3889e00d61"
+      },
+      {
+        "status": "A",
+        "path": "assets/audio/music/frostlands.ogg",
+        "classification": "runtime",
+        "blob": "6f894312247025420f7a5dcedcb793c17c2f1868"
+      },
+      {
+        "status": "A",
+        "path": "assets/audio/music/island.ogg",
+        "classification": "runtime",
+        "blob": "84b2ccf3794d06360402edc2f47b3ed40f0f7d05"
+      },
+      {
+        "status": "A",
+        "path": "assets/audio/music/island_night.ogg",
+        "classification": "runtime",
+        "blob": "195bc7f4f1cb1ba3534db585679cc0d9494a5e08"
+      },
+      {
+        "status": "A",
+        "path": "assets/audio/music/licensed/at_home.mp3",
+        "classification": "runtime",
+        "blob": "5d71541abe6e88d210cc0888054b75cef305d554"
+      },
+      {
+        "status": "A",
+        "path": "assets/audio/music/licensed/bards_tale.mp3",
+        "classification": "runtime",
+        "blob": "eaadc7a9e8daad71e155490e94c4121a98bbd336"
+      },
+      {
+        "status": "A",
+        "path": "assets/audio/music/licensed/cave_theme.mp3",
+        "classification": "runtime",
+        "blob": "c7fdfd7f819737368e575e12bbb1647a83eb93e3"
+      },
+      {
+        "status": "A",
+        "path": "assets/audio/music/licensed/medieval_battle.mp3",
+        "classification": "runtime",
+        "blob": "8e3fe63945439fc3eb9c92b510b11d22b7d70650"
+      },
+      {
+        "status": "A",
+        "path": "assets/audio/music/licensed/medieval_exploration.mp3",
+        "classification": "runtime",
+        "blob": "36ff27c113a8805f0f9ef268bbc76c23c7ddda9e"
+      },
+      {
+        "status": "A",
+        "path": "assets/audio/music/licensed/town_theme.mp3",
+        "classification": "runtime",
+        "blob": "1cee8b8ec20d90da441f8ad22e565da8808ce3c3"
+      },
+      {
+        "status": "A",
+        "path": "assets/audio/music/menu.ogg",
+        "classification": "runtime",
+        "blob": "a3fd33c57957fdf8a24d131c2af55d8accb4e3b4"
+      },
+      {
+        "status": "A",
+        "path": "assets/audio/music/mine.ogg",
+        "classification": "runtime",
+        "blob": "b010b5b79331fa53f0c4830e7836d76783e18137"
+      },
+      {
+        "status": "A",
+        "path": "assets/audio/music/mistwood.ogg",
+        "classification": "runtime",
+        "blob": "e10c7d629a12259b479a2f3e85692807474d61f0"
+      },
+      {
+        "status": "A",
+        "path": "assets/audio/music/rain.ogg",
+        "classification": "runtime",
+        "blob": "1b80530748e855f6b22963cf052dee9e713ca4c2"
+      },
+      {
+        "status": "A",
+        "path": "assets/audio/music/restore.ogg",
+        "classification": "runtime",
+        "blob": "c7a502cbfb998fa4d595b440279f028dc1480950"
+      },
+      {
+        "status": "A",
+        "path": "assets/audio/music/village.ogg",
+        "classification": "runtime",
+        "blob": "ed98f143417b7a7352873843724964ec086d574d"
+      },
+      {
+        "status": "A",
+        "path": "assets/audio/world/v74_aether.wav",
+        "classification": "runtime",
+        "blob": "c5c556dc6e27e40ef36eb700f9de91159b72b4b5"
+      },
+      {
+        "status": "A",
+        "path": "assets/audio/world/v74_axe.wav",
+        "classification": "runtime",
+        "blob": "065b3e53ebc95b0df2576ba54a0760acc5071562"
+      },
+      {
+        "status": "A",
+        "path": "assets/audio/world/v74_blade.wav",
+        "classification": "runtime",
+        "blob": "b74081ddd07f8b17c589b9f2155cdbb08e818dcc"
+      },
+      {
+        "status": "A",
+        "path": "assets/audio/world/v74_bow.wav",
+        "classification": "runtime",
+        "blob": "0e0410e737d697a58f36f70de6b6a51068cd99d5"
+      },
+      {
+        "status": "A",
+        "path": "assets/audio/world/v74_copper.wav",
+        "classification": "runtime",
+        "blob": "05c3177cc68f4ae05b4894e57bd94eb0c7e2440f"
+      },
+      {
+        "status": "A",
+        "path": "assets/audio/world/v74_fishing.wav",
+        "classification": "runtime",
+        "blob": "3483745bebcbb09033cd6ee2b0cab3309fdf1403"
+      },
+      {
+        "status": "A",
+        "path": "assets/audio/world/v74_river_restored.ogg",
+        "classification": "runtime",
+        "blob": "33510f4b5f81f14ff549bf8b74f1f40f36224934"
+      },
+      {
+        "status": "A",
+        "path": "assets/audio/world/v74_staff.wav",
+        "classification": "runtime",
+        "blob": "2e8afa3e5ee7f0324da7a43b8ff84b0176b178fd"
+      },
+      {
+        "status": "A",
+        "path": "assets/audio/world/v74_stone.wav",
+        "classification": "runtime",
+        "blob": "a56f33037ecfc19934e16009a8cefdbcd9be8a38"
+      },
+      {
+        "status": "A",
+        "path": "assets/audio/world/v74_wand.wav",
+        "classification": "runtime",
+        "blob": "e15b77ed0d50da5242d61dd8bb55ad68e635d482"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/ui/cinematic_v74/homestead.png",
+        "classification": "runtime",
+        "blob": "460f0bd215b29050499dff4ed26d695fca588943"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/ui/cinematic_v74/road.png",
+        "classification": "runtime",
+        "blob": "0a13483d5ea05e0bc2cd61bce0bc1034f1222516"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/ui/cinematic_v74/welcome.png",
+        "classification": "runtime",
+        "blob": "191776c61cd9f3ffe069b94a81939d830c498732"
+      },
+      {
+        "status": "A",
+        "path": "docs/art/references/v74/continuation/day_night.jpg",
+        "classification": "reference",
+        "blob": "f3325bd5d208fe16857b2319bb6503a8699f4ba4"
+      },
+      {
+        "status": "A",
+        "path": "docs/art/references/v74/continuation/first_flow_before_after.jpg",
+        "classification": "reference",
+        "blob": "dfa68ed19b70db3afc0cbca8ff6871cd3809be97"
+      },
+      {
+        "status": "A",
+        "path": "docs/art/references/v74/continuation/four_seasons.jpg",
+        "classification": "reference",
+        "blob": "7dbd1a7aab93f08bd03e29f18158670ec341ca9e"
+      },
+      {
+        "status": "A",
+        "path": "docs/art/references/v74/continuation/rain_greenwood.jpg",
+        "classification": "reference",
+        "blob": "d96578511eac041f06b3a970234a8d574f365dc2"
+      },
+      {
+        "status": "A",
+        "path": "docs/art/references/v74/continuation/travelling_season.jpg",
+        "classification": "reference",
+        "blob": "1c9120f992e0d2f1ee9d07757b4dc479a23294d0"
+      },
+      {
+        "status": "A",
+        "path": "docs/art/references/v74/continuation/woodland_dawn.jpg",
+        "classification": "reference",
+        "blob": "f60d18b441f70ea820156fcb150e0b4f1d4d0cf7"
+      },
+      {
+        "status": "A",
+        "path": "docs/art/references/v74/day_night.png",
+        "classification": "reference",
+        "blob": "30d214f61e74d87c499523899392d0e9096246ce"
+      },
+      {
+        "status": "A",
+        "path": "docs/art/references/v74/four_seasons.png",
+        "classification": "reference",
+        "blob": "bb493194ad4fc2d03e851ced0a7f058fc9dcc49c"
+      },
+      {
+        "status": "A",
+        "path": "docs/art/references/v74/gameplay_dusk.png",
+        "classification": "reference",
+        "blob": "22e7179c61abb90b5248f93c4d57f964084b6c88"
+      },
+      {
+        "status": "A",
+        "path": "docs/art/references/v74/gameplay_seasons.png",
+        "classification": "reference",
+        "blob": "5da1cda1759fbe82a05587120fd00712765ba761"
+      },
+      {
+        "status": "A",
+        "path": "docs/art/references/v74/rain_wind.png",
+        "classification": "reference",
+        "blob": "7d89e7f236a7b5fb3fe5bb89e4fc001c0f0e2d63"
+      },
+      {
+        "status": "A",
+        "path": "docs/art/references/v74/restored_water.png",
+        "classification": "reference",
+        "blob": "6341c403037a05a8d45b46cd2cf008f13e1bc2e4"
+      },
+      {
+        "status": "A",
+        "path": "docs/art/references/v74/woodland_light.png",
+        "classification": "reference",
+        "blob": "fe9827b9e88e60651b1a8df5eb5ffd0aa76663db"
+      }
+    ]
+  },
+  {
+    "agent": "AI04",
+    "head": "6d31e8641386057ce0ddeeb8e1309279a6f3e4e4",
+    "review_png": 28,
+    "actual_changed_png": 28,
+    "assets": [
+      {
+        "status": "A",
+        "path": "assets/illustrations/first_flow/01_morning_home.png",
+        "classification": "runtime",
+        "blob": "f887cc063896b075fc8d1978399b1d669e2ad72d"
+      },
+      {
+        "status": "A",
+        "path": "assets/illustrations/first_flow/02_elara_dry_garden.png",
+        "classification": "runtime",
+        "blob": "331aedd09dc4ba5a841ff6b0c3e0ad1d66be48ad"
+      },
+      {
+        "status": "A",
+        "path": "assets/illustrations/first_flow/03_greenwood_edge.png",
+        "classification": "runtime",
+        "blob": "36ed348815bce6cc63a0edb298c9aa88c8e0d583"
+      },
+      {
+        "status": "A",
+        "path": "assets/illustrations/first_flow/04_water_ruins.png",
+        "classification": "runtime",
+        "blob": "82c3e8dc67caadfbfaac2e713b5b185a87aa9974"
+      },
+      {
+        "status": "A",
+        "path": "assets/illustrations/first_flow/05_return_greenhaven.png",
+        "classification": "runtime",
+        "blob": "e3ed0189d6fbfcb436b9837efb8a0e6fb198b73d"
+      },
+      {
+        "status": "A",
+        "path": "assets/illustrations/first_flow/06_next_morning.png",
+        "classification": "runtime",
+        "blob": "6cbcb6610d6fbf5fe6dface2c445b9a01aa1dcd3"
+      },
+      {
+        "status": "A",
+        "path": "assets/illustrations/first_flow/07_wood_dormant.png",
+        "classification": "runtime",
+        "blob": "995171c35668ea6c522d9b84b05cf256a8468913"
+      },
+      {
+        "status": "A",
+        "path": "assets/illustrations/first_flow/08_wood_awakened.png",
+        "classification": "runtime",
+        "blob": "fbae557cb0154ea51cea71f532c2af64b97222f6"
+      },
+      {
+        "status": "A",
+        "path": "assets/illustrations/npc_v75/alden_expressions.png",
+        "classification": "runtime",
+        "blob": "5975337e6e64df2eda6733cc66b4567466f71dc7"
+      },
+      {
+        "status": "A",
+        "path": "assets/illustrations/npc_v75/elara_expressions.png",
+        "classification": "runtime",
+        "blob": "1b8da0b10b5540bf5452121e28626dad201b6c0e"
+      },
+      {
+        "status": "A",
+        "path": "assets/illustrations/npc_v75/garrick_expressions.png",
+        "classification": "runtime",
+        "blob": "f3b625d7409e405d89323457407e172c50a35bc0"
+      },
+      {
+        "status": "A",
+        "path": "assets/illustrations/npc_v75/lyra_expressions.png",
+        "classification": "runtime",
+        "blob": "24f8fac4b6d482707cf95f594ff2ba66535ae2a9"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/story_v75/canopy_dormant.png",
+        "classification": "runtime",
+        "blob": "64bca33ab74967f8c33878a245b0df89aa4bc385"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/story_v75/canopy_lit.png",
+        "classification": "runtime",
+        "blob": "ce29090cbd19d3934c69830e5f1bf22d511a604c"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/story_v75/flow_marker.png",
+        "classification": "runtime",
+        "blob": "6799af1b536bee84eaa168be3f635fb07cfae86c"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/story_v75/garden_bloom.png",
+        "classification": "runtime",
+        "blob": "1387ca31f9a2fd771d3518ebf7c7c2966f5227ad"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/story_v75/garden_sprout.png",
+        "classification": "runtime",
+        "blob": "d8a372bacba683bb2472b5f49ecd85fd678e7948"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/story_v75/root_dormant.png",
+        "classification": "runtime",
+        "blob": "cd9252cfc7f41c81a81553339076a2387bf9065a"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/story_v75/root_lit.png",
+        "classification": "runtime",
+        "blob": "30402dd3e426cc66c66a31edfc179ed2b7704dd0"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/story_v75/seed_dormant.png",
+        "classification": "runtime",
+        "blob": "f714714eae382d21293a2c26c0399bac3622b014"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/story_v75/seed_lit.png",
+        "classification": "runtime",
+        "blob": "c5ef2d1f33ed99bc721eab6a4814ca28b887ea57"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/story_v75/trail_marker.png",
+        "classification": "runtime",
+        "blob": "f63988ed1e985ba55766ce16e745329e3ca55229"
+      },
+      {
+        "status": "A",
+        "path": "docs/art/references/v75/first_flow_gameplay_storyboard.png",
+        "classification": "reference",
+        "blob": "25d04474947105c4333292c2683424390d9aee93"
+      },
+      {
+        "status": "A",
+        "path": "docs/art/references/v75/greenhaven_restoration_comparison.png",
+        "classification": "reference",
+        "blob": "adeab77f47c469e152fc4b9780763db70611ea8d"
+      },
+      {
+        "status": "A",
+        "path": "docs/art/references/v75/personal_quests/alden_lantern_welcome.png",
+        "classification": "reference",
+        "blob": "7b89426e2b6bd2a84e090b2da2378bc098a61a1a"
+      },
+      {
+        "status": "A",
+        "path": "docs/art/references/v75/personal_quests/elara_seed_archive.png",
+        "classification": "reference",
+        "blob": "59220ab61a09c6c5768a83b03b5a812e14625735"
+      },
+      {
+        "status": "A",
+        "path": "docs/art/references/v75/personal_quests/garrick_tools_tomorrow.png",
+        "classification": "reference",
+        "blob": "a2c3feda096a727f614f7f6efc9f68876325d6bd"
+      },
+      {
+        "status": "A",
+        "path": "docs/art/references/v75/personal_quests/lyra_worldseed_echoes.png",
+        "classification": "reference",
+        "blob": "25917d2d30153e599d665f5bc9ea46f41df28a83"
+      }
+    ]
+  },
+  {
+    "agent": "AI05",
+    "head": "f81c0fa7dbfff6e2b27dacd67dfd3646221a49c4",
+    "review_png": 43,
+    "actual_changed_png": 43,
+    "assets": [
+      {
+        "status": "A",
+        "path": "assets/sprites/environment/v76/aether_vein.png",
+        "classification": "runtime",
+        "blob": "0345a00f2f1008ede419faef2e1675d1e2543db9"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/environment/v76/barrel.png",
+        "classification": "runtime",
+        "blob": "27a641d7c1b570179811abe181b67a660370a197"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/environment/v76/cobble.png",
+        "classification": "runtime",
+        "blob": "3a429a0d8bde7dce6e012acd209596c53f25f885"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/environment/v76/crate.png",
+        "classification": "runtime",
+        "blob": "230884f767463ad79fb4fb519316a8a7e849d3ab"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/environment/v76/crystal_cluster.png",
+        "classification": "runtime",
+        "blob": "d84d9d02e7b557ceb2a202921e883ef3e6a40e37"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/environment/v76/flower_planter.png",
+        "classification": "runtime",
+        "blob": "826426241d98e5fa146f6f8710bf83d1aa695143"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/environment/v76/forest_fern.png",
+        "classification": "runtime",
+        "blob": "697d9ca333ed1a3ff36d48e409b18c2777be24b2"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/environment/v76/forge_anvil.png",
+        "classification": "runtime",
+        "blob": "6452e8ff7d6178c237cdfdc2e5e60fe319d4c1b4"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/environment/v76/forge_hearth.png",
+        "classification": "runtime",
+        "blob": "f0cb4bec0cc8891b8f9af9336f18069b45b55de2"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/environment/v76/lantern.png",
+        "classification": "runtime",
+        "blob": "0ad5228949c7df77e4c86a3326664fc03906ea69"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/environment/v76/mill_grindstone.png",
+        "classification": "runtime",
+        "blob": "ac3df67263032b41d16603124b806fa71c4f78df"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/environment/v76/moss_stone.png",
+        "classification": "runtime",
+        "blob": "7b8a844c8fac258cd2a3cab88d57b160d1c39fa8"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/environment/v76/mushroom_patch.png",
+        "classification": "runtime",
+        "blob": "394dab4159d334892d65a2ebf006094de804a8a9"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/environment/v76/ore_chips.png",
+        "classification": "runtime",
+        "blob": "04d1f4ab8ccb42f4d836778aaf20203e3975abe1"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/environment/v76/path_gravel.png",
+        "classification": "runtime",
+        "blob": "460ae7fd03a5d81aecf71a7e56ccae78e42b5e60"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/environment/v76/polish/bench.png",
+        "classification": "runtime",
+        "blob": "2c0835bb984f2dfc0eb83972c0f94627dacfdbc7"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/environment/v76/polish/council_lodge.png",
+        "classification": "runtime",
+        "blob": "51331bee10e6fd5d8fddb5435eb74157c2cf8f47"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/environment/v76/polish/crystal_nook.png",
+        "classification": "runtime",
+        "blob": "8745d502d6a33bb075aab28299287aaf8d386897"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/environment/v76/polish/fern_marker.png",
+        "classification": "runtime",
+        "blob": "3c553d72caf27bc98612bfa9790727e038c0bfdd"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/environment/v76/polish/flower_bed.png",
+        "classification": "runtime",
+        "blob": "6b6be2a9ddf598de91e635126aa6168ed324ae96"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/environment/v76/polish/flower_bed_autumn.png",
+        "classification": "runtime",
+        "blob": "060cd5b7b8225d9edbd7b7a35cb816d2dd172814"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/environment/v76/polish/flower_bed_summer.png",
+        "classification": "runtime",
+        "blob": "14fd3aeadc6278a6ebfad1fe3ed3127fbf7cbabe"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/environment/v76/polish/flower_bed_winter.png",
+        "classification": "runtime",
+        "blob": "47416b4a4142e713754df5701b9befb803aa78eb"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/environment/v76/polish/forge_anvil.png",
+        "classification": "runtime",
+        "blob": "46b45062126b0b6ce0fd3ac5553ffeaea24299f2"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/environment/v76/polish/forge_hearth.png",
+        "classification": "runtime",
+        "blob": "4d973e369ccfc0efe6bbae6090810dbfa9c86080"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/environment/v76/polish/herb_bed.png",
+        "classification": "runtime",
+        "blob": "47ff5b98b65cf869b8a7aa88ae7b5d4e47be5d69"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/environment/v76/polish/herb_bed_autumn.png",
+        "classification": "runtime",
+        "blob": "bd5daca4b7963be04a29d5c2a66b76f5bc25a0d7"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/environment/v76/polish/herb_bed_summer.png",
+        "classification": "runtime",
+        "blob": "6a24c3c3cdcdc9ed1e88d6bc6959e513b2867072"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/environment/v76/polish/herb_bed_winter.png",
+        "classification": "runtime",
+        "blob": "0519def89b780c270d949686ff86fe86f83374d8"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/environment/v76/polish/mill_grindstone.png",
+        "classification": "runtime",
+        "blob": "66df538ca79ef100f3bd72b32a32131449cf6e8a"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/environment/v76/polish/mine_support.png",
+        "classification": "runtime",
+        "blob": "527e7c39d504c3e18393c6934be5b2b159646bb4"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/environment/v76/polish/seed_study.png",
+        "classification": "runtime",
+        "blob": "54477a7e67e7288c94b4b4dc0c0d0f4b306783e7"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/environment/v76/polish/village_archive.png",
+        "classification": "runtime",
+        "blob": "35b8bc5294aa181bdbc4082e20e3c01eb9138daf"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/environment/v76/polish/workshop_shelf.png",
+        "classification": "runtime",
+        "blob": "5b6693ad7c93b3d225d2c2bf523c9c438f21fedd"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/environment/v76/reeds.png",
+        "classification": "runtime",
+        "blob": "198e5718044af769d5e267e2683855ec5ddfd060"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/environment/v76/rug.png",
+        "classification": "runtime",
+        "blob": "84788598d007609c300e30b31bdacab2841456f6"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/environment/v76/stone_arch.png",
+        "classification": "runtime",
+        "blob": "ccf361aef9b4662d8f894922e4d324cce5a6d270"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/environment/v76/sun_bloom.png",
+        "classification": "runtime",
+        "blob": "172a459deb513b4ebf838a7d5ccd6e2b97622475"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/environment/v76/trail_stone.png",
+        "classification": "runtime",
+        "blob": "4d21ae5f06a1419004e7fcd7e787e2e9ddee5767"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/environment/v76/wheat_crate.png",
+        "classification": "runtime",
+        "blob": "4cb4fb509fbf76c401cce47eb64e75bb419bb54e"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/environment/v76/wild_bloom.png",
+        "classification": "runtime",
+        "blob": "5baf12d53aa89c4b2eeed10beff8d43231403b67"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/environment/v76/wildflower_border.png",
+        "classification": "runtime",
+        "blob": "39615e20c2c4417b759fe2d3a58ac0e6479f762e"
+      },
+      {
+        "status": "A",
+        "path": "assets/sprites/environment/v76/workshop_shelf.png",
+        "classification": "runtime",
+        "blob": "135a31b007bb735bd2a20825d4a5d675b7c09fdb"
+      }
+    ]
+  }
+]

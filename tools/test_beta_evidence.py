@@ -1,7 +1,9 @@
 import tempfile
+import json
+import hashlib
 import unittest
 from pathlib import Path
-from qa_beta_evidence import inspect_save, LIMIT, inventory
+from qa_beta_evidence import inspect_save, LIMIT, inventory, ROOT
 
 class EvidenceTests(unittest.TestCase):
     def test_save_boundary_and_privacy(self):
@@ -26,6 +28,18 @@ class EvidenceTests(unittest.TestCase):
         self.assertGreater(len(report["assets"]), 0)
         self.assertFalse(report["provenance_reviewed"])
         self.assertEqual(report["localization_duplicate_keys"], [])
+        for kind, counts in report["counts"].items():
+            entries = [a for a in report["assets"] if a["classification"] == kind]
+            self.assertEqual(counts["files"], len(entries))
+            self.assertEqual(counts["png"], sum(a["path"].endswith(".png") for a in entries))
+        manifest = json.loads((ROOT/"docs/qa/reference/inventory.json").read_text())
+        self.assertEqual(len(manifest), 40)
+        indexed = {a["path"]: a for a in report["assets"]}
+        self.assertEqual(len({a["path"] for a in manifest}), 40)
+        for entry in manifest:
+            self.assertFalse(entry["runtime_evidence"])
+            self.assertEqual(indexed[entry["path"]]["classification"], "reference")
+            self.assertEqual(hashlib.sha256((ROOT/entry["path"]).read_bytes()).hexdigest(), entry["sha256"])
 
 if __name__ == "__main__":
     unittest.main()

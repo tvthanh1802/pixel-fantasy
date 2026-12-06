@@ -33,24 +33,29 @@ def inspect_save(path):
 def inventory():
     assets = []
     documents = {p.relative_to(ROOT).as_posix(): p.read_text(errors="replace")
-                 for p in (ROOT/"docs/art").glob("*")
+                 for p in (ROOT/"docs").rglob("*")
                  if p.suffix in {".md", ".json", ".py"}}
     documents["THIRD_PARTY_AUDIO_LICENSES.md"] = (ROOT/"THIRD_PARTY_AUDIO_LICENSES.md").read_text()
 
-    for p in sorted((ROOT / "assets").rglob("*")):
-        if p.suffix.lower() in {".png", ".svg", ".ttf", ".ogg", ".wav", ".mp3"}:
+    tracked = subprocess.check_output(["git", "ls-files", "-z", "--", "assets", "docs"], cwd=ROOT).decode().split("\0")
+    extensions = {".png", ".svg", ".ttf", ".otf", ".ogg", ".wav", ".mp3", ".webp", ".jpg", ".jpeg", ".gif", ".bmp", ".tga", ".flac"}
+    for relative in sorted(set(tracked) - {""}):
+        p = ROOT / relative
+        if p.suffix.lower() in extensions:
+            classification = "runtime" if relative.startswith("assets/") else "reference"
             path = p.relative_to(ROOT).as_posix()
             refs = sorted(name for name, content in documents.items() if path in content or p.name in content)
             license_status = "pending_owner_review"
             if p.suffix.lower() == ".ttf" and p.name in {"NotoSans-Regular.ttf", "NotoSerif-Regular.ttf"}:
                 refs.append("assets/fonts/NotoSans-LICENSE.txt")
                 license_status = "OFL_notice_present_verify_font_identity"
-            assets.append({"path": path, "sha256": hashlib.sha256(p.read_bytes()).hexdigest(),
+            assets.append({"path": path, "classification": classification, "sha256": hashlib.sha256(p.read_bytes()).hexdigest(),
                            "provenance_candidates": refs, "license_status": license_status})
     source = (ROOT / "scripts/systems/LocaleText.cs").read_text()
     keys = re.findall(r'^\s*\["((?:\\.|[^"\\])*)"\]\s*=', source, re.M)
     duplicates = sorted({k for k in keys if keys.count(k) > 1})
-    return {"revision": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
+    counts = {kind: {"files": sum(a["classification"] == kind for a in assets), "png": sum(a["classification"] == kind and a["path"].lower().endswith(".png") for a in assets)} for kind in ("runtime", "reference")}
+    return {"counts": counts, "revision": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
             "assets": assets, "provenance_reviewed": False, "localization_duplicate_keys": duplicates}
 
 def main():

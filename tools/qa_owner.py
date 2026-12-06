@@ -27,6 +27,7 @@ def main():
     p.add_argument("--godot", required=True, type=Path)
     p.add_argument("stage", choices=["technical", "render", "migration", "checklist", "play"])
     p.add_argument("--copy", type=Path)
+    p.add_argument("--integrated", action="store_true")
     p.add_argument("--version", choices=["V4", "V5", "V6", "V7"])
     a = p.parse_args()
     godot = str(a.godot.resolve())
@@ -41,7 +42,8 @@ def main():
         run("architecture", python("qa_architecture.py"))
         run("inventory", python("qa_beta_evidence.py", "inventory", "--output", "builds/qa/beta-inventory.json"))
         run("evidence-tests", python("test_beta_evidence.py"))
-        run("regression", python("qa_run.py", "--godot", godot, "--jobs", "2"))
+        run("regression-plan", python("qa_run.py", "--plan", *(["--integrated"] if a.integrated else [])))
+        run("regression", python("qa_run.py", "--godot", godot, "--jobs", "1", *(["--integrated"] if a.integrated else [])))
         run("package", python("qa_package.py", "--godot", godot))
         full = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
         archive = ROOT / "builds/packages" / f"PixelFantasy-qa-{full[:12]}-windows-x64.zip"
@@ -69,9 +71,9 @@ def main():
             raise SystemExit("Existing review preserved; rename it before regenerating.")
         with path.open("w", newline="", encoding="utf-8-sig") as f:
             writer = csv.writer(f)
-            writer.writerow(["path","sha256","source_candidates","source_confirmed","license","rights_confirmed","palette","pivot","runtime_visual","decision","notes"])
+            writer.writerow(["path","classification","sha256","source_candidates","source_confirmed","license","rights_confirmed","palette","pivot","runtime_visual","decision","notes"])
             for item in inventory["assets"]:
-                writer.writerow([item["path"],item["sha256"],"; ".join(item.get("provenance_candidates",[])), "", "", "", "", "", "", "PENDING", ""])
+                writer.writerow([item["path"],item["classification"],item["sha256"],"; ".join(item.get("provenance_candidates",[])), "", "", "", "", "", "", "PENDING", ""])
         print(path)
 
 if __name__ == "__main__":

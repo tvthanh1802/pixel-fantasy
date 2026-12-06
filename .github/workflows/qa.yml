@@ -47,7 +47,12 @@ jobs:
           python3 tools/qa_art_delta.py --base FETCH_HEAD
       - name: Regression suite
         id: regression
-        run: python3 tools/qa_run.py --godot "$GODOT" --jobs 2
+        run: |
+          args=()
+          if [[ "$GITHUB_REF_NAME" == "integration/v8.0-playable-beta-rc" || "$GITHUB_BASE_REF" == "integration/v8.0-playable-beta-rc" ]]; then
+            args+=(--integrated)
+          fi
+          python3 tools/qa_run.py --godot "$GODOT" --jobs 1 "${args[@]}"
       - name: Render gameplay evidence (virtual display, not hardware certification)
         if: always() && steps.build.outcome == 'success'
         run: |
