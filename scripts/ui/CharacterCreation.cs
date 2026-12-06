@@ -25,6 +25,8 @@ public partial class CharacterCreation : Control
     private static readonly string[] Directions = {"idle_down", "idle_left", "idle_up", "idle_right"};
     private bool _starting, _walking;
     private SpriteFrames _previewFrames;
+    private TextureRect _caravan,_traveller;
+    private double _cinematicTime;
     private string _previewClip="idle_down";
     private double _previewTime;
     private Button _walk;
@@ -43,6 +45,8 @@ public partial class CharacterCreation : Control
         _preferences=GetNode<PreferenceSession>("/root/PreferenceSession");
         var background=new TextureRect {Name="TravellingSeason",Texture=GD.Load<Texture2D>("res://assets/sprites/ui/travelling_season_v58.png"),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.Scale,Size=new Vector2(640,360),MouseFilter=MouseFilterEnum.Ignore};
         AddChild(background);
+        _caravan=new TextureRect{Name="MovingCaravan",Texture=GD.Load<Texture2D>("res://assets/sprites/environment/awakening/caravan.png"),Size=new Vector2(96,72),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCentered,MouseFilter=MouseFilterEnum.Ignore,Visible=false};AddChild(_caravan);
+        _traveller=new TextureRect{Name="MovingTraveller",Size=new Vector2(48,48),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCentered,MouseFilter=MouseFilterEnum.Ignore,Visible=false};AddChild(_traveller);
         var atmosphere=new TitleAtmosphere{Name="CinematicAtmosphere"};AddChild(atmosphere);atmosphere.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         _form=new Control {Name="Form",Size=new Vector2(640,360)};AddChild(_form);
         var plate=GD.Load<Texture2D>("res://assets/sprites/ui/character_creator_backplate.png");
@@ -180,7 +184,8 @@ public partial class CharacterCreation : Control
     }
     public override void _Process(double delta)
     {
-        if(_page>=0||_preferences.Current.ReducedMotion){SetProcess(false);return;}
+        if(_preferences.Current.ReducedMotion){SetProcess(false);return;}
+        if(_page>=0){_cinematicTime+=delta;UpdateCinematic();return;}
         _previewTime+=delta;
         int count=_previewFrames.GetFrameCount(_previewClip);
         if(count>0)_preview.Texture=_previewFrames.GetFrameTexture(_previewClip,(int)(_previewTime*6)%count);
@@ -232,8 +237,20 @@ public partial class CharacterCreation : Control
     private void RenderStory()
     {
         _form.Visible=_page<0;_prologue.Visible=_page>=0;
-        SetProcess(_page<0&&_walking&&!_preferences.Current.ReducedMotion);
+        SetProcess((_page==0||(_page<0&&_walking))&&!_preferences.Current.ReducedMotion);
+        _cinematicTime=0;UpdateCinematic();
         if(_page>=0){_chapter.Text=L.T("The Travelling Season")+"  ·  "+$"{_page+1} / {Story.Length}";_story.Text=L.T(Story[_page]);_next.Text=L.T(_page==Story.Length-1?"Begin adventure":"Next");_next.GrabFocus();MenuMotion.Enter(_prologue);}
+    }
+    private void UpdateCinematic()
+    {
+        _caravan.Visible=_traveller.Visible=_page==0;
+        if(_page!=0)return;
+        float t=_preferences.Current.ReducedMotion?1:Mathf.Clamp((float)_cinematicTime/6,0,1);
+        _caravan.Position=new Vector2(82+190*t,126+Mathf.Sin(t*12)*2);
+        _traveller.Position=new Vector2(38+190*t,153);
+        var frames=ProfileSession.Frames(Outfits[_outfit],_gender,_appearance);
+        string clip=t>=1?"idle_right":"walk_right";
+        _traveller.Texture=frames.GetFrameTexture(clip,(int)(_cinematicTime*6)%frames.GetFrameCount(clip));
     }
     private static readonly System.Collections.Generic.Dictionary<string,Texture2D> Swatches=new();
     private static Texture2D ColorSwatch(string hex)

@@ -21,6 +21,8 @@ public partial class AudioSystemTest : Node
         Check(PixelFantasy.World.AtmosphereOverlay.FogAt(360)>0 && PixelFantasy.World.AtmosphereOverlay.FogAt(720)==0,"Morning fog");
         Check(PixelFantasy.World.AtmosphereOverlay.SunAt(480,WeatherKind.Rainy)==0,"Rain suppresses rays");
         using(var birds=NatureScore.Create(false))using(var insects=NatureScore.Create(true))Check(birds.GetLength()==8 && insects.GetLength()==8 && !birds.Data.AsSpan().SequenceEqual(insects.Data),"Original nature loops");
+        Check(FootstepScore.Surface(true,false,0)==StepMaterial.Stone && FootstepScore.Surface(false,true,0)==StepMaterial.Wood,"Material mapping");
+        using(var grass=FootstepScore.Create(StepMaterial.Grass))using(var stone=FootstepScore.Create(StepMaterial.Stone))Check(!grass.Data.AsSpan().SequenceEqual(stone.Data),"Distinct Foley");
         foreach (string track in CozyScore.Tracks)
         {
             using AudioStreamWav clip = CozyScore.Create(track);
