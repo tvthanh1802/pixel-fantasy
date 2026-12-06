@@ -20,6 +20,9 @@ public partial class AdventureHud : CanvasLayer
     private Control _buttons, _journal;
     private bool _menuExpanded;private Button _hubMenu;private readonly System.Collections.Generic.List<Button> _menuItems=new();
     private SettingsPanel _settings;
+    private PausePanel _pause;
+    private bool _pauseFromSettings;
+    private Panel _hubMenuFrame;
     private EquipmentPanel _equipment;
     private MasteryPanel _mastery;
     private FieldGuidePanel _guide;
@@ -43,6 +46,8 @@ public partial class AdventureHud : CanvasLayer
         _quest=GetNode<NpcSession>("/root/NpcSession").State;_farm=GetNode<FarmingSession>("/root/FarmingSession").Farm;
         _region=world is FrontierWorld frontier?frontier.RegionId:_frostlands?"frostlands":_cottage?"cottage":_mistwood?"mistwood":_indoor?"greenhouse":_island?"farmisland":_mine?"ancientmine":_forest?"greenwood":"greenhaven";
         _buttons=new Control{Name="Buttons",MouseFilter=Control.MouseFilterEnum.Ignore};AddChild(_buttons);_buttons.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        _hubMenuFrame=HubSkin.Plate(_buttons,"ToolMenuFrame",new Vector2(489,60),new Vector2(147,158),"sky");
+        _hubMenuFrame.Hide();
         ButtonAt(_buttons,"Equipment","Gear (K)",493,63,139,()=>OpenEquipment());
         ButtonAt(_buttons,"Mastery","Skills (L)",493,89,139,()=>OpenMastery());
         ButtonAt(_buttons,"FieldGuide","Guide (H)",493,115,139,()=>OpenGuide());
@@ -53,11 +58,11 @@ public partial class AdventureHud : CanvasLayer
         ButtonAt(_buttons,"Map","M",531,325,42,()=>OpenJournal());
         ButtonAt(_buttons,"HubMenu","≡",579,325,53,()=>SetHubMenu(!_menuExpanded));
         _hubMenu=_buttons.GetNode<Button>("HubMenu");_hubMenu.TooltipText="Menu / Gear / Skills / Settings";
-        foreach(var name in new[]{"Map","HubMenu"}){var b=_buttons.GetNode<Button>(name);b.Size=new Vector2(b.Size.X,29);b.AddThemeStyleboxOverride("normal",HubSkin.Frame());}
-        _waypoint=new Panel{Name="Waypoint",Position=new Vector2(493,60),Size=new Vector2(139,54),Visible=false,MouseFilter=Control.MouseFilterEnum.Ignore};_buttons.AddChild(_waypoint);
+        foreach(var name in new[]{"Map","HubMenu"}){var b=_buttons.GetNode<Button>(name);b.Size=new Vector2(b.Size.X,29);b.AddThemeStyleboxOverride("normal",HubSkin.Frame("wood"));}
+        _waypoint=new Panel{Name="Waypoint",Position=new Vector2(493,60),Size=new Vector2(139,54),Visible=false,MouseFilter=Control.MouseFilterEnum.Ignore};_buttons.AddChild(_waypoint);_waypoint.AddThemeStyleboxOverride("panel",HubSkin.Frame("sky"));
         _waypointLabel=LabelAt(_waypoint,"",7,6,125,42,11);_waypointLabel.Name="Direction";_waypointLabel.AutowrapMode=TextServer.AutowrapMode.WordSmart;
         _journal=new Control{Name="Journal",MouseFilter=Control.MouseFilterEnum.Stop};AddChild(_journal);_journal.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-        _journal.AddChild(new Panel{Name="JournalFrame",Position=new Vector2(4,4),Size=new Vector2(632,352),MouseFilter=Control.MouseFilterEnum.Stop});
+        var journalFrame=HubSkin.Plate(_journal,"JournalFrame",new Vector2(4,4),new Vector2(632,352),"moss");journalFrame.MouseFilter=Control.MouseFilterEnum.Stop;
         LabelAt(_journal,world is FrontierWorld?SaveSession.RegionName(_region).ToUpperInvariant()+" / JOURNAL":_frostlands?"FROSTLANDS / JOURNAL":_cottage?"COTTAGE / JOURNAL":_mistwood?"MISTWOOD / JOURNAL":_indoor?"GREENHOUSE / JOURNAL":_island?"WILLOW ISLE  /  JOURNAL":_mine?"ANCIENT MINE  /  JOURNAL":forest?"GREENWOOD  /  JOURNAL":"GREENHAVEN  /  JOURNAL",20,12,600,29,20);
         _forecast=LabelAt(_journal,"",390,15,230,24,11);
         _forecast.HorizontalAlignment=HorizontalAlignment.Right;
@@ -89,10 +94,57 @@ public partial class AdventureHud : CanvasLayer
         _guide=new FieldGuidePanel{Name="FieldGuidePanel"};AddChild(_guide);_guide.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         _guide.Configure(GetNode<SaveSession>("/root/SaveSession"),_region);_guide.Closed+=Close;
         _atlas=new WorldAtlas{Name="WorldAtlas"};AddChild(_atlas);_atlas.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);_atlas.Configure();_atlas.Closed+=Close;_atlas.Travel+=Travel;
-        _settings=new SettingsPanel{Name="SettingsPanel"};AddChild(_settings);_settings.Closed+=Close;
+        _settings=new SettingsPanel{Name="SettingsPanel"};AddChild(_settings);_settings.Closed+=OnSettingsClosed;ConfigurePausePanel();
     }
 
-    private void SetHubMenu(bool open){_menuExpanded=open;foreach(var b in _menuItems)b.Visible=open;_hubMenu.Text=open?"×":"≡";_world.GetNodeOrNull<SaveHud>("SaveHud")?.SetHubExpanded(open);_world.GetNodeOrNull<GuideHud>("GuideHud")?.SetHubExpanded(open);if(open)_waypoint?.Hide();else UpdateWaypoint();}
+    private void ConfigurePausePanel()
+    {
+        _pause=new PausePanel{Name="PausePanel"};
+        AddChild(_pause);
+        _pause.ResumeRequested+=Close;
+        _pause.SettingsRequested+=()=>
+        {
+            if(!_ownsPause)return;
+            _pauseFromSettings=true;
+            _pause.Close();
+            _settings.Open();
+        };
+        _pause.LeaveRequested+=()=>
+        {
+            if(!_ownsPause)return;
+            Close();
+            _scenes.ChangeScene(SaveSession.MenuPath);
+        };
+    }
+
+    public bool OpenPause()
+    {
+        if(!Acquire())return false;
+        _pause.Open(_region);
+        return true;
+    }
+
+    private void OnSettingsClosed()
+    {
+        if(_ownsPause&&_pauseFromSettings)
+        {
+            _pauseFromSettings=false;
+            _pause.Open(_region);
+        }
+        else Close();
+    }
+
+    private void SetHubMenu(bool open)
+    {
+        _menuExpanded=open;
+        _hubMenuFrame.Visible=open;
+        foreach(var b in _menuItems)b.Visible=open;
+        _hubMenu.Text=open?"×":"≡";
+        _world.GetNodeOrNull<InventoryHud>("InventoryHud")?.SetHubExpanded(open);
+        _world.GetNodeOrNull<SaveHud>("SaveHud")?.SetHubExpanded(open);
+        _world.GetNodeOrNull<GuideHud>("GuideHud")?.SetHubExpanded(open);
+        if(open)_waypoint?.Hide();else UpdateWaypoint();
+    }
 
     private bool Acquire()
     {
@@ -166,7 +218,7 @@ public partial class AdventureHud : CanvasLayer
     public void Close()
     {
         if(!_ownsPause)return;
-        _ownsPause=false;
+        _ownsPause=false;_pauseFromSettings=false;_pause?.Close();
         _journal.Hide();_atlas.Hide();_memory.Dismiss();_cartography.Dismiss();_settings.Hide();_equipment.Hide();_mastery.Hide();_guide.Hide();_player.InputLocked=false;
         _game.ResumeGame();_buttons.Show();UpdateWaypoint();
     }
@@ -176,8 +228,20 @@ public partial class AdventureHud : CanvasLayer
     }
     public override void _Input(InputEvent input)
     {
-        if(!_ownsPause&&_menuExpanded&&input.IsActionPressed("ui_cancel")){SetHubMenu(false);GetViewport().SetInputAsHandled();return;}
-        if(_ownsPause&&(input.IsActionPressed("ui_cancel")||input.IsActionPressed(InputActions.Journal))){Close();GetViewport().SetInputAsHandled();return;}
+        if(input.IsActionPressed("ui_cancel"))
+        {
+            if(_ownsPause)
+            {
+                if(_settings.Visible&&_pauseFromSettings)_settings.Cancel();
+                else Close();
+                GetViewport().SetInputAsHandled();return;
+            }
+            if(_menuExpanded){SetHubMenu(false);GetViewport().SetInputAsHandled();return;}
+            if(OpenPause()){GetViewport().SetInputAsHandled();return;}
+        }
+        // Pause/settings overlays should never route map/skills shortcuts into the world.
+        if(_ownsPause&&(_pause.Visible||_pauseFromSettings))return;
+        if(_ownsPause&&input.IsActionPressed(InputActions.Journal)){Close();GetViewport().SetInputAsHandled();return;}
         if(!_ownsPause&&input.IsActionPressed(InputActions.Journal)){if(OpenJournal())GetViewport().SetInputAsHandled();return;}
         if(input is not InputEventKey key || !key.Pressed || key.Echo)return;
         if(_ownsPause && (key.Keycode is Key.Escape or Key.M or Key.F1 or Key.J or Key.C or Key.K or Key.L or Key.H or Key.T)){Close();GetViewport().SetInputAsHandled();}
@@ -192,6 +256,6 @@ public partial class AdventureHud : CanvasLayer
     private static Label LabelAt(Control parent,string text,int x,int y,int w,int h,int font)
     {
         var label=new Label{Text=L.T(text),Position=new Vector2(x,y),Size=new Vector2(w,h),MouseFilter=Control.MouseFilterEnum.Ignore};
-        label.AddThemeFontSizeOverride("font_size",font);label.AddThemeColorOverride("font_color",new Color("fbe3a6"));parent.AddChild(label);return label;
+        HubSkin.Caption(label,font);parent.AddChild(label);return label;
     }
 }

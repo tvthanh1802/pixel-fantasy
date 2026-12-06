@@ -28,26 +28,29 @@ public partial class TitleMenu : Control
         if(!game.IsPlaying)game.StartGame();
         TextureRect background=new() { Name="Background",Texture=GD.Load<Texture2D>("res://assets/sprites/ui/title_background.png"),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCovered,MouseFilter=MouseFilterEnum.Ignore };
         AddChild(background);background.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        Panel shade=new(){Position=new Vector2(14,14),Size=new Vector2(292,332),MouseFilter=MouseFilterEnum.Ignore};
+        // Keep the scenic backdrop visible through the central gap. Panels use the shared
+        // warm fantasy nine-slice frame instead of a dark full-screen overlay.
+        Panel shade=new(){Name="MenuShade",Position=new Vector2(14,14),Size=new Vector2(292,332),MouseFilter=MouseFilterEnum.Ignore};
+        shade.AddThemeStyleboxOverride("panel",HubSkin.Frame("wood"));
         AddChild(shade);
-        AddLabel("Title","PIXELFANTASY",28,30,268,36,28,new Color("fbe3a6"));
+        AddLabel("Title","PIXELFANTASY",28,30,268,36,28,new Color("f9e8bc"));
         AddLabel("Subtitle","Echoes of Aetheria",29,66,268,26,18,new Color("bdedcf"));
-        AddLabel("Chapter","AWAKENING  /  TECHNICAL CANDIDATE",29,98,268,20,11,new Color("c3d6bf"));
+        AddLabel("Chapter","AWAKENING  /  TECHNICAL CANDIDATE",29,98,268,20,11,new Color("dcecc9"));
         _continue=AddButton("Continue","Continue adventure",29,137,260,38,()=>ContinueGame());
         AddButton("NewGame","New adventure",29,183,260,38,()=>StartNew());
         AddButton("Settings","Settings",29,229,126,38,()=>_settings.Open());
         AddButton("Quit","Quit",163,229,126,38,()=>GetTree().Quit());
         _status=AddLabel("Status","",29,276,260,45,13,new Color("fbe3a6"));
         _status.AutowrapMode=TextServer.AutowrapMode.WordSmart;
-        AddLabel("Version",GameInfo.Version,29,321,260,18,11,new Color("b9cebd"));
+        AddLabel("Version",GameInfo.Version,29,321,260,18,11,new Color("dcecc9"));
         var slotShade = new Panel { Name="SlotShade",
             Position=new Vector2(320,14), Size=new Vector2(306,332), MouseFilter=MouseFilterEnum.Ignore };
-        AddChild(slotShade);
+        slotShade.AddThemeStyleboxOverride("panel",HubSkin.Frame("sky"));AddChild(slotShade);
         var slotArt = new TextureRect { Name="SlotArt", Position=new Vector2(332,24), Size=new Vector2(282,72),
             Texture=GD.Load<Texture2D>("res://assets/sprites/ui/adventure_profiles.png"), ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,
             StretchMode=TextureRect.StretchModeEnum.KeepAspectCovered, MouseFilter=MouseFilterEnum.Ignore };
         AddChild(slotArt);
-        AddLabel("SlotHeading","Adventure profiles",332,99,282,24,16,new Color("fbe3a6"));
+        AddLabel("SlotHeading","Adventure profiles",332,99,282,24,16,new Color("f9e8bc"));
         for (int i=0; i<_slots.Length; i++)
         {
             int slot=i+1;
@@ -60,8 +63,11 @@ public partial class TitleMenu : Control
         _recover=AddButton("Recover","Recover backup",332,291,282,40,()=>RecoverGame());
         _automatic=AddButton("AutoRecovery","Rest recovery",474,291,140,40,()=>RecoverRest());
         _settings=new SettingsPanel{Name="SettingsPanel",AllowLanguageChange=true};AddChild(_settings);
+        _settings.VisibilityChanged+=UpdateMenuFocus;
         _preferences.Changed+=Refresh;
         Refresh();
+        // Focus lands on the available primary action, never on a disabled Continue.
+        CallDeferred(MethodName.FocusPrimary);
     }
 
     private Label AddLabel(string name,string value,int x,int y,int w,int h,int font,Color color)
@@ -97,6 +103,19 @@ public partial class TitleMenu : Control
         _automatic.Position=new Vector2(_recover.Visible?474:332,291);_automatic.Size=new Vector2(_recover.Visible?140:282,40);_recover.Size=new Vector2(_automatic.Visible?138:282,40);
         _status.Text=message+(_recover.Visible?"\n"+L.T("Backup available."):_continue.Disabled?"":"\n"+L.T("New adventure preserves the save until you save again."));
     }
+    private void FocusPrimary()
+    {
+        if(!IsInsideTree()||_settings.Visible||_starting)return;
+        (_continue.Disabled?GetNode<Button>("NewGame"):_continue).GrabFocus();
+    }
+
+    private void UpdateMenuFocus()
+    {
+        foreach(Node node in GetChildren())
+            if(node is Button button)button.FocusMode=_settings.Visible?FocusModeEnum.None:FocusModeEnum.All;
+        if(!_settings.Visible)FocusPrimary();
+    }
+
     public override void _ExitTree()
     {
         if(_preferences is not null)_preferences.Changed-=Refresh;

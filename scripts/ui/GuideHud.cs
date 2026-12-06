@@ -26,10 +26,10 @@ public partial class GuideHud : CanvasLayer
         Layer=5;
         _root=new Control{Name="Root",MouseFilter=Control.MouseFilterEnum.Ignore};AddChild(_root);
         _root.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-        _back=new Panel{Name="HintBackground",Position=new Vector2(8,78),Size=new Vector2(198,38),MouseFilter=Control.MouseFilterEnum.Ignore};
-        _root.AddChild(_back);
-        _hint=new Label{Name="Hint",Position=new Vector2(15,80),Size=new Vector2(184,34),AutowrapMode=TextServer.AutowrapMode.WordSmart,MouseFilter=Control.MouseFilterEnum.Ignore};
-        _hint.AddThemeFontSizeOverride("font_size",12);_hint.AddThemeColorOverride("font_color",new Color("fbe3a6"));_root.AddChild(_hint);
+        _back=new Panel{Name="HintBackground",Position=new Vector2(8,78),Size=new Vector2(198,36),MouseFilter=Control.MouseFilterEnum.Ignore};
+        _back.AddThemeStyleboxOverride("panel",HubSkin.Frame("sky"));_root.AddChild(_back);
+        _hint=new Label{Name="Hint",Position=new Vector2(15,80),Size=new Vector2(184,31),AutowrapMode=TextServer.AutowrapMode.WordSmart,MouseFilter=Control.MouseFilterEnum.Ignore};
+        HubSkin.Caption(_hint,11);_hint.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;_root.AddChild(_hint);
         _toggle=new Button{Name="Toggle",Position=new Vector2(344,210),Size=new Vector2(139,22),Visible=false,FocusMode=Control.FocusModeEnum.None};
         _toggle.AddThemeFontSizeOverride("font_size",11);_toggle.Pressed+=_profile.ToggleGuide;_root.AddChild(_toggle);
         _chime=new AudioStreamPlayer{Name="MilestoneChime",Stream=_sharedChime??=GD.Load<AudioStream>("res://assets/audio/guide_chime.wav"),VolumeDb=-13,Bus="SFX"};AddChild(_chime);

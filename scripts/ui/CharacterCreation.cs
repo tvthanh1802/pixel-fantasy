@@ -49,6 +49,8 @@ public partial class CharacterCreation : Control
         _back=ButtonAt(_prologue,"Back","Back",30,305,120,30,()=>Back());
         _next=ButtonAt(_prologue,"Next","Next",460,305,150,30,()=>AdvanceStory());
         SelectOutfit(0);
+        _name.TextSubmitted+=_=>ConfirmProfile();
+        _name.CallDeferred(Control.MethodName.GrabFocus);
     }
 
     public void SelectOutfit(int index)
@@ -56,6 +58,8 @@ public partial class CharacterCreation : Control
         if(index<0 || index>=Outfits.Length || _page>=0)return;
         _outfit=index;
         _preview.Texture=ProfileSession.Frames(Outfits[index]).GetFrameTexture("idle_down",0);
+        foreach(string outfit in Outfits)
+            _form.GetNode<Button>(outfit).ThemeTypeVariation=outfit==Outfits[index]?AetherButtonSkin.Selected:AetherButtonSkin.Secondary;
         _status.Text=L.F("Selected: {0}",L.T(ProfileSession.OutfitNames[index]));
     }
 
@@ -80,25 +84,34 @@ public partial class CharacterCreation : Control
         return true;
     }
 
-    public void Back(){if(_starting)return;if(_page>=0){_page--;RenderStory();}}
+    public void Back(){if(_starting)return;if(_page>=0){_page--;RenderStory();if(_page<0)_name.GrabFocus();}}
     public void Cancel(){if(!_starting)GetNode<SceneManager>("/root/SceneManager").ChangeScene(SaveSession.MenuPath);}
+    public override void _UnhandledInput(InputEvent input)
+    {
+        if(_starting||!input.IsPressed()||input.IsEcho())return;
+        if(input.IsActionPressed("ui_cancel")){
+            if(_page>=0)Back();else Cancel();
+            GetViewport().SetInputAsHandled();
+        }
+    }
     private void RenderStory()
     {
         _form.Visible=_page<0;_prologue.Visible=_page>=0;
-        if(_page>=0){_story.Text=$"{_page+1} / {Story.Length}  —  {L.T(Story[_page])}";_next.Text=L.T(_page==Story.Length-1?"Begin adventure":"Next");}
+        if(_page>=0){_story.Text=$"{_page+1} / {Story.Length}  —  {L.T(Story[_page])}";_next.Text=L.T(_page==Story.Length-1?"Begin adventure":"Next");_next.GrabFocus();}
     }
     private static void Shade(Control parent,int x,int y,int w,int h)
     {
-        parent.AddChild(new ColorRect{Position=new Vector2(x,y),Size=new Vector2(w,h),Color=new Color(0.025f,0.07f,0.06f,0.91f),MouseFilter=MouseFilterEnum.Ignore});
+        var panel=new Panel{Position=new Vector2(x,y),Size=new Vector2(w,h),MouseFilter=MouseFilterEnum.Ignore};
+        panel.AddThemeStyleboxOverride("panel",HubSkin.Frame("wood"));parent.AddChild(panel);
     }
     private static Label LabelAt(Control parent,string value,int x,int y,int w,int h,int font)
     {
         var label=new Label{Text=L.T(value),Position=new Vector2(x,y),Size=new Vector2(w,h),MouseFilter=MouseFilterEnum.Ignore};
-        label.AddThemeFontSizeOverride("font_size",font);label.AddThemeColorOverride("font_color",new Color("fbe3a6"));parent.AddChild(label);return label;
+        label.AddThemeFontSizeOverride("font_size",font);label.AddThemeColorOverride("font_color",new Color("f9e8bc"));parent.AddChild(label);return label;
     }
     private static Button ButtonAt(Control parent,string name,string text,int x,int y,int w,int h,System.Action action)
     {
-        var button=new Button{Name=name,Text=L.T(text),Position=new Vector2(x,y),Size=new Vector2(w,h),FocusMode=FocusModeEnum.None};
+        var button=new Button{Name=name,Text=L.T(text),Position=new Vector2(x,y),Size=new Vector2(w,h),FocusMode=FocusModeEnum.All};
         button.AddThemeFontSizeOverride("font_size",13);button.Pressed+=action;parent.AddChild(button);return button;
     }
 }

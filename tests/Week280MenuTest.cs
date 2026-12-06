@@ -1,0 +1,101 @@
+using System;
+using System.IO;
+using System.Threading.Tasks;
+using Godot;
+using PixelFantasy.Core;
+using PixelFantasy.Player;
+using PixelFantasy.Systems;
+using PixelFantasy.UI;
+using PixelFantasy.World;
+
+namespace PixelFantasy.Tests;
+
+public partial class Week280MenuTest:Node
+{
+    private int _failures;
+    private readonly string _savePath="user://week280_menu_"+Guid.NewGuid().ToString("N")+".json";
+    private readonly string _prefsPath="user://week280_menu_prefs_"+Guid.NewGuid().ToString("N")+".json";
+
+    public override void _Ready(){ProcessMode=ProcessModeEnum.Always;CallDeferred(MethodName.Run);}
+    private async void Run()
+    {
+        var tree=GetTree();
+        try
+        {
+            if(tree.CurrentScene==this)tree.CurrentScene=null;
+            await Cases(tree);
+        }
+        catch(Exception ex){_failures++;GD.PushError(ex.ToString());}
+        finally
+        {
+            foreach(string suffix in new[]{"",".tmp",".bak",".bak.tmp",".auto"})File.Delete(ProjectSettings.GlobalizePath(_savePath+suffix));
+            File.Delete(ProjectSettings.GlobalizePath(_prefsPath));
+            tree.Quit(_failures==0?0:1);
+        }
+    }
+    private async Task Cases(SceneTree tree)
+    {
+        var game=tree.Root.GetNode<GameManager>("GameManager");
+        var scenes=tree.Root.GetNode<SceneManager>("SceneManager");
+        var prefs=tree.Root.GetNode<PreferenceSession>("PreferenceSession");prefs.ActivePath=_prefsPath;
+        var save=tree.Root.GetNode<SaveSession>("SaveSession");save.ActivePath=_savePath;
+        prefs.TryCommit(PlayerPreferences.Defaults);save.NewGame();
+        tree.ChangeSceneToFile(SaveSession.MenuPath);await Wait(tree,scenes,SaveSession.MenuPath);
+        var title=(TitleMenu)tree.CurrentScene;
+        var newGame=title.GetNode<Button>("NewGame");
+        var settings=title.GetNode<SettingsPanel>("SettingsPanel");
+        Check("MENU-001",title.HasNode("MenuShade")&&newGame.GetThemeStylebox("normal") is StyleBoxTexture,"shared fantasy menu theme");
+        settings.Open();
+        Check("MENU-002",newGame.FocusMode==Control.FocusModeEnum.None,"no keyboard input leaks beneath settings");
+        var language=settings.GetNode<OptionButton>("Panel/Language");
+        Check("MENU-003",!language.Disabled&&!language.FocusNext.IsEmpty&&!language.FocusPrevious.IsEmpty,"settings keyboard focus loop");
+        settings.Cancel();
+        Check("MENU-004",newGame.FocusMode==Control.FocusModeEnum.All&&!settings.Visible,"restore menu focus after cancel");
+        Check("MENU-005",title.StartNew(),"new adventure");
+        await Wait(tree,scenes,CharacterCreation.Path);
+        var creation=(CharacterCreation)tree.CurrentScene;
+        creation.SelectOutfit(1);
+        Check("MENU-006",creation.GetNode<Button>("Form/"+ProfileSession.Outfits[1]).ThemeTypeVariation==AetherButtonSkin.Selected,"selected outfit remains visually distinct");
+        creation.GetNode<LineEdit>("Form/NameInput").Text="Linh";
+        Check("MENU-007",creation.ConfirmProfile(),"profile validation");
+        creation.Back();
+        Check("MENU-008",creation.GetNode<Control>("Form").Visible,"prologue back to profile");
+        creation.ConfirmProfile();creation.AdvanceStory();creation.AdvanceStory();creation.AdvanceStory();
+        await Wait(tree,scenes,GreenwoodWorld.VillagePath);
+        var world=(GreenhavenWorld)tree.CurrentScene;
+        var tools=world.GetNode<AdventureHud>("AdventureHud");
+        var pause=tools.GetNode<PausePanel>("PausePanel");
+        var player=world.GetNode<PlayerController>("Entities/Player");
+        Check("MENU-009",tools.OpenPause()&&pause.Visible&&game.IsPaused&&tree.Paused&&player.InputLocked,"pause owned by AdventureHud");
+        Check("MENU-010",!tools.OpenPause()&&!world.TryInteract(),"no nested commands or gameplay while paused");
+        pause.GetNode<Button>("Panel/Settings").EmitSignal(BaseButton.SignalName.Pressed);
+        settings=tools.GetNode<SettingsPanel>("SettingsPanel");
+        Check("MENU-011",settings.Visible&&!pause.Visible&&tree.Paused,"settings opens under same pause");
+        settings.Cancel();
+        Check("MENU-012",pause.Visible&&!settings.Visible&&tree.Paused&&player.InputLocked,"cancel settings returns to pause without resuming");
+        var saveButton=pause.GetNode<Button>("Panel/Save");
+        saveButton.EmitSignal(BaseButton.SignalName.Pressed);
+        Check("MENU-013",save.TryRead(out _,out _)&&game.IsPaused,"save while paused");
+        string original=File.ReadAllText(ProjectSettings.GlobalizePath(_savePath));
+        tree.Root.GetNode<FarmingSession>("FarmingSession").Farm.AdvanceDay();
+        saveButton.EmitSignal(BaseButton.SignalName.Pressed);
+        Check("MENU-014",saveButton.Text==LocaleText.T("Overwrite?")&&File.ReadAllText(ProjectSettings.GlobalizePath(_savePath))==original,"overwrite requires second click");
+        saveButton.EmitSignal(BaseButton.SignalName.Pressed);
+        Check("MENU-015",File.ReadAllText(ProjectSettings.GlobalizePath(_savePath))!=original&&save.TryReadBackup(out _,out _),"validated backup preserved");
+        var leave=pause.GetNode<Button>("Panel/Menu");
+        leave.EmitSignal(BaseButton.SignalName.Pressed);
+        Check("MENU-016",leave.Text==LocaleText.T("Leave?")&&tree.CurrentScene==world,"leave requires confirmation");
+        pause.GetNode<Button>("Panel/Continue").EmitSignal(BaseButton.SignalName.Pressed);
+        Check("MENU-017",!pause.Visible&&!tree.Paused&&!player.InputLocked&&game.IsPlaying,"resume resets confirmation");
+    }
+    private static async Task Wait(SceneTree tree,SceneManager scenes,string path)
+    {
+        for(int i=0;i<240;i++)
+        {
+            if(!scenes.IsTransitioning&&tree.CurrentScene?.SceneFilePath==path)return;
+            await tree.ToSignal(tree,SceneTree.SignalName.ProcessFrame);
+        }
+        throw new TimeoutException(path);
+    }
+    private void Check(string id,bool pass,string label){GD.Print(id+(pass?": PASS ":": FAIL ")+label);if(!pass)_failures++;}
+}

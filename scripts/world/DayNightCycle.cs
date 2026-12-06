@@ -17,6 +17,10 @@ public partial class DayNightCycle : Node2D
     private InventoryHud _hud;
     private CanvasModulate _tint;
     private Label _clock,_clockTime;
+    private TextureRect _weatherIcon;
+    private ColorRect _dayMarker;
+    private Control _dayStrip;
+    private string _weatherIconKind;
     private readonly System.Collections.Generic.List<PointLight2D> _lights = new();
     private int _lastDay;
     private int _displayMinute=-1,_displayDay=-1;
@@ -38,18 +42,34 @@ public partial class DayNightCycle : Node2D
         _farm=GetNode<FarmingSession>("/root/FarmingSession").Farm;
         _lastDay=_farm.Day;
         _tint=new CanvasModulate{Name="WorldTint"};AddChild(_tint);
-        _clock=new Label{Name="Clock",Position=new Vector2(518,10),Size=new Vector2(106,23),
+        _clock=new Label{Name="Clock",Position=new Vector2(532,8),Size=new Vector2(92,24),
             HorizontalAlignment=HorizontalAlignment.Right,MouseFilter=Control.MouseFilterEnum.Ignore};
         if(forest)
         {
-            _forestDate=new Label{Name="ForestDate",Position=new Vector2(458,35),Size=new Vector2(120,17),HorizontalAlignment=HorizontalAlignment.Left,MouseFilter=Control.MouseFilterEnum.Ignore};
-            _forestDate.AddThemeFontSizeOverride("font_size",11);hud.GetNode<Control>("HUD").AddChild(_forestDate);
+            _forestDate=new Label{Name="ForestDate",Position=new Vector2(458,31),Size=new Vector2(112,17),HorizontalAlignment=HorizontalAlignment.Left,MouseFilter=Control.MouseFilterEnum.Ignore};
+            HubSkin.Caption(_forestDate,10);_forestDate.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;hud.GetNode<Control>("HUD").AddChild(_forestDate);
         }
-        _clock.AutowrapMode=TextServer.AutowrapMode.WordSmart;HubSkin.Caption(_clock,10);
-        _clockTime=new Label{Name="ClockTime",Position=new Vector2(459,9),Size=new Vector2(59,25),MouseFilter=Control.MouseFilterEnum.Ignore};
+        _clock.AutowrapMode=TextServer.AutowrapMode.Off;HubSkin.Caption(_clock,9);_clock.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;
+        _clockTime=new Label{Name="ClockTime",Position=new Vector2(473,9),Size=new Vector2(59,23),MouseFilter=Control.MouseFilterEnum.Ignore};
         HubSkin.Caption(_clockTime,17);hud.GetNode<Control>("HUD").AddChild(_clockTime);
-        _clock.AddThemeColorOverride("font_color",new Color("fbe3a6"));
-        hud.GetNode<Control>("HUD").AddChild(_clock);
+        var root=hud.GetNode<Control>("HUD");
+        root.AddChild(_clock);
+        _weatherIcon=new TextureRect{Name="WeatherIcon",Position=new Vector2(459,14),Size=new Vector2(12,12),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,MouseFilter=Control.MouseFilterEnum.Ignore};
+        root.AddChild(_weatherIcon);
+        _dayStrip=new Control{Name="DayProgress",Position=new Vector2(458,50),Size=new Vector2(166,5),MouseFilter=Control.MouseFilterEnum.Ignore};
+        root.AddChild(_dayStrip);
+        _dayStrip.AddChild(new ColorRect{Name="Track",Size=_dayStrip.Size,Color=new Color("244236"),MouseFilter=Control.MouseFilterEnum.Ignore});
+        // Daypart widths track simulation time: 06:00, noon, 17:00, 19:00, midnight.
+        int[] boundaries={FarmingModel.MorningMinute,720,1020,1140,FarmingModel.MidnightMinute};
+        Color[] colors={new("f8d481"),new("8fd2df"),new("ec975e"),new("54769f")};
+        for(int i=0;i<colors.Length;i++)
+        {
+            float x=1+164*(boundaries[i]-FarmingModel.MorningMinute)/(float)(FarmingModel.MidnightMinute-FarmingModel.MorningMinute);
+            float end=1+164*(boundaries[i+1]-FarmingModel.MorningMinute)/(float)(FarmingModel.MidnightMinute-FarmingModel.MorningMinute);
+            _dayStrip.AddChild(new ColorRect{Name="Part"+i,Position=new Vector2(Mathf.Round(x),1),Size=new Vector2(Mathf.Round(end)-Mathf.Round(x),3),Color=colors[i],MouseFilter=Control.MouseFilterEnum.Ignore});
+        }
+        _dayMarker=new ColorRect{Name="DayMarker",Size=new Vector2(3,7),Color=new Color("fffef0"),MouseFilter=Control.MouseFilterEnum.Ignore};
+        _dayStrip.AddChild(_dayMarker);
         if(!forest)
         {
             var texture=GD.Load<Texture2D>("res://assets/sprites/environment/greenhaven/garden_lantern.png");
@@ -107,7 +127,16 @@ public partial class DayNightCycle : Node2D
         string text=$"{L.T(FarmingModel.PartName(_farm.Part))} · {L.T(_indoor?"Indoors":_mine?"Underground":WeatherCalendar.Name(_farm.Weather))}";
         _clockTime.Text=_farm.ClockText;
         if(_clock.Text!=text)_clock.Text=text;
-        if(_forest) { string date=L.F("Year {0} | {1} {2}",_farm.Year,L.T(_farm.SeasonName),_farm.DayOfSeason); if(_forestDate.Text!=date)_forestDate.Text=date; }
+        _clock.TooltipText=text;
+        string weather=_farm.Weather switch{WeatherKind.Rainy=>"rain",WeatherKind.Cloudy=>"cloud",_=>_farm.Part==Daypart.Night?"moon":"sun"};
+        if(_weatherIconKind!=weather){_weatherIconKind=weather;_weatherIcon.Texture=HubSkin.Icon(weather);}
+        _dayMarker.Position=new Vector2(Mathf.Round(Mathf.Clamp((minute-FarmingModel.MorningMinute)/(float)(FarmingModel.MidnightMinute-FarmingModel.MorningMinute),0f,1f)*163),-1);
+        if(_forest)
+        {
+            string date=L.F("Year {0} | {1} {2}",_farm.Year,L.T(_farm.SeasonName),_farm.DayOfSeason);
+            if(_forestDate.Text!=date){_forestDate.Text=date;_forestDate.TooltipText=date;}
+        }
+        else _hud.SetCalendar(_farm);
     }
 
     public static Color WeatherTint(Color tint,WeatherKind weather) => tint * (weather switch

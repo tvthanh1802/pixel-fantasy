@@ -35,17 +35,18 @@ public partial class InventoryHud : CanvasLayer
     private CombatModel _combat;
     private bool _combatRegion;
     private string _quickState;
+    private bool _hubExpanded;
     private Label _prompt;
     private Label _feedback;
     private Label _detail;
     private Label _calendar;
     private Label _hubTitle,_hubObjective,_hubDetail,_coins;
-    private Button _interact,_pack,_promptClick;private NpcModel _hubNpc;private FarmingModel _hubFarm;private Vector2? _promptAnchor;private bool? _touchLayout;
+    private Button _interact,_pack,_promptClick;private NpcModel _hubNpc;private FarmingModel _hubFarm;private Vector2? _promptAnchor;
     private string _hubRegion,_hubLanguage;private FirstFlowStage? _hubStage;private int _hubDay=-1,_hubCoins=-1;private string _measuredPrompt;private float _promptWidth;
     private AdventureVitals _vitals;
     private MovementPad _movePad;
     private TextureRect _wateringCan;
-    private Panel _promptFrame, _feedbackFrame;
+    private Panel _promptFrame, _feedbackFrame, _vitalsFrame;
     private Texture2D _normal,_selected,_hover,_pressed;
     private Slot[] _hotbar;
     private Slot[] _bag;
@@ -79,24 +80,25 @@ public partial class InventoryHud : CanvasLayer
         AddChild(_root);
         _root.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
 
-        HubSkin.Plate(_root,"HeaderBackground",new Vector2(8,7),new Vector2(172,27));
+        HubSkin.Plate(_root,"HeaderBackground",new Vector2(8,7),new Vector2(172,27),"wood");
         // Keep the legacy region label for scene setup; the visible title is localized independently.
         MakeLabel(_root,"GREENHAVEN  /  "+GetNode<ProfileSession>("/root/ProfileSession").PlayerName,new Vector2(14,8),new Vector2(420,24),15).Hide();
         _hubNpc=_quest;_hubFarm=GetNode<FarmingSession>("/root/FarmingSession").Farm;
         var icon=new TextureRect{Name="RegionIcon",Position=new Vector2(9,2),Size=new Vector2(31,31),Texture=GD.Load<Texture2D>("res://assets/sprites/environment/homestead/cottage.png"),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCentered,MouseFilter=Control.MouseFilterEnum.Ignore};_root.AddChild(icon);
         _hubTitle=MakeLabel(_root,"Greenhaven",new Vector2(39,8),new Vector2(136,25),15);_hubTitle.Name="RegionTitle";HubSkin.Caption(_hubTitle,15);_hubTitle.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;
-        HubSkin.Decorate(_root,"QuestGem",new Vector2(10,40));
-        _hubObjective=MakeLabel(_root,"",new Vector2(26,37),new Vector2(235,20),14);_hubObjective.Name="HubObjective";HubSkin.Caption(_hubObjective,14);_hubObjective.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;
-        _hubDetail=MakeLabel(_root,"",new Vector2(24,56),new Vector2(270,20),11);_hubDetail.Name="HubDetail";HubSkin.Caption(_hubDetail,11);_hubDetail.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;
-        HubSkin.Plate(_root,"TimeFrame",new Vector2(450,7),new Vector2(182,48));
-        _calendar=MakeLabel(_root,"",new Vector2(458,35),new Vector2(120,17),10);_calendar.HorizontalAlignment=HorizontalAlignment.Left;HubSkin.Caption(_calendar,10);
-        _coins=MakeLabel(_root,"",new Vector2(578,35),new Vector2(46,17),11);_coins.HorizontalAlignment=HorizontalAlignment.Right;HubSkin.Caption(_coins,11);
-        HubSkin.Plate(_root,"VitalsFrame",new Vector2(8,307),new Vector2(103,45));
+        HubSkin.Plate(_root,"ObjectiveFrame",new Vector2(8,37),new Vector2(198,38),"moss");
+        AddHubIcon("QuestGem","quest",new Vector2(15,42));
+        _hubObjective=MakeLabel(_root,"",new Vector2(31,38),new Vector2(169,19),12);_hubObjective.Name="HubObjective";HubSkin.Caption(_hubObjective,12);_hubObjective.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;
+        _hubDetail=MakeLabel(_root,"",new Vector2(15,56),new Vector2(185,16),10);_hubDetail.Name="HubDetail";HubSkin.Caption(_hubDetail,10);_hubDetail.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;
+        HubSkin.Plate(_root,"TimeFrame",new Vector2(450,7),new Vector2(182,53),"sky");
+        _calendar=MakeLabel(_root,"",new Vector2(458,31),new Vector2(112,17),10);_calendar.HorizontalAlignment=HorizontalAlignment.Left;HubSkin.Caption(_calendar,10);_calendar.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;
+        AddHubIcon("CoinIcon","coin",new Vector2(568,34));
+        _coins=MakeLabel(_root,"",new Vector2(580,31),new Vector2(44,17),11);_coins.Name="Coins";_coins.HorizontalAlignment=HorizontalAlignment.Right;HubSkin.Caption(_coins,11);_coins.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;
+        _vitalsFrame=HubSkin.Plate(_root,"VitalsFrame",new Vector2(8,307),new Vector2(103,45),"wood");
         _vitals=new AdventureVitals{Name="Vitals",Position=new Vector2(13,314),Size=new Vector2(94,32)};
         _root.AddChild(_vitals);
         _vitals.Configure(GetNode<CombatSession>("/root/CombatSession").State,GetNode<PreferenceSession>("/root/PreferenceSession"));
-        HubSkin.Plate(_root,"HotbarFrame",new Vector2(152,305),new Vector2(324,49));
-        HubSkin.Decorate(_root,"HotbarGem",new Vector2(309,296));
+        HubSkin.Plate(_root,"HotbarFrame",new Vector2(152,305),new Vector2(324,49),"moss");
         TextureRect wateringCan = _wateringCan = new()
         {
             Position = new Vector2(112, 316), Size = new Vector2(28, 28),
@@ -110,22 +112,27 @@ public partial class InventoryHud : CanvasLayer
         _root.AddChild(interact);interact.Pressed+=()=>QuickAction(PixelFantasy.Core.InputActions.Interact);
         var pack=_pack=new Button{Name="QuickBag",Text="I",Position=new Vector2(493,325),Size=new Vector2(32,29),FocusMode=Control.FocusModeEnum.None,TooltipText=L.T("Backpack")};
         pack.AddThemeFontSizeOverride("font_size",11);
-        _root.AddChild(pack);pack.AddThemeStyleboxOverride("normal",HubSkin.Frame());pack.Pressed+=()=>QuickAction(PixelFantasy.Core.InputActions.Inventory);
+        _root.AddChild(pack);
+        var compactWood=(StyleBoxTexture)HubSkin.Frame("wood").Duplicate();
+        compactWood.SetContentMargin(Side.Left,4);compactWood.SetContentMargin(Side.Right,4);
+        compactWood.SetContentMargin(Side.Top,3);compactWood.SetContentMargin(Side.Bottom,3);
+        pack.AddThemeStyleboxOverride("normal",compactWood);pack.AddThemeConstantOverride("h_separation",2);pack.Pressed+=()=>QuickAction(PixelFantasy.Core.InputActions.Inventory);
         _quickEat=new Button{Name="QuickEat",Text="F",Position=new Vector2(493,249),Size=new Vector2(139,24),FocusMode=Control.FocusModeEnum.None};
         _quickEat.AddThemeFontSizeOverride("font_size",11);_root.AddChild(_quickEat);_quickEat.Pressed+=()=>QuickAction(PixelFantasy.Core.InputActions.Eat);
         _quickAttack=new Button{Name="QuickAttack",Text=L.T("Attack (LMB)"),Position=new Vector2(493,219),Size=new Vector2(139,24),FocusMode=Control.FocusModeEnum.None,Visible=false};
         _quickAttack.AddThemeFontSizeOverride("font_size",11);_root.AddChild(_quickAttack);_quickAttack.Pressed+=()=>QuickAction(PixelFantasy.Core.InputActions.Attack);
-        _promptFrame = new Panel { Name="PromptFrame",Position=new Vector2(42,284),Size=new Vector2(448,22),Visible=false,MouseFilter=Control.MouseFilterEnum.Ignore };
+        _promptFrame = new Panel { Name="PromptFrame",Position=new Vector2(152,265),Size=new Vector2(336,25),Visible=false,MouseFilter=Control.MouseFilterEnum.Ignore };
         _root.AddChild(_promptFrame);
-        _prompt = MakeLabel(_promptFrame, "", new Vector2(8,0), new Vector2(432,24), 12, true);
+        _prompt = MakeLabel(_promptFrame, "", new Vector2(8,0), new Vector2(320,24), 12, true);
+        HubSkin.Caption(_prompt,12);
         _prompt.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;
-        _promptFrame.AddThemeStyleboxOverride("panel",HubSkin.Frame());
+        _promptFrame.AddThemeStyleboxOverride("panel",HubSkin.Frame("wood"));
         _promptClick=new Button{Name="ClickInteract",Flat=true,FocusMode=Control.FocusModeEnum.None,MouseDefaultCursorShape=Control.CursorShape.PointingHand};_promptFrame.AddChild(_promptClick);_promptClick.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);_promptClick.Pressed+=()=>QuickAction(PixelFantasy.Core.InputActions.Interact);
-        _feedbackFrame = new Panel { Name="FeedbackFrame",Position=new Vector2(42,256),Size=new Vector2(448,26),Visible=false,MouseFilter=Control.MouseFilterEnum.Ignore };
+        _feedbackFrame = new Panel { Name="FeedbackFrame",Position=new Vector2(152,278),Size=new Vector2(336,24),Visible=false,MouseFilter=Control.MouseFilterEnum.Ignore };
         _root.AddChild(_feedbackFrame);
-        _feedback = MakeLabel(_feedbackFrame, "", new Vector2(8,0), new Vector2(432,24), 12, true);
+        _feedback = MakeLabel(_feedbackFrame, "", new Vector2(8,0), new Vector2(320,24), 11, true);
+        _feedbackFrame.AddThemeStyleboxOverride("panel",HubSkin.Frame("sky"));HubSkin.Caption(_feedback,11);
         _feedback.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;
-        _feedback.AddThemeColorOverride("font_color", new Color(0.95f, 0.83f, 0.45f));
         _hotbar = new Slot[8];
         for (int i = 0; i < _hotbar.Length; i++)
         {
@@ -133,7 +140,8 @@ public partial class InventoryHud : CanvasLayer
             _hotbar[i] = MakeSlot(_root, new Vector2(160 + i * 40, 316), () => Select(index));
             _hotbar[i].Button.Name = "HotbarSlot" + i;
             WireDrag(_hotbar[i],false,()=>index);
-            MakeLabel(_root, (i + 1).ToString(), new Vector2(162 + i * 40, 306), new Vector2(15, 15), 10);
+            var key=MakeLabel(_root, (i + 1).ToString(), new Vector2(160 + i * 40, 306), new Vector2(32, 13), 10,true);
+            key.Name="HotbarKey"+i;HubSkin.Caption(key,10);
         }
         _panel = new Panel { Name = "InventoryPanel", Position = new Vector2(56, 65), Size = new Vector2(528, 192), Visible = false };
         _root.AddChild(_panel);
@@ -172,6 +180,20 @@ public partial class InventoryHud : CanvasLayer
         Refresh();UpdateHub();
     }
 
+    private TextureRect AddHubIcon(string name,string icon,Vector2 at)
+    {
+        var texture=new TextureRect{Name=name,Texture=HubSkin.Icon(icon),Position=at,Size=new Vector2(12,12),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,MouseFilter=Control.MouseFilterEnum.Ignore};
+        _root.AddChild(texture);
+        return texture;
+    }
+
+    // Expanded tools are separate overlay buttons, never a second gameplay hotbar.
+    public void SetHubExpanded(bool expanded)
+    {
+        _hubExpanded=expanded;
+        UpdateQuickActions();
+    }
+
     private void UpdateHub()
     {
         var farm=_hubFarm;
@@ -182,7 +204,7 @@ public partial class InventoryHud : CanvasLayer
             _hubTitle.Text=L.T(SaveSession.RegionName(region));
             var (a,b)=region=="greenhaven"?_quest.Quest switch{FirstFlowStage.NotStarted=>("Meet Elara","Dry water trough"),FirstFlowStage.InvestigateGreenwood or FirstFlowStage.ChannelDiscovered=>("Ancient channel","Explore Greenwood"),FirstFlowStage.FlowRestored=>("Return to Elara","Claim Moonroot seeds"),_=>("Greenhaven","First Flow restored")}:region=="greenwood"?("First Flow","Explore the ancient channel"):("Explore "+SaveSession.RegionName(region),"Open the journal for objectives");
             _hubObjective.Text=L.T(a);_hubDetail.Text=L.T(b);
-            if(region!="greenhaven")_calendar.Hide();
+            if(region!="greenhaven")_calendar.Hide();else SetCalendar(farm);
         }
         if(GetParent() is PixelFantasy.World.FrontierWorld frontier && frontier.HubReady)
         {
@@ -191,17 +213,29 @@ public partial class InventoryHud : CanvasLayer
             string detail=L.T(frontier.HubDetail);
             if(_hubDetail.Text!=detail)_hubDetail.Text=detail;
         }
-        if(_hubCoins!=_hubNpc.Coins){_hubCoins=_hubNpc.Coins;_coins.Text="● "+_hubCoins;}
-        _vitals.Position=_prefs.Current.TouchControls?new Vector2(13,211):new Vector2(13,314);
-        var frame=_root.GetNode<Panel>("VitalsFrame");frame.Position=_vitals.Position-new Vector2(5,_combatRegion?30:7);frame.Size=new Vector2(103,_combatRegion?68:45);
-        if(_promptAnchor is Vector2 anchor&&_promptFrame.Visible)
+        if(_hubCoins!=_hubNpc.Coins)
         {
-            Vector2 screen=GetParent<CanvasItem>().GetCanvasTransform()*anchor;
-            if(_measuredPrompt!=_prompt.Text){_measuredPrompt=_prompt.Text;_promptWidth=Mathf.Clamp(_prompt.GetThemeFont("font").GetStringSize(_prompt.Text,fontSize:12).X+26,100,350);}
-            float w=_promptWidth;
-            _promptFrame.Position=new Vector2(Mathf.Clamp(screen.X-w/2,8,632-w),Mathf.Clamp(screen.Y-65,105,278));
-            _promptFrame.Size=new Vector2(w,25);_prompt.Size=new Vector2(w-16,24);
+            _hubCoins=_hubNpc.Coins;_coins.Text=_hubCoins.ToString();_coins.TooltipText=_coins.Text;
         }
+        // Touch joystick occupies the lower-left; in combat the three skill buttons use
+        // y=162..244. Keep the vital plate above those buttons, below the objective.
+        _vitals.Position=_prefs.Current.TouchControls
+            ?(_combatRegion?new Vector2(13,112):new Vector2(13,211))
+            :new Vector2(13,314);
+        _vitalsFrame.Position=_vitals.Position-new Vector2(5,_combatRegion?30:7);_vitalsFrame.Size=new Vector2(103,_combatRegion?68:45);
+        if(!_promptFrame.Visible)return;
+        Vector2? worldAnchor=_promptAnchor??_player?.GlobalPosition;
+        Vector2 screen=worldAnchor is Vector2 anchor?GetParent<CanvasItem>().GetCanvasTransform()*anchor:new Vector2(320,310);
+        if(_measuredPrompt!=_prompt.Text)
+        {
+            _measuredPrompt=_prompt.Text;
+            _promptWidth=Mathf.Clamp(_prompt.GetThemeFont("font").GetStringSize(_prompt.Text,fontSize:12).X+26,100,334);
+        }
+        float w=_promptWidth;
+        // Keep the bubble inside the central safe corridor, never over the joystick or combat actions.
+        float top=118,maxY=_feedbackFrame.Visible?249:274;
+        _promptFrame.Position=new Vector2(Mathf.Clamp(screen.X-w/2,150,490-w),Mathf.Clamp(screen.Y-62,top,maxY)).Round();
+        _promptFrame.Size=new Vector2(w,25);_prompt.Size=new Vector2(w-16,24);
     }
 
     // Queue through the same scene input route as the keyboard; no bypass of interaction guards.
@@ -228,8 +262,11 @@ public partial class InventoryHud : CanvasLayer
         if (_feedbackTime <= 0) { _feedback.Text = ""; _feedbackFrame.Hide(); }
     }
 
-    public void SetCalendar(FarmingModel farm) =>
-        _calendar.Text = L.F("Year {0} | {1} {2}",farm.Year,L.T(farm.SeasonName),farm.DayOfSeason);
+    public void SetCalendar(FarmingModel farm)
+    {
+        string date=L.F("Year {0} | {1} {2}",farm.Year,L.T(farm.SeasonName),farm.DayOfSeason);
+        if(_calendar.Text!=date){_calendar.Text=date;_calendar.TooltipText=date;}
+    }
 
     public void SetCombatRegion(System.Func<bool> pulse=null,System.Func<bool> dodge=null,System.Func<bool> ward=null)
     {
@@ -255,12 +292,11 @@ public partial class InventoryHud : CanvasLayer
 
     public void SetPrompt(string text,Vector2? anchor=null)
     {
-        _promptAnchor=anchor;
-        string next = IsOpen||_player?.InputLocked==true ? "" : L.T(text);
-        if(anchor==null){float x=_prefs.Current.TouchControls?114:42;_promptFrame.Position=new Vector2(x,284);_promptFrame.Size=new Vector2(_prefs.Current.TouchControls?376:448,22);_prompt.Size=new Vector2(_promptFrame.Size.X-16,24);}
-        _promptClick.Visible=next.StartsWith("E ")||next.StartsWith("E:");
-        if (_prompt.Text != next) _prompt.Text = next;
-        _promptFrame.Visible = next.Length > 0;
+        text??="";_promptAnchor=anchor;
+        string next = IsOpen||_hubExpanded||_player?.InputLocked==true||GetTree().Paused ? "" : L.T(text);
+        _promptClick.Visible=next.Length>0&&(text.StartsWith("E ")||text.StartsWith("E:"));
+        if (_prompt.Text != next){_prompt.Text=next;_promptClick.TooltipText=next;}
+        _promptFrame.Visible=next.Length>0;
     }
 
     public bool TryEatSelected(CombatModel combat)
@@ -488,32 +524,25 @@ public partial class InventoryHud : CanvasLayer
     {
         if(_quickEat==null)return;
         bool available=!IsOpen&&(_player==null||!_player.InputLocked)&&!GetTree().Paused;
+        bool canAct=available&&!_hubExpanded;
         if(_movePad!=null)
         {
             _movePad.SetAvailable(available);
             if(_wateringCan.Visible==_prefs.Current.TouchControls)_wateringCan.Visible=!_prefs.Current.TouchControls;
-            float x=_prefs.Current.TouchControls?114:42;
-            float width=_prefs.Current.TouchControls?376:448;
-            if(_touchLayout!=_prefs.Current.TouchControls)
-            {
-                _touchLayout=_prefs.Current.TouchControls;
-                _promptFrame.Position=new Vector2(x,284);_feedbackFrame.Position=new Vector2(x,256);
-                _promptFrame.Size=new Vector2(width,22);_feedbackFrame.Size=new Vector2(width,26);
-                _prompt.Size=new Vector2(width-16,24);_feedback.Size=new Vector2(width-16,24);
-            }
+
         }
         var food=CookingModel.Food(SelectedItem?.Id);
-        _interact.Visible=available&&(_promptFrame.Visible||_prefs.Current.TouchControls);
+        _interact.Visible=canAct&&(_promptFrame.Visible||_prefs.Current.TouchControls);
         _pack.Visible=available||IsOpen;
-        if(!available)_promptFrame.Hide();
-        _quickEat.Visible=available&&food.HasValue;
-        _quickAttack.Visible=available&&_combatRegion;
+        if(!canAct)_promptFrame.Hide();
+        _quickEat.Visible=canAct&&food.HasValue;
+        _quickAttack.Visible=canAct&&_combatRegion;
         _quickEat.Disabled=!food.HasValue||_combat.Health>=CombatModel.MaxHealth||_combat.NeedsRetreat;
         _quickAttack.Disabled=_combat.NeedsRetreat||_combat.AttackCooldown>0||_combat.DodgeRemaining>0;
         if(_quickPulse!=null)
         {
             bool unlocked=_quest.IsFlowRestored;
-            _quickPulse.Visible=available&&_combatRegion;
+            _quickPulse.Visible=canAct&&_combatRegion;
             _quickPulse.Disabled=!unlocked||!_combat.CanPulse;
             int seconds=(int)System.Math.Ceiling(_combat.PulseCooldown);
             if(L.Language!=_pulseLanguage||unlocked!=_pulseUnlocked||seconds!=_pulseSeconds)
@@ -524,7 +553,7 @@ public partial class InventoryHud : CanvasLayer
         }
         if(_quickDodge!=null)
         {
-            _quickDodge.Visible=_quickWard.Visible=available&&_combatRegion;
+            _quickDodge.Visible=_quickWard.Visible=canAct&&_combatRegion;
             _quickDodge.Disabled=!_combat.CanDodge;_quickWard.Disabled=!_quest.IsFlowRestored||!_combat.CanWard;
             int ds=(int)System.Math.Ceiling(_combat.DodgeCooldown),ws=(int)System.Math.Ceiling(_combat.WardCooldown);
             if(_defenseLanguage!=L.Language||ds!=_dodgeSeconds||ws!=_wardSeconds||_wardUnlocked!=_quest.IsFlowRestored)

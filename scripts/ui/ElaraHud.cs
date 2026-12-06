@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Godot;
 using PixelFantasy.Systems;
 using L = PixelFantasy.Systems.LocaleText;
@@ -28,6 +29,13 @@ public partial class ElaraHud : CanvasLayer
     private FarmingModel _farm;
     private bool _shopping;
     private PreferenceSession _preferences;
+    private Panel _portraitFrame, _speechFrame;
+    private TextureRect _portrait;
+    private Label _title;
+    private readonly Dictionary<Button, (string ItemId, string Caption)> _offerInfo = new();
+    private float _revealedCharacters;
+    private bool _compact;
+
     public bool IsOpen => _panel is not null && _panel.Visible;
     public bool IsShopping => IsOpen && _shopping;
     public event Action Closed;
@@ -47,24 +55,37 @@ public partial class ElaraHud : CanvasLayer
         _objective = MakeLabel(_root, "Objective", new Vector2(340, 52), new Vector2(286, 24), 12);
         _objective.HorizontalAlignment = HorizontalAlignment.Right;
         _objective.AddThemeColorOverride("font_color", new Color("f7dc93"));
+        // InventoryHud already carries the active objective; retain this node for legacy callers.
+        _objective.Hide();
 
-        _shield = new ColorRect { Name = "Backdrop", Color = new Color(0, 0, 0, 0.25f), Visible = false, MouseFilter = Control.MouseFilterEnum.Stop };
+        _shield = new ColorRect { Name = "Backdrop", Color = new Color(0.12f, 0.20f, 0.15f, 0.18f), Visible = false, MouseFilter = Control.MouseFilterEnum.Stop };
         _root.AddChild(_shield);
         _shield.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         _panel = new Panel { Name = "DialoguePanel", Position = new Vector2(40, 44), Size = new Vector2(560, 308), Visible = false, MouseFilter = Control.MouseFilterEnum.Stop };
         _root.AddChild(_panel);
-        _panel.AddChild(new Panel { Name="PortraitFrame", Position=new Vector2(9,10),Size=new Vector2(120,120),MouseFilter=Control.MouseFilterEnum.Ignore });
-        _panel.AddChild(new Panel { Name="SpeechFrame", Position=new Vector2(132,36),Size=new Vector2(416,108),MouseFilter=Control.MouseFilterEnum.Ignore });
-        TextureRect portrait = new() { Name = "Portrait", Position = new Vector2(14, 15), Size = new Vector2(110, 110),
+        _panel.AddThemeStyleboxOverride("panel", HubSkin.Frame("moss"));
+        _portraitFrame = HubSkin.Plate(_panel, "PortraitFrame", new Vector2(9,10), new Vector2(120,120));
+        _portraitFrame.AddThemeStyleboxOverride("panel", HubSkin.Frame("sky"));
+        _speechFrame = HubSkin.Plate(_panel, "SpeechFrame", new Vector2(132,36), new Vector2(416,108));
+        _speechFrame.AddThemeStyleboxOverride("panel", HubSkin.Frame("moss"));
+        _portrait = new TextureRect { Name = "Portrait", Position = new Vector2(14, 15), Size = new Vector2(110, 110),
             Texture = GD.Load<Texture2D>("res://assets/sprites/npc/elara/portrait.png"),
             ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
             MouseFilter = Control.MouseFilterEnum.Ignore };
-        _panel.AddChild(portrait);
-        MakeLabel(_panel, "Title", new Vector2(138, 12), new Vector2(300, 25), 19).Text = "ELARA  /  Seed Keeper";
+        _panel.AddChild(_portrait);
+        _title = MakeLabel(_panel, "Title", new Vector2(138, 12), new Vector2(300, 25), 19);
+        _title.Text = "ELARA  /  Seed Keeper";
+        HubSkin.Caption(_title, 19);
         _dialogue = MakeLabel(_panel, "Dialogue", new Vector2(138, 42), new Vector2(404, 100), 15);
         _dialogue.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        _dialogue.AddThemeColorOverride("font_color",new Color("fff3d6"));
+        _panel.GuiInput += input => {
+            if (IsOpen && !_shopping && input is InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true })
+                RevealDialogue();
+        };
         _dialogue.VerticalAlignment=VerticalAlignment.Top;
         _balance = MakeLabel(_panel, "Balance", new Vector2(14, 178), new Vector2(530, 22), 14);
+        HubSkin.Caption(_balance, 14);
         _feedback = MakeLabel(_panel, "Feedback", new Vector2(14, 278), new Vector2(530, 24), 13);
         _feedback.AddThemeColorOverride("font_color", new Color("f7dc93"));
         _accept = MakeButton("Accept", "Accept The First Flow", 14, 186, 220, () => AcceptQuest());
@@ -78,6 +99,12 @@ public partial class ElaraHud : CanvasLayer
             MakeButton("SellStone", "Sell stone: 2c", 424, 186, 124, () => Trade(() => _model.Sell(_bag, "stone"))),
             MakeButton("SellPlank", "Sell plank: 5c", 14, 220, 190, () => Trade(() => _model.Sell(_bag, "wooden_plank"))),
             MakeButton("SellFitting", "Sell fitting: 5c", 210, 220, 210, () => Trade(() => _model.Sell(_bag, "stone_fitting"))) };
+        // Starter shop is a consistent three-column grid with room for pixel icons.
+        for (int i = 0; i < _offers.Length; i++)
+        {
+            _offers[i].Position = new Vector2(14 + (i % 3) * 180,204 + i / 3 * 34);
+            _offers[i].Size = new Vector2(174,32);
+        }
         _cropOffers = new[] {
             MakeButton("BuySunberry", "Buy Sunberry: 4c", 14, 186, 260, () => TradeVariety(() => BuyVariety(CropKind.Sunberry))),
             MakeButton("SellSunberry", "Sell Sunberry: 10c", 282, 186, 266, () => TradeVariety(() => _model.Sell(_bag, "sunberry"))),
@@ -130,7 +157,57 @@ public partial class ElaraHud : CanvasLayer
         _model.Changed += Refresh;
         _bag.Changed += Refresh;
         _farm.Changed += Refresh;
+        SetProcess(false);
         Refresh();
+    }
+
+    // Reflow the same controls instead of constructing new nodes per conversation.
+    private void LayoutDialogue(bool compact)
+    {
+        if (_compact == compact) return;
+        _compact = compact;
+        _panel.Position = compact ? new Vector2(40,152) : new Vector2(40,44);
+        _panel.Size = compact ? new Vector2(560,200) : new Vector2(560,308);
+        _portraitFrame.Size = compact ? new Vector2(104,104) : new Vector2(120,120);
+        _portrait.Position = new Vector2(14,15);
+        _portrait.Size = compact ? new Vector2(94,94) : new Vector2(110,110);
+        _title.Position = compact ? new Vector2(122,12) : new Vector2(138,12);
+        _speechFrame.Position = compact ? new Vector2(116,36) : new Vector2(132,36);
+        _speechFrame.Size = compact ? new Vector2(432,108) : new Vector2(416,108);
+        _dialogue.Position = compact ? new Vector2(122,42) : new Vector2(138,42);
+        _dialogue.Size = compact ? new Vector2(420,100) : new Vector2(404,100);
+        _feedback.Position = compact ? new Vector2(14,143) : new Vector2(14,278);
+        _feedback.Size = compact ? new Vector2(530,18) : new Vector2(530,24);
+        _feedback.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
+        _balance.Visible = !compact;
+        foreach (var button in new[] {_accept, _trade, _back})
+            button.Position = new Vector2(button.Position.X, compact ? 160 : 204);
+        _shield.Color = new Color(0.12f,0.20f,0.15f,compact ? .10f : .25f);
+    }
+
+    private void RevealDialogue()
+    {
+        _dialogue.VisibleCharacters = -1;
+        _revealedCharacters = 0;
+        SetProcess(false);
+    }
+
+    private void SetDialogue(string message)
+    {
+        if (_dialogue.Text == message) return;
+        _dialogue.Text = message;
+        if (!IsOpen || _shopping || _preferences.Current.ReducedMotion) { RevealDialogue(); return; }
+        _revealedCharacters = 0;
+        _dialogue.VisibleCharacters = 0;
+        SetProcess(true);
+    }
+
+    public override void _Process(double delta)
+    {
+        if (!IsOpen || _shopping || _preferences.Current.ReducedMotion) { RevealDialogue(); return; }
+        _revealedCharacters += (float)(delta * 66);
+        if (_revealedCharacters >= _dialogue.GetTotalCharacterCount()) RevealDialogue();
+        else _dialogue.VisibleCharacters = (int)_revealedCharacters;
     }
 
     public override void _ExitTree()
@@ -154,14 +231,43 @@ public partial class ElaraHud : CanvasLayer
         Button button = new() { Name = name, Text = L.T(text), Position = new Vector2(x,y>=186?y+18:y), Size = new Vector2(width,32), FocusMode = Control.FocusModeEnum.None };
         button.AddThemeFontSizeOverride("font_size", 13);
         button.Pressed += action;
+        if (ShopItemId(name) is string itemId)
+        {
+            button.Icon = GD.Load<Texture2D>($"res://assets/sprites/ui/inventory/{itemId}.png");
+            button.ExpandIcon = true;
+            button.AddThemeConstantOverride("icon_max_width", 18);
+            button.IconAlignment = HorizontalAlignment.Left;
+            button.ThemeTypeVariation = name.StartsWith("Buy", StringComparison.Ordinal) ? AetherButtonSkin.Primary : AetherButtonSkin.Secondary;
+            _offerInfo[button] = (itemId,text);
+            // Localized labels may be longer than the narrow starter-page tiles.
+            button.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
+        }
         _panel.AddChild(button);
         return button;
     }
+
+    private static string ShopItemId(string name) => name switch
+    {
+        "BuySeed" => "moonroot_seed", "SellCrop" => "moonroot", "SellWood" => "wood", "SellStone" => "stone",
+        "SellPlank" => "wooden_plank", "SellFitting" => "stone_fitting",
+        "BuySunberry" => "sunberry_seed", "SellSunberry" => "sunberry",
+        "BuyFrostbloom" => "frostbloom_seed", "SellFrostbloom" => "frostbloom",
+        "BuyWheat" => "goldenwheat_seed", "SellWheat" => "goldenwheat", "SellFlour" => "wheat_flour", "SellThread" => "aether_thread",
+        "BuyJadeleaf" => "jadeleaf_seed", "SellJadeleaf" => "jadeleaf", "SellTea" => "jade_tea",
+        "SellSunpear" => "sunpear", "SellSunhoney" => "sunhoney",
+        "SellEgg" => "farm_egg", "SellMilk" => "meadow_milk", "SellCheese" => "meadow_cheese", "SellOmelet" => "golden_omelet",
+        "SellSilverfin" => "silverfin", "SellAmberfin" => "amberfin", "SellHerbFish" => "herb_fish", "SellMooncap" => "mooncap",
+        "SellDuckEgg" => "duck_egg", "SellDuckPastry" => "duck_pastry", "SellSoup" => "mooncap_soup", "SellTideflower" => "tideflower",
+        "BuyStarleaf" => "starleaf_seed", "SellStarleaf" => "starleaf", "SellTonic" => "starleaf_tonic", "SellJuice" => "sunpear_juice",
+        _ => null
+    };
 
     public void Open()
     {
         _shield.Show();
         _panel.Show();
+        // Reveal a new conversation even if the underlying quest stage hasn't changed.
+        _dialogue.Text = "";
         ShowDialogue();
     }
 
@@ -170,6 +276,8 @@ public partial class ElaraHud : CanvasLayer
         if (!IsOpen) return;
         _panel.Hide();
         _shield.Hide();
+        RevealDialogue();
+        LayoutDialogue(false);
         Closed?.Invoke();
     }
 
@@ -181,6 +289,8 @@ public partial class ElaraHud : CanvasLayer
 
     public void Advance()
     {
+        if (!IsOpen || _shopping) return;
+        if (_dialogue.VisibleCharacters >= 0) { RevealDialogue(); return; }
         if (!_shopping && (_model.Quest == FirstFlowStage.NotStarted || _model.Quest == FirstFlowStage.FlowRestored)) AcceptQuest();
         else if (!_shopping) Close();
     }
@@ -198,6 +308,8 @@ public partial class ElaraHud : CanvasLayer
     {
         if (!IsOpen) return;
         _shopping = true;
+        LayoutDialogue(false);
+        RevealDialogue();
         _shopPage=0;
         _feedback.Text = L.T("Trade one item at a time.");
         Refresh();
@@ -206,6 +318,7 @@ public partial class ElaraHud : CanvasLayer
     private void ShowDialogue()
     {
         _shopping = false;
+        LayoutDialogue(true);
         _feedback.Text = "";
         Refresh();
     }
@@ -244,7 +357,7 @@ public partial class ElaraHud : CanvasLayer
             _ => "THE FIRST FLOW: Find Greenwood's source"
         });
         _balance.Text = L.F("Coins: {0}    |    Seeds: {1}    Moonroot: {2}",_model.Coins,_bag.Count("moonroot_seed"),_bag.Count("moonroot"));
-        _dialogue.Text = L.T(_shopping
+        SetDialogue(L.T(_shopping
             ? (_shopPage==8 ? "Starleaf grows in spring and winter; the greenhouse grows crops out of season." : _shopPage==7 ? "Reed ducks live near the island fishpond." : _shopPage==6 ? "I buy fish and cooked fish from Willow Isle." : _shopPage==5 ? "I buy eggs, milk, cheese and omelets from your island farm." : _shopPage==4 ? "Sunpear trees and honey come from Willow Isle. I buy both." : _shopPage==3 ? "Jadeleaf grows in spring and autumn, in 3 watered days. Brew tea at the garden." : _shopPage==2 ? "Goldenwheat grows in spring, summer and autumn, in 3 watered days. Grind at the village mill." : _shopPage==1 ? "Sunberry: spring/summer, 3 watered days. Frostbloom: autumn/winter, 4 watered days." : "I buy your harvest, raw resources and crafted components. What would you like?")
             : _model.Quest == FirstFlowStage.NotStarted
             ? "Welcome, traveller! My research garden is drying out. The old channel runs from Greenwood. Could you find out why the water stopped?"
@@ -254,7 +367,7 @@ public partial class ElaraHud : CanvasLayer
             ? "Listen! Water is flowing again. Please take these three Moonroot seeds as thanks."
             : _model.Quest == FirstFlowStage.RewardClaimed
             ? (_model.HasNewGarden(_farm.Day) ? "Look at the new Moonroot seedlings! The garden is recovering." : "Thank you! Come back tomorrow to see what grows.")
-            : "The source is in Greenwood. Look for the old water channel; the rare plants need its flow. Come back when you know more.");
+            : "The source is in Greenwood. Look for the old water channel; the rare plants need its flow. Come back when you know more."));
         _accept.Visible = !_shopping && (_model.Quest == FirstFlowStage.NotStarted || _model.Quest == FirstFlowStage.FlowRestored);
         _accept.Text = L.T(_model.Quest == FirstFlowStage.FlowRestored ? "Claim 3 Moonroot seeds" : "Accept The First Flow");
         _trade.Visible = !_shopping;
@@ -262,24 +375,26 @@ public partial class ElaraHud : CanvasLayer
         foreach (Button offer in _offers) offer.Visible = _shopping && _shopPage==0;
         foreach (Button offer in _cropOffers) offer.Visible = _shopping && _shopPage==1;
         foreach(Button offer in _grainOffers)offer.Visible=_shopping&&_shopPage==2;
-        _grainOffers[0].Text=L.T("Buy Goldenwheat: 4c");_grainOffers[1].Text=L.T("Sell Goldenwheat: 9c");_grainOffers[2].Text=L.T("Sell flour: 22c");_grainOffers[3].Text=L.T("Sell thread: 28c");
         foreach(Button offer in _teaOffers)offer.Visible=_shopping&&_shopPage==3;
-        _teaOffers[0].Text=L.T("Buy Jadeleaf: 5c");_teaOffers[1].Text=L.T("Sell Jadeleaf: 12c");_teaOffers[2].Text=L.T("Sell tea: 16c");
         foreach(Button offer in _orchardOffers)offer.Visible=_shopping&&_shopPage==4;
-        _orchardOffers[0].Text=L.T("Sell Sunpear: 12c");_orchardOffers[1].Text=L.T("Sell Sunhoney: 24c");
         foreach(Button offer in _livestockOffers)offer.Visible=_shopping&&_shopPage==5;
-        string[] livestockLabels={"Sell egg: 12c","Sell milk: 16c","Sell cheese: 38c","Sell omelet: 24c"};for(int i=0;i<_livestockOffers.Length;i++)_livestockOffers[i].Text=L.T(livestockLabels[i]);
         foreach(Button offer in _fishOffers)offer.Visible=_shopping&&_shopPage==6;
-        string[] fishLabels={"Sell Silverfin: 15c","Sell Amberfin: 28c","Sell herb fish: 32c","Sell Mooncap: 10c"};for(int i=0;i<_fishOffers.Length;i++)_fishOffers[i].Text=L.T(fishLabels[i]);
         foreach(Button offer in _duckOffers)offer.Visible=_shopping&&_shopPage==7;
-        string[] duckLabels={"Sell duck egg: 18c","Sell duck pastry: 46c","Sell Mooncap soup: 23c","Sell Tideflower: 32c"};for(int i=0;i<_duckOffers.Length;i++)_duckOffers[i].Text=L.T(duckLabels[i]);
         foreach(Button offer in _artisanOffers)offer.Visible=_shopping&&_shopPage==8;
-        string[] artisanLabels={"Buy Starleaf: 6c","Sell Starleaf: 16c","Sell tonic: 38c","Sell pear juice: 30c"};for(int i=0;i<_artisanOffers.Length;i++)_artisanOffers[i].Text=L.T(artisanLabels[i]);
         _shopPageButton.Visible = _shopPrevButton.Visible = _shopping;_shopPrevButton.Text=L.T("Previous page");
         _shopPageButton.Text = L.T(_shopPage==0?"New crops (2/9)":_shopPage==1?"Grain & flour (3/9)":_shopPage==2?"Tea crops (4/9)":_shopPage==3?"Orchard goods (5/9)":_shopPage==4?"Livestock goods (6/9)":_shopPage==5?"Fishing goods (7/9)":_shopPage==6?"Duck goods (8/9)":_shopPage==7?"Artisan goods (9/9)":"General goods (1/9)");
-        string[] newLabels = {"Buy Sunberry: 4c","Sell Sunberry: 10c","Buy Frostbloom: 5c","Sell Frostbloom: 14c"};
-        for (int i=0;i<_cropOffers.Length;i++) _cropOffers[i].Text=L.T(newLabels[i]);
         _panel.GetNode<Button>("ShopBack").Visible = _shopping;
-        _panel.GetNode<Label>("Title").Text = L.T(_shopping ? "ELARA  /  Trade" : "ELARA  /  Seed Keeper");
+        _title.Text = L.T(_shopping ? "ELARA  /  Trade" : "ELARA  /  Seed Keeper");
+        _trade.Text = L.T("Trade seeds & goods");
+        _back.Text = L.T("Close (Esc)");
+        _panel.GetNode<Button>("ShopBack").Text = L.T("Back");
+        foreach (var entry in _offerInfo)
+        {
+            var offer = entry.Key;
+            var info = entry.Value;
+            offer.Text = L.T(info.Caption);
+            offer.TooltipText = offer.Text + "\n" + L.T("Backpack") + ": " + _bag.Count(info.ItemId);
+        }
+        if (_preferences.Current.ReducedMotion) RevealDialogue();
     }
 }

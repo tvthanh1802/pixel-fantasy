@@ -123,7 +123,7 @@ public partial class Week130FrostlandsTest : Node
         var json=JsonNode.Parse(JsonSerializer.Serialize(end)).AsObject();json["FrostArchive"]=JsonSerializer.SerializeToNode(new FrostArchiveProgress(true,7,1,true));
         Check(!save.TryRestore(JsonSerializer.Deserialize<SaveData>(json.ToJsonString()))&&archive.Delivered,"corrupt delivery rejected");
         save.NewGame();Check(archive.Capture()==default&&fair.Capture()==default,"new game resets expansion");
-        Check(GameInfo.Version=="2.60.0-dev","version 1.30");
+        Check(GameInfo.Version=="2.60.1-dev","version 1.30");
         File.Delete(ProjectSettings.GlobalizePath(_path+".prefs"));
     }
 }

@@ -12,24 +12,24 @@ public static class AetherButtonSkin
 
     public static string Role(string name) => name switch
     {
-        "NewGame" or "Continue" or "Apply" or "Confirm" or "Save" or "Next" or "Reel" or "Claim" or "Collect" or "QuickInteract" or "QuickEat" or "QuickAttack" or "QuickPulse" or "QuickDodge" or "QuickWard" or "Strike" or "BuyDunemint" => Primary,
+        "NewGame" or "Continue" or "Resume" or "Apply" or "Confirm" or "Save" or "Next" or "Reel" or "Claim" or "Collect" or "QuickInteract" or "QuickEat" or "QuickAttack" or "QuickPulse" or "QuickDodge" or "QuickWard" or "Strike" or "BuyDunemint" => Primary,
         "Quit" => Danger,
-        "Close" or "Cancel" or "Back" or "Previous" or "ShopPrev" or "ShopBack" or "BagPrev" or "ChestPrev" or "Defaults" or "Menu" or "Recover" or "AutoRecovery" or "Atlas" => Secondary,
+        "Settings" or "Close" or "Cancel" or "Back" or "Previous" or "ShopPrev" or "ShopBack" or "BagPrev" or "ChestPrev" or "Defaults" or "Menu" or "Recover" or "AutoRecovery" or "Atlas" => Secondary,
         _ => ""
     };
 
     private static int IconIndex(string name) => name switch
     {
-        "Continue" or "Next" => 0,
+        "Continue" or "Resume" or "Next" => 0,
         "NewGame" => 1,
         "Settings" or "HubMenu" => 2,
         "Quit" => 3,
         "Save" => 4,
-        "QuickBag" => 5,
+        "QuickBag" or "Inventory" => 5,
         "Apply" or "Confirm" => 6,
         "Back" or "Cancel" or "Previous" or "ShopPrev" or "ShopBack" => 7,
         "Map" or "Atlas" => 8,
-        "Memory" => 9,
+        "Memory" or "Journal" => 9,
         "QuickInteract" => 10,
         _ => -1
     };

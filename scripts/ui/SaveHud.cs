@@ -10,6 +10,7 @@ public partial class SaveHud : CanvasLayer
 {
     private Control _root;
     private Label _status,_slot;
+    private Panel _confirmationFrame;
     private PreferenceSession _prefs;
     private bool? _touchLayout;
     private Button _menu;
@@ -37,13 +38,17 @@ public partial class SaveHud : CanvasLayer
         var slot = _slot = new Label { Name="ActiveSlot", Text=L.F("Slot {0}",_save.ActiveSlot), Position=new Vector2(8,295),
             Size=new Vector2(100,17), MouseFilter=Control.MouseFilterEnum.Ignore };
         slot.AddThemeFontSizeOverride("font_size",11);
-        slot.AddThemeColorOverride("font_color",new Color("fbe3a6"));
+        slot.AddThemeColorOverride("font_color",new Color("f9e8bc"));
+        _confirmationFrame=new Panel{Name="SaveFeedbackFrame",Position=new Vector2(339,131),Size=new Vector2(149,78),Visible=false,MouseFilter=Control.MouseFilterEnum.Ignore};
+        _confirmationFrame.AddThemeStyleboxOverride("panel",HubSkin.Frame("wood"));_root.AddChild(_confirmationFrame);
+        var slotPlate=new Panel{Name="SlotPlate",Position=new Vector2(339,113),Size=new Vector2(149,23),MouseFilter=Control.MouseFilterEnum.Ignore};
+        slotPlate.AddThemeStyleboxOverride("panel",HubSkin.Frame("sky"));_root.AddChild(slotPlate);
         _root.AddChild(slot);
         _saveButton=MakeButton("Save","Save",8,314,Save);
         _menu=MakeButton("Menu","Menu",8,338,Menu);
         _status=new Label{Name="Status",Position=new Vector2(8,235),Size=new Vector2(310,42),AutowrapMode=TextServer.AutowrapMode.WordSmart,MouseFilter=Control.MouseFilterEnum.Ignore};
         _status.AddThemeFontSizeOverride("font_size",13);
-        _status.AddThemeColorOverride("font_color",new Color("f7dc93"));_root.AddChild(_status);
+        _status.AddThemeColorOverride("font_color",new Color("f9e8bc"));_root.AddChild(_status);
         ApplyLayout();SetHubExpanded(false);
     }
     private Button MakeButton(string name,string value,int x,int y,System.Action action)
@@ -66,6 +71,8 @@ public partial class SaveHud : CanvasLayer
     public void SetHubExpanded(bool expanded)
     {
         _hubExpanded=expanded;_slot.Visible=_saveButton.Visible=_menu.Visible=expanded;
+        _root.GetNode<Panel>("SlotPlate").Visible=expanded;
+        if(!expanded)_confirmationFrame.Hide();
         if(!expanded){_confirm=_confirmSave=false;_saveButton.Text=L.T("Save");_menu.Text=L.T("Menu");_saveButton.ThemeTypeVariation=AetherButtonSkin.Primary;_menu.ThemeTypeVariation=AetherButtonSkin.Secondary;_status.Text="";_time=0;}
     }
     public override void _Process(double delta)
@@ -74,6 +81,7 @@ public partial class SaveHud : CanvasLayer
         _root.Visible=!_player.InputLocked && !_scenes.IsTransitioning;
         if((_confirm||_confirmSave)&&!_root.Visible){_time=0;_status.Text="";_confirm=false;_confirmSave=false;_menu.Text=L.T("Menu");_menu.ThemeTypeVariation=AetherButtonSkin.Secondary;_saveButton.Text=L.T("Save");_saveButton.ThemeTypeVariation=AetherButtonSkin.Primary;}
         if(_time>0 && (_time-=delta)<=0){_status.Text="";_confirm=false;_confirmSave=false;_menu.Text=L.T("Menu");_menu.ThemeTypeVariation=AetherButtonSkin.Secondary;_saveButton.Text=L.T("Save");_saveButton.ThemeTypeVariation=AetherButtonSkin.Primary;}
+        _confirmationFrame.Visible=_hubExpanded&&_status.Text.Length>0;
     }
     private void Save()
     {

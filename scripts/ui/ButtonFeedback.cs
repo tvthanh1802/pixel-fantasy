@@ -35,9 +35,12 @@ public partial class ButtonFeedback : Node
         {
             var entry=_active[i];
             if(!GodotObject.IsInstanceValid(entry.Button)||!entry.Button.IsInsideTree()){_active.RemoveAt(i);continue;}
+            if(entry.Button.Disabled){entry.Button.SelfModulate=Colors.White;_active.RemoveAt(i);continue;}
             entry.Elapsed+=delta;
             float t=_prefs?.Current.ReducedMotion==true?1:Mathf.Clamp((float)(entry.Elapsed/.085),0,1);
-            entry.Button.SelfModulate=entry.Start.Lerp(entry.Target,t);
+            // Fast ease-out complements the raised/recessed pixel-art button states.
+            float eased=1-(1-t)*(1-t);
+            entry.Button.SelfModulate=entry.Start.Lerp(entry.Target,eased);
             if(t>=1)_active.RemoveAt(i);
         }
         if(_active.Count==0)SetProcess(false);
@@ -71,8 +74,8 @@ public partial class ButtonFeedback : Node
         void Refresh()
         {
             if (!GodotObject.IsInstanceValid(button) || !button.IsInsideTree()) return;
-            Color color = button.Disabled ? Colors.White : held ? new Color(.83f, .85f, .79f)
-                : hovered ? new Color(1.06f, 1.06f, 1.06f) : Colors.White;
+            Color color = button.Disabled ? Colors.White : held ? new Color(.90f, .88f, .82f)
+                : hovered ? new Color(1.06f, 1.04f, 1.02f) : Colors.White;
             _prefs??=GetNodeOrNull<PreferenceSession>("/root/PreferenceSession");
             Animate(button,color);
         }

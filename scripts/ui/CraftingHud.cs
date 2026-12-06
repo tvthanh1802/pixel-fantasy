@@ -30,26 +30,36 @@ public partial class CraftingHud : CanvasLayer
         Layer=8;
         _root=new Control{Name="Root",MouseFilter=Control.MouseFilterEnum.Stop};AddChild(_root);
         _root.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-        _root.AddChild(new ColorRect{Size=new Vector2(640,360),Color=new Color(0,0,0,.45f),MouseFilter=Control.MouseFilterEnum.Stop});
+        _root.AddChild(new ColorRect{Size=new Vector2(640,360),Color=new Color(.12f,.20f,.15f,.28f),MouseFilter=Control.MouseFilterEnum.Stop});
         _panel=new Panel{Name="Panel",Position=new Vector2(28,25),Size=new Vector2(584,310)};
         _root.AddChild(_panel);
+        _panel.AddThemeStyleboxOverride("panel", HubSkin.Frame("sky"));
+        HubSkin.Plate(_panel,"PortraitPlate",new Vector2(8,8),new Vector2(86,84)).AddThemeStyleboxOverride("panel", HubSkin.Frame("wood"));
+        HubSkin.Plate(_panel,"TitlePlate",new Vector2(96,6),new Vector2(296,32)).AddThemeStyleboxOverride("panel", HubSkin.Frame("moss"));
+        HubSkin.Plate(_panel,"SummaryPlate",new Vector2(393,6),new Vector2(182,32)).AddThemeStyleboxOverride("panel",HubSkin.Frame("moss"));
         _panel.AddChild(new TextureRect{Name="Portrait",Position=new Vector2(12,12),Size=new Vector2(77,77),Texture=GD.Load<Texture2D>("res://assets/sprites/npc/garrick/portrait.png"),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCentered,TextureFilter=CanvasItem.TextureFilterEnum.Nearest,MouseFilter=Control.MouseFilterEnum.Ignore});
-        _title=LabelAt("Title",102,10,290,26,19);
+        _title=LabelAt("Title",104,10,282,26,19);
+        HubSkin.Caption(_title,19);
+        _title.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
         _hint=LabelAt("Hint",102,40,460,52,14);_hint.AutowrapMode=TextServer.AutowrapMode.WordSmart;
         _names=new Label[CraftingModel.RecipeCount];_requirements=new Label[CraftingModel.RecipeCount];_craft=new Button[CraftingModel.RecipeCount];
         for(int i=0;i<CraftingModel.RecipeCount;i++)
         {
             int idx=i,y=96+(i%3)*58;
-            _panel.AddChild(new Panel{Name="RecipeFrame"+i,Position=new Vector2(8,y-2),Size=new Vector2(568,54),MouseFilter=Control.MouseFilterEnum.Ignore});
+            HubSkin.Plate(_panel,"RecipeFrame"+i,new Vector2(8,y-2),new Vector2(568,54)).AddThemeStyleboxOverride("panel",HubSkin.Frame("moss"));
             _panel.AddChild(new TextureRect{Name="Icon"+i,Position=new Vector2(14,y+3),Size=new Vector2(38,38),Texture=_model.Output(i).Item.Icon,ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCentered,TextureFilter=CanvasItem.TextureFilterEnum.Nearest,MouseFilter=Control.MouseFilterEnum.Ignore});
             _names[i]=LabelAt("Recipe"+i,65,y,390,22,15);
             _requirements[i]=LabelAt("Costs"+i,65,y+23,390,25,12);
+            _names[i].TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;
+            _requirements[i].TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;
             _craft[i]=ButtonAt("Craft"+i,465,y+6,104,()=>TryCraft(idx));
         }
         _ready=LabelAt("ReadyCount",397,10,165,26,12);_ready.HorizontalAlignment=HorizontalAlignment.Right;
+        HubSkin.Caption(_ready,12);
         _feedback=LabelAt("Feedback",14,273,205,30,12);_feedback.AddThemeColorOverride("font_color",new Color("f7dc93"));
         _pageButton=ButtonAt("Page",319,269,140,()=>SetPage((_page+1)%3));
         _prevButton=ButtonAt("Previous",225,269,88,()=>SetPage((_page+2)%3));
+        _feedback.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;
         _close=ButtonAt("Close",465,269,104,Close);
         _bag.Changed+=Refresh;_chest.Changed+=Refresh;_prefs.Changed+=Refresh;
         _root.Hide();Refresh();
@@ -73,6 +83,7 @@ public partial class CraftingHud : CanvasLayer
         var result=_model.Craft(index);
         _feedback.Text=result==CraftResult.Success?L.F("Crafted: {0}",L.T(_model.Output(index).Item.DisplayName)):L.T(Status(result));
         if(result==CraftResult.Success)Crafted?.Invoke();
+        _feedback.TooltipText=_feedback.Text;
         Refresh();return result;
     }
     private static string Status(CraftResult result)=>result switch
@@ -103,7 +114,7 @@ public partial class CraftingHud : CanvasLayer
             _craft[i].ThemeTypeVariation=AetherButtonSkin.Primary;
             _names[i].AddThemeColorOverride("font_color",ItemPresentation.ColorFor(ItemPresentation.Rarity(_model.Output(i).Item.Id)));
             _requirements[i].AddThemeColorOverride("font_color",result==CraftResult.MissingMaterials?new Color("f2ab91"):new Color("c4e7b8"));
-            _craft[i].TooltipText=_requirements[i].Text;
+            _craft[i].TooltipText=_names[i].Text+"\n"+_requirements[i].Text+"\n"+L.T(Status(result));
             if(visible){visibleCount++;if(result==CraftResult.Success)ready++;}
 
         }

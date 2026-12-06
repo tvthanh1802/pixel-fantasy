@@ -6,7 +6,7 @@ namespace PixelFantasy.UI;
 public partial class PixelMeter : Control
 {
     private float _target, _shown;
-    private static readonly Color Shadow = new("15221e"), Edge = new("a17b49"), Empty = new("35453d");
+    private static readonly Color Shadow = new("24352a"), Edge = new("c98b51"), Empty = new("476444");
     public Color Fill { get; set; } = new("72d6b7");
     public int Segments { get; set; } = 1;
     public bool Hearts {get;set;}
@@ -49,7 +49,7 @@ public partial class PixelMeter : Control
             for(int i=0;i<Segments;i++)
             {
                 float x=2+i*18,y=0;
-                var c=_shown*Segments>i?new Color("dc6353"):new Color("55423a");
+                var c=_shown*Segments>i?new Color("dc6353"):new Color("634e3b");
                 DrawRect(new Rect2(x+1,y+1,6,5),Shadow);DrawRect(new Rect2(x+8,y+1,6,5),Shadow);
                 DrawRect(new Rect2(x,y+3,15,5),Shadow);DrawRect(new Rect2(x+2,y+8,11,3),Shadow);DrawRect(new Rect2(x+5,y+11,5,2),Shadow);
                 DrawRect(new Rect2(x+2,y+2,4,4),c);DrawRect(new Rect2(x+9,y+2,4,4),c);

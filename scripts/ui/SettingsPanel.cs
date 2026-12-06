@@ -21,9 +21,9 @@ public partial class SettingsPanel : Control
         _preferences = GetNode<PreferenceSession>("/root/PreferenceSession");
         MouseFilter = MouseFilterEnum.Stop;
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        AddChild(new ColorRect { Color=new Color(0.02f,0.05f,0.04f,0.92f), Size=new Vector2(640,360), MouseFilter=MouseFilterEnum.Stop });
+        AddChild(new ColorRect { Name="ModalShield",Color=new Color(0.08f,0.16f,0.14f,0.68f), Size=new Vector2(640,360), MouseFilter=MouseFilterEnum.Stop });
         var panel = new Panel { Name="Panel", Position=new Vector2(88,8), Size=new Vector2(464,344) };
-        AddChild(panel);_panel=panel;
+        panel.AddThemeStyleboxOverride("panel",HubSkin.Frame("wood"));AddChild(panel);_panel=panel;
         LabelAt(panel,"SETTINGS  /  Comfort",22,12,420,30,21);
         LabelAt(panel,"Language",22,43,116,24,14);
         _language=new OptionButton{Name="Language",Position=new Vector2(140,41),Size=new Vector2(302,27),Disabled=!AllowLanguageChange};
@@ -41,9 +41,20 @@ public partial class SettingsPanel : Control
         _contrast=CheckAt(panel,"HighContrastMap","High-contrast map markers",22,220);
         _touch=CheckAt(panel,"TouchControls","On-screen movement pad",22,245);
         _status=LabelAt(panel,"",22,273,420,22,12);
+        _status.AddThemeColorOverride("font_color",new Color("ffb8a8"));
         ButtonAt(panel,"Defaults","Defaults",22,301,120,ResetDraft);
         ButtonAt(panel,"Cancel","Cancel",154,301,120,Cancel);
         ButtonAt(panel,"Apply","Apply",288,301,154,()=>Apply());
+        // Explicit focus loop keeps Tab navigation inside the modal instead of reaching
+        // Title actions or another UI underneath the overlay.
+        var focus=new System.Collections.Generic.List<Control>();
+        if(AllowLanguageChange)focus.Add(_language);
+        focus.AddRange(new Control[]{_resolution,_volume,_sfx,_ambience,_motion,_dialogue,_contrast,_touch,
+            panel.GetNode<Button>("Defaults"),panel.GetNode<Button>("Cancel"),panel.GetNode<Button>("Apply")});
+        for(int i=0;i<focus.Count;i++){
+            focus[i].FocusNext=focus[i].GetPathTo(focus[(i+1)%focus.Count]);
+            focus[i].FocusPrevious=focus[i].GetPathTo(focus[(i+focus.Count-1)%focus.Count]);
+        }
         Hide();
     }
 
@@ -94,7 +105,7 @@ public partial class SettingsPanel : Control
     private static Label LabelAt(Control parent,string text,int x,int y,int w,int h,int size)
     {
         var l=new Label{Text=L.T(text),Position=new Vector2(x,y),Size=new Vector2(w,h),MouseFilter=MouseFilterEnum.Ignore};
-        l.AddThemeFontSizeOverride("font_size",size);l.AddThemeColorOverride("font_color",new Color("fbe3a6"));if(!string.IsNullOrEmpty(text))l.SetMeta("locale_key",text);parent.AddChild(l);return l;
+        l.AddThemeFontSizeOverride("font_size",size);l.AddThemeColorOverride("font_color",new Color("f9e8bc"));if(!string.IsNullOrEmpty(text))l.SetMeta("locale_key",text);parent.AddChild(l);return l;
     }
     private static CheckButton CheckAt(Control parent,string name,string text,int x,int y)
     {

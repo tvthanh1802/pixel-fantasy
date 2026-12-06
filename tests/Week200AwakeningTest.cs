@@ -148,6 +148,6 @@ public partial class Week200AwakeningTest : Node
         save.NewGame();Check(a.State==default&&farm.ActivePlotCount==6,"reset new expanded state");
         var legacy=JsonNode.Parse(JsonSerializer.Serialize(save.Capture("greenhaven"))).AsObject();legacy.Remove("Awakening");
         Check(save.TryRestore(JsonSerializer.Deserialize<SaveData>(legacy.ToJsonString())),"legacy optional Awakening field");
-        Check(GameInfo.Version=="2.60.0-dev","version");
+        Check(GameInfo.Version=="2.60.1-dev","version");
     }
 }

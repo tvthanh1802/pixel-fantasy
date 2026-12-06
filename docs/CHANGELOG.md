@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.60.1-dev · Bright Cozy UI preview
+- Original honey-wood and sky/moss frames, coordinated HUD and menu.
+- Pause menu, NPC dialogue/shop and crafting/cooking polish.
+- Existing world, game rules, and save schema preserved.
+
 ## 2.60.0-dev · Weeks 201–260
 - Optional Aether Vault challenge, style rank upgrades, Q skills and pooled projectile.
 - Skylands skiff transit, beacon, cache, return waystone and save-compatible progression.
