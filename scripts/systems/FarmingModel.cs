@@ -4,7 +4,7 @@ namespace PixelFantasy.Systems;
 
 public enum Daypart { Morning, Afternoon, Evening, Night }
 
-public enum LandTier { Homestead = 1, Cottage = 2 }
+public enum LandTier { Homestead = 1, Cottage = 2, Farmstead = 3 }
 
 public enum CropStage { Empty, Sprout, Young, Mature }
 
@@ -17,6 +17,8 @@ public sealed class FarmingModel
     public const int IslandPlotCount = 6;
     public const int GreenhouseStart=MaxPlotCount+IslandPlotCount;
     public const int GreenhousePlotCount=3;
+    public const int FarmsteadStart=GreenhouseStart+GreenhousePlotCount,FarmsteadExtra=12;
+    public bool FarmsteadUnlocked=>Tier==LandTier.Farmstead;
     public bool GreenhouseBuilt {get;private set;}
     public bool TideShrineRestored {get;private set;}
     public CareResult RestoreTideShrine(InventoryModel bag)
@@ -54,10 +56,10 @@ public sealed class FarmingModel
     }
     public bool IrrigationBuilt {get;private set;}
     public bool IslandUnlocked {get;private set;}
-    public int TotalPlotCount => IslandUnlocked ? GreenhouseStart+(GreenhouseBuilt?GreenhousePlotCount:0) : ActivePlotCount;
+    public int TotalPlotCount => FarmsteadUnlocked?FarmsteadStart+FarmsteadExtra:IslandUnlocked?GreenhouseStart+(GreenhouseBuilt?GreenhousePlotCount:0):ActivePlotCount;
     public CareResult BuildIrrigation(InventoryModel bag)
     {
-        if(IrrigationBuilt||Tier!=LandTier.Cottage||bag==null)return CareResult.Unavailable;
+        if(IrrigationBuilt||Tier==LandTier.Homestead||bag==null)return CareResult.Unavailable;
         if(!bag.TryConsumePair("copper_ingot",2,"stone_fitting",2))return CareResult.MissingMaterials;
         IrrigationBuilt=true;bag.PublishChanged();Changed?.Invoke();return CareResult.Success;
     }
@@ -68,16 +70,17 @@ public sealed class FarmingModel
         IslandUnlocked=true;bag.PublishChanged();Changed?.Invoke();return CareResult.Success;
     }
     internal FarmPlotState[] CaptureIslandPlots()=>IslandUnlocked?_plots[MaxPlotCount..GreenhouseStart]:Array.Empty<FarmPlotState>();
-    internal FarmPlotState[] CaptureGreenhousePlots()=>GreenhouseBuilt?_plots[GreenhouseStart..]:Array.Empty<FarmPlotState>();
+    internal FarmPlotState[] CaptureGreenhousePlots()=>GreenhouseBuilt?_plots[GreenhouseStart..FarmsteadStart]:Array.Empty<FarmPlotState>();
     public LandTier Tier { get; private set; } = LandTier.Homestead;
     public int ActivePlotCount => CapacityFor(Tier);
-    public static int CapacityFor(LandTier tier) => tier switch { LandTier.Homestead=>PlotCount, LandTier.Cottage=>MaxPlotCount, _=>0 };
+    public static int CapacityFor(LandTier tier) => tier switch { LandTier.Homestead=>PlotCount, LandTier.Cottage=>MaxPlotCount,LandTier.Farmstead=>MaxPlotCount+FarmsteadExtra, _=>0 };
     internal void UpgradeLand()
     {
         if(Tier!=LandTier.Homestead)return;
         Tier=LandTier.Cottage;
         Changed?.Invoke();
     }
+    internal void UpgradeFarmstead(){if(Tier==LandTier.Cottage){Tier=LandTier.Farmstead;Changed?.Invoke();}}
     public const int DaysPerSeason = 14;
     public const int SeasonsPerYear = 4;
     public const int MorningMinute = 360;
@@ -111,7 +114,7 @@ public sealed class FarmingModel
         _minute = next;
         if ((int)_minute != previous) ClockChanged?.Invoke();
     }
-    private readonly FarmPlotState[] _plots = new FarmPlotState[GreenhouseStart+GreenhousePlotCount];
+    private readonly FarmPlotState[] _plots = new FarmPlotState[FarmsteadStart+FarmsteadExtra];
 
     public event Action Changed;
     public event Action HarvestSucceeded;
@@ -123,7 +126,7 @@ public sealed class FarmingModel
     public int DayOfSeason => (Day - 1) % DaysPerSeason + 1;
     public string SeasonName => SeasonIndex switch { 0 => "Spring", 1 => "Summer", 2 => "Autumn", _ => "Winter" };
 
-    internal FarmPlotState[] CapturePlots() => _plots[..ActivePlotCount];
+    internal FarmPlotState[] CapturePlots() => FarmsteadUnlocked?System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Concat(_plots[..MaxPlotCount],_plots[FarmsteadStart..])):_plots[..ActivePlotCount];
 
     internal void Restore(int day, FarmPlotState[] plots, double minute = MorningMinute, LandTier tier = LandTier.Homestead, bool irrigation=false, bool island=false, FarmPlotState[] islandPlots=null,bool greenhouse=false,FarmPlotState[] greenhousePlots=null,bool lighthouseSurveyed=false,bool lighthouseRestored=false,bool greenhouseIrrigation=false,bool tideShrineRestored=false)
     {
@@ -131,7 +134,8 @@ public sealed class FarmingModel
         _minute = minute;
         Tier=tier;IrrigationBuilt=irrigation;IslandUnlocked=island;GreenhouseBuilt=greenhouse&&island;LighthouseSurveyed=lighthouseSurveyed&&island;LighthouseRestored=lighthouseRestored&&LighthouseSurveyed;GreenhouseIrrigation=greenhouseIrrigation&&GreenhouseBuilt&&LighthouseRestored;TideShrineRestored=tideShrineRestored&&LighthouseRestored;
         Array.Clear(_plots);
-        Array.Copy(plots, _plots, ActivePlotCount);
+        Array.Copy(plots, _plots, Math.Min(ActivePlotCount,MaxPlotCount));
+        if(FarmsteadUnlocked)Array.Copy(plots,MaxPlotCount,_plots,FarmsteadStart,FarmsteadExtra);
         if(IslandUnlocked&&islandPlots!=null)Array.Copy(islandPlots,0,_plots,MaxPlotCount,IslandPlotCount);
         if(GreenhouseBuilt&&greenhousePlots!=null)Array.Copy(greenhousePlots,0,_plots,GreenhouseStart,GreenhousePlotCount);
         HydrateRain();
@@ -140,7 +144,7 @@ public sealed class FarmingModel
     }
 
     public FarmPlotState GetPlot(int index) => IsValid(index) ? _plots[index] : default;
-    public bool IsValid(int index) => index >= 0 && index < TotalPlotCount;
+    public bool IsValid(int index) => index>=0&&(index<Math.Min(ActivePlotCount,MaxPlotCount)||IslandUnlocked&&index>=MaxPlotCount&&index<GreenhouseStart||IsGreenhouse(index)||FarmsteadUnlocked&&index>=FarmsteadStart&&index<FarmsteadStart+FarmsteadExtra);
 
     public bool TryPlant(int index, InventoryModel bag, ItemDefinition seed)
     {
@@ -170,8 +174,8 @@ public sealed class FarmingModel
         if (!IsValid(index) || bag is null || bag.Count(CraftingModel.WandId) == 0 ||
             _plots[index].Stage is CropStage.Empty or CropStage.Mature) return 0;
         int count=0;
-        int start=IsGreenhouse(index)?GreenhouseStart:index>=MaxPlotCount?MaxPlotCount:0;
-        int end=IsGreenhouse(index)?TotalPlotCount:index>=MaxPlotCount?GreenhouseStart:ActivePlotCount;
+        int start=index>=FarmsteadStart?FarmsteadStart:IsGreenhouse(index)?GreenhouseStart:index>=MaxPlotCount?MaxPlotCount:0;
+        int end=index>=FarmsteadStart?FarmsteadStart+FarmsteadExtra:IsGreenhouse(index)?FarmsteadStart:index>=MaxPlotCount?GreenhouseStart:Math.Min(ActivePlotCount,MaxPlotCount);
         for(int i=start;i<end;i++)
         {
             if(Math.Abs(i%3-index%3)+Math.Abs(i/3-index/3)>1 ||
@@ -204,7 +208,7 @@ public sealed class FarmingModel
         int count=0;
         for(int i=start;i<Math.Min(end,TotalPlotCount)&&count<max;i++)
         {
-            if(_plots[i].Stage is not (CropStage.Sprout or CropStage.Young)||_plots[i].Watered)continue;
+            if(!IsValid(i)||_plots[i].Stage is not (CropStage.Sprout or CropStage.Young)||_plots[i].Watered)continue;
             _plots[i]=_plots[i] with{Watered=true};count++;
         }
         return count;
@@ -212,8 +216,8 @@ public sealed class FarmingModel
     private void HydrateRain()
     {
         if (Weather != WeatherKind.Rainy) return;
-        for (int i = 0; i < Math.Min(TotalPlotCount,GreenhouseStart); i++)
-            if (_plots[i].Stage is CropStage.Sprout or CropStage.Young)
+        for (int i = 0; i < TotalPlotCount; i++)
+            if (IsValid(i)&&!IsGreenhouse(i)&&_plots[i].Stage is CropStage.Sprout or CropStage.Young)
                 _plots[i] = _plots[i] with { Watered = true };
     }
 
@@ -227,6 +231,7 @@ public sealed class FarmingModel
         _minute = minute;
         for (int i = 0; i < TotalPlotCount; i++)
         {
+            if(!IsValid(i))continue;
             FarmPlotState plot = _plots[i];
             if (plot.Watered && plot.Stage is CropStage.Sprout or CropStage.Young &&
                 (IsGreenhouse(i)||CropCatalog.Get(plot.Kind).Suitable(growthSeason)))

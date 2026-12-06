@@ -22,7 +22,7 @@ public partial class AdventureHud : CanvasLayer
     private EquipmentPanel _equipment;
     private MasteryPanel _mastery;
     private FieldGuidePanel _guide;
-    private RegionMap _map;
+    private RegionMap _map;private WorldAtlas _atlas;private string _region;
     private Label _objective, _schedule, _forecast, _questStage;
     private PixelMeter _questProgress;
     private Button _track;
@@ -40,6 +40,7 @@ public partial class AdventureHud : CanvasLayer
         _world=world;_player=player;_forest=forest;_mine=world is AncientMineWorld;_island=world is FarmIslandWorld;_indoor=world is GreenhouseWorld;_cottage=world is CottageWorld;_mistwood=world is MistwoodWorld;_frostlands=world is FrostlandsWorld;Layer=12;ProcessMode=ProcessModeEnum.Always;
         _game=GetNode<GameManager>("/root/GameManager");_scenes=GetNode<SceneManager>("/root/SceneManager");
         _quest=GetNode<NpcSession>("/root/NpcSession").State;_farm=GetNode<FarmingSession>("/root/FarmingSession").Farm;
+        _region=world is FrontierWorld frontier?frontier.RegionId:_frostlands?"frostlands":_cottage?"cottage":_mistwood?"mistwood":_indoor?"greenhouse":_island?"farmisland":_mine?"ancientmine":_forest?"greenwood":"greenhaven";
         _buttons=new Control{Name="Buttons",MouseFilter=Control.MouseFilterEnum.Ignore};AddChild(_buttons);_buttons.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         ButtonAt(_buttons,"Equipment","Gear (K)",8,106,139,()=>OpenEquipment());
         ButtonAt(_buttons,"Mastery","Skills (L)",8,134,139,()=>OpenMastery());
@@ -52,12 +53,12 @@ public partial class AdventureHud : CanvasLayer
         _waypointLabel=LabelAt(_waypoint,"",7,6,125,42,11);_waypointLabel.Name="Direction";_waypointLabel.AutowrapMode=TextServer.AutowrapMode.WordSmart;
         _journal=new Control{Name="Journal",MouseFilter=Control.MouseFilterEnum.Stop};AddChild(_journal);_journal.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         _journal.AddChild(new Panel{Name="JournalFrame",Position=new Vector2(4,4),Size=new Vector2(632,352),MouseFilter=Control.MouseFilterEnum.Stop});
-        LabelAt(_journal,_frostlands?"FROSTLANDS / JOURNAL":_cottage?"COTTAGE / JOURNAL":_mistwood?"MISTWOOD / JOURNAL":_indoor?"GREENHOUSE / JOURNAL":_island?"WILLOW ISLE  /  JOURNAL":_mine?"ANCIENT MINE  /  JOURNAL":forest?"GREENWOOD  /  JOURNAL":"GREENHAVEN  /  JOURNAL",20,12,600,29,20);
+        LabelAt(_journal,world is FrontierWorld?SaveSession.RegionName(_region).ToUpperInvariant()+" / JOURNAL":_frostlands?"FROSTLANDS / JOURNAL":_cottage?"COTTAGE / JOURNAL":_mistwood?"MISTWOOD / JOURNAL":_indoor?"GREENHOUSE / JOURNAL":_island?"WILLOW ISLE  /  JOURNAL":_mine?"ANCIENT MINE  /  JOURNAL":forest?"GREENWOOD  /  JOURNAL":"GREENHAVEN  /  JOURNAL",20,12,600,29,20);
         _forecast=LabelAt(_journal,"",390,15,230,24,11);
         _forecast.HorizontalAlignment=HorizontalAlignment.Right;
         _map=new RegionMap{Name="RegionMap",Position=new Vector2(20,50),Size=new Vector2(372,207)};_journal.AddChild(_map);_map.Configure(world,player,forest);
         _art=new TextureRect{Name="JournalArt",Position=new Vector2(412,50),Size=new Vector2(208,80),Texture=GD.Load<Texture2D>("res://assets/sprites/ui/journal_art.png"),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCovered,MouseFilter=Control.MouseFilterEnum.Ignore};_journal.AddChild(_art);
-        LabelAt(_journal,_frostlands?"1 Mistwood exit\n2 Moon page\n3 Sun page\n4 River page\n5 Archive core":_cottage?"1 Village exit\n2 Bed\n3 Design desk\n4 Chest\n5 Hearth":_mistwood?"1 Greenwood exit\n2–4 Echo stones\n5–6 Mistleaf\n7 Tea shelter":_indoor?"1 Island exit\n2 Planters\n3 Emitter\n4 Chest":_island?"1 Village exit | 2 Hut\n3 Chest | 4 Farm\n5 Helper | 6 Orchard\n7 Hive | 8 Coop\n9 Barn | 10 Dock\n11 Pond | 12 Duck\n13 Glasshouse | 14 Orders\n15 Mooncap | 16 Crystal\n17 Lighthouse | 18 Shrine\n19 Tideflower":_mine?"1 Village exit\n2 Copper vein\n3 Copper vein\n4 Aether crystal vein\n5 Inscription\n6 Survey beacon":forest?"1 Village exit\n2 Ancient channel":"1 Cottage\n2 Chest\n3 Farm\n4 Elara\n5 Forest gate\n6 Workshop",412,133,208,124,_island?10:12);
+        LabelAt(_journal,world is FrontierWorld fw?string.Join("\n",System.Linq.Enumerable.Select(fw.Landmarks,(m,i)=>(i+1)+" "+m.Item2)):_frostlands?"1 Mistwood exit\n2 Moon page\n3 Sun page\n4 River page\n5 Archive core":_cottage?"1 Village exit\n2 Bed\n3 Design desk\n4 Chest\n5 Hearth":_mistwood?"1 Greenwood exit\n2–4 Echo stones\n5–6 Mistleaf\n7 Tea shelter":_indoor?"1 Island exit\n2 Planters\n3 Emitter\n4 Chest":_island?"1 Village exit | 2 Hut\n3 Chest | 4 Farm\n5 Helper | 6 Orchard\n7 Hive | 8 Coop\n9 Barn | 10 Dock\n11 Pond | 12 Duck\n13 Glasshouse | 14 Orders\n15 Mooncap | 16 Crystal\n17 Lighthouse | 18 Shrine\n19 Tideflower":_mine?"1 Village exit\n2 Copper vein\n3 Copper vein\n4 Aether crystal vein\n5 Inscription\n6 Survey beacon":forest?"1 Village exit\n2 Ancient channel":"1 Cottage\n2 Chest\n3 Farm\n4 Elara\n5 Forest gate\n6 Workshop",412,133,208,124,_island?10:12);
         if(!forest&&!_mine)
         {
             _elara=world.Entities.GetNode<Elara>("Elara");
@@ -71,6 +72,7 @@ public partial class AdventureHud : CanvasLayer
         _questProgress=new PixelMeter{Name="QuestProgress",Position=new Vector2(287,288),Size=new Vector2(202,10),Segments=4,Fill=new Color("83d3ad")};_journal.AddChild(_questProgress);
         _objective=LabelAt(_journal,"",20,306,475,43,13);_objective.Name="QuestObjective";_objective.AutowrapMode=TextServer.AutowrapMode.WordSmart;
         ButtonAt(_journal,"Close","Close (Esc)",516,306,104,Close);
+        ButtonAt(_journal,"Atlas","World atlas (T)",516,250,104,()=>{_journal.Hide();_atlas.Open(_region,GetNode<SaveSession>("/root/SaveSession").Capture(_region));});
         ButtonAt(_journal,"Track","Track pin",516,278,104,()=>ToggleTracking());
         _track=_journal.GetNode<Button>("Track");UpdateTrackButton();
         _journal.Hide();
@@ -80,7 +82,8 @@ public partial class AdventureHud : CanvasLayer
         _equipment.Configure(GetNode<SessionInventory>("/root/SessionInventory"),world.GetNode<InventoryHud>("InventoryHud"),GetNode<ProfileSession>("/root/ProfileSession"),GetNode<CombatSession>("/root/CombatSession").State);_equipment.Closed+=Close;
         _mastery=new MasteryPanel{Name="MasteryPanel"};AddChild(_mastery);_mastery.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);_mastery.Configure(GetNode<SaveSession>("/root/SaveSession").Mastery,_quest);_mastery.Closed+=Close;
         _guide=new FieldGuidePanel{Name="FieldGuidePanel"};AddChild(_guide);_guide.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-        _guide.Configure(GetNode<SaveSession>("/root/SaveSession"),_frostlands?"frostlands":_cottage?"cottage":_mistwood?"mistwood":_indoor?"greenhouse":_island?"farmisland":_mine?"ancientmine":_forest?"greenwood":"greenhaven");_guide.Closed+=Close;
+        _guide.Configure(GetNode<SaveSession>("/root/SaveSession"),_region);_guide.Closed+=Close;
+        _atlas=new WorldAtlas{Name="WorldAtlas"};AddChild(_atlas);_atlas.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);_atlas.Configure();_atlas.Closed+=Close;_atlas.Travel+=Travel;
         _settings=new SettingsPanel{Name="SettingsPanel"};AddChild(_settings);_settings.Closed+=Close;
     }
 
@@ -103,6 +106,7 @@ public partial class AdventureHud : CanvasLayer
         _objective.Text=L.T(_indoor?"Grow crops in any season inside the greenhouse.":_island?"Tend the farm, fill deliveries and restore the lighthouse.":_mine?"Gather ore and Aether crystals; return to Garrick to craft a lantern.":objective.Description);_map.SetTarget(_indoor?"IslandExit":_mine||_island?"VillageExit":objective.Target);if(_cottage){_questStage.Text=L.T("Home design");_questProgress.SetFraction(0,true);_objective.Text=L.T("Craft and arrange furniture at the design desk.");_map.SetTarget("DesignDesk");}
         if(_mistwood){var mist=GetNode<NpcSession>("/root/NpcSession").Mistwood;_questStage.Text=L.F("Echo stones: {0}/3",mist.SurveyCount);_questProgress.SetFraction(mist.SurveyCount/3f,true);_objective.Text=L.T(mist.Complete?"Return to Greenhaven with your survey.":"Survey the three echo stones.");string target="GreenwoodExit";for(int i=0;i<3;i++)if(!mist.Surveyed(i)){target="EchoStone"+i;break;}_map.SetTarget(target);}
         if(_frostlands){var archive=GetNode<NpcSession>("/root/NpcSession").FrostArchive;_questStage.Text=L.F("Archive pages: {0}/3",archive.PageCount);_questProgress.SetFraction(archive.PageCount/3f,true);_objective.Text=L.T(archive.Restored?"Return to the Lantern Fair.":archive.PageCount==3?"Align the runes at the archive core.":"Find and read the three archive pages.");string target=archive.Restored?"MistwoodExit":"ArchiveCore";for(int i=0;i<3;i++)if(!archive.Found(i)){target="ArchivePage"+i;break;}_map.SetTarget(target);}
+        if(_world is FrontierWorld frontier){_questStage.Text=SaveSession.RegionName(_region);_objective.Text=frontier.JournalObjective;_map.SetTarget(frontier.JournalTarget);_questProgress.SetFraction(0,true);}
         _map.QueueRedraw();UpdateTrackButton();_journal.Show();return true;
     }
     private void UpdateTrackButton()
@@ -134,6 +138,8 @@ public partial class AdventureHud : CanvasLayer
         _waypointLabel.Text=L.T(label)+"\n"+distance;
         _waypoint.Show();
     }
+    public bool OpenAtlas(){if(!Acquire())return false;_atlas.Open(_region,GetNode<SaveSession>("/root/SaveSession").Capture(_region));return true;}
+    private void Travel(string region){if(!_ownsPause||!_atlas.Visible||!WorldAtlas.CanTravel(_region,region,GetNode<SaveSession>("/root/SaveSession").Capture(_region)))return;Close();_scenes.ChangeScene(SaveSession.RegionPath(region));}
     public bool OpenMemory(){if(!Acquire())return false;_memory.Open(false);return true;}
     public bool OpenLyra()
     {
@@ -153,7 +159,7 @@ public partial class AdventureHud : CanvasLayer
     {
         if(!_ownsPause)return;
         _ownsPause=false;
-        _journal.Hide();_memory.Dismiss();_cartography.Dismiss();_settings.Hide();_equipment.Hide();_mastery.Hide();_guide.Hide();_player.InputLocked=false;
+        _journal.Hide();_atlas.Hide();_memory.Dismiss();_cartography.Dismiss();_settings.Hide();_equipment.Hide();_mastery.Hide();_guide.Hide();_player.InputLocked=false;
         _game.ResumeGame();_buttons.Show();UpdateWaypoint();
     }
     public override void _Process(double delta)
@@ -165,8 +171,8 @@ public partial class AdventureHud : CanvasLayer
         if(_ownsPause&&(input.IsActionPressed("ui_cancel")||input.IsActionPressed(InputActions.Journal))){Close();GetViewport().SetInputAsHandled();return;}
         if(!_ownsPause&&input.IsActionPressed(InputActions.Journal)){if(OpenJournal())GetViewport().SetInputAsHandled();return;}
         if(input is not InputEventKey key || !key.Pressed || key.Echo)return;
-        if(_ownsPause && (key.Keycode is Key.Escape or Key.M or Key.F1 or Key.J or Key.C or Key.K or Key.L or Key.H)){Close();GetViewport().SetInputAsHandled();}
-        else if(!_ownsPause && (key.Keycode==Key.M?OpenJournal():key.Keycode==Key.J?OpenMemory():key.Keycode==Key.C?OpenCartography():key.Keycode==Key.K?OpenEquipment():key.Keycode==Key.L?OpenMastery():key.Keycode==Key.H?OpenGuide():key.Keycode==Key.F1&&OpenSettings()))GetViewport().SetInputAsHandled();
+        if(_ownsPause && (key.Keycode is Key.Escape or Key.M or Key.F1 or Key.J or Key.C or Key.K or Key.L or Key.H or Key.T)){Close();GetViewport().SetInputAsHandled();}
+        else if(!_ownsPause && (key.Keycode==Key.T?OpenAtlas():key.Keycode==Key.M?OpenJournal():key.Keycode==Key.J?OpenMemory():key.Keycode==Key.C?OpenCartography():key.Keycode==Key.K?OpenEquipment():key.Keycode==Key.L?OpenMastery():key.Keycode==Key.H?OpenGuide():key.Keycode==Key.F1&&OpenSettings()))GetViewport().SetInputAsHandled();
     }
     public override void _ExitTree(){if(_ownsPause && GodotObject.IsInstanceValid(_game))_game.ResumeGame();}
     private static void ButtonAt(Control parent,string name,string text,int x,int y,int w,System.Action action)

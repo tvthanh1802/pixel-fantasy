@@ -15,7 +15,7 @@ public partial class TitleMenu : Control
     private bool _starting;
     private SettingsPanel _settings;
     private PreferenceSession _preferences;
-    private Button _recover;
+    private Button _recover,_automatic;
     private readonly Button[] _slots = new Button[SaveSession.SlotCount];
 
     public override void _Ready()
@@ -32,7 +32,7 @@ public partial class TitleMenu : Control
         AddChild(shade);
         AddLabel("Title","PIXELFANTASY",28,30,268,36,28,new Color("fbe3a6"));
         AddLabel("Subtitle","Echoes of Aetheria",29,66,268,26,18,new Color("bdedcf"));
-        AddLabel("Chapter","THE FIRST FLOW  /  VERTICAL SLICE",29,98,268,20,11,new Color("c3d6bf"));
+        AddLabel("Chapter","AWAKENING  /  TECHNICAL CANDIDATE",29,98,268,20,11,new Color("c3d6bf"));
         _continue=AddButton("Continue","Continue adventure",29,137,260,38,()=>ContinueGame());
         AddButton("NewGame","New adventure",29,183,260,38,()=>StartNew());
         AddButton("Settings","Settings",29,229,126,38,()=>_settings.Open());
@@ -58,6 +58,7 @@ public partial class TitleMenu : Control
             _slots[i]=button;
         }
         _recover=AddButton("Recover","Recover backup",332,291,282,40,()=>RecoverGame());
+        _automatic=AddButton("AutoRecovery","Rest recovery",474,291,140,40,()=>RecoverRest());
         _settings=new SettingsPanel{Name="SettingsPanel",AllowLanguageChange=true};AddChild(_settings);
         _preferences.Changed+=Refresh;
         Refresh();
@@ -92,6 +93,8 @@ public partial class TitleMenu : Control
         }
         _continue.Disabled=!_save.TryRead(out _,out string message,_save.ActivePath);
         _recover.Visible=_continue.Disabled&&_save.TryReadBackup(out _,out _,_save.ActivePath);
+        _automatic.Visible=_save.TryReadRecovery(out var auto,out _);_automatic.TooltipText=_automatic.Visible?$"Day {auto.Day} · {SaveSession.RegionName(auto.Region)}":"";
+        _automatic.Position=new Vector2(_recover.Visible?474:332,291);_automatic.Size=new Vector2(_recover.Visible?140:282,40);_recover.Size=new Vector2(_automatic.Visible?138:282,40);
         _status.Text=message+(_recover.Visible?"\n"+L.T("Backup available."):_continue.Disabled?"":"\n"+L.T("New adventure preserves the save until you save again."));
     }
     public override void _ExitTree()
@@ -110,6 +113,11 @@ public partial class TitleMenu : Control
         return true;
     }
 
+    public bool RecoverRest()
+    {
+        if(_starting||_scenes.IsTransitioning||_settings.Visible||!_automatic.Visible||!_save.TryReadRecovery(out var data,out _)||!_save.TryRestore(data))return false;
+        _starting=_scenes.ChangeScene(SaveSession.RegionPath(data.Region))==Error.Ok;return _starting;
+    }
     public bool RecoverGame()
     {
         if(_starting||_scenes.IsTransitioning||_settings.Visible||!_recover.Visible)return false;

@@ -52,6 +52,7 @@ public sealed class SaveData
     public FrostArchiveProgress FrostArchive {get;init;}
     public HomeProgress Home {get;init;}
     public MistwoodProgress Mistwood {get;init;}
+    public AwakeningProgress Awakening {get;init;}
     public MasteryProgress Mastery {get;init;}
     public required int Health { get; init; }
     public required int SlimeHealth { get; init; }

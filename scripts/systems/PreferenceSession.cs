@@ -8,7 +8,7 @@ namespace PixelFantasy.Systems;
 public sealed record PlayerPreferences(int MasterVolume, bool ReducedMotion, bool LargeDialogue, bool HighContrastMap, int SfxVolume=70, int AmbienceVolume=45, string Language="en", int DisplayScale=3, bool TouchControls=false)
 {
     public static PlayerPreferences Defaults => new(80, false, false, false);
-    public bool IsValid => MasterVolume is >= 0 and <= 100 && SfxVolume is >= 0 and <= 100 && AmbienceVolume is >= 0 and <= 100 && LocaleText.ValidLanguage(Language) && DisplayScale is >= 1 and <= 4;
+    public bool IsValid => MasterVolume is >= 0 and <= 100 && SfxVolume is >= 0 and <= 100 && AmbienceVolume is >= 0 and <= 100 && LocaleText.ValidLanguage(Language) && DisplayScale is >= 1 and <= 6;
 }
 
 public partial class PreferenceSession : Node

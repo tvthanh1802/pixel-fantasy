@@ -9,7 +9,7 @@ public partial class FrostlandsWorld : QuietRegionWorld
     public const string Path="res://scenes/world/frostlands.tscn";
     private const string Art="res://assets/sprites/environment/frostlands/";
     private FrostArchiveModel _archive;private FrostArchiveHud _panel;
-    private Node2D _exit,_core;private readonly Node2D[] _pages=new Node2D[3];private Node2D[] _targets;
+    private Node2D _exit,_core,_sunscar;private readonly Node2D[] _pages=new Node2D[3];private Node2D[] _targets;
     private PointLight2D _light;private Label _status;
     public override void _Ready()
     {
@@ -28,7 +28,8 @@ public partial class FrostlandsWorld : QuietRegionWorld
         _light=new PointLight2D{Name="Glow",Texture=AncientMineWorld.GlowTexture(),Color=new Color("94e6ff"),Energy=.8f,Position=new Vector2(0,-21),Enabled=false};_core.AddChild(_light);
         Vector2[] trees={new(90,60),new(215,58),new(375,64),new(462,59),new(670,63),new(709,127),new(109,166),new(236,152),new(483,181),new(690,212),new(92,293),new(225,266),new(510,259),new(688,302),new(108,397),new(253,405),new(487,401),new(650,397)};
         for(int i=0;i<trees.Length;i++)Prop("SnowFir"+i,trees[i],Art+"snow_fir.png",solid:true);
-        _targets=new[]{_exit,_core,_pages[0],_pages[1],_pages[2]};
+        _sunscar=Prop("SunscarGate",new Vector2(704,224),Art+"snow_gate.png");
+        _targets=new[]{_sunscar,_exit,_core,_pages[0],_pages[1],_pages[2]};
         base._Ready();SetupRegion("frostlands","Frostlands",false,"frostlands");
         _archive=Npcs.FrostArchive;_archive.Changed+=Refresh;
         _panel=new FrostArchiveHud{Name="FrostArchiveHud"};AddChild(_panel);_panel.Configure(_archive);
@@ -48,13 +49,15 @@ public partial class FrostlandsWorld : QuietRegionWorld
     public override void _Process(double delta)
     {
         if(Hud==null)return;Cycle.Tick(delta);var near=Nearest(_targets);
-        string prompt=near==_exit?"E  Return to Mistwood":near==_core?"E  Read archive and align runes":"";
+        if(near==_sunscar&&!_archive.Delivered)near=null;
+        string prompt=near==_sunscar?"E  Sunscar (3 planks + 2 fittings)":near==_exit?"E  Return to Mistwood":near==_core?"E  Read archive and align runes":"";
         for(int i=0;i<3;i++)if(near==_pages[i])prompt=_archive.Found(i)?"E  Review archive page":"E  Read archive page";
         Hud.SetPrompt(prompt);
     }
     public override bool TryInteract()
     {
         if(!Active)return false;var near=Nearest(_targets);
+        if(near==_sunscar){if(Npcs.Awakening.OpenSunscar(_archive.Delivered,Inventory.Bag))return Scenes.ChangeScene(FrontierWorld.SunscarPath)==Error.Ok;Hud.Notify("Deliver the Frostlands archive; bring 3 planks and 2 fittings.");return false;}
         if(near==_exit)return Scenes.ChangeScene(MistwoodWorld.Path)==Error.Ok;
         if(!_archive.Opened)return false;
         if(near==_core){Player.InputLocked=true;_panel.Open(true);return true;}

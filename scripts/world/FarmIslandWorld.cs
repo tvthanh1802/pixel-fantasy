@@ -146,7 +146,7 @@ public partial class FarmIslandWorld : World
             _hud.Notify(r==CareResult.Success?"Order completed":r==CareResult.BackpackFull?"Backpack is full":r==CareResult.AlreadyDone?"Done today":r==CareResult.NotReady?"Not ready yet":r==CareResult.MissingMaterials?"Need materials":"Unavailable");return r==CareResult.Success;
         }
         if(n==_coop||n==_barn||n==_duck){_player.InputLocked=true;_livestockHud.Open(n==_coop?LivestockKind.Hen:n==_barn?LivestockKind.Cow:LivestockKind.Duck);return true;}
-        if(n==_hut){if(_farm.Day==int.MaxValue)return false;_farm.AdvanceDay();_hud.Notify("A new day begins.");return true;}
+        if(n==_hut){if(_farm.Day==int.MaxValue)return false;_farm.AdvanceDay();GetNode<CombatSession>("/root/CombatSession").State.Rest();GetNode<SaveSession>("/root/SaveSession").TrySaveRecovery("farmisland",out _);_hud.Notify("A new day begins.");return true;}
         if(n==_chest){_hud.Open(true);_player.InputLocked=true;return true;}
         if(n==_helperSite)
         {

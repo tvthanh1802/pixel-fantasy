@@ -1,0 +1,110 @@
+using System;
+using System.IO;
+using System.Threading.Tasks;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using Godot;
+using PixelFantasy.Core;
+using PixelFantasy.Player;
+using PixelFantasy.Systems;
+using PixelFantasy.UI;
+using PixelFantasy.World;
+
+namespace PixelFantasy.Tests;
+
+public partial class Week200AwakeningTest : Node
+{
+    private int _failures,_number=2000;
+    private readonly string _path="user://week200_"+Guid.NewGuid().ToString("N")+".json";
+    public override void _Ready(){ProcessMode=ProcessModeEnum.Always;CallDeferred(MethodName.Run);}
+    private void Check(bool ok,string label){GD.Print($"TC-{++_number}: {(ok?"PASS":"FAIL")} {label}");if(!ok)_failures++;}
+    private static ItemDefinition Item(string id)=>GD.Load<ItemDefinition>($"res://resources/items/{id}.tres");
+    private static void At(PixelFantasy.World.World world,string target)=>world.Entities.GetNode<PlayerController>("Player").GlobalPosition=world.Entities.GetNode<Node2D>(target).GlobalPosition;
+    private async Task Wait(SceneTree tree,string path)
+    {
+        for(int i=0;i<240;i++){await ToSignal(tree,SceneTree.SignalName.ProcessFrame);if(tree.CurrentScene?.SceneFilePath==path&&!tree.Root.GetNode<SceneManager>("SceneManager").IsTransitioning)return;}
+        throw new Exception("Scene timed out: "+path);
+    }
+    private async void Run()
+    {
+        var tree=GetTree();try{if(tree.CurrentScene==this)tree.CurrentScene=null;await Cases(tree);}catch(Exception ex){_failures++;GD.PushError(ex.ToString());}
+        finally
+        {
+            foreach(string suffix in new[]{"",".bak",".tmp",".bak.tmp",".auto",".auto.bak"})File.Delete(ProjectSettings.GlobalizePath(_path+suffix));
+            if(tree.Paused)tree.Root.GetNode<GameManager>("GameManager").ResumeGame();
+            if(tree.CurrentScene is Node current&&current!=this){tree.CurrentScene=null;current.QueueFree();await ToSignal(tree,SceneTree.SignalName.ProcessFrame);await ToSignal(tree,SceneTree.SignalName.ProcessFrame);}
+            GC.Collect();GC.WaitForPendingFinalizers();GC.Collect();await ToSignal(tree,SceneTree.SignalName.ProcessFrame);tree.Quit(_failures==0?0:1);
+        }
+    }
+    private async Task Cases(SceneTree tree)
+    {
+        var save=tree.Root.GetNode<SaveSession>("SaveSession");save.ActivePath=_path;save.NewGame();
+        var npcs=tree.Root.GetNode<NpcSession>("NpcSession");var quest=npcs.State;var farm=tree.Root.GetNode<FarmingSession>("FarmingSession").Farm;var bag=tree.Root.GetNode<SessionInventory>("SessionInventory").Bag;var a=npcs.Awakening;var combat=tree.Root.GetNode<CombatSession>("CombatSession").State;
+        Check(!a.OpenSunscar(false,bag)&&!a.OpenCity(bag)&&!a.Discover(0),"frontiers locked before story");
+        Check(!a.SupportGuild(0,false,bag,quest)&&!a.CycleGarden(0,false),"farm/guild locked");
+        Check(!AwakeningModel.Valid(new(false,1,0,false,0,0,false,false,AetherStyle.Blade),true,true),"reject trades without Sunscar");
+        tree.Root.GetNode<GameManager>("GameManager").StartGame();tree.ChangeSceneToFile(GreenwoodWorld.VillagePath);await Wait(tree,GreenwoodWorld.VillagePath);
+        var village=(GreenhavenWorld)tree.CurrentScene;
+        Check(!village.Entities.GetNode<Node2D>("FarmsteadGate").Visible&&!village.Entities.GetNode<Node2D>("GuildBoard").Visible,"hidden gates");
+        quest.AcceptFirstFlow();quest.DiscoverChannel();for(int i=0;i<3;i++){quest.RotateRune(i);quest.RotateRune(i);}Check(quest.RestoreFlow(farm.Day),"First Flow still required");
+        quest.Credit(200);bag.TryAdd(Item("wood"),24);bag.TryAdd(Item("stone"),15);bag.TryAdd(Item("wooden_plank"),20);bag.TryAdd(Item("stone_fitting"),20);
+        Check(quest.TryUpgradeLand(farm,bag)==LandUpgradeResult.Success,"tier two");
+        int coins=quest.Coins;Check(quest.TryUpgradeFarmstead(farm,bag)==LandUpgradeResult.Success&&quest.Coins==coins-90&&farm.ActivePlotCount==24,"tier three atomic cost");
+        Check(farm.IsValid(21)&&farm.IsValid(32)&&!farm.IsValid(33)&&!farm.IsValid(12)&&!farm.IsValid(18),"stable index ranges");
+        Check(quest.TryUpgradeFarmstead(farm,bag)==LandUpgradeResult.AlreadyUpgraded,"no duplicate purchase");
+        Check(village.Entities.GetNode<Node2D>("FarmsteadGate").Visible,"annex opens visually");
+        bag.TryAdd(Item("moonroot"),10);bag.TryAdd(Item("frostbloom"),8);bag.TryAdd(Item("aether_crystal"),10);
+        coins=quest.Coins;Check(a.SupportGuild(0,true,bag,quest)&&quest.Coins==coins+18&&!a.SupportGuild(0,true,bag,quest),"guild reward once");
+        Check(village.Entities.GetNode<Sprite2D>("GuildBoard/Banner0").Visible&&a.SupportGuild(1,true,bag,quest)&&a.SupportGuild(2,true,bag,quest),"three guild banners");
+        var hud=village.GetNode<AdventureHud>("AdventureHud");Check(hud.OpenAtlas()&&tree.Paused,"atlas modal");hud.Close();
+        Check(WorldAtlas.CanTravel("greenhaven","farmstead",save.Capture("greenhaven"))&&!WorldAtlas.CanTravel("greenhaven","sunscar",save.Capture("greenhaven"))&&!WorldAtlas.CanTravel("greenwood","cottage",save.Capture("greenwood")),"atlas route restrictions");
+        At(village,"FarmsteadGate");Check(village.TryInteract(),"annex entry");await Wait(tree,FrontierWorld.FarmsteadPath);var frontier=(FrontierWorld)tree.CurrentScene;
+        Check(frontier.RegionId=="farmstead"&&frontier.Entities.GetNode<FarmPlot>("FarmPlot32").PlotIndex==32,"twelve actual crop sites");
+        bag.TryAdd(Item("moonroot_seed"),5);At(frontier,"FarmPlot21");
+        Check(frontier.TryInteract()&&farm.GetPlot(21).Stage==CropStage.Sprout,"plant annex");frontier.TryInteract();
+        Check(farm.GetPlot(21).Watered,"water annex");At(frontier,"Decor0");Check(frontier.TryInteract()&&a.GardenAt(0)==1,"decorate configurable site");
+        hud=frontier.GetNode<AdventureHud>("AdventureHud");Check(hud.OpenJournal()&&hud.GetNode<RegionMap>("Journal/RegionMap").LandmarkCount==4,"annex journal");hud.Close();
+        At(frontier,"Rest");int day=farm.Day;Check(frontier.TryInteract()&&farm.Day==day+1&&save.TryReadRecovery(out var auto,out _)&&auto.Region=="farmstead"&&auto.Plots.Length==24&&auto.Awakening.GardenLayout==1,"rest recovery with annex data");
+        Check(!save.TryRead(out _,out _),"separate recovery does not overwrite primary");
+        Check(farm.GetPlot(21).Stage==CropStage.Young,"growth in annex");farm.TryWater(21);farm.AdvanceDay();
+        Check(farm.GetPlot(21).Stage==CropStage.Mature,"annex maturity");At(frontier,"FarmPlot21");Check(frontier.TryInteract()&&farm.GetPlot(21).Stage==CropStage.Empty,"harvest annex");
+        Check(save.TrySave("farmstead",out _)&&save.TryRead(out var snapshot,out _)&&snapshot.Plots.Length==24,"annex save");
+        At(frontier,"Exit");Check(frontier.TryInteract(),"return from annex");await Wait(tree,GreenwoodWorld.VillagePath);
+        foreach(MemoryClue clue in new[]{MemoryClue.ForestInscription,MemoryClue.MineRecord}){npcs.Memory.Discover(clue);npcs.Memory.Interpret(clue);}
+        npcs.Cartography.Calibrate(npcs.Memory);npcs.Cartography.Survey(SurveySite.Greenwood);npcs.Cartography.Survey(SurveySite.AncientMine);npcs.Cartography.Chart();
+        Check(npcs.Mistwood.Open(quest,npcs.Cartography,bag),"mist trail");for(int i=0;i<3;i++)npcs.Mistwood.Survey(i);Check(npcs.Mistwood.Deliver(quest),"mist delivery");
+        bag.TryAdd(Item("mistleaf"),4);bag.TryAdd(Item("stone"),6);Check(npcs.FrostArchive.Open(npcs.Mistwood,bag),"frost pass");
+        for(int i=0;i<3;i++)npcs.FrostArchive.Read(i);npcs.FrostArchive.Choose(1);npcs.FrostArchive.Choose(2);npcs.FrostArchive.Choose(0);Check(npcs.FrostArchive.Deliver(quest),"archive delivered");
+        tree.ChangeSceneToFile(FrostlandsWorld.Path);await Wait(tree,FrostlandsWorld.Path);var frost=(FrostlandsWorld)tree.CurrentScene;
+        At(frost,"SunscarGate");Check(frost.TryInteract()&&a.State.SunscarOpen,"Sunscar gate costs");await Wait(tree,FrontierWorld.SunscarPath);frontier=(FrontierWorld)tree.CurrentScene;
+        Check(frontier.RegionId=="sunscar"&&frontier.GetNode<TileMapLayer>("Water").GetCellSourceId(new Vector2I(24,8))>=0,"oasis collision");
+        Check(!a.OpenCity(bag),"city needs two contracts");
+        At(frontier,"Market");Check(frontier.TryInteract()&&frontier.GetNode<AwakeningPanel>("CaravanPanel").IsOpen,"merchant panel");frontier.GetNode<AwakeningPanel>("CaravanPanel").Close();
+        coins=quest.Coins;int reward=a.TradeReward(0,farm.SeasonIndex);Check(a.Trade(0,farm,bag,quest)&&quest.Coins==coins+reward&&!a.Trade(0,farm,bag,quest),"trade atomic and one time");
+        bag.TryAdd(Item("sunberry"),2);bag.TryAdd(Item("wheat_flour"),1);Check(a.Trade(1,farm,bag,quest)&&a.TradeCount==2,"two contracts");
+        Check(a.TradeReward(0,1)>a.TradeReward(0,0),"seasonal premium");
+        Check(quest.BuySeed(bag,Item("dunemint_seed"))==TradeResult.Success&&CropCatalog.Get(CropKind.Dunemint).Suitable(1)&&!CropCatalog.Get(CropKind.Dunemint).Suitable(3),"new mint seeds and growing season");
+        At(frontier,"Gate");Check(frontier.TryInteract()&&a.State.CityOpen,"city entry");await Wait(tree,FrontierWorld.LostCityPath);frontier=(FrontierWorld)tree.CurrentScene;
+        Check(!WorldAtlas.CanTravel("lostcity","greenhaven",save.Capture("lostcity")),"unsafe origin cannot teleport");
+        for(int i=0;i<3;i++){At(frontier,"Fragment"+i);Check(frontier.TryInteract()&&a.FragmentCount==i+1,"discover fragment "+i);}
+        Check(!a.Discover(1),"no duplicate fragments");
+        Check(a.SelectStyle(AetherStyle.Blade)&&!a.Strike(31,combat)&&a.Strike(30,combat),"blade reach");
+        Check(!a.Strike(1,combat),"attack cooldown");combat.Tick(4);
+        Check(a.SelectStyle(AetherStyle.Bow)&&a.Strike(70,combat),"bow reach");combat.Tick(4);
+        Check(a.SelectStyle(AetherStyle.Staff)&&a.Strike(96,combat)&&a.State.GuardianHits==4,"staff pulse");combat.Tick(4);
+        Check(a.Strike(96,combat)&&a.State.GuardianHits==6&&!a.Strike(1,combat),"guardian calmed");
+        At(frontier,"Core");Check(frontier.TryInteract()&&a.State.Restored,"restore core");
+        Check(WorldAtlas.CanTravel("lostcity","greenhaven",save.Capture("lostcity")),"restored city safe waystone");
+        SaveData end=null;Check(save.TrySave("lostcity",out _)&&save.TryRead(out end,out _)&&end.Awakening.Restored,"city save");
+        At(frontier,"Exit");Check(frontier.TryInteract(),"return Sunscar");await Wait(tree,FrontierWorld.SunscarPath);
+        tree.ChangeSceneToFile(GreenwoodWorld.VillagePath);await Wait(tree,GreenwoodWorld.VillagePath);village=(GreenhavenWorld)tree.CurrentScene;At(village,"GuildBoard");coins=quest.Coins;
+        Check(village.TryInteract()&&a.State.Delivered&&quest.Coins==coins+40&&!a.Deliver(quest),"final delivery");
+        Check(save.TryRestore(end)&&a.State.Restored&&!a.State.Delivered&&a.GardenAt(0)==1,"restore extended snapshot");
+        var corrupt=JsonNode.Parse(JsonSerializer.Serialize(end)).AsObject();corrupt["Awakening"]=JsonSerializer.SerializeToNode(end.Awakening with{Fragments=0});
+        Check(!save.TryRestore(JsonSerializer.Deserialize<SaveData>(corrupt.ToJsonString()))&&a.State.Restored,"reject invalid progression");
+        save.NewGame();Check(a.State==default&&farm.ActivePlotCount==6,"reset new expanded state");
+        var legacy=JsonNode.Parse(JsonSerializer.Serialize(save.Capture("greenhaven"))).AsObject();legacy.Remove("Awakening");
+        Check(save.TryRestore(JsonSerializer.Deserialize<SaveData>(legacy.ToJsonString())),"legacy optional Awakening field");
+        Check(GameInfo.Version=="2.00.0-dev","version");
+    }
+}

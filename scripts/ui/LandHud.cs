@@ -55,25 +55,28 @@ public partial class LandHud : CanvasLayer
     public void Close(){if(!IsOpen)return;_confirm=false;_root.Hide();Closed?.Invoke();}
     public void RequestUpgrade()
     {
-        if(!IsOpen||GetTree().Paused||_npc.PreviewLandUpgrade(_farm,_bag)!=LandUpgradeResult.Success)return;
+        if(!IsOpen||GetTree().Paused||Preview()!=LandUpgradeResult.Success)return;
         if(!_confirm){_confirm=true;Refresh();return;}
         _confirm=false;
-        var result=_npc.TryUpgradeLand(_farm,_bag);
+        var result=_farm.Tier==LandTier.Cottage?_npc.TryUpgradeFarmstead(_farm,_bag):_npc.TryUpgradeLand(_farm,_bag);
         if(result==LandUpgradeResult.Success)Upgraded?.Invoke();
         Refresh();
     }
+    private LandUpgradeResult Preview()=>_farm.Tier==LandTier.Cottage&&_npc.IsFlowRestored?_npc.PreviewFarmstead(_farm,_bag):_npc.PreviewLandUpgrade(_farm,_bag);
     private void Refresh()
     {
-        bool expanded=_farm.Tier==LandTier.Cottage;
+        bool expanded=_farm.Tier!=LandTier.Homestead;
+        bool next=expanded&&_npc.IsFlowRestored&&!_farm.FarmsteadUnlocked;
+        bool complete=_farm.FarmsteadUnlocked;
         _title.Text=L.T("GREEN MEADOW  /  Land management");
-        _tier.Text=L.F("Tier {0}: {1}  |  {2} plots",(int)_farm.Tier,L.T(expanded?"Cottage":"Homestead"),_farm.ActivePlotCount);
-        _benefit.Text=L.T(expanded?"Your cottage is upgraded. All twelve plots are available.":"Upgrade to Cottage: unlock six more plots and renovate your house.");
+        _tier.Text=L.F("Tier {0}: {1}  |  {2} plots",(int)_farm.Tier,L.T(complete?"Farmstead":expanded?"Cottage":"Homestead"),_farm.ActivePlotCount);
+        _benefit.Text=L.T(complete?"Farmstead complete: twelve extra plots in the annex.":next?"Upgrade to Farmstead: unlock twelve more plots in the annex.":expanded?"Your cottage is upgraded. All twelve plots are available.":"Upgrade to Cottage: unlock six more plots and renovate your house.");
         _benefit.AddThemeFontSizeOverride("font_size",_prefs.Current.LargeDialogue?16:13);
-        _coins.Text=L.F("Coins: {0}/{1}",_npc.Coins,NpcModel.UpgradeCoins);
-        _wood.Text=L.F("Wood: {0}/{1}",_bag.Count("wood"),NpcModel.UpgradeWood);
-        _stone.Text=L.F("Stone: {0}/{1}",_bag.Count("stone"),NpcModel.UpgradeStone);
-        _coins.Visible=_wood.Visible=_stone.Visible=!expanded;
-        var result=_npc.PreviewLandUpgrade(_farm,_bag);
+        _coins.Text=L.F("Coins: {0}/{1}",_npc.Coins,next?NpcModel.FarmsteadCoins:NpcModel.UpgradeCoins);
+        _wood.Text=L.F(next?"Planks: {0}/{1}":"Wood: {0}/{1}",_bag.Count(next?"wooden_plank":"wood"),next?NpcModel.FarmsteadWood:NpcModel.UpgradeWood);
+        _stone.Text=L.F(next?"Fittings: {0}/{1}":"Stone: {0}/{1}",_bag.Count(next?"stone_fitting":"stone"),next?NpcModel.FarmsteadStone:NpcModel.UpgradeStone);
+        _coins.Visible=_wood.Visible=_stone.Visible=!expanded||next;
+        var result=Preview();
         if(result!=LandUpgradeResult.Success)_confirm=false;
         _status.Text=L.T(result switch
         {
@@ -83,7 +86,7 @@ public partial class LandHud : CanvasLayer
             LandUpgradeResult.MissingMaterials=>"Need materials",
             _=>"Unavailable"
         });
-        _upgrade.Text=L.T(expanded?"Upgraded":_confirm?"Confirm upgrade":"Upgrade to Cottage");
+        _upgrade.Text=L.T(_confirm?"Confirm upgrade":next?"Upgrade to Farmstead":expanded?"Upgraded":"Upgrade to Cottage");
         _upgrade.Disabled=result!=LandUpgradeResult.Success;
         _close.Text=L.T("Close (Esc)");
     }

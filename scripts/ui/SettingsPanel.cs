@@ -31,7 +31,7 @@ public partial class SettingsPanel : Control
         if(!AllowLanguageChange)_language.TooltipText=L.T("Language can be changed at the title menu.");
         LabelAt(panel,"Resolution",22,70,116,24,14);
         _resolution=new OptionButton{Name="Resolution",Position=new Vector2(140,70),Size=new Vector2(302,25)};
-        foreach(string size in new[]{"640 × 360","1280 × 720","1920 × 1080","2560 × 1440"})_resolution.AddItem(size);
+        foreach(string size in new[]{"640 × 360","1280 × 720","1920 × 1080","2560 × 1440","3200 × 1800","3840 × 2160"})_resolution.AddItem(size);
         panel.AddChild(_resolution);
         _volume=SliderAt(panel,"Volume","Master",99);
         _sfx=SliderAt(panel,"SfxVolume","Effects",123);

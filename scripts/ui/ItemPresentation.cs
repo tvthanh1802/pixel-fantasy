@@ -24,7 +24,7 @@ public static class ItemPresentation
         return id switch
         {
             "field_axe" or "field_pickaxe" or "copper_pickaxe" or "watering_wand" or "aether_lantern" or "garden_charm" => ItemCategory.Equipment,
-            "moonroot" or "sunberry" or "frostbloom" or "goldenwheat" or "jadeleaf" or "starleaf" or "sunpear" or "sunhoney" or "farm_egg" or "meadow_milk" or "duck_egg" or "silverfin" or "amberfin" or "mooncap" or "tideflower" or "mistleaf" => ItemCategory.Produce,
+            "moonroot" or "sunberry" or "frostbloom" or "goldenwheat" or "jadeleaf" or "starleaf" or "sunpear" or "sunhoney" or "farm_egg" or "meadow_milk" or "duck_egg" or "silverfin" or "amberfin" or "mooncap" or "tideflower" or "mistleaf" or "dunemint" => ItemCategory.Produce,
             "ancient_core" or "waystone_shard" or "fern_feather" or "moon_fluff" => ItemCategory.Collectible,
             _ => ItemCategory.Material
         };

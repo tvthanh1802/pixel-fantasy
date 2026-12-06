@@ -23,8 +23,7 @@ public sealed class NpcModel
     public LandUpgradeResult PreviewLandUpgrade(FarmingModel farm,InventoryModel bag)
     {
         if(farm is null||bag is null)return LandUpgradeResult.Unavailable;
-        if(farm.Tier==LandTier.Cottage)return LandUpgradeResult.AlreadyUpgraded;
-        if(farm.Tier!=LandTier.Homestead)return LandUpgradeResult.Unavailable;
+        if(farm.Tier!=LandTier.Homestead)return LandUpgradeResult.AlreadyUpgraded;
         if(Coins<UpgradeCoins)return LandUpgradeResult.InsufficientCoins;
         if(bag.Count("wood")<UpgradeWood||bag.Count("stone")<UpgradeStone)return LandUpgradeResult.MissingMaterials;
         return LandUpgradeResult.Success;
@@ -39,6 +38,21 @@ public sealed class NpcModel
         farm.UpgradeLand();
         bag.PublishChanged();Changed?.Invoke();
         return LandUpgradeResult.Success;
+    }
+
+    public const int FarmsteadCoins=90,FarmsteadWood=8,FarmsteadStone=6;
+    public LandUpgradeResult PreviewFarmstead(FarmingModel farm,InventoryModel bag)
+    {
+        if(farm==null||bag==null||!IsFlowRestored||farm.Tier==LandTier.Homestead)return LandUpgradeResult.Unavailable;
+        if(farm.FarmsteadUnlocked)return LandUpgradeResult.AlreadyUpgraded;
+        if(Coins<FarmsteadCoins)return LandUpgradeResult.InsufficientCoins;
+        return bag.Count("wooden_plank")>=FarmsteadWood&&bag.Count("stone_fitting")>=FarmsteadStone?LandUpgradeResult.Success:LandUpgradeResult.MissingMaterials;
+    }
+    public LandUpgradeResult TryUpgradeFarmstead(FarmingModel farm,InventoryModel bag)
+    {
+        var result=PreviewFarmstead(farm,bag);if(result!=LandUpgradeResult.Success)return result;
+        if(!bag.TryConsumePair("wooden_plank",FarmsteadWood,"stone_fitting",FarmsteadStone))return LandUpgradeResult.MissingMaterials;
+        Coins-=FarmsteadCoins;farm.UpgradeFarmstead();bag.PublishChanged();Changed?.Invoke();return LandUpgradeResult.Success;
     }
 
     public int Coins { get; private set; } = StarterCoins;
@@ -128,7 +142,7 @@ public sealed class NpcModel
 
     public TradeResult Sell(InventoryModel bag, string id)
     {
-        int price = id switch { "moonroot" => CropPrice, "sunberry" => CropCatalog.Get(CropKind.Sunberry).SellPrice, "frostbloom" => CropCatalog.Get(CropKind.Frostbloom).SellPrice, "goldenwheat" => CropCatalog.Get(CropKind.Goldenwheat).SellPrice, "wheat_flour" => 22, "aether_thread" => 28, "starleaf"=>16,"mooncap"=>10,"tideflower"=>32,"starleaf_tonic"=>38,"sunpear_juice"=>30,"mooncap_soup"=>23,"jadeleaf" => 12, "jade_tea" => 16, "sunpear"=>12, "sunhoney"=>24, "farm_egg"=>12, "meadow_milk"=>16, "meadow_cheese"=>38, "silverfin"=>15,"amberfin"=>28,"herb_fish"=>32,"duck_egg"=>18,"duck_pastry"=>46,"golden_omelet"=>24, "wood" => WoodPrice, "stone" => StonePrice, "wooden_plank" or "stone_fitting" => ProcessedPrice, _ => 0 };
+        int price = id switch { "moonroot" => CropPrice, "sunberry" => CropCatalog.Get(CropKind.Sunberry).SellPrice, "frostbloom" => CropCatalog.Get(CropKind.Frostbloom).SellPrice, "goldenwheat" => CropCatalog.Get(CropKind.Goldenwheat).SellPrice, "wheat_flour" => 22, "aether_thread" => 28, "starleaf"=>16,"dunemint"=>19,"mooncap"=>10,"tideflower"=>32,"starleaf_tonic"=>38,"sunpear_juice"=>30,"mooncap_soup"=>23,"jadeleaf" => 12, "jade_tea" => 16, "sunpear"=>12, "sunhoney"=>24, "farm_egg"=>12, "meadow_milk"=>16, "meadow_cheese"=>38, "silverfin"=>15,"amberfin"=>28,"herb_fish"=>32,"duck_egg"=>18,"duck_pastry"=>46,"golden_omelet"=>24, "wood" => WoodPrice, "stone" => StonePrice, "wooden_plank" or "stone_fitting" => ProcessedPrice, _ => 0 };
         if (bag is null || price == 0 || Coins > int.MaxValue - price) return TradeResult.Unavailable;
         if (bag.Count(id) < 1) return TradeResult.MissingItem;
         Coins += price;

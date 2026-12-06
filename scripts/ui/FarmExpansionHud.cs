@@ -38,7 +38,7 @@ public partial class FarmExpansionHud : CanvasLayer
         _hint.AddThemeFontSizeOverride("font_size",_prefs.Current.LargeDialogue?16:14);
         _status.Text=L.T(_farm.IslandUnlocked?"Willow Isle unlocked - visit the dock":_farm.IrrigationBuilt?"Irrigation active":"Irrigation not built");
         _pump.Text=L.F("Pump: copper ingots {0}/2 + fittings {1}/2",_bag.Count("copper_ingot"),_bag.Count("stone_fitting"));
-        _pump.Disabled=_farm.IrrigationBuilt||_farm.Tier!=LandTier.Cottage||_bag.Count("copper_ingot")<2||_bag.Count("stone_fitting")<2;
+        _pump.Disabled=_farm.IrrigationBuilt||_farm.Tier==LandTier.Homestead||_bag.Count("copper_ingot")<2||_bag.Count("stone_fitting")<2;
         _island.Text=L.F("Island: planks {0}/3 + waystone {1}/1",_bag.Count("wooden_plank"),_bag.Count("waystone_shard"));
         _island.Disabled=_farm.IslandUnlocked||!_farm.IrrigationBuilt||!_helper.Built||_bag.Count("wooden_plank")<3||_bag.Count("waystone_shard")<1;
         _close.Text=L.T("Close (Esc)");

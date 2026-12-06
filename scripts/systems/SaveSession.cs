@@ -66,6 +66,7 @@ public partial class SaveSession : Node
     private NpcModel _npc;
     public FieldGuideModel FieldGuide {get;}=new();
     public bool TryClaimFieldAchievement(int index,string region)=>RegionPath(region)!=null&&FieldGuide.Claim(index,Capture(region),_npc);
+    private AwakeningModel _awakening;
     private LanternFairModel _fair;private FrostArchiveModel _archive;
     private HomeModel _home;private MistwoodModel _mistwood;
     private FriendshipModel _friendship;
@@ -92,6 +93,7 @@ public partial class SaveSession : Node
         _inventory = GetNode<SessionInventory>("/root/SessionInventory");
         _farming = GetNode<FarmingSession>("/root/FarmingSession");
         _npc = GetNode<NpcSession>("/root/NpcSession").State;
+        _awakening=GetNode<NpcSession>("/root/NpcSession").Awakening;
         _fair=GetNode<NpcSession>("/root/NpcSession").LanternFair;_archive=GetNode<NpcSession>("/root/NpcSession").FrostArchive;
         _home=GetNode<NpcSession>("/root/NpcSession").Home;_mistwood=GetNode<NpcSession>("/root/NpcSession").Mistwood;
         _orders=GetNode<NpcSession>("/root/NpcSession").IslandOrders;_fishing=GetNode<NpcSession>("/root/NpcSession").Fishing;_livestock=GetNode<NpcSession>("/root/NpcSession").Livestock;_orchard=GetNode<NpcSession>("/root/NpcSession").Orchard;_expeditions=GetNode<NpcSession>("/root/NpcSession").Expeditions;_helper=GetNode<NpcSession>("/root/NpcSession").FarmHelper;
@@ -105,16 +107,16 @@ public partial class SaveSession : Node
         _construct=GetNode<CombatSession>("/root/CombatSession").Construct;
         _farming.Farm.SeedBonus=()=>Mastery.Rank(MasteryKind.Farming);_inventory.Gathering.ResourceBonus=()=>Mastery.Rank(MasteryKind.Gathering);_combat.WardBonus=()=>Mastery.Rank(MasteryKind.Adventure);
         _farming.Farm.HarvestSucceeded+=FarmXp;_inventory.Gathering.GatherSucceeded+=GatherXp;_combat.HitLanded+=CombatXp;_construct.HitLanded+=CombatXp;_npc.FlowRestored+=FlowXp;_memory.Discovered+=DiscoveryXp;
-        foreach (string id in new[] { "wood", "stone", "moonroot_seed", "moonroot", "sunberry", "sunberry_seed", "frostbloom", "frostbloom_seed", "moonroot_stew", "sunberry_jam", "frostbloom_tea", "wooden_plank", "stone_fitting", "watering_wand", GatheringModel.AxeId, GatheringModel.PickaxeId, "copper_ore", "aether_crystal", "aether_lantern","copper_ingot",GatheringModel.CopperPickaxeId,"ancient_core","goldenwheat","goldenwheat_seed","wheat_flour","hearth_bread","moon_fluff","fern_feather","aether_thread","jadeleaf_seed","jadeleaf","jade_tea","garden_charm","waystone_shard","sunpear","sunhoney","farm_egg","meadow_milk","meadow_cheese","golden_omelet","silverfin","amberfin","herb_fish","duck_egg","duck_pastry","starleaf","starleaf_seed","starleaf_tonic","sunpear_juice","mooncap","mooncap_soup","tideflower","tide_elixir","mistleaf","mistleaf_tea" })
+        foreach (string id in new[] { "wood", "stone", "moonroot_seed", "moonroot", "sunberry", "sunberry_seed", "frostbloom", "frostbloom_seed", "moonroot_stew", "sunberry_jam", "frostbloom_tea", "wooden_plank", "stone_fitting", "watering_wand", GatheringModel.AxeId, GatheringModel.PickaxeId, "copper_ore", "aether_crystal", "aether_lantern","copper_ingot",GatheringModel.CopperPickaxeId,"ancient_core","goldenwheat","goldenwheat_seed","wheat_flour","hearth_bread","moon_fluff","fern_feather","aether_thread","jadeleaf_seed","jadeleaf","jade_tea","garden_charm","waystone_shard","sunpear","sunhoney","farm_egg","meadow_milk","meadow_cheese","golden_omelet","silverfin","amberfin","herb_fish","duck_egg","duck_pastry","starleaf","starleaf_seed","starleaf_tonic","sunpear_juice","mooncap","mooncap_soup","tideflower","tide_elixir","mistleaf","mistleaf_tea","dunemint","dunemint_seed" })
             _items.Add(id, GD.Load<ItemDefinition>($"res://resources/items/{id}.tres"));
     }
 
     public static string RegionPath(string region) => region switch
     {
-        "greenhaven" => GreenwoodWorld.VillagePath, "greenwood" => GreenwoodWorld.Path, "ancientmine" => AncientMineWorld.Path, "greenhouse"=>GreenhouseWorld.Path,"farmisland"=>FarmIslandWorld.Path,"cottage"=>CottageWorld.Path,"mistwood"=>MistwoodWorld.Path,"frostlands"=>FrostlandsWorld.Path, _ => null
+        "greenhaven" => GreenwoodWorld.VillagePath, "greenwood" => GreenwoodWorld.Path, "ancientmine" => AncientMineWorld.Path, "greenhouse"=>GreenhouseWorld.Path,"farmisland"=>FarmIslandWorld.Path,"cottage"=>CottageWorld.Path,"mistwood"=>MistwoodWorld.Path,"frostlands"=>FrostlandsWorld.Path,"farmstead"=>FrontierWorld.FarmsteadPath,"sunscar"=>FrontierWorld.SunscarPath,"lostcity"=>FrontierWorld.LostCityPath, _ => null
     };
 
-    public static string RegionName(string region)=>region switch {"greenhaven"=>"Greenhaven","greenwood"=>"Greenwood","ancientmine"=>"Ancient Mine","greenhouse"=>"Greenhouse","farmisland"=>"Willow Isle","cottage"=>"Cottage","mistwood"=>"Mistwood","frostlands"=>"Frostlands",_=>region};
+    public static string RegionName(string region)=>region switch {"greenhaven"=>"Greenhaven","greenwood"=>"Greenwood","ancientmine"=>"Ancient Mine","greenhouse"=>"Greenhouse","farmisland"=>"Willow Isle","cottage"=>"Cottage","mistwood"=>"Mistwood","frostlands"=>"Frostlands","farmstead"=>"Farmstead","sunscar"=>"Sunscar","lostcity"=>"Lost City",_=>region};
 
     public SaveData Capture(string region) => new()
     {
@@ -127,7 +129,7 @@ public partial class SaveSession : Node
         Requests=_requests.Capture(),
         ElaraFriendship=_friendship.Get(FriendNpc.Elara),GarrickFriendship=_friendship.Get(FriendNpc.Garrick),
         Coins=_npc.Coins, Quest=_npc.Quest, RestoredDay=_npc.RestoredDay, Runes=_npc.Puzzle.Capture(),
-        LanternFair=_fair.Capture(),FrostArchive=_archive.Capture(),FieldGuideClaims=FieldGuide.Capture(),Home=_home.Capture(),Mistwood=_mistwood.Capture(),Mastery=Mastery.Capture(),Health=_combat.Health, SlimeHealth=_combat.SlimeHealth
+        Awakening=_awakening.State,LanternFair=_fair.Capture(),FrostArchive=_archive.Capture(),FieldGuideClaims=FieldGuide.Capture(),Home=_home.Capture(),Mistwood=_mistwood.Capture(),Mastery=Mastery.Capture(),Health=_combat.Health, SlimeHealth=_combat.SlimeHealth
     };
 
     private static SaveSlot[] CaptureSlots(InventoryModel inventory)
@@ -166,7 +168,7 @@ public partial class SaveSession : Node
             (data.Schema<3&&(data.ElaraFriendship!=default||data.GarrickFriendship!=default)))return false;
         if(!ExpeditionModel.Valid(data.Expeditions,data.Day,data.Cartography)||!FarmHelperModel.Valid(data.FarmHelper,data.Day,data.Expeditions,data.IslandUnlocked)||(data.Schema<3&&(data.Expeditions!=default||data.FarmHelper!=default)))return false;
         if(data.IslandPlots==null||data.IslandPlots.Length!=(data.IslandUnlocked?FarmingModel.IslandPlotCount:0)||data.IslandPlots.Any(p=>!CropCatalog.Valid(p))||
-            (data.IrrigationBuilt&&data.Tier!=LandTier.Cottage)||(data.IslandUnlocked&&(!data.IrrigationBuilt||!data.FarmHelper.Built))||(data.Region=="farmisland"&&!data.IslandUnlocked)||(data.Schema<3&&(data.IslandUnlocked||data.IrrigationBuilt)))return false;
+            (data.IrrigationBuilt&&data.Tier==LandTier.Homestead)||(data.IslandUnlocked&&(!data.IrrigationBuilt||!data.FarmHelper.Built))||(data.Region=="farmisland"&&!data.IslandUnlocked)||(data.Schema<3&&(data.IslandUnlocked||data.IrrigationBuilt)))return false;
         if(data.Region=="greenhouse"&&!data.GreenhouseBuilt)return false;
         if(data.GreenhousePlots==null||data.GreenhousePlots.Length!=(data.GreenhouseBuilt?FarmingModel.GreenhousePlotCount:0)||data.GreenhousePlots.Any(p=>!CropCatalog.Valid(p))||(data.GreenhouseBuilt&&(!data.IslandUnlocked||data.Schema<3)))return false;
         if(!IslandOrdersModel.Valid(data.IslandOrders,data.Day,data.IslandUnlocked)||(data.Schema<3&&data.IslandOrders!=default)||(!data.IslandUnlocked&&(data.LighthouseSurveyed||data.LighthouseRestored||data.GreenhouseIrrigation||data.Gathered.Any(s=>s.Id.StartsWith("farmisland/"))))||(data.LighthouseRestored&&!data.LighthouseSurveyed)||(data.GreenhouseIrrigation&&(!data.GreenhouseBuilt||!data.LighthouseRestored)))return false;
@@ -189,6 +191,7 @@ public partial class SaveSession : Node
             data.Collected.Any(id=>id is null || !_pickupIds.Contains(id)) ||
             data.Collected.Distinct(StringComparer.Ordinal).Count()!=data.Collected.Length)return false;
         bool restored=data.Quest is FirstFlowStage.FlowRestored or FirstFlowStage.RewardClaimed;
+        if(!AwakeningModel.Valid(data.Awakening,restored,data.FrostArchive.Delivered)||(data.Schema<3&&data.Awakening!=default)||(data.Tier==LandTier.Farmstead&&!restored)||(data.Awakening.GardenLayout!=0&&data.Tier!=LandTier.Farmstead)||(data.Region=="farmstead"&&data.Tier!=LandTier.Farmstead)||(data.Region=="sunscar"&&!data.Awakening.SunscarOpen)||(data.Region=="lostcity"&&!data.Awakening.CityOpen))return false;
         if(!LanternFairModel.Valid(data.LanternFair,data.Day,restored)||!FrostArchiveModel.Valid(data.FrostArchive,data.Mistwood.Delivered)||(data.Region=="frostlands"&&!data.FrostArchive.Opened)||(data.Schema<3&&(data.LanternFair!=default||data.FrostArchive!=default||data.Region=="frostlands")))return false;
         if(!MistwoodModel.Valid(data.Mistwood,data.Day,restored,data.Cartography.Charted)||!HomeModel.Valid(data.Home,data.Mistwood.Delivered)||
             (data.Region=="mistwood"&&!data.Mistwood.Opened)||(data.Schema<3&&(data.Home!=default||data.Mistwood!=default||data.Region=="cottage"||data.Region=="mistwood")))return false;
@@ -214,7 +217,7 @@ public partial class SaveSession : Node
         _requests.Restore(data.Requests);
         _friendship.Restore(data.ElaraFriendship,data.GarrickFriendship);
         _npc.Restore(data.Coins,data.Quest,data.RestoredDay,data.Runes);
-        _combat.Restore(data.Health,data.SlimeHealth);Mastery.Restore(data.Mastery);FieldGuide.Restore(data.FieldGuideClaims);_archive.Restore(data.FrostArchive);_fair.Restore(data.LanternFair);_mistwood.Restore(data.Mistwood);_home.Restore(data.Home);
+        _combat.Restore(data.Health,data.SlimeHealth);Mastery.Restore(data.Mastery);FieldGuide.Restore(data.FieldGuideClaims);_archive.Restore(data.FrostArchive);_awakening.Restore(data.Awakening);_fair.Restore(data.LanternFair);_mistwood.Restore(data.Mistwood);_home.Restore(data.Home);
         if(data.Schema==1)_profile.Restore(ProfileSession.DefaultName,ProfileSession.DefaultOutfit,GuideFlags.None,true);
         else _profile.Restore(data.PlayerName,data.Outfit,data.GuideCompleted,data.GuideHidden);
         return true;
@@ -267,6 +270,8 @@ public partial class SaveSession : Node
         }
     }
 
+    public bool TrySaveRecovery(string region,out string message)=>TrySave(region,out message,ActivePath+".auto");
+    public bool TryReadRecovery(out SaveData data,out string message)=>TryRead(out data,out message,ActivePath+".auto");
     public bool TryReadBackup(out SaveData data,out string message,string path=null) => TryRead(out data,out message,(path ?? ActivePath)+".bak");
 
     public bool TryRead(out SaveData data,out string message,string path=null)

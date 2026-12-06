@@ -37,7 +37,7 @@ public partial class Week70PolishTest : Node
     private async Task Cases(SceneTree tree)
     {
         var prefs=tree.Root.GetNode<PreferenceSession>("PreferenceSession");prefs.ActivePath=_prefs;
-        Check("TC-1482",PlayerPreferences.Defaults.DisplayScale==3&&! (PlayerPreferences.Defaults with{DisplayScale=5}).IsValid);
+        Check("TC-1482",PlayerPreferences.Defaults.DisplayScale==3&&! (PlayerPreferences.Defaults with{DisplayScale=7}).IsValid);
         Check("TC-1483",prefs.TryCommit(PlayerPreferences.Defaults with{DisplayScale=4})&&prefs.Load()&&prefs.Current.DisplayScale==4);
         File.WriteAllText(ProjectSettings.GlobalizePath(_prefs),"{\"Schema\":3,\"MasterVolume\":80,\"ReducedMotion\":false,\"LargeDialogue\":false,\"HighContrastMap\":false,\"SfxVolume\":70,\"AmbienceVolume\":45,\"Language\":\"en\"}");
         Check("TC-1484",prefs.Load()&&prefs.Current.DisplayScale==3);
