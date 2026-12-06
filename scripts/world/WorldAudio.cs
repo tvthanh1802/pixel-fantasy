@@ -64,7 +64,7 @@ public partial class WorldAudio : Node2D
         if(!Headless)
         {
             var voice=_voices[_voice++%_voices.Length];
-            voice.Stream=clip;voice.VolumeDb=cue==WorldCue.Step?-18:-7;voice.Play();
+            voice.Stream=clip;voice.PitchScale=cue==WorldCue.Step? (float)GD.RandRange(.92,1.08):1;voice.VolumeDb=cue==WorldCue.Step?-18:-7;voice.Play();
         }
         if(!_preferences.Current.ReducedMotion && cue is WorldCue.Pickup or WorldCue.Plant or WorldCue.Harvest or WorldCue.Water or WorldCue.Restore)
         {
