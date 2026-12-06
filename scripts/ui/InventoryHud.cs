@@ -507,7 +507,7 @@ public partial class InventoryHud : CanvasLayer
         SetPrompt("");
         Refresh();
         var focus = _bag[(_selectedIndex/PageSize==_bagPage)?_selectedIndex%PageSize:0].Button;
-        if(!focus.Disabled)focus.GrabFocus();else _search.GrabFocus();
+        MenuAccess.FocusFirst(_panel);if(!focus.Disabled)focus.GrabFocus();else _search.GrabFocus();
     }
 
     public void Close()

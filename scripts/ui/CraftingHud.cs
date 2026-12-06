@@ -39,7 +39,7 @@ public partial class CraftingHud : CanvasLayer
         HubSkin.Plate(_panel,"PortraitPlate",new Vector2(8,8),new Vector2(86,84)).AddThemeStyleboxOverride("panel", HubSkin.Frame("wood"));
         HubSkin.Plate(_panel,"TitlePlate",new Vector2(96,6),new Vector2(296,32)).AddThemeStyleboxOverride("panel", HubSkin.Frame("moss"));
         HubSkin.Plate(_panel,"SummaryPlate",new Vector2(393,6),new Vector2(182,32)).AddThemeStyleboxOverride("panel",HubSkin.Frame("moss"));
-        _panel.AddChild(new TextureRect{Name="Portrait",Position=new Vector2(12,12),Size=new Vector2(77,77),Texture=GD.Load<Texture2D>("res://assets/sprites/npc/garrick/portrait.png"),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCentered,TextureFilter=CanvasItem.TextureFilterEnum.Nearest,MouseFilter=Control.MouseFilterEnum.Ignore});
+        _panel.AddChild(new TextureRect{Name="Portrait",Position=new Vector2(12,12),Size=new Vector2(77,77),Texture=GD.Load<Texture2D>("res://assets/sprites/npc/garrick/production_neutral.png"),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCentered,TextureFilter=CanvasItem.TextureFilterEnum.Nearest,MouseFilter=Control.MouseFilterEnum.Ignore});
         _title=LabelAt("Title",104,10,205,26,17);
         HubSkin.Caption(_title,19);
         _title.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
@@ -67,6 +67,7 @@ public partial class CraftingHud : CanvasLayer
         _close=ButtonAt("Close",465,269,104,Close);
         _bag.Changed+=Refresh;_chest.Changed+=Refresh;_prefs.Changed+=Refresh;
         _root.Hide();Refresh();
+        LegacyMenuFlow.Attach(_panel);
     }
     private Label LabelAt(string name,int x,int y,int w,int h,int font)
     {
@@ -78,7 +79,7 @@ public partial class CraftingHud : CanvasLayer
         var b=new Button{Name=name,Position=new Vector2(x,y),Size=new Vector2(w,32),FocusMode=Control.FocusModeEnum.All};
         b.AddThemeFontSizeOverride("font_size",13);b.Pressed+=action;_panel.AddChild(b);return b;
     }
-    public void Open(int page=-1){_page=Math.Clamp(page<0?MenuMemory.Read(this,"craft_page",0).AsInt32():page,0,2);_quantity=MenuMemory.Read(this,"craft_quantity",1).AsInt32();_feedback.Text="";_root.Show();PFMotion.Reveal(_panel);Refresh();_close.GrabFocus();}
+    public void Open(int page=-1){_page=Math.Clamp(page<0?MenuMemory.Read(this,"craft_page",0).AsInt32():page,0,2);_quantity=MenuMemory.Read(this,"craft_quantity",1).AsInt32();_feedback.Text="";_panel.GetNode<TextureRect>("Portrait").Texture=GD.Load<Texture2D>("res://assets/sprites/npc/garrick/production_neutral.png");_root.Show();PFMotion.Reveal(_panel);Refresh();MenuAccess.FocusFirst(_panel);_close.GrabFocus();}
     public void SetPage(int page){if(!IsOpen||page<0||page>2)return;_page=page;_feedback.Text="";Refresh();}
     public void Close(){if(!IsOpen)return;MenuMemory.Write(this,"craft_page",_page);MenuMemory.Write(this,"craft_quantity",_quantity);PFMotion.Dismiss(_panel);_root.Hide();Closed?.Invoke();}
     public CraftResult TryCraft(int index,int quantity=1)
@@ -86,6 +87,7 @@ public partial class CraftingHud : CanvasLayer
         if(!IsOpen||GetTree().Paused||index<0||index>=CraftingModel.RecipeCount||index/3!=_page)return CraftResult.Unavailable;
         var result=_model.Craft(index,quantity);
         _feedback.Text=result==CraftResult.Success?L.F("Produced: {0} ×{1}",L.T(_model.Output(index).Item.DisplayName),quantity):L.T(Status(result));
+        _panel.GetNode<TextureRect>("Portrait").Texture=GD.Load<Texture2D>(result==CraftResult.Success?"res://assets/sprites/npc/garrick/production_happy.png":"res://assets/sprites/npc/garrick/production_neutral.png");
         if(result==CraftResult.Success)Crafted?.Invoke();
         _feedback.TooltipText=_feedback.Text;
         Refresh();return result;

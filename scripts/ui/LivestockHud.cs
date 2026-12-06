@@ -27,7 +27,7 @@ public partial class LivestockHud : CanvasLayer
         _collect=ButtonAt(panel,"Collect",308,231,278,()=>Report(TryCollect()));
         _feedback=LabelAt(panel,"Feedback",14,275,430,30,13);_close=ButtonAt(panel,"Close",460,275,126,Close);
         _model.Changed+=Refresh;_farm.Changed+=Refresh;_bag.Changed+=Refresh;_npc.Changed+=Refresh;_prefs.Changed+=Refresh;
-        _root.Hide();Refresh();
+        _root.Hide();Refresh();LegacyMenuFlow.Attach(panel);
     }
     private static Label LabelAt(Control panel,string name,int x,int y,int w,int h,int size){var l=new Label{Name=name,Position=new Vector2(x,y),Size=new Vector2(w,h),MouseFilter=Control.MouseFilterEnum.Ignore};l.AddThemeFontSizeOverride("font_size",size);panel.AddChild(l);return l;}
     private static Button ButtonAt(Control panel,string name,int x,int y,int w,Action cb){var b=new Button{Name=name,Position=new Vector2(x,y),Size=new Vector2(w,30),FocusMode=Control.FocusModeEnum.All};b.AddThemeFontSizeOverride("font_size",13);b.Pressed+=cb;panel.AddChild(b);return b;}

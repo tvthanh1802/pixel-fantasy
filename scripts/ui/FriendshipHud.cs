@@ -16,7 +16,7 @@ public partial class FriendshipHud : CanvasLayer
     private Label _title,_elara,_garrick,_dialogue,_feedback;
     private Button _chat,_close;
     private Button[] _gifts;
-    private TextureRect _giftArt;
+    private TextureRect _giftArt,_leftPortrait,_rightPortrait;
     public FriendNpc? Target {get;private set;}
     public bool IsOpen=>_root is not null&&_root.Visible;
     public event Action Closed;
@@ -33,8 +33,8 @@ public partial class FriendshipHud : CanvasLayer
         HubSkin.Plate(_panel,"ElaraCard",new Vector2(8,48),new Vector2(280,54),"wood");
         HubSkin.Plate(_panel,"GarrickCard",new Vector2(294,48),new Vector2(280,54),"wood");
         HubSkin.Plate(_panel,"DialogueCard",new Vector2(8,103),new Vector2(568,69),"moss");
-        Icon("ElaraPortrait","res://assets/sprites/npc/elara/portrait.png",14,54,44);
-        Icon("GarrickPortrait","res://assets/sprites/npc/garrick/portrait.png",300,54,44);
+        _leftPortrait=Icon("ElaraPortrait","res://assets/sprites/npc/elara/portrait.png",14,54,44);
+        _rightPortrait=Icon("GarrickPortrait","res://assets/sprites/npc/garrick/portrait.png",300,54,44);
         _elara=LabelAt("Elara",66,54,222,44,13);_garrick=LabelAt("Garrick",352,54,218,44,13);
         _dialogue=LabelAt("Dialogue",14,109,556,60,14);_dialogue.AutowrapMode=TextServer.AutowrapMode.WordSmart;
         _giftArt=Icon("Gift","res://assets/sprites/ui/friendship/gift.png",14,215,34);
@@ -44,6 +44,7 @@ public partial class FriendshipHud : CanvasLayer
         _feedback=LabelAt("Feedback",14,268,440,30,12);_feedback.AddThemeColorOverride("font_color",new Color("f7dc93"));
         _close=ButtonAt("Close",465,269,104,Close);
         _model.Changed+=Refresh;_bag.Changed+=Refresh;_farm.Changed+=Refresh;_prefs.Changed+=Refresh;_root.Hide();Refresh();
+        LegacyMenuFlow.Attach(_panel);
     }
 
     private TextureRect Icon(string name,string path,int x,int y,int size)
@@ -93,11 +94,17 @@ public partial class FriendshipHud : CanvasLayer
         _title.Text=L.T("GREENHAVEN  /  Friendship");
         _dialogue.AddThemeFontSizeOverride("font_size",_prefs.Current.LargeDialogue?16:14);
         bool active=Target is FriendNpc;
+        _rightPortrait.Visible=!active;
+        _garrick.Visible=!active;
+        _leftPortrait.Texture=NpcDialoguePortrait.Load(FriendNpc.Elara,DialogueExpression.Neutral);
+        _rightPortrait.Texture=NpcDialoguePortrait.Load(FriendNpc.Garrick,DialogueExpression.Neutral);
         _chat.Visible=active;_giftArt.Visible=active;
         foreach(var b in _gifts)b.Visible=active;
         _close.Text=L.T("Close (Esc)");
         if(Target is not FriendNpc npc){_dialogue.Text=L.T("Visit Elara or Garrick and press G to chat or give a daily gift.");return;}
         var session=GetNode<NpcSession>("/root/NpcSession");
+        _elara.Text=Summary(npc);
+        _leftPortrait.Texture=NpcDialoguePortrait.Load(npc,NpcDialoguePortrait.FriendshipExpression(npc,_farm.Day,_model.Get(npc),session.State.Quest,session.Mistwood.Delivered,false));
         _dialogue.Text=npc+": "+L.T(_model.ContextDialogue(npc,_farm,session.State,session.Requests));
         var talk=_model.PreviewTalk(npc,_farm.Day);_chat.Disabled=talk!=FriendshipResult.Success;
         _chat.Text=L.T(talk==FriendshipResult.Success?"Chat (+2)":Status(talk));

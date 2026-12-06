@@ -110,10 +110,190 @@
       ],
       "source": "Original manually authored procedural pixel art via tools/draw_v72_season_seals.py",
       "license": "Original project contribution; project-use permission, no external art source",
-      "role": "Runtime seasonal HUD seal: 4 seasons (rows) \u00d7 4 frames (columns), 16\u00d716 each, 150ms/frame, once per season change",
+      "role": "Runtime seasonal HUD seal: 4 seasons (rows) × 4 frames (columns), 16×16 each, 150ms/frame, once per season change",
       "pivot": "center (8,8) per cell",
       "runtime": "scripts/ui/SeasonalUi.cs and InventoryHud.Presentation.cs",
       "palette": "docs/art/bright_cozy_palette.json"
+    },
+    {
+      "path": "assets/illustrations/npc_v75/alden_expressions.png",
+      "size": [
+        256,
+        256
+      ],
+      "source": "AI04 6d31e864: original project-derived expression atlas; docs/art/V75_NPC_EXPRESSIONS.md",
+      "license": "Project-generated AI output subject to applicable OpenAI terms and owner review; no third-party artwork intentionally copied",
+      "role": "runtime; byte-identical to referenced owner branch",
+      "pivot": null,
+      "sha256": "2e065b64e378f6bc66e40b1422587e55761db8f5a5ba52c3bb8fbcecf20005d0"
+    },
+    {
+      "path": "assets/illustrations/npc_v75/elara_expressions.png",
+      "size": [
+        256,
+        256
+      ],
+      "source": "AI04 6d31e864: original project-derived expression atlas; docs/art/V75_NPC_EXPRESSIONS.md",
+      "license": "Project-generated AI output subject to applicable OpenAI terms and owner review; no third-party artwork intentionally copied",
+      "role": "runtime; byte-identical to referenced owner branch",
+      "pivot": null,
+      "sha256": "497b750efaf3d380d9f7fbdda159f5aada0d0ad9ce3e9b01b2662e05491f83ef"
+    },
+    {
+      "path": "assets/illustrations/npc_v75/garrick_expressions.png",
+      "size": [
+        256,
+        256
+      ],
+      "source": "AI04 6d31e864: original project-derived expression atlas; docs/art/V75_NPC_EXPRESSIONS.md",
+      "license": "Project-generated AI output subject to applicable OpenAI terms and owner review; no third-party artwork intentionally copied",
+      "role": "runtime; byte-identical to referenced owner branch",
+      "pivot": null,
+      "sha256": "a290b9344818173f11ecfb65f9a0b277898ff5bf48a322e5c5b8aee14dda4b97"
+    },
+    {
+      "path": "assets/illustrations/npc_v75/lyra_expressions.png",
+      "size": [
+        256,
+        256
+      ],
+      "source": "AI04 6d31e864: original project-derived expression atlas; docs/art/V75_NPC_EXPRESSIONS.md",
+      "license": "Project-generated AI output subject to applicable OpenAI terms and owner review; no third-party artwork intentionally copied",
+      "role": "runtime; byte-identical to referenced owner branch",
+      "pivot": null,
+      "sha256": "65bb790a8a0965d2028fc1a9e0e4d9a9fa859a155c813c5a926f82ebb127a6ec"
+    },
+    {
+      "path": "assets/sprites/environment/v76/polish/bench.png",
+      "size": [
+        32,
+        24
+      ],
+      "source": "AI05 f81c0fa7: original deterministic project pixel art; tools/draw_v76_world.py",
+      "license": "Original project artwork; inherited project repository terms, no new third-party license asserted",
+      "role": "runtime; byte-identical to referenced owner branch",
+      "pivot": null,
+      "sha256": "087f7f87b6bcb72214fab6e574871ab718e413947c43b02afd74ba292f6a281f"
+    },
+    {
+      "path": "assets/sprites/environment/v76/polish/flower_bed.png",
+      "size": [
+        32,
+        24
+      ],
+      "source": "AI05 f81c0fa7: original deterministic project pixel art; tools/draw_v76_world.py",
+      "license": "Original project artwork; inherited project repository terms, no new third-party license asserted",
+      "role": "runtime; byte-identical to referenced owner branch",
+      "pivot": null,
+      "sha256": "aa7c6bb487ae189e2d38b9ae97b4fe1723ae9fe6b2e158ba4b7cc93d6904e13c"
+    },
+    {
+      "path": "assets/sprites/environment/v76/polish/flower_bed_autumn.png",
+      "size": [
+        32,
+        24
+      ],
+      "source": "AI05 f81c0fa7: original deterministic project pixel art; tools/draw_v76_world.py",
+      "license": "Original project artwork; inherited project repository terms, no new third-party license asserted",
+      "role": "runtime; byte-identical to referenced owner branch",
+      "pivot": null,
+      "sha256": "6771bd5c251d67ad505a9e73b81de78d89123fc0ab47d19d69831ab0e7184d28"
+    },
+    {
+      "path": "assets/sprites/environment/v76/polish/flower_bed_summer.png",
+      "size": [
+        32,
+        24
+      ],
+      "source": "AI05 f81c0fa7: original deterministic project pixel art; tools/draw_v76_world.py",
+      "license": "Original project artwork; inherited project repository terms, no new third-party license asserted",
+      "role": "runtime; byte-identical to referenced owner branch",
+      "pivot": null,
+      "sha256": "f6562d47d8aafb2d5f235acc02c3475f652f2841d89102d8ee4d9d0047a3b7fc"
+    },
+    {
+      "path": "assets/sprites/environment/v76/polish/flower_bed_winter.png",
+      "size": [
+        32,
+        24
+      ],
+      "source": "AI05 f81c0fa7: original deterministic project pixel art; tools/draw_v76_world.py",
+      "license": "Original project artwork; inherited project repository terms, no new third-party license asserted",
+      "role": "runtime; byte-identical to referenced owner branch",
+      "pivot": null,
+      "sha256": "764a572c0a69a33c7a8fb92a7a2cf0b0433a2b91ac28e96b7f2ed471e057447c"
+    },
+    {
+      "path": "assets/sprites/environment/v76/polish/herb_bed.png",
+      "size": [
+        32,
+        24
+      ],
+      "source": "AI05 f81c0fa7: original deterministic project pixel art; tools/draw_v76_world.py",
+      "license": "Original project artwork; inherited project repository terms, no new third-party license asserted",
+      "role": "runtime; byte-identical to referenced owner branch",
+      "pivot": null,
+      "sha256": "55eeda9931f1c3f761195d2fb8b4d7700e19841c6c43b25d3b18c5e7620ea786"
+    },
+    {
+      "path": "assets/sprites/environment/v76/polish/herb_bed_autumn.png",
+      "size": [
+        32,
+        24
+      ],
+      "source": "AI05 f81c0fa7: original deterministic project pixel art; tools/draw_v76_world.py",
+      "license": "Original project artwork; inherited project repository terms, no new third-party license asserted",
+      "role": "runtime; byte-identical to referenced owner branch",
+      "pivot": null,
+      "sha256": "922979878af1cfd564076e298d44e2ac02afb97d7e9eadc46071b0ae59492e92"
+    },
+    {
+      "path": "assets/sprites/environment/v76/polish/herb_bed_summer.png",
+      "size": [
+        32,
+        24
+      ],
+      "source": "AI05 f81c0fa7: original deterministic project pixel art; tools/draw_v76_world.py",
+      "license": "Original project artwork; inherited project repository terms, no new third-party license asserted",
+      "role": "runtime; byte-identical to referenced owner branch",
+      "pivot": null,
+      "sha256": "15c1794b30494bb74723f0f619e566c87e019b1125936d8837bfcd04b2eaebe2"
+    },
+    {
+      "path": "assets/sprites/environment/v76/polish/herb_bed_winter.png",
+      "size": [
+        32,
+        24
+      ],
+      "source": "AI05 f81c0fa7: original deterministic project pixel art; tools/draw_v76_world.py",
+      "license": "Original project artwork; inherited project repository terms, no new third-party license asserted",
+      "role": "runtime; byte-identical to referenced owner branch",
+      "pivot": null,
+      "sha256": "8c3f95155b39f98e79cae1339b4d1f3c5522c13dc7dda58995c0c16830321af6"
+    },
+    {
+      "path": "assets/sprites/npc/garrick/production_happy.png",
+      "size": [
+        96,
+        96
+      ],
+      "source": "AI00 bbec6227: original project portrait-derived local pixel painting; tools/refine_v71_portraits.py",
+      "license": "Original project artwork; inherited project repository terms, no new third-party license asserted",
+      "role": "runtime; byte-identical to referenced owner branch",
+      "pivot": null,
+      "sha256": "489e4c4cff40882e48e014f3042f80d762b4817654c5f3342175d44879248d50"
+    },
+    {
+      "path": "assets/sprites/npc/garrick/production_neutral.png",
+      "size": [
+        96,
+        96
+      ],
+      "source": "AI00 bbec6227: original project portrait-derived local pixel painting; tools/refine_v71_portraits.py",
+      "license": "Original project artwork; inherited project repository terms, no new third-party license asserted",
+      "role": "runtime; byte-identical to referenced owner branch",
+      "pivot": null,
+      "sha256": "bbbe4871a23164928d167d57f74d271840ab6b456095d04ac07895e2d00dd2f8"
     }
   ]
 }

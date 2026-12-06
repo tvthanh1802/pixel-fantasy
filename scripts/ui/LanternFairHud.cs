@@ -35,6 +35,7 @@ public partial class LanternFairHud : CanvasLayer
         _share=ButtonAt("ShareArchive",423,258,150,28,()=>ShareArchive());
         _feedback=LabelAt("Feedback",16,295,557,28,12);
         _fair.Changed+=Refresh;_archive.Changed+=Refresh;_bag.Changed+=Refresh;_root.Hide();Refresh();
+        LegacyMenuFlow.Attach(_panel);
     }
     private Label LabelAt(string name,int x,int y,int w,int h,int font)
     {

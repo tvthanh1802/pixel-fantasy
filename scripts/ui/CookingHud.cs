@@ -64,6 +64,7 @@ public partial class CookingHud : CanvasLayer
         _close=ButtonAt("Close",465,269,104,Close);
         _bag.Changed+=Refresh;_prefs.Changed+=Refresh;
         _root.Hide();Refresh();
+        LegacyMenuFlow.Attach(_panel);
     }
 
     private Label LabelAt(string name,int x,int y,int w,int h,int font)
@@ -76,7 +77,7 @@ public partial class CookingHud : CanvasLayer
         var b=new Button{Name=name,Position=new Vector2(x,y),Size=new Vector2(w,32),FocusMode=Control.FocusModeEnum.All};
         b.AddThemeFontSizeOverride("font_size",13);b.Pressed+=action;_panel.AddChild(b);return b;
     }
-    public void Open(){_page=Math.Clamp(MenuMemory.Read(this,"cook_page",0).AsInt32(),0,2);_quantity=MenuMemory.Read(this,"cook_quantity",1).AsInt32();_feedback.Text="";_root.Show();PFMotion.Reveal(_panel);Refresh();_close.GrabFocus();}
+    public void Open(){_page=Math.Clamp(MenuMemory.Read(this,"cook_page",0).AsInt32(),0,2);_quantity=MenuMemory.Read(this,"cook_quantity",1).AsInt32();_feedback.Text="";_root.Show();PFMotion.Reveal(_panel);Refresh();MenuAccess.FocusFirst(_panel);_close.GrabFocus();}
     public void Close(){if(!IsOpen)return;MenuMemory.Write(this,"cook_page",_page);MenuMemory.Write(this,"cook_quantity",_quantity);PFMotion.Dismiss(_panel);_root.Hide();Closed?.Invoke();}
     public CraftResult TryCook(int index,int quantity=1)
     {

@@ -23,6 +23,7 @@ public partial class ExpeditionHud : CanvasLayer
         _feedback=LabelAt("Feedback",14,291,570,26,13);
         _npc.Expeditions.Changed+=Refresh;_npc.Cartography.Changed+=Refresh;_npc.FarmHelper.Changed+=Refresh;_bag.Changed+=Refresh;_farm.Changed+=Refresh;_prefs.Changed+=Refresh;
         _root.Hide();Refresh();
+        LegacyMenuFlow.Attach(_panel);
     }
     private Label LabelAt(string n,int x,int y,int w,int h,int size){var l=new Label{Name=n,Position=new Vector2(x,y),Size=new Vector2(w,h)};l.AddThemeFontSizeOverride("font_size",size);_panel.AddChild(l);return l;}
     private Button ButtonAt(string n,int x,int y,int w,Action a){var b=new Button{Name=n,Position=new Vector2(x,y),Size=new Vector2(w,30),FocusMode=Control.FocusModeEnum.All};b.AddThemeFontSizeOverride("font_size",13);b.Pressed+=a;_panel.AddChild(b);return b;}

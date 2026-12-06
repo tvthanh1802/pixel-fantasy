@@ -44,6 +44,7 @@ public partial class LandHud : CanvasLayer
         _close=ButtonAt("Close",430,249,114,Close);
         _bag.Changed+=Refresh;_npc.Changed+=Refresh;_farm.Changed+=Refresh;_prefs.Changed+=Refresh;
         _root.Hide();Refresh();
+        LegacyMenuFlow.Attach(_panel);
     }
     private Label LabelAt(string name,int x,int y,int w,int h,int font)
     {
@@ -53,7 +54,7 @@ public partial class LandHud : CanvasLayer
     {
         var b=new Button{Name=name,Position=new Vector2(x,y),Size=new Vector2(w,30),FocusMode=Control.FocusModeEnum.All};b.AddThemeFontSizeOverride("font_size",13);b.Pressed+=action;_panel.AddChild(b);return b;
     }
-    public void Open(){_confirm=false;_root.Show();PFMotion.Reveal(_panel);Refresh();if(_upgrade.Disabled)_close.GrabFocus();else _upgrade.GrabFocus();}
+    public void Open(){_confirm=false;_root.Show();PFMotion.Reveal(_panel);Refresh();MenuAccess.FocusFirst(_panel);if(_upgrade.Disabled)_close.GrabFocus();else _upgrade.GrabFocus();}
     public void Close(){if(!IsOpen)return;_confirm=false;_root.Hide();Closed?.Invoke();}
     public void RequestUpgrade()
     {

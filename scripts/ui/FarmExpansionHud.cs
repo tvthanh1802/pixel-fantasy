@@ -21,7 +21,7 @@ public partial class FarmExpansionHud : CanvasLayer
         _pump=ButtonAt(p,"BuildPump",12,169,576,()=>Report(TryBuildPump()));
         _island=ButtonAt(p,"UnlockIsland",12,207,576,()=>Report(TryUnlockIsland()));
         _feedback=LabelAt(p,"Feedback",12,251,440,30,13);_close=ButtonAt(p,"Close",465,270,120,Close);
-        _farm.Changed+=Refresh;_bag.Changed+=Refresh;_helper.Changed+=Refresh;_prefs.Changed+=Refresh;_root.Hide();Refresh();
+        _farm.Changed+=Refresh;_bag.Changed+=Refresh;_helper.Changed+=Refresh;_prefs.Changed+=Refresh;_root.Hide();Refresh();LegacyMenuFlow.Attach(p);
     }
     private static Label LabelAt(Control p,string n,int x,int y,int w,int h,int size){var l=new Label{Name=n,Position=new Vector2(x,y),Size=new Vector2(w,h)};l.AddThemeFontSizeOverride("font_size",size);p.AddChild(l);return l;}
     private static Button ButtonAt(Control p,string n,int x,int y,int w,Action cb){var b=new Button{Name=n,Position=new Vector2(x,y),Size=new Vector2(w,30),FocusMode=Control.FocusModeEnum.All};b.AddThemeFontSizeOverride("font_size",13);b.Pressed+=cb;p.AddChild(b);return b;}

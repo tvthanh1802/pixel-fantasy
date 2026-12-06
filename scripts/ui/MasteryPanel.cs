@@ -45,7 +45,7 @@ public partial class MasteryPanel : Control
     {
         var label=new Label{Name=name,Position=new Vector2(x,y),Size=new Vector2(w,h),MouseFilter=MouseFilterEnum.Ignore,TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis};label.AddThemeFontSizeOverride("font_size",font);parent.AddChild(label);return label;
     }
-    public void Open(){Refresh();PFMotion.Reveal(this);_close.GrabFocus();}
+    public void Open(){Refresh();PFMotion.Reveal(this);MenuAccess.FocusFirst(this);_close.GrabFocus();}
     public bool TryUpgrade(MasteryKind kind){if(!Visible||!_model.TryUpgrade(kind))return false;Refresh();return true;}
     private void Refresh()
     {

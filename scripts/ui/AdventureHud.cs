@@ -165,10 +165,11 @@ public partial class AdventureHud : CanvasLayer
         _hubMenuFrame.Visible=open;
         foreach(var b in _menuItems)b.Visible=open;
         _hubMenu.Text=open?"×":"≡";
+        if(open)_buttons.RemoveMeta("menu_access_suspended");else { _buttons.SetMeta("menu_access_suspended",true); var focus=GetViewport().GuiGetFocusOwner();if(focus!=null&&_buttons.IsAncestorOf(focus))focus.ReleaseFocus(); }
         _world.GetNodeOrNull<InventoryHud>("InventoryHud")?.SetHubExpanded(open);
         _world.GetNodeOrNull<SaveHud>("SaveHud")?.SetHubExpanded(open);
         _world.GetNodeOrNull<GuideHud>("GuideHud")?.SetHubExpanded(open);
-        if(open){_waypoint?.Hide();if(_buttons.IsVisibleInTree())_menuItems[0].GrabFocus();}else UpdateWaypoint();
+        if(open){_waypoint?.Hide();if(_buttons.IsVisibleInTree()){MenuAccess.FocusFirst(_buttons);_menuItems[0].GrabFocus();}}else UpdateWaypoint();
     }
 
     private bool Acquire()
@@ -207,7 +208,7 @@ public partial class AdventureHud : CanvasLayer
         if(_frostlands){var archive=GetNode<NpcSession>("/root/NpcSession").FrostArchive;_questStage.Text=L.F("Archive pages: {0}/3",archive.PageCount);_questProgress.SetFraction(archive.PageCount/3f,true);_objective.Text=L.T(archive.Restored?"Return to the Lantern Fair.":archive.PageCount==3?"Align the runes at the archive core.":"Find and read the three archive pages.");string target=archive.Restored?"MistwoodExit":"ArchiveCore";for(int i=0;i<3;i++)if(!archive.Found(i)){target="ArchivePage"+i;break;}_map.SetTarget(target);}
         if(_world is FrontierWorld frontier){_questStage.Text=SaveSession.RegionName(_region);_objective.Text=frontier.JournalObjective;_map.SetTarget(frontier.JournalTarget);_questProgress.SetFraction(0,true);}
         _localStage=_questStage.Text;_localObjective=_objective.Text;_journalFilter.Clear();foreach(string filter in new[]{"Current region","Main quest","Active requests","Completed quests","Aether leylines"})_journalFilter.AddItem(L.T(filter));_journalFilter.Select(Mathf.Clamp(MenuMemory.Read(this,"journal_filter",0).AsInt32(),0,4));ApplyJournalFilter();
-        _map.QueueRedraw();UpdateTrackButton();PFMotion.Reveal(_journal);_journal.GetNode<Button>("Close").GrabFocus();return true;
+        _map.QueueRedraw();UpdateTrackButton();PFMotion.Reveal(_journal);MenuAccess.FocusFirst(_journal);_journal.GetNode<Button>("Close").GrabFocus();return true;
     }
     private void ApplyJournalFilter()
     {

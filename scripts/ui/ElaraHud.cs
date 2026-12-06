@@ -52,8 +52,9 @@ public partial class ElaraHud : CanvasLayer
         _root = new Control { Name = "Root", MouseFilter = Control.MouseFilterEnum.Ignore, TextureFilter = CanvasItem.TextureFilterEnum.Nearest };
         AddChild(_root);
         _root.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-        _objective = MakeLabel(_root, "Objective", new Vector2(340, 52), new Vector2(286, 24), 12);
+        _objective = MakeLabel(_root, "Objective", new Vector2(340, 52), new Vector2(286, 44), 12);
         _objective.HorizontalAlignment = HorizontalAlignment.Right;
+        _objective.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         _objective.AddThemeColorOverride("font_color", new Color("f7dc93"));
 
         _shield = new ColorRect { Name = "Backdrop", Color = new Color(0, 0, 0, 0.25f), Visible = false, MouseFilter = Control.MouseFilterEnum.Stop };
@@ -64,7 +65,7 @@ public partial class ElaraHud : CanvasLayer
         HubSkin.Plate(_panel,"PortraitFrame",new Vector2(9,10),new Vector2(120,120),"wood");
         HubSkin.Plate(_panel,"SpeechFrame",new Vector2(132,36),new Vector2(416,108),"moss");
         TextureRect portrait = new() { Name = "Portrait", Position = new Vector2(14, 15), Size = new Vector2(110, 110),
-            Texture = GD.Load<Texture2D>("res://assets/sprites/npc/elara/portrait.png"),
+            Texture = NpcDialoguePortrait.Load(FriendNpc.Elara, DialogueExpression.Neutral),
             ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
             MouseFilter = Control.MouseFilterEnum.Ignore };
         _panel.AddChild(portrait);
@@ -148,6 +149,7 @@ public partial class ElaraHud : CanvasLayer
         _bag.Changed += Refresh;
         _farm.Changed += Refresh;
         Refresh();
+        LegacyMenuFlow.Attach(_panel);
     }
 
     public override void _ExitTree()
@@ -302,6 +304,7 @@ public partial class ElaraHud : CanvasLayer
         _revealed = _speech.Length;
         _dialogue.VisibleRatio = 1;
         _skipSpeech.Hide();
+        if(IsOpen)MenuAccess.FocusFirst(_panel);
     }
 
     public override void _Process(double delta)
@@ -315,7 +318,7 @@ public partial class ElaraHud : CanvasLayer
     private void Refresh()
     {
         var portrait=_panel.GetNode<TextureRect>("Portrait");
-        portrait.Texture=GD.Load<Texture2D>(_model.Quest==FirstFlowStage.RewardClaimed&&!_shopping?"res://assets/sprites/npc/elara/portrait_happy.png":"res://assets/sprites/npc/elara/portrait.png");
+        portrait.Texture=NpcDialoguePortrait.Load(FriendNpc.Elara,NpcDialoguePortrait.ElaraExpression(_model.Quest,_shopping));
         _dialogue.AddThemeFontSizeOverride("font_size",_preferences.Current.LargeDialogue?18:15);
         _objective.Text = L.T(_model.Quest switch {
             FirstFlowStage.NotStarted => "Visit Elara near the dry trough",

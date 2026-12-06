@@ -77,7 +77,7 @@ public partial class AetherHud : CanvasLayer
     public void Open()
     {
         if (_quest.Quest!=FirstFlowStage.ChannelDiscovered) return;
-        _shade.Show(); _panel.Show(); _feedback.Text=L.T("Rotate each rune, then activate."); Refresh();
+        _shade.Show(); _panel.Show(); _feedback.Text=L.T("Rotate each rune, then activate."); Refresh(); MenuAccess.FocusFirst(_panel);
     }
     public void Close()
     {

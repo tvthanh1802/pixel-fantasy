@@ -21,9 +21,9 @@ public partial class AwakeningPanel : CanvasLayer
         _message=new Label{Position=new Vector2(20,221),Size=new Vector2(528,26),Text="Materials must be in your bag."};panel.AddChild(_message);
         if(!guild){var buy=new Button{Name="BuyDunemint",Text=LocaleText.T("Dunemint seed · 7 coins"),Position=new Vector2(20,253),Size=new Vector2(210,32)};panel.AddChild(buy);buy.Pressed+=()=>{if(IsOpen&&!GetTree().Paused){var result=_npcs.State.BuySeed(_bag,GD.Load<ItemDefinition>("res://resources/items/dunemint_seed.tres"));_message.Text=result==TradeResult.Success?"Dunemint seed acquired (summer/autumn).":result.ToString();}};var sell=new Button{Name="SellDunemint",Text=LocaleText.T("Sell mint · 19c"),Position=new Vector2(236,253),Size=new Vector2(164,32)};panel.AddChild(sell);sell.Pressed+=()=>{if(IsOpen&&!GetTree().Paused)_message.Text=_npcs.State.Sell(_bag,"dunemint").ToString();};}
         var close=new Button{Name="Close",Text=LocaleText.T("Close (Esc)"),Position=new Vector2(408,253),Size=new Vector2(140,32)};panel.AddChild(close);close.Pressed+=Close;
-        _root.Hide();
+        _root.Hide();LegacyMenuFlow.Attach(panel);
     }
-    public void Open(){_message.Text=LocaleText.T("Select a project to deliver its listed materials.");Refresh();_root.Show();}
+    public void Open(){_message.Text=LocaleText.T("Select a project to deliver its listed materials.");Refresh();_root.Show();MenuAccess.FocusFirst(_root);}
     public void Close(){if(!IsOpen)return;_root.Hide();Closed?.Invoke();}
     private void Execute(int i)
     {

@@ -51,7 +51,7 @@ public partial class MemoryPanel : Control
         var b=new Button{Name=name,Position=new Vector2(x,y),Size=new Vector2(w,32),FocusMode=FocusModeEnum.All};
         b.AddThemeFontSizeOverride("font_size",12);b.Pressed+=action;AddChild(b);return b;
     }
-    public void Open(bool withLyra){_withLyra=withLyra;PFMotion.Reveal(this);Refresh();}
+    public void Open(bool withLyra){_withLyra=withLyra;PFMotion.Reveal(this);Refresh();MenuAccess.FocusFirst(this);}
     public void Dismiss(){_withLyra=false;Hide();}
     public bool TryInterpret(int index)
     {

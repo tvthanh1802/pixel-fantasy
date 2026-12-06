@@ -34,6 +34,11 @@ public static class LocaleText
         ["Paused"]="Tạm dừng",
         ["Menu / Gear / Skills / Settings"]="Menu / Trang bị / Kỹ năng / Cài đặt",
 
+        ["Undo"]="Hoàn tác",
+        ["Save & close"]="Lưu và đóng",
+        ["Valid placement"]="Có thể đặt",
+        ["To pad {0}"]="Đến ô {0}",
+        ["Preview: eight cells, four objects maximum. Farmstead required."]="Xem trước tám ô, tối đa bốn vật thể. Cần Farmstead.",
         ["Meadow parcel"]="Đất đồng cỏ",
         ["Buy meadow (45 coins, 3 planks, 2 fittings)"]="Mua đất (45 xu, 3 ván gỗ, 2 phụ kiện đá)",
         ["Place"]="Đặt",

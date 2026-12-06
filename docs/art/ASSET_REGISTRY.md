@@ -206,3 +206,13 @@ Meadow sprites and Alden are mapped to the existing locked world palette, withou
 See [V72_UI_ASSET_MANIFEST.json](V72_UI_ASSET_MANIFEST.json) for two original 16×16 status sprites and seven text-free generated reference compositions (compressed JPEG review copies). References are not runtime textures or gameplay screenshots. Existing Bright Cozy theme/frame/portrait assets retain prior provenance; no third-party asset license changes.
 
 V7.2+ seasonal HUD: `assets/sprites/ui/v72/season_seals.png` (64×64, 16 original 16×16 frames, 4 seasons), see manifest for geometry and provenance.
+
+### V7.2 independent review repair (AI01)
+Exact owner-branch copies, not regenerated: AI04 NPC expression atlases
+(`6d31e864`), AI00 Garrick production portraits (`bbec6227`), AI05 Meadow
+bench and seasonal flower/herb bed textures (`f81c0fa7`). Individual paths,
+dimensions, provenance, rights caveats and SHA-256 are recorded in
+[V72 asset manifest](V72_UI_ASSET_MANIFEST.json). Do not overwrite the
+upstream artwork during integration. The three before/after images in chat
+are static generated concept illustrations only; not runtime assets or evidence
+of rendered game behavior. Artwork contains no required UI text.

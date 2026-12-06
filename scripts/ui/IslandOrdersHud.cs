@@ -23,6 +23,7 @@ public partial class IslandOrdersHud : CanvasLayer
         for(int i=0;i<IslandOrdersModel.Count;i++){int idx=i;var spec=IslandOrdersModel.Spec(i);_orders[i]=LabelAt("Order"+i,14,119+i*42,430,35,14);_deliver[i]=ButtonAt("Deliver"+i,450,119+i*42,128,()=>Report(TryDeliver(idx)));}
         _feedback=LabelAt("Feedback",14,266,420,30,13);_close=ButtonAt("Close",450,266,128,Close);
         _root.Hide();_model.Changed+=Refresh;_farm.Changed+=Refresh;_bag.Changed+=Refresh;_npc.Changed+=Refresh;_prefs.Changed+=Refresh;Refresh();
+        LegacyMenuFlow.Attach(_panel);
     }
     private Label LabelAt(string name,int x,int y,int w,int h,int size){var l=new Label{Name=name,Position=new Vector2(x,y),Size=new Vector2(w,h),MouseFilter=Control.MouseFilterEnum.Ignore};l.AddThemeFontSizeOverride("font_size",size);_panel.AddChild(l);return l;}
     private Button ButtonAt(string name,int x,int y,int w,Action cb){var b=new Button{Name=name,Position=new Vector2(x,y),Size=new Vector2(w,31),FocusMode=Control.FocusModeEnum.All};b.AddThemeFontSizeOverride("font_size",13);b.Pressed+=cb;_panel.AddChild(b);return b;}

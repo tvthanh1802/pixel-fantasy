@@ -1,4 +1,7 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 using Godot;
 using PixelFantasy.Core;
 using PixelFantasy.Systems;
@@ -16,6 +19,38 @@ public partial class V72UiAccessibilityTest : Node
     {
         GD.Print($"TC-V72-{id}: {(condition ? "PASS" : "FAIL")}");
         if (!condition) _failures++;
+    }
+
+    private async Task ControllerRing(string id, Control root)
+    {
+        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        var targets = MenuAccess.Targets(root);
+        var seen = new HashSet<Control>();
+        var viewport = root.GetViewport();
+        for (int i = 0; i < targets.Count; i++)
+        {
+            var owner = viewport.GuiGetFocusOwner();
+            if (owner != null) seen.Add(owner);
+            viewport.PushInput(new InputEventJoypadButton { ButtonIndex=JoyButton.DpadRight, Pressed=true });
+            viewport.PushInput(new InputEventJoypadButton { ButtonIndex=JoyButton.DpadRight, Pressed=false });
+        }
+        Check(id+"-right-ring", targets.Count>0 && seen.SetEquals(targets));
+        foreach (var direction in new[]{JoyButton.DpadLeft,JoyButton.DpadUp,JoyButton.DpadDown})
+        {
+            viewport.PushInput(new InputEventJoypadButton{ButtonIndex=direction,Pressed=true});
+            viewport.PushInput(new InputEventJoypadButton{ButtonIndex=direction,Pressed=false});
+            Check(id+"-"+direction,targets.Contains(viewport.GuiGetFocusOwner()));
+        }
+    }
+
+    private async Task LegacyLayout(string id, Control panel)
+    {
+        await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
+        await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
+        var controls=panel.GetChildren().OfType<Control>().Where(c=>c.Visible && (c is Label or Button or TextureRect)).ToArray();
+        Check(id+"-width",controls.All(c=>c.Position.X>=0 && c.Position.X+c.Size.X<=panel.Size.X));
+        Check(id+"-no-overlap",controls.All(c=>controls.All(d=>c==d||!c.GetRect().Intersects(d.GetRect()))));
+        Check(id+"-touch",controls.OfType<Button>().All(b=>b.Size.Y>=32));
     }
 
     private async void Run()
@@ -46,6 +81,17 @@ public partial class V72UiAccessibilityTest : Node
             LocaleText.SetLanguage("vi");
             Check("vietnamese-shortage", MaterialRequirements.Describe("Gỗ", 1, 3).Contains("Thiếu 2"));
             Check("requirements-complete", MaterialRequirements.Describe("Gỗ", 3, 3).Contains("✓"));
+            var meadowModel=new AwakeningModel();
+            meadowModel.Restore(default(AwakeningProgress) with {MeadowOwned=true});
+            Check("eight-cells",AwakeningModel.MeadowCells==8&&MeadowParcel.Pads.Length==8);
+            Check("meadow-preview",meadowModel.CanPlaceMeadow(7,1,true)&&!meadowModel.CanPlaceMeadow(7,1,false));
+            Check("meadow-place-move-rotate",meadowModel.SetMeadow(7,1,true)&&meadowModel.MoveMeadow(7,6,true)&&meadowModel.RotateMeadow(6,true));
+            Check("meadow-undo-blocked",!meadowModel.UndoMeadow(_=>false)&&meadowModel.CanUndoMeadow);
+            Check("meadow-undo",meadowModel.UndoMeadow(_=>true)&&meadowModel.MeadowFacing(6)==0&&!meadowModel.CanUndoMeadow);
+            Check("meadow-store",meadowModel.SetMeadow(6,0,true)&&meadowModel.MeadowCount==0);
+            Check("meadow-persist-valid",AwakeningModel.ValidMeadow(meadowModel.State));
+            Check("elara-atlas",NpcDialoguePortrait.Load(FriendNpc.Elara,DialogueExpression.Happy) is AtlasTexture e && e.Atlas!=null&&e.Region==new Rect2(128,0,128,128));
+            Check("garrick-atlas",NpcDialoguePortrait.Path(FriendNpc.Garrick).Contains("garrick"));
             LocaleText.SetLanguage("en");
             foreach (string name in new[] {"requirement_ready", "requirement_missing"})
             {
@@ -107,8 +153,45 @@ public partial class V72UiAccessibilityTest : Node
             Check("pause-open", adventure.OpenPause());
             var focus = hud.GetViewport().GuiGetFocusOwner() as Button;
             Check("pause-focus", focus != null && !string.IsNullOrEmpty(focus.FocusNeighborBottom.ToString()));
+            await ControllerRing("pause",adventure.GetNode<Control>("PausePanel"));
             adventure.Close();
             Check("pause-release", !tree.Paused);
+            prefs.TryCommit(prefs.Current with {Language="vi",LargeDialogue=true});
+            shop.Open(); await ControllerRing("elara-dialogue",shop.GetNode<Control>("Root/DialoguePanel"));
+            await LegacyLayout("elara-dialogue",shop.GetNode<Control>("Root/DialoguePanel"));
+            shop.ShowShop();
+            for(int i=0;i<9;i++){
+                await ControllerRing("shop-page-"+i,shop.GetNode<Control>("Root/DialoguePanel"));
+                await LegacyLayout("shop-page-"+i,shop.GetNode<Control>("Root/DialoguePanel"));
+                next.EmitSignal(BaseButton.SignalName.Pressed);
+            }
+            shop.Close();
+            for(int i=0;i<3;i++){
+                craft.Open(i);await ControllerRing("craft-"+i,craft.GetNode<Control>("Root/Panel"));
+                await LegacyLayout("craft-"+i,craft.GetNode<Control>("Root/Panel"));craft.Close();
+            }
+            var friends=village.GetNode<FriendshipHud>("FriendshipHud");
+            foreach(var npc in new[]{FriendNpc.Elara,FriendNpc.Garrick}){
+                friends.Open(npc);await ControllerRing("friend-"+npc,friends.GetNode<Control>("Root"));
+                var fp=friends.GetNode<Control>("Root/Panel");
+                await LegacyLayout("friend-"+npc,fp);
+                Check("single-portrait-"+npc,!fp.GetNode<TextureRect>("GarrickPortrait").Visible &&
+                    fp.GetNode<TextureRect>("ElaraPortrait").Texture is AtlasTexture atlas&&atlas.Atlas.ResourcePath==NpcDialoguePortrait.Path(npc));
+                friends.Close();
+            }
+            var cooking=village.GetNode<CookingHud>("CookingHud");cooking.Open();
+            await ControllerRing("cooking",cooking.GetNode<Control>("Root"));await LegacyLayout("cooking",cooking.GetNode<Control>("Root/Panel"));cooking.Close();
+            var land=village.GetNode<LandHud>("LandHud");land.Open();await ControllerRing("land",land.GetNode<Control>("Root"));land.Close();
+            var requests=village.GetNode<RequestHud>("RequestHud");requests.Open();await ControllerRing("requests",requests.GetNode<Control>("Root"));requests.Close();
+            var expedition=village.GetNode<ExpeditionHud>("ExpeditionHud");expedition.Open(false);await ControllerRing("expedition",expedition.GetNode<Control>("Root"));expedition.Close();
+            expedition.Open(true);await ControllerRing("helper",expedition.GetNode<Control>("Root"));expedition.Close();
+            var expansion=village.GetNode<FarmExpansionHud>("FarmExpansionHud");expansion.Open();await ControllerRing("expansion",expansion.GetNode<Control>("Root"));expansion.Close();
+            var sanctuary=village.GetNode<SanctuaryHud>("SanctuaryHud");sanctuary.Open();await ControllerRing("sanctuary",sanctuary.GetNode<Control>("Root"));sanctuary.Close();
+            var tea=village.GetNode<TeaGardenHud>("TeaGardenHud");tea.Open();await ControllerRing("tea",tea.GetNode<Control>("Root"));tea.Close();
+            var fair=village.GetNode<LanternFairHud>("LanternFairHud");fair.Open();await ControllerRing("fair",fair.GetNode<Control>("Root"));fair.Close();
+            var guild=village.GetNode<AwakeningPanel>("GuildPanel");guild.Open();await ControllerRing("guild",guild.GetNode<Control>("Root"));guild.Close();
+            hud.Open(false);await ControllerRing("inventory",panel);hud.Close();
+            hud.Open(true);await ControllerRing("chest",panel);hud.Close();
         }
         catch (Exception ex) { _failures++; GD.PushError(ex.ToString()); }
         finally { tree.Quit(_failures == 0 ? 0 : 1); }

@@ -31,35 +31,61 @@ public sealed class AwakeningModel
         bag.PublishChanged(); npc.PublishChanged();
         return true;
     }
-    // Four isolated pads flank a permanent public walkway. 1=bench, 2=flower bed, 3=herb bed.
-    public int MeadowAt(int slot) => slot is >= 0 and < 4 ? (State.MeadowLayout >> (slot * 2)) & 3 : 0;
-    public int MeadowFacing(int slot) => slot is >= 0 and < 4 ? (State.MeadowRotation >> slot) & 1 : 0;
+    // Eight grid cells, four structures maximum. Low bits retain the V7.0 layout.
+    public const int MeadowCells = 8, MeadowCapacity = 4;
+    private (int Layout, int Rotation)? _meadowUndo;
+    public bool CanUndoMeadow => _meadowUndo.HasValue;
+    public int MeadowCount => CountMeadow(State.MeadowLayout);
+    private static int CountMeadow(int layout)
+    {
+        int count=0;
+        for(int i=0;i<MeadowCells;i++) if(((layout>>(2*i))&3)!=0)count++;
+        return count;
+    }
+    private void EditMeadow(int layout,int rotation)
+    {
+        _meadowUndo=(State.MeadowLayout,State.MeadowRotation);
+        Update(State with {MeadowLayout=layout,MeadowRotation=rotation});
+    }
+    public bool UndoMeadow(Func<int,bool> clear)
+    {
+        if(!State.MeadowOwned||_meadowUndo is not { } old||clear==null)return false;
+        for(int i=0;i<MeadowCells;i++)
+            if(((old.Layout>>(2*i))&3)!=0 && (((old.Layout>>(2*i))&3)!=MeadowAt(i)||((old.Rotation>>i)&1)!=MeadowFacing(i)) && !clear(i))return false;
+        _meadowUndo=null;
+        Update(State with {MeadowLayout=old.Layout,MeadowRotation=old.Rotation});
+        return true;
+    }
+    public bool CanPlaceMeadow(int slot,int kind,bool clear) =>
+        State.MeadowOwned && slot>=0 && slot<MeadowCells && kind>=1 && kind<=3 && clear &&
+        MeadowAt(slot)==0 && MeadowCount<MeadowCapacity;
+    public int MeadowAt(int slot) => slot is >= 0 and < MeadowCells ? (State.MeadowLayout >> (slot * 2)) & 3 : 0;
+    public int MeadowFacing(int slot) => slot is >= 0 and < MeadowCells ? (State.MeadowRotation >> slot) & 1 : 0;
     public bool SetMeadow(int slot, int kind, bool clear)
     {
-        if (!State.MeadowOwned || slot is < 0 or >= 4 || kind is < 0 or > 3 || (kind != 0 && (!clear || MeadowAt(slot) != 0))) return false;
+        if (!State.MeadowOwned || slot is < 0 or >= MeadowCells || kind is < 0 or > 3 || (kind != 0 && !CanPlaceMeadow(slot,kind,clear)) || (kind == 0 && MeadowAt(slot)==0)) return false;
         int shift = slot * 2;
-        Update(State with { MeadowLayout = (State.MeadowLayout & ~(3 << shift)) | (kind << shift),
-            MeadowRotation = State.MeadowRotation & ~(1 << slot) });
+        EditMeadow((State.MeadowLayout & ~(3 << shift)) | (kind << shift), State.MeadowRotation & ~(1 << slot));
         return true;
     }
     public bool RotateMeadow(int slot, bool clear)
     {
         if (!State.MeadowOwned || !clear || MeadowAt(slot) != 1) return false;
-        Update(State with { MeadowRotation = State.MeadowRotation ^ (1 << slot) }); return true;
+        EditMeadow(State.MeadowLayout,State.MeadowRotation ^ (1 << slot)); return true;
     }
     public bool MoveMeadow(int from, int to, bool clear)
     {
-        if (!State.MeadowOwned || !clear || from is < 0 or >= 4 || to is < 0 or >= 4 || from == to ||
+        if (!State.MeadowOwned || !clear || from is < 0 or >= MeadowCells || to is < 0 or >= MeadowCells || from == to ||
             MeadowAt(from) == 0 || MeadowAt(to) != 0) return false;
         int layout = (State.MeadowLayout & ~(3 << (from * 2))) | (MeadowAt(from) << (to * 2));
         int rotation = (State.MeadowRotation & ~(1 << from)) | (MeadowFacing(from) << to);
-        Update(State with { MeadowLayout = layout, MeadowRotation = rotation }); return true;
+        EditMeadow(layout,rotation); return true;
     }
     public bool GatherMeadow(FarmingModel farm, InventoryModel bag, ItemDefinition honey, ItemDefinition herb)
     {
         if (!State.MeadowOwned || farm.Day <= State.MeadowRewardDay || farm.SeasonIndex == 3 || farm.Weather == WeatherKind.Rainy) return false;
         int flowers = 0, herbs = 0;
-        for (int i = 0; i < 4; i++) { if (MeadowAt(i) == 2) flowers++; if (MeadowAt(i) == 3) herbs++; }
+        for (int i = 0; i < MeadowCells; i++) { if (MeadowAt(i) == 2) flowers++; if (MeadowAt(i) == 3) herbs++; }
         if (flowers < 2 && herbs < 2) return false;
         var item = flowers >= herbs ? honey : herb;
         if (item == null || !bag.CanAdd(item, 1)) return false;
@@ -69,8 +95,8 @@ public sealed class AwakeningModel
     public static bool ValidMeadow(AwakeningProgress s)
     {
         if (!s.MeadowOwned) return s.MeadowLayout == 0 && s.MeadowRotation == 0 && s.MeadowRewardDay == 0;
-        if (s.MeadowRewardDay < 0 || s.MeadowLayout is < 0 or > 255 || s.MeadowRotation is < 0 or > 15) return false;
-        for (int i = 0; i < 4; i++)
+        if (s.MeadowRewardDay < 0 || s.MeadowLayout is < 0 or > 65535 || s.MeadowRotation is < 0 or > 255 || CountMeadow(s.MeadowLayout)>MeadowCapacity) return false;
+        for (int i = 0; i < MeadowCells; i++)
             if ((s.MeadowRotation & (1 << i)) != 0 && ((s.MeadowLayout >> (i * 2)) & 3) != 1) return false;
         return true;
     }
@@ -181,7 +207,7 @@ public sealed class AwakeningModel
         if(!State.SkyOpen||State.SkyRestored||!npc.CanCredit(65))return false;
         npc.Credit(65);Update(State with{SkyRestored=true});npc.PublishChanged();return true;
     }
-    internal void Restore(AwakeningProgress state)=>Update(state);
+    internal void Restore(AwakeningProgress state){_meadowUndo=null;Update(state);}
     private void Update(AwakeningProgress state){State=state;Changed?.Invoke();}
     public static bool Valid(AwakeningProgress s,bool flow,bool archive)=>
         ValidMeadow(s)&&s.GardenLayout is >=0 and <=4095&&s.Trades is >=0 and <=7&&s.Guilds is >=0 and <=7&&s.Fragments is >=0 and <=7&&s.GuardianHits is >=0 and <=6&&Enum.IsDefined(s.Style)&&

@@ -33,7 +33,7 @@ public partial class FishingHud : CanvasLayer
     public bool Open()
     {
         if(IsOpen||!_model.DockBuilt||_model.LastCastDay==_farm.Day||_bag.Count("goldenwheat")<1)return false;
-        _elapsed=0;_status.Text="";_reel.Disabled=false;_root.Show();return true;
+        _elapsed=0;_status.Text="";_reel.Disabled=false;_root.Show();MenuAccess.FocusFirst(_panel);return true;
     }
     public void Close(){if(!IsOpen)return;_root.Hide();Closed?.Invoke();}
     public CareResult TryReel()

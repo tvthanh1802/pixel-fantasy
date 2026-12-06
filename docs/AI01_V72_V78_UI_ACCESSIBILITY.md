@@ -76,3 +76,9 @@ Owner checks: load each season, verify proper badge and accent, enable Reduced
 Motion to freeze the seal, verify no click capture by the seal/trim and no
 change to simulation time. Added season frame, atlas and palette checks in
 the V7.2 accessibility suite; not executed per owner instructions.
+
+## Independent review correction
+See [V7.2 correction handoff](AI01_V72_REVIEW_REPAIR.md) for revised placement
+contract (eight cells), focus routing, owner branch portrait provenance, and
+mandatory 4-resolution screen-by-screen matrix. It supersedes the previous
+four-pad and fixed-layout notes. No runtime verification performed.

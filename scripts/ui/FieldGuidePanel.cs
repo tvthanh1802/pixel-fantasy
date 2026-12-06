@@ -56,7 +56,7 @@ public partial class FieldGuidePanel : Control
     {
         var b=new Button{Name=name,Text=text,Position=new Vector2(x,y),Size=new Vector2(w,h),TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis};b.AddThemeFontSizeOverride("font_size",11);b.Pressed+=action;_panel.AddChild(b);return b;
     }
-    public void Open(){_catalog.Hide();_panel.Show();_browse.Text=L.T("Nature catalog");PFMotion.Reveal(this);Refresh();_browse.GrabFocus();}
+    public void Open(){_catalog.Hide();_panel.Show();_browse.Text=L.T("Nature catalog");PFMotion.Reveal(this);Refresh();MenuAccess.FocusFirst(this);_browse.GrabFocus();}
     private void BuildCatalog()
     {
         _catalog=new Panel{Name="NatureCatalog",Position=new(32,10),Size=new(576,340)};AddChild(_catalog);
@@ -104,7 +104,7 @@ public partial class FieldGuidePanel : Control
                 AddCatalogRow(icon,L.T(SanctuaryModel.Name(kind)),L.T(care.Adopted?"Adopted":"Observed")+" · "+L.F("Trust: {0}/{1}",care.Trust,SanctuaryModel.MaxTrust)+"\n"+L.F("Food: {0} · Gift: {1}",L.T(food.DisplayName),L.T(product.DisplayName)));
             }
         }
-        _catalogScroll.ScrollVertical=0;(creatures?_creatures:_plants).GrabFocus();
+        _catalogScroll.ScrollVertical=0;MenuAccess.FocusFirst(this);(creatures?_creatures:_plants).GrabFocus();
     }
     private void AddCatalogRow(Texture2D icon,string title,string detail)
     {

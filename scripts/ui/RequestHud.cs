@@ -42,6 +42,7 @@ public partial class RequestHud : CanvasLayer
         _feedback=LabelAt("Feedback",14,273,440,32,12);_feedback.AutowrapMode=TextServer.AutowrapMode.WordSmart;_feedback.AddThemeColorOverride("font_color",new Color("f7dc93"));
         _close=ButtonAt("Close",465,273,104,Close);
         _model.Changed+=Refresh;_bag.Changed+=Refresh;_npc.State.Changed+=Refresh;_prefs.Changed+=Refresh;_root.Hide();Refresh();
+        LegacyMenuFlow.Attach(_panel);
     }
     private Label LabelAt(string name,int x,int y,int w,int h,int size)
     {

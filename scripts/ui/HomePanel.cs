@@ -60,7 +60,7 @@ public partial class HomePanel : CanvasLayer
         var b=new Button{Name=name,Text=text,Position=new Vector2(x,y),Size=new Vector2(w,h),TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis,FocusMode=Control.FocusModeEnum.All};
         b.AddThemeFontSizeOverride("font_size",12);b.Pressed+=action;_panel.AddChild(b);return b;
     }
-    public void Open(){_selected=DecorKind.Empty;_feedback.Text="";_root.Show();Refresh();_panel.GetNode<Button>("Close").GrabFocus();}
+    public void Open(){_selected=DecorKind.Empty;_feedback.Text="";_root.Show();Refresh();MenuAccess.FocusFirst(_panel);_panel.GetNode<Button>("Close").GrabFocus();}
     public void Close(){if(!IsOpen)return;_root.Hide();Closed?.Invoke();}
     public bool CraftOrSelect(DecorKind kind)
     {

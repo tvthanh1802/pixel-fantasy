@@ -38,7 +38,7 @@ public partial class ManagementPanel : Control
     {
         _header.Text=L.T("Management");
         _tab.Clear();for(int i=0;i<Categories.Length;i++){_tab.AddItem(L.T(Categories[i]));_navigation[i].Text=L.T(Categories[i]);_navigation[i].TooltipText=L.T(Categories[i]);}
-        _isOverview=MenuMemory.Read(this,"management_overview",true).AsBool();_overview.Text=L.T("Overview");_tab.Select(Mathf.Clamp(MenuMemory.Read(this,"management_tab",0).AsInt32(),0,Categories.Length-1));GetNode<Button>("Panel/Close").Text=L.T("Close");Refresh();PFMotion.Reveal(this);if(_isOverview)_overview.GrabFocus();else _navigation[_tab.Selected].GrabFocus();
+        _isOverview=MenuMemory.Read(this,"management_overview",true).AsBool();_overview.Text=L.T("Overview");_tab.Select(Mathf.Clamp(MenuMemory.Read(this,"management_tab",0).AsInt32(),0,Categories.Length-1));GetNode<Button>("Panel/Close").Text=L.T("Close");Refresh();PFMotion.Reveal(this);MenuAccess.FocusFirst(this);if(_isOverview)_overview.GrabFocus();else _navigation[_tab.Selected].GrabFocus();
     }
     private void Refresh()
     {
