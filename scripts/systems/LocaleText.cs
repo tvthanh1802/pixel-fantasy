@@ -14,6 +14,20 @@ public static class LocaleText
     public static int TranslationCount => Vietnamese.Count;
     private static readonly Dictionary<string,string> Vietnamese = new()
     {
+        ["Runes aligned: {0}/3"]="Phù văn đúng: {0}/3",
+        ["Character / Equipment"]="Nhân vật / Trang bị",
+        ["Gear (K)"]="Trang bị (K)",
+        ["Carry tools in your bag to activate their effects."]="Mang công cụ trong túi để kích hoạt công dụng.",
+        ["Carried"]="Đang mang",
+        ["Stored"]="Trong rương",
+        ["Not owned"]="Chưa có",
+        ["Wood gathering: x3 while carried"]="Thu gỗ: x3 khi mang theo",
+        ["Minerals: x3 while carried"]="Khoáng sản: x3 khi mang theo",
+        ["Minerals: x4 while carried"]="Khoáng sản: x4 khi mang theo",
+        ["Water adjacent plots while carried"]="Tưới các ô liền kề khi mang theo",
+        ["Lights the village display when owned"]="Thắp đèn trưng bày ở làng khi sở hữu",
+        ["Friendship keepsake; no stat bonus"]="Kỷ vật tình bạn; không tăng chỉ số",
+        ["Select in hotbar or move to an empty hotbar slot."]="Chọn hoặc chuyển vào ô nhanh còn trống.",
         ["Close"]="Đóng",
         ["Eat (F)"]="Ăn (F)",
         ["Eat (F) +{0} HP"]="Ăn (F) +{0} máu",
@@ -736,6 +750,7 @@ public static class LocaleText
         ["Calendar limit reached."]="Đã đến giới hạn lịch.",
         ["Sort"]="Sắp xếp",
         ["To hotbar"]="Thanh nhanh",
+        ["Hotbar full"]="Thanh nhanh đã đầy",
         ["Move to first empty hotbar slot, or swap slot 1."]="Chuyển vào ô nhanh trống đầu tiên hoặc đổi với ô 1.",
         ["Indoors"]="Trong nhà",
         ["E  Enter greenhouse"]="E  Vào nhà kính",

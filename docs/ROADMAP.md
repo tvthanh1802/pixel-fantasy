@@ -240,3 +240,10 @@ Day 498–504: shared pixel frames, five-segment HP, actual attack recovery, NPC
 - Week 78: [Workshop UI](WEEK_78_PLAN.md).
 - Week 79: [Kitchen UI](WEEK_79_PLAN.md).
 - Week 80: [Performance and acceptance](WEEK_80_PLAN.md).
+
+## Weeks 81–85 — Aether adventure
+- [Week 81: Ground detail](WEEK_81_PLAN.md).
+- [Week 82: Character presentation](WEEK_82_PLAN.md).
+- [Week 83: Aether puzzle feedback](WEEK_83_PLAN.md).
+- [Week 84: Equipment and character panel](WEEK_84_PLAN.md).
+- [Week 85: Encounter readability](WEEK_85_PLAN.md).

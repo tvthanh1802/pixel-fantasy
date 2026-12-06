@@ -40,6 +40,14 @@ public partial class Week03LivingWorldTest : Node
         finally
         {
             if (game.IsPaused) game.ResumeGame();
+            // Release the active world before shutting down the managed engine.
+            if(tree.CurrentScene is Node current && current!=this)
+            {
+                tree.CurrentScene=null;
+                current.QueueFree();
+                await ToSignal(tree,SceneTree.SignalName.ProcessFrame);
+                await ToSignal(tree,SceneTree.SignalName.ProcessFrame);
+            }
             tree.Quit(_failures == 0 ? 0 : 1);
         }
     }

@@ -51,6 +51,18 @@ public partial class World : Node2D
         camera.ResetSmoothing();
         camera.AddChild(new CameraLookAhead{Name="CameraLookAhead"});
         player.AddChild(new PlayerMotionEffects{Name="MotionEffects"});
+        var shadow=new CharacterShadow{Name="ContactShadow"};player.AddChild(shadow);player.MoveChild(shadow,0);
+        if(this is GreenhavenWorld or GreenwoodWorld or FarmIslandWorld or AncientMineWorld)
+        {
+            var ground=GetNodeOrNull<TileMapLayer>("Ground")??GetNodeOrNull<TileMapLayer>("Environment/Ground");
+            var water=GetNodeOrNull<TileMapLayer>("Water")??GetNodeOrNull<TileMapLayer>("Environment/Water");
+            // A child of ground stays above the terrain but behind entity sprites.
+            if(ground!=null)
+            {
+                var details=new TerrainDetails{Name="TerrainDetails"};
+                ground.AddChild(details);details.Configure(ground,water,this is AncientMineWorld);
+            }
+        }
         camera.ForceUpdateScroll();
         if(this is GreenhavenWorld or GreenwoodWorld or FarmIslandWorld)AddChild(new AmbientMotes{Name="AmbientMotes",Bounds=CameraBounds,ZIndex=2});
     }

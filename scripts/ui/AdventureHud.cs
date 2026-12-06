@@ -19,6 +19,7 @@ public partial class AdventureHud : CanvasLayer
     private FarmingModel _farm;
     private Control _buttons, _journal;
     private SettingsPanel _settings;
+    private EquipmentPanel _equipment;
     private RegionMap _map;
     private Label _objective, _schedule, _forecast, _questStage;
     private PixelMeter _questProgress;
@@ -38,6 +39,7 @@ public partial class AdventureHud : CanvasLayer
         _game=GetNode<GameManager>("/root/GameManager");_scenes=GetNode<SceneManager>("/root/SceneManager");
         _quest=GetNode<NpcSession>("/root/NpcSession").State;_farm=GetNode<FarmingSession>("/root/FarmingSession").Farm;
         _buttons=new Control{Name="Buttons",MouseFilter=Control.MouseFilterEnum.Ignore};AddChild(_buttons);_buttons.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        ButtonAt(_buttons,"Equipment","Gear (K)",8,106,139,()=>OpenEquipment());
         ButtonAt(_buttons,"Compass","Compass (C)",493,251,139,()=>OpenCartography());
         ButtonAt(_buttons,"Memory","Memory (J)",493,277,139,()=>OpenMemory());
         ButtonAt(_buttons,"Map","Map (M)",493,303,68,()=>OpenJournal());
@@ -70,6 +72,8 @@ public partial class AdventureHud : CanvasLayer
         _journal.Hide();
         _memory=new MemoryPanel{Name="MemoryPanel"};AddChild(_memory);_memory.Configure(GetNode<NpcSession>("/root/NpcSession").Memory);_memory.Closed+=Close;
         _cartography=new CartographyPanel{Name="CartographyPanel"};AddChild(_cartography);_cartography.Configure(GetNode<NpcSession>("/root/NpcSession"),world,player);_cartography.Closed+=Close;
+        _equipment=new EquipmentPanel{Name="EquipmentPanel"};AddChild(_equipment);_equipment.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        _equipment.Configure(GetNode<SessionInventory>("/root/SessionInventory"),world.GetNode<InventoryHud>("InventoryHud"),GetNode<ProfileSession>("/root/ProfileSession"),GetNode<CombatSession>("/root/CombatSession").State);_equipment.Closed+=Close;
         _settings=new SettingsPanel{Name="SettingsPanel"};AddChild(_settings);_settings.Closed+=Close;
     }
 
@@ -130,12 +134,13 @@ public partial class AdventureHud : CanvasLayer
         if(!Acquire())return false;
         _cartography.Open(_world is GreenhavenWorld village&&village.NearLyra());return true;
     }
+    public bool OpenEquipment(){if(!Acquire())return false;_equipment.Open();return true;}
     public bool OpenSettings(){if(!Acquire())return false;_settings.Open();return true;}
     public void Close()
     {
         if(!_ownsPause)return;
         _ownsPause=false;
-        _journal.Hide();_memory.Dismiss();_cartography.Dismiss();_settings.Hide();_player.InputLocked=false;
+        _journal.Hide();_memory.Dismiss();_cartography.Dismiss();_settings.Hide();_equipment.Hide();_player.InputLocked=false;
         _game.ResumeGame();_buttons.Show();UpdateWaypoint();
     }
     public override void _Process(double delta)
@@ -145,8 +150,8 @@ public partial class AdventureHud : CanvasLayer
     public override void _Input(InputEvent input)
     {
         if(input is not InputEventKey key || !key.Pressed || key.Echo)return;
-        if(_ownsPause && (key.Keycode is Key.Escape or Key.M or Key.F1 or Key.J or Key.C)){Close();GetViewport().SetInputAsHandled();}
-        else if(!_ownsPause && (key.Keycode==Key.M?OpenJournal():key.Keycode==Key.J?OpenMemory():key.Keycode==Key.C?OpenCartography():key.Keycode==Key.F1&&OpenSettings()))GetViewport().SetInputAsHandled();
+        if(_ownsPause && (key.Keycode is Key.Escape or Key.M or Key.F1 or Key.J or Key.C or Key.K)){Close();GetViewport().SetInputAsHandled();}
+        else if(!_ownsPause && (key.Keycode==Key.M?OpenJournal():key.Keycode==Key.J?OpenMemory():key.Keycode==Key.C?OpenCartography():key.Keycode==Key.K?OpenEquipment():key.Keycode==Key.F1&&OpenSettings()))GetViewport().SetInputAsHandled();
     }
     public override void _ExitTree(){if(_ownsPause && GodotObject.IsInstanceValid(_game))_game.ResumeGame();}
     private static void ButtonAt(Control parent,string name,string text,int x,int y,int w,System.Action action)

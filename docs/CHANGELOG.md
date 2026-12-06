@@ -276,3 +276,10 @@
 - Scene-local map landmark pin with cardinal direction and approximate tile distance.
 - Workshop/kitchen pixel recipe cards, preview-driven readiness, material-state colors and previous-page navigation.
 - Decorative updates throttled/bounded; all gameplay rules and save format remain unchanged.
+
+## 0.85.0-dev · Weeks 81–85
+- Static pixel terrain detail, contact shadow and directional action pose.
+- Real rune alignment, selected dial state, bounded Aether restoration effect.
+- Character and equipment sheet, K/mouse opening, safe hotbar selection and transfer.
+- Slime pursuit/return states, enemy HP and Sentinel pulse radius/charge.
+- Bilingual labels, same save schema and reduced-motion support.

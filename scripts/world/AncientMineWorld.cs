@@ -23,6 +23,7 @@ public partial class AncientMineWorld : World
     private ConstructModel _construct;
     private Node2D _sentinel;
     private Sprite2D _sentinelArt;
+    private EncounterIndicator _indicator;
     private Texture2D _awakeArt,_dormantArt;
     private Label _status;
     private Sprite2D _sword;
@@ -55,6 +56,7 @@ public partial class AncientMineWorld : World
         _combat=GetNode<CombatSession>("/root/CombatSession").State;
         _construct=GetNode<CombatSession>("/root/CombatSession").Construct;_sentinel=Entities.GetNode<Node2D>("AncientSentinel");
         _sentinelArt=_sentinel.GetNode<Sprite2D>("Sprite2D");_awakeArt=GD.Load<Texture2D>("res://assets/sprites/environment/mine/sentinel_awake.png");_dormantArt=GD.Load<Texture2D>("res://assets/sprites/environment/mine/sentinel_dormant.png");
+        _indicator=new EncounterIndicator{Name="EncounterIndicator",ZIndex=4};_sentinel.AddChild(_indicator);
         _construct.Changed+=RefreshSentinel;RefreshSentinel();
         _sword=new Sprite2D{Name="SentinelSwing",Texture=GD.Load<Texture2D>("res://assets/sprites/greenwood/sword.png"),Visible=false,ZIndex=2};_player.AddChild(_sword);_exit=Entities.GetNode<Node2D>("VillageExit");
         _hud=new InventoryHud{Name="InventoryHud"};AddChild(_hud);_hud.Configure(_session);_hud.SetCombatRegion();
@@ -91,6 +93,7 @@ public partial class AncientMineWorld : World
         _cycle.Tick(delta);
         _status.Text=L.F("Sentinel: {0}/{1}",_construct.Health,ConstructModel.MaxHealth)
             +(_construct.Charge>0?"  ·  "+L.T("Pulse charging!"):"");
+        _indicator.UpdateState(_construct.Health,ConstructModel.MaxHealth,_construct.Awake,_construct.Charge>0?(float)(1-_construct.Charge/ConstructModel.Windup+.01):0,PulseRadius);
         _sentinelArt.Modulate=_construct.Charge>0?new Color("ffc785"):Colors.White;
         var near=Nearest();_hud.SetPrompt(near==_exit?"E  Return to Greenhaven":near==_sentinel?(_construct.Claimed?"Sentinel at peace":_construct.Defeated?"E  Claim sentinel core":_construct.Awake?"Space  Strike | Step away from pulse":"E  Awaken sentinel (optional)"):near is SurveyBeacon beacon?beacon.Prompt():near is MemoryTablet tablet?tablet.Prompt():near is GatheringSite site?site.Prompt():"");
     }
@@ -132,6 +135,7 @@ public partial class AncientMineWorld : World
         int before=_construct.Health;
         if(!_construct.Strike(_combat,hit))return false;
         _sword.Position=_player.FacingDirection*15+new Vector2(0,-9);_sword.Rotation=_player.FacingDirection.Angle()+Mathf.Pi/2;_sword.Visible=true;_swingTime=.16;
+        _player.GetNode<PlayerAnimation>("AnimatedSprite2D").PlayAction(_player.FacingDirection);
         var arc=new SwingArc{Facing=_player.FacingDirection};AddChild(arc);arc.GlobalPosition=_player.GlobalPosition+new Vector2(0,-9);
         _audio.Emit(before!=_construct.Health?WorldCue.Hit:WorldCue.Swing,_player.GlobalPosition);
         if(before!=_construct.Health)AddChild(new ImpactSpark{Position=_sentinel.GlobalPosition+new Vector2(0,-8),Direction=_player.FacingDirection});

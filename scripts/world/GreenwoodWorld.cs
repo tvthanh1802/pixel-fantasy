@@ -37,6 +37,8 @@ public partial class GreenwoodWorld : World
     private double _time;
     private double _swingTime;
     private Vector2 _slimeHome;
+    private readonly SlimeBehavior _behavior=new();
+    private EncounterIndicator _enemyIndicator;
     private WorldAudio _audio;
     private DayNightCycle _cycle;
 
@@ -61,6 +63,7 @@ public partial class GreenwoodWorld : World
         RefreshChannel();
         _slime = Entities.GetNode<CharacterBody2D>("Slime");
         _slimeHome = _slime.Position;
+        _enemyIndicator=new EncounterIndicator{Name="EncounterIndicator",ZIndex=4};_slime.AddChild(_enemyIndicator);
         _slimeSprite = _slime.GetNode<Sprite2D>("Sprite2D");
         _slimeIdle = _slimeSprite.Texture;
         _slime.Visible = !_combat.IsDefeated;
@@ -79,6 +82,7 @@ public partial class GreenwoodWorld : World
         AddChild(_puzzle);
         _puzzle.Configure(_quest, GetNode<FarmingSession>("/root/FarmingSession").Farm);
         _puzzle.Closed += () => { _player.InputLocked = false; if (_quest.IsFlowRestored) _hud.Notify("Water flows again! Return to Elara."); };
+        _puzzle.Restored += () => { var burst=new AetherBurst{Name="AetherBurst"};AddChild(burst);burst.GlobalPosition=_ruin.GlobalPosition+new Vector2(0,-8); };
         SaveHud saveHud = new() { Name = "SaveHud" };
         AddChild(saveHud);
         saveHud.Configure(_player, "greenwood");
@@ -129,9 +133,7 @@ public partial class GreenwoodWorld : World
 
         if (!_combat.IsDefeated && !_combat.NeedsRetreat)
         {
-            Vector2 offset = _player.GlobalPosition - _slime.GlobalPosition;
-            Vector2 target = offset.Length() < 78 && _player.GlobalPosition.DistanceTo(_slimeHome) < 110
-                ? _player.GlobalPosition : _slimeHome;
+            Vector2 target = _behavior.Target(_slimeHome,_slime.GlobalPosition,_player.GlobalPosition);
             Vector2 move = target - _slime.GlobalPosition;
             _slime.Velocity = move.Length() > 4 ? move.Normalized() * 30 : Vector2.Zero;
             _slime.MoveAndSlide();
@@ -140,6 +142,7 @@ public partial class GreenwoodWorld : World
             { _hud.Notify("Slime bumps you! Step away.");_audio.Emit(WorldCue.Hit,_player.GlobalPosition); }
         }
         _slime.Visible = !_combat.IsDefeated;
+        _enemyIndicator.UpdateState(_combat.SlimeHealth,CombatModel.SlimeMaxHealth,_behavior.Intent==SlimeIntent.Pursue||_combat.SlimeHealth<CombatModel.SlimeMaxHealth);
         if (_combat.NeedsRetreat)
         {
             _player.InputLocked = true;
@@ -224,6 +227,7 @@ public partial class GreenwoodWorld : World
         _sword.Rotation = _player.FacingDirection.Angle() + Mathf.Pi / 2;
         _sword.Visible = true;
         _swingTime = 0.16;
+        _player.GetNode<PlayerAnimation>("AnimatedSprite2D").PlayAction(_player.FacingDirection);
         var arc=new SwingArc{Facing=_player.FacingDirection};AddChild(arc);arc.GlobalPosition=_player.GlobalPosition+new Vector2(0,-9);
         _audio.Emit(prior!=_combat.SlimeHealth?WorldCue.Hit:WorldCue.Swing,_player.GlobalPosition);
         if (prior != _combat.SlimeHealth)

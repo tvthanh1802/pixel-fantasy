@@ -13,10 +13,13 @@ public partial class AetherHud : CanvasLayer
     private readonly Button[] _dials = new Button[AetherPuzzle.DialCount];
     private readonly Texture2D[] _icons = new Texture2D[AetherPuzzle.DialCount];
     private Label _feedback;
+    private PixelMeter _alignment;
+    private Label _alignmentLabel;
     private NpcModel _quest;
     private FarmingModel _farm;
     public bool IsOpen => _panel is not null && _panel.Visible;
     public event Action Closed;
+    public event Action Restored;
 
     public void Configure(NpcModel quest, FarmingModel farm)
     {
@@ -29,8 +32,7 @@ public partial class AetherHud : CanvasLayer
         _shade = new ColorRect { Color = new Color(0,0,0,0.45f), Visible = false, MouseFilter = Control.MouseFilterEnum.Stop };
         _root.AddChild(_shade);
         _shade.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-        _panel = new Panel { Name = "PuzzlePanel", Position = new Vector2(64,60), Size = new Vector2(512,240), Visible = false };
-        _panel.AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = new Color("203733"), BorderColor = new Color("86cfbf"), BorderWidthLeft = 2, BorderWidthRight = 2, BorderWidthTop = 2, BorderWidthBottom = 2 });
+        _panel = new Panel { Name = "PuzzlePanel", Position = new Vector2(64,47), Size = new Vector2(512,266), Visible = false };
         _root.AddChild(_panel);
         MakeLabel("Title", "AETHERCRAFT / THE FIRST FLOW", 18, 12, 476, 20);
         MakeLabel("Clue", "Inscription: Roots drink rain beneath the night sky.", 18, 41, 476, 14);
@@ -46,9 +48,11 @@ public partial class AetherHud : CanvasLayer
             button.ExpandIcon=true;
             _dials[i]=button;
         }
-        MakeButton("Activate","Activate channel", 18, 180, 216, 32, () => Submit());
-        MakeButton("Close","Close (Esc)", 278, 180, 216, 32, Close);
-        _feedback=MakeLabel("Feedback","",18,213,476,13);
+        _alignmentLabel=MakeLabel("Alignment","",18,169,476,12);
+        _alignment=new PixelMeter{Name="AlignmentMeter",Position=new Vector2(58,190),Size=new Vector2(396,9),Segments=3,Fill=new Color("74dccc")};_panel.AddChild(_alignment);
+        MakeButton("Activate","Activate channel", 18, 206, 216, 32, () => Submit()).ThemeTypeVariation=AetherButtonSkin.Primary;
+        MakeButton("Close","Close (Esc)", 278, 206, 216, 32, Close);
+        _feedback=MakeLabel("Feedback","",18,239,476,13);
         _feedback.AddThemeColorOverride("font_color", new Color("f7dc93"));
         Refresh();
     }
@@ -87,15 +91,20 @@ public partial class AetherHud : CanvasLayer
     {
         if(!IsOpen) return false;
         if(!_quest.RestoreFlow(_farm.Day)) { _feedback.Text=L.T("The runes do not align. Read the inscription."); return false; }
-        Close(); return true;
+        Restored?.Invoke();Close(); return true;
     }
     private void Refresh()
     {
+        int aligned=0;
         for(int i=0;i<_dials.Length;i++)
         {
             Rune rune=_quest.Puzzle.GetRune(i);
             _dials[i].Text=L.T(rune.ToString());
             _dials[i].Icon=_icons[(int)rune];
+            bool correct=(int)rune==i;if(correct)aligned++;
+            _dials[i].ThemeTypeVariation=correct?AetherButtonSkin.Selected:"";
         }
+        _alignment.SetFraction(aligned/3f,true);
+        _alignmentLabel.Text=L.F("Runes aligned: {0}/3",aligned);
     }
 }

@@ -341,3 +341,6 @@ v0.72.0-dev, days 498–504. Five-segment HP and true attack cooldown, reusable 
 
 ## Weeks 73–80 · Adventure polish
 v0.80.0-dev, days 505–560. Inventory inspector and successful-pickup badge; bounded motion, combat and camera effects; mouse shortcuts; landmark tracking; recipe readiness; 1,592 automated PASS including 46 new cases. Debug and ExportRelease compile cleanly; manual Windows visual and performance acceptance pending.
+
+## Weeks 81–85 · Aether adventure
+v0.85.0-dev, days 561–595. Static terrain details, character shadow and short action pose, Aether rune alignment and restoration burst, equipment sheet with safe hotbar transfer, Slime pursuit and readable Sentinel pulse. 1,623 PASS (31 new); 53 scene tests plus 2 cold-save probes. Week 03 initially crashed in engine shutdown after all assertions, then passed with explicit scene teardown. Debug and ExportRelease compile cleanly, Windows x64 archive integrity verified. Windows visual, device input and FPS acceptance remain pending.

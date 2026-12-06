@@ -223,6 +223,32 @@ public partial class InventoryHud : CanvasLayer
         Refresh();
     }
 
+    // Explicit equipment shortcut; never displace an occupied hotbar slot.
+    private (int Source,int Target) ReadySlots(string id)
+    {
+        if(string.IsNullOrEmpty(id))return (-1,-1);
+        int source=-1,free=-1;
+        for(int i=0;i<_session.Bag.Capacity;i++)
+        {
+            var stack=_session.Bag.GetSlot(i);
+            if(i<8&&stack==null&&free<0)free=i;
+            if(stack?.Item.Id!=id)continue;
+            if(i<8)return (i,i);
+            if(source<0)source=i;
+        }
+        return (source,free);
+    }
+    public bool CanReadyCarriedItem(string id)
+    {
+        var (source,target)=ReadySlots(id);return source>=0&&target>=0;
+    }
+    public bool ReadyCarriedItem(string id)
+    {
+        var (source,target)=ReadySlots(id);
+        if(source<0||target<0||(source!=target&&!_session.Bag.Swap(source,target)))return false;
+        Select(target);return true;
+    }
+
     public void Select(int index)
     {
         if (index < 0 || index >= _session.Bag.Capacity) return;
