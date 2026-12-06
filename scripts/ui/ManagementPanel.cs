@@ -15,8 +15,8 @@ public partial class ManagementPanel : Control
     public event System.Action Closed;
     public void Configure()
     {
-        var panel=new Panel{Name="Panel",Position=new(52,23),Size=new(536,314),MouseFilter=MouseFilterEnum.Stop};AddChild(panel);PFTheme.Apply(panel);
-        var nav=new Panel{Name="Navigation",Position=new(12,12),Size=new(166,290),MouseFilter=MouseFilterEnum.Ignore};panel.AddChild(nav);nav.AddThemeStyleboxOverride("panel",HubSkin.Frame("wood"));
+        var panel=new Panel{Name="Panel",Position=new(52,23),Size=new(536,314),MouseFilter=MouseFilterEnum.Stop};AddChild(panel);PFTheme.Apply(panel);panel.AddThemeStyleboxOverride("panel",ManagementSkin.Frame("frame_wood"));
+        var nav=new Panel{Name="Navigation",Position=new(12,12),Size=new(166,290),MouseFilter=MouseFilterEnum.Ignore};panel.AddChild(nav);nav.AddThemeStyleboxOverride("panel",ManagementSkin.Frame("frame_moss"));
         _tab=new OptionButton{Name="Category",Visible=false};panel.AddChild(_tab);_tab.ItemSelected+=_=>Refresh();
         for(int i=0;i<Categories.Length;i++)
         {
@@ -73,7 +73,7 @@ public partial class ManagementPanel : Control
         foreach(Node old in _body.GetChildren()){_body.RemoveChild(old);old.QueueFree();}
         foreach(string line in lines)
         {
-            var card=new PanelContainer{SizeFlagsHorizontal=SizeFlags.ExpandFill,MouseFilter=MouseFilterEnum.Ignore};card.AddThemeStyleboxOverride("panel",HubSkin.Frame("moss"));
+            var card=new PanelContainer{SizeFlagsHorizontal=SizeFlags.ExpandFill,MouseFilter=MouseFilterEnum.Ignore};card.AddThemeStyleboxOverride("panel",ManagementSkin.Frame("card_moss"));
             var row=new HBoxContainer();card.AddChild(row);row.AddThemeConstantOverride("separation",8);
             row.AddChild(new TextureRect{Texture=PFTheme.Icon(Icons[selected]),CustomMinimumSize=new(20,20),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCentered,MouseFilter=MouseFilterEnum.Ignore});
             var label=new Label{Text=line,AutowrapMode=TextServer.AutowrapMode.WordSmart,SizeFlagsHorizontal=SizeFlags.ExpandFill};label.AddThemeFontSizeOverride("font_size",12);row.AddChild(label);_body.AddChild(card);

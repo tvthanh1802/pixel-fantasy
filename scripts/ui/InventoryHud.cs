@@ -108,10 +108,10 @@ public partial class InventoryHud : CanvasLayer
         _quest=GetNode<NpcSession>("/root/NpcSession").State;
         _lastQuestStage=_quest.Quest;
         _player=GetParent().GetNodeOrNull<PixelFantasy.Player.PlayerController>("Entities/Player");
-        _normal = GD.Load<Texture2D>("res://assets/sprites/ui/aether/slot_normal.png");
-        _selected = GD.Load<Texture2D>("res://assets/sprites/ui/aether/slot_selected.png");
-        _hover=GD.Load<Texture2D>("res://assets/sprites/ui/aether/slot_hover.png");
-        _pressed=GD.Load<Texture2D>("res://assets/sprites/ui/aether/slot_pressed.png");
+        _normal = GD.Load<Texture2D>("res://assets/sprites/ui/management/slot_normal.png");
+        _selected = GD.Load<Texture2D>("res://assets/sprites/ui/management/slot_selected.png");
+        _hover=GD.Load<Texture2D>("res://assets/sprites/ui/management/slot_hover.png");
+        _pressed=GD.Load<Texture2D>("res://assets/sprites/ui/management/slot_pressed.png");
         Layer = 4;
         _root = new Control { Name = "HUD", MouseFilter = Control.MouseFilterEnum.Ignore, TextureFilter = CanvasItem.TextureFilterEnum.Nearest };
         AddChild(_root);
@@ -191,8 +191,8 @@ public partial class InventoryHud : CanvasLayer
         _itemToast.Name="ItemReceipt";_itemToast.TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis;_itemToast.Hide();
         _panel = new Panel { Name = "InventoryPanel", Position = new Vector2(56, 65), Size = new Vector2(528, 222), Visible = false };
         _root.AddChild(_panel);
-        _panel.AddThemeStyleboxOverride("panel", HubSkin.Frame("wood"));
-        HubSkin.Plate(_panel,"BagInset",new Vector2(12,30),new Vector2(152,133),"moss");
+        _panel.AddThemeStyleboxOverride("panel", ManagementSkin.Frame("frame_wood"));
+        HubSkin.Plate(_panel,"BagInset",new Vector2(12,30),new Vector2(152,133),"moss").AddThemeStyleboxOverride("panel",ManagementSkin.Frame("card_moss"));
         _categoryFilter = new OptionButton { Name = "CategoryFilter", Position = new Vector2(179, 95), Size = new Vector2(71, 26) };
         _categoryFilter.AddThemeFontSizeOverride("font_size", 10);
         _panel.AddChild(_categoryFilter);
@@ -203,7 +203,7 @@ public partial class InventoryHud : CanvasLayer
         _chestArea = new Control { Name = "Chest", Position = new Vector2(260, 0), Size = new Vector2(250, 192) };
         _panel.AddChild(_chestArea);
         MakeLabel(_chestArea, "Storage chest", new Vector2(14, 7), new Vector2(230, 25), 16);
-        HubSkin.Plate(_chestArea,"ChestInset",new Vector2(6,30),new Vector2(152,133),"moss");
+        HubSkin.Plate(_chestArea,"ChestInset",new Vector2(6,30),new Vector2(152,133),"moss").AddThemeStyleboxOverride("panel",ManagementSkin.Frame("card_moss"));
         _chest = MakeGrid(_chestArea, 14, 35, true);
         _bagPageLabel=MakeLabel(_panel,"",new Vector2(179,36),new Vector2(75,22),12,true);
         _bagPrev=SmallButton(_panel,"BagPrev",179,60,34,"<",()=>TurnPage(false,-1));
@@ -230,7 +230,7 @@ public partial class InventoryHud : CanvasLayer
         _prefs.Changed += Refresh;
         _inspectPanel = new Panel { Name="ItemInspector",Position=new Vector2(267,8),Size=new Vector2(250,151),MouseFilter=Control.MouseFilterEnum.Ignore };
         _panel.AddChild(_inspectPanel);
-        _inspectPanel.AddThemeStyleboxOverride("panel",HubSkin.Frame("moss"));
+        _inspectPanel.AddThemeStyleboxOverride("panel",ManagementSkin.Frame("frame_moss"));
         _inspectIcon = new TextureRect { Name="Icon",Position=new Vector2(12,13),Size=new Vector2(44,44),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCentered,MouseFilter=Control.MouseFilterEnum.Ignore };
         _inspectPanel.AddChild(_inspectIcon);
         _inspectName=MakeLabel(_inspectPanel,"",new Vector2(64,10),new Vector2(174,40),14);
