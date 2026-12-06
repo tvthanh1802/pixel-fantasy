@@ -213,3 +213,6 @@ Two additional Wood leyline illustration textures (dormant and awakened) use the
 
 ## V7.5 — 16-bit visual direction follow-up
 Four original NPC expression atlases and two visual comparison boards: [V75 NPC expression and storyboard manifest](V75_NPC_EXPRESSIONS.md). Both boards are design reference only, not a runtime map.
+
+## V7.5 — Seasonal personal quest visual studies
+Four static concept images for the existing NPC personal quests; [reference manifest](V75_PERSONAL_QUEST_REFERENCES.md). Not imported as runtime terrain, animation or collision.
