@@ -8,6 +8,7 @@ namespace PixelFantasy.UI;
 
 public partial class CharacterCreation : Control
 {
+    public bool IsPrologue=>_page>=0;
     public const string Path = "res://scenes/main/character_creation.tscn";
     private static readonly string[] Outfits = ProfileSession.Outfits;
     private static readonly string[] Story =
@@ -237,20 +238,22 @@ public partial class CharacterCreation : Control
     private void RenderStory()
     {
         _form.Visible=_page<0;_prologue.Visible=_page>=0;
-        SetProcess((_page==0||(_page<0&&_walking))&&!_preferences.Current.ReducedMotion);
+        SetProcess((_page>=0||(_page<0&&_walking))&&!_preferences.Current.ReducedMotion);
         _cinematicTime=0;UpdateCinematic();
         if(_page>=0){_chapter.Text=L.T("The Travelling Season")+"  ·  "+$"{_page+1} / {Story.Length}";_story.Text=L.T(Story[_page]);_next.Text=L.T(_page==Story.Length-1?"Begin adventure":"Next");_next.GrabFocus();MenuMotion.Enter(_prologue);}
     }
     private void UpdateCinematic()
     {
-        _caravan.Visible=_traveller.Visible=_page==0;
-        if(_page!=0)return;
-        float t=_preferences.Current.ReducedMotion?1:Mathf.Clamp((float)_cinematicTime/6,0,1);
-        _caravan.Position=new Vector2(82+190*t,126+Mathf.Sin(t*12)*2);
-        _traveller.Position=new Vector2(38+190*t,153);
+        _caravan.Visible=_traveller.Visible=_page>=0;
+        if(_page<0)return;
+        float t=_page>0||_preferences.Current.ReducedMotion?1:Mathf.Clamp((float)_cinematicTime/6,0,1);
+        t=t*t*(3-2*t);
+        _caravan.Position=new Vector2(Mathf.Round(82+190*t),126+(_page==0?Mathf.Round(Mathf.Sin(t*12)*2*(1-t)):0));
+        _traveller.Position=new Vector2(Mathf.Round(38+190*t+(_page==2?80:0)),153);
         var frames=ProfileSession.Frames(Outfits[_outfit],_gender,_appearance);
         string clip=t>=1?"idle_right":"walk_right";
-        _traveller.Texture=frames.GetFrameTexture(clip,(int)(_cinematicTime*6)%frames.GetFrameCount(clip));
+        _traveller.Texture=frames.GetFrameTexture(clip,t>=1?0:(int)(_cinematicTime*6)%frames.GetFrameCount(clip));
+        if(t>=1)SetProcess(false);
     }
     private static readonly System.Collections.Generic.Dictionary<string,Texture2D> Swatches=new();
     private static Texture2D ColorSwatch(string hex)

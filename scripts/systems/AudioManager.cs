@@ -57,7 +57,8 @@ public partial class AudioManager : Node
     {
         var farm = _farm.Farm;
         string track = SelectTrack(GetTree().CurrentScene?.SceneFilePath ?? "", farm.MinuteOfDay, farm.Weather == WeatherKind.Rainy);
-        if (track != "" && track != "menu")
+        if(GetTree().CurrentScene is PixelFantasy.UI.CharacterCreation creator && creator.IsPrologue)track="caravan";
+        if (track != "" && track != "menu" && track != "caravan")
         {
             if (_combatTime>0 && track is "forest" or "forest_night" or "mine" or "ancient" or "mistwood" or "frostlands") track="combat";
             else if (_restoreTime>0) track="restore";
@@ -101,9 +102,9 @@ public partial class AudioManager : Node
         if (_elapsed >= FadeSeconds) return;
         _elapsed = System.Math.Min(FadeSeconds, _elapsed + delta);
         float t = (float)(_elapsed / FadeSeconds);
-        _players[_active].VolumeDb = Mathf.LinearToDb(Mathf.Max(.0001f, Mathf.Lerp(_inStart, .40f, t)));
+        _players[_active].VolumeDb = Mathf.LinearToDb(Mathf.Max(.0001f, Mathf.Lerp(_inStart, .40f, Mathf.Sin(t*Mathf.Pi/2))));
         var outgoing = _players[1-_active];
-        outgoing.VolumeDb = Mathf.LinearToDb(Mathf.Max(.0001f, _outStart * (1-t)));
+        outgoing.VolumeDb = Mathf.LinearToDb(Mathf.Max(.0001f, _outStart * Mathf.Cos(t*Mathf.Pi/2)));
         if (t >= 1) { outgoing.Stop(); outgoing.Stream = null; }
     }
 

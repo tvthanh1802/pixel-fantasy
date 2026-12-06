@@ -23,6 +23,19 @@ public partial class AudioSystemTest : Node
         using(var birds=NatureScore.Create(false))using(var insects=NatureScore.Create(true))Check(birds.GetLength()==8 && insects.GetLength()==8 && !birds.Data.AsSpan().SequenceEqual(insects.Data),"Original nature loops");
         Check(FootstepScore.Surface(true,false,0)==StepMaterial.Stone && FootstepScore.Surface(false,true,0)==StepMaterial.Wood,"Material mapping");
         using(var grass=FootstepScore.Create(StepMaterial.Grass))using(var stone=FootstepScore.Create(StepMaterial.Stone))Check(!grass.Data.AsSpan().SequenceEqual(stone.Data),"Distinct Foley");
+        Check(PixelFantasy.World.SkyShadows.ShadowOpacity(780,WeatherKind.Sunny)>PixelFantasy.World.SkyShadows.ShadowOpacity(1200,WeatherKind.Sunny),"Daylight shadows");
+        Check(PixelFantasy.World.RainStreaks.WindFor(2)>PixelFantasy.World.RainStreaks.WindFor(0),"Seasonal wind");
+        foreach(string tool in new[]{"axe","stone","copper","aether"})
+        {
+            var clip=GD.Load<AudioStreamWav>($"res://assets/audio/world/v74_{tool}.wav");
+            Check(clip!=null&&clip.GetLength()>.3, "Tool Foley "+tool);
+        }
+        Check(GD.Load<AudioStreamOggVorbis>("res://assets/audio/world/v74_river_restored.ogg").GetLength()>7,"Restored river loop");
+        foreach(string track in System.Linq.Enumerable.Append(CozyScore.Tracks,"caravan"))
+        {
+            var clip=GD.Load<AudioStreamOggVorbis>($"res://assets/audio/music/{track}.ogg");
+            Check(clip!=null&&clip.GetLength()>25,"Original score asset "+track);
+        }
         foreach (string track in CozyScore.Tracks)
         {
             using AudioStreamWav clip = CozyScore.Create(track);

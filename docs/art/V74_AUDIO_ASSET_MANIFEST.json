@@ -1,0 +1,127 @@
+{
+  "version": "V7.4",
+  "source": "docs/art/generate_v74_audio.py",
+  "license": "Original project-specific procedural synthesis; no third-party samples or compositions. Project distribution terms apply; no separate third-party license required.",
+  "assets": [
+    {
+      "path": "assets/audio/music/ancient.ogg",
+      "sha256": "f59cde7e95fd4efe9387a9a19725c61a67ce926893f1cc2707bca66a254e5fb1",
+      "status": "original candidate; musical/artistic approval pending"
+    },
+    {
+      "path": "assets/audio/music/caravan.ogg",
+      "sha256": "19b6aacd32ce7057bb45bf667c36ea30fc24ba5bd79edf79ce33e74222060758",
+      "status": "original candidate; musical/artistic approval pending"
+    },
+    {
+      "path": "assets/audio/music/combat.ogg",
+      "sha256": "27f2becafc52357d3190b6224505a9b1fe84e43d9272910973ca533f0df224ea",
+      "status": "original candidate; musical/artistic approval pending"
+    },
+    {
+      "path": "assets/audio/music/cottage.ogg",
+      "sha256": "99ca14b058a02335d5c16f9bf519bac16971edbf485da7529461481f5160e40e",
+      "status": "original candidate; musical/artistic approval pending"
+    },
+    {
+      "path": "assets/audio/music/evening.ogg",
+      "sha256": "945ba6b24ee65393f04bec9b49a7f61eddd803ff4b827b0bf4acef70c245eab6",
+      "status": "original candidate; musical/artistic approval pending"
+    },
+    {
+      "path": "assets/audio/music/farm.ogg",
+      "sha256": "076adef8014cfc1af1f670822615b4e9ff1fc7e5f959e78bfa57f72ff51b04d6",
+      "status": "original candidate; musical/artistic approval pending"
+    },
+    {
+      "path": "assets/audio/music/festival.ogg",
+      "sha256": "3a96c1322fe60e9b4cd70ad0feae1e3b447363376284cb47966aabdf8f2b0e8c",
+      "status": "original candidate; musical/artistic approval pending"
+    },
+    {
+      "path": "assets/audio/music/forest.ogg",
+      "sha256": "908b4ff3e787785274b232bf3c01dcf330739bf676b5b97094bf93f0f8d55a63",
+      "status": "original candidate; musical/artistic approval pending"
+    },
+    {
+      "path": "assets/audio/music/forest_night.ogg",
+      "sha256": "f2f8f37421eba0cd428f6e10bee72d91ec70436eb98be8c5e07e6d4b376b55b8",
+      "status": "original candidate; musical/artistic approval pending"
+    },
+    {
+      "path": "assets/audio/music/frostlands.ogg",
+      "sha256": "f7db791aa1ba2aa9de4cb4848e1ad126b59d0e7e9281e6c4947bae2b1dfaf012",
+      "status": "original candidate; musical/artistic approval pending"
+    },
+    {
+      "path": "assets/audio/music/island.ogg",
+      "sha256": "1bf2e50c4026142e4951c6f3e7a38a91bbd28b0d0c1f9846df41793d8672aa61",
+      "status": "original candidate; musical/artistic approval pending"
+    },
+    {
+      "path": "assets/audio/music/island_night.ogg",
+      "sha256": "b55a75131e3ad9a50388135b5ea4367fa07374c636b453963c6e15c9ae6572bb",
+      "status": "original candidate; musical/artistic approval pending"
+    },
+    {
+      "path": "assets/audio/music/menu.ogg",
+      "sha256": "0337ecdccbbfa683bf0f29385f8fc69e1fa0629137d6b6f7abdb5cb6a1f42f09",
+      "status": "original candidate; musical/artistic approval pending"
+    },
+    {
+      "path": "assets/audio/music/mine.ogg",
+      "sha256": "24f5ab5b7a4cf0a2122dc4488cb121809be1e6e70633cace953469fed72c2e50",
+      "status": "original candidate; musical/artistic approval pending"
+    },
+    {
+      "path": "assets/audio/music/mistwood.ogg",
+      "sha256": "c195f1e092f738bd3ca96e1886ab45f948c0986006aad656a5409b67d7833fec",
+      "status": "original candidate; musical/artistic approval pending"
+    },
+    {
+      "path": "assets/audio/music/rain.ogg",
+      "sha256": "0050b81a27aed7e109ed1335ae5f62ec8923c3d5dd76e763317d4f7d91933d3d",
+      "status": "original candidate; musical/artistic approval pending"
+    },
+    {
+      "path": "assets/audio/music/restore.ogg",
+      "sha256": "a01bb8a67e60c628b79350b663b2053cf8b1718d9fdcf67591b3d2d246541d63",
+      "status": "original candidate; musical/artistic approval pending"
+    },
+    {
+      "path": "assets/audio/music/village.ogg",
+      "sha256": "40f1d537c39c9140d4a97f2e48065dd43a5f69852b3bc9ab5aa2aa4ac7c8d490",
+      "status": "original candidate; musical/artistic approval pending"
+    },
+    {
+      "path": "assets/audio/world/v74_aether.wav",
+      "sha256": "22ff189639158389dafdeb9cb0b9ca05e6f15f26db6ade0f4d0c0d1298105969",
+      "status": "original Foley/ambience; listening QA pending"
+    },
+    {
+      "path": "assets/audio/world/v74_axe.wav",
+      "sha256": "00e4e5e2896b8059d8d4f725eb2886b93acdc26390ee9cce76eb277bf738a108",
+      "status": "original Foley/ambience; listening QA pending"
+    },
+    {
+      "path": "assets/audio/world/v74_copper.wav",
+      "sha256": "900834e910a7ba8465bef8979978100d83ac491ea272d7aa87c4f0de635c06d9",
+      "status": "original Foley/ambience; listening QA pending"
+    },
+    {
+      "path": "assets/audio/world/v74_river_restored.ogg",
+      "sha256": "275997a561eed35699e3e77bfc04f44d41f1463cdce88ba22be6cf9ea6e645d4",
+      "status": "original Foley/ambience; listening QA pending"
+    },
+    {
+      "path": "assets/audio/world/v74_stone.wav",
+      "sha256": "84de05411194091f490ffc3dcb9afa4786044a19444f389e85806759c4e1a0b3",
+      "status": "original Foley/ambience; listening QA pending"
+    }
+  ],
+  "fallback": {
+    "source": "scripts/systems/CozyScore.cs",
+    "status": "placeholder; retained for missing files only"
+  },
+  "visuals": "Existing approved V7 assets; procedural changes to lighting, shadows, rain, fog and water; no new visual files."
+}

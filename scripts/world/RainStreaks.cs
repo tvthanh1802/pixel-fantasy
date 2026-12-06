@@ -8,6 +8,8 @@ public partial class RainStreaks : Control
     private double _time,_redraw;
     public int RedrawCount {get;private set;}
     public const int DropCount = 92;
+    public int SeasonIndex {get;set;}
+    public static float WindFor(int season)=>season switch {0=>14,1=>23,2=>34,_=>18};
     public override void _Process(double delta)
     {
         if (!Visible) return;
@@ -22,8 +24,8 @@ public partial class RainStreaks : Control
         {
             float speed=80+i%5*15;
             float y=(float)((i*73+_time*speed)%(Size.Y+12))-6;
-            float x=(float)((i*137+_time*23)%(Size.X+12))-6;
-            DrawLine(new Vector2(x,y),new Vector2(x-2,y+7),new Color(.66f,.82f,.98f,.42f),1);
+            float x=(float)((i*137+_time*WindFor(SeasonIndex))%(Size.X+12))-6;
+            DrawLine(new Vector2(x,y),new Vector2(x-Mathf.Round(WindFor(SeasonIndex)/9),y+7),new Color(.66f,.82f,.98f,.42f),1);
         }
         // Small screen-space splashes complement streaks; fixed count.
         for(int i=0;i<12;i++)

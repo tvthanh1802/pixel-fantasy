@@ -142,8 +142,8 @@ public partial class DayNightCycle : Node2D
 
     public static Color WeatherTint(Color tint,WeatherKind weather) => tint * (weather switch
     {
-        WeatherKind.Cloudy => new Color("c7d3dc"),
-        WeatherKind.Rainy => new Color("9fb6ce"),
+        WeatherKind.Cloudy => new Color("d5e0e7"),
+        WeatherKind.Rainy => new Color("b0c5dc"),
         _ => Colors.White
     });
 
@@ -155,7 +155,7 @@ public partial class DayNightCycle : Node2D
 
     public static Color TintAt(double minute)
     {
-        Color dawn=new("f0cc9d"), noon=Colors.White, sunset=new("efad87"), night=new("6477a5");
+        Color dawn=new("f0cc9d"), noon=Colors.White, sunset=new("efad87"), night=new("8495bd");
         if(minute<480)return dawn.Lerp(noon,Mathf.Clamp((float)(minute-360)/120,0,1));
         if(minute<960)return noon;
         if(minute<1080)return noon.Lerp(sunset,(float)(minute-960)/120);

@@ -30,6 +30,7 @@ public partial class WaterGlints : Node2D
         {
             float x=(float)((_phase+i*Length/3)%Length)-Length/2;
             DrawRect(new Rect2(Mathf.Floor(x),i%2*2,3,1),new Color("b3f4e4"));
+            DrawRect(new Rect2(Mathf.Floor(x)-2,i%2*2+1,2,1),new Color("77c5c3"));
         }
     }
 }

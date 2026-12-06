@@ -48,6 +48,7 @@ public partial class WeatherPresentation : Node2D
     public void Refresh()
     {
         bool rainy=_farm.Weather==WeatherKind.Rainy;
+        _streaks.SeasonIndex=_farm.SeasonIndex;
         bool moving=rainy&&!_prefs.Current.ReducedMotion;
         if(_streaks.Visible!=moving)_streaks.Visible=moving;
         if(_streaks.IsProcessing()!=moving)_streaks.SetProcess(moving);

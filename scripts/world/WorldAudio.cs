@@ -49,7 +49,7 @@ public partial class WorldAudio : Node2D
         AmbiencePath=$"res://assets/audio/world/{(ambientVariant??(forest?"forest":"village"))}_ambience.ogg";
         _ambience=new AudioStreamPlayer{Name="RegionAmbience",Bus="Ambience",VolumeDb=-12,Stream=Loop(AmbiencePath)};AddChild(_ambience);
         if(!localFlow){if(!Headless)_ambience.Play();return;}
-        _flow=new AudioStreamPlayer2D{Name="FlowAmbience",Bus="Ambience",VolumeDb=-6,Stream=Loop("res://assets/audio/world/flow_ambience.ogg"),MaxDistance=140,Attenuation=1.4f};AddChild(_flow);_flow.GlobalPosition=flowPosition;
+        _flow=new AudioStreamPlayer2D{Name="FlowAmbience",Bus="Ambience",VolumeDb=-6,Stream=Loop("res://assets/audio/world/v74_river_restored.ogg"),MaxDistance=140,Attenuation=1.4f};AddChild(_flow);_flow.GlobalPosition=flowPosition;
         _restored=quest.IsFlowRestored;
         if(!Headless){_ambience.Play();if(_restored)_flow.Play();}
         _quest.Changed+=OnQuestChanged;
@@ -64,10 +64,10 @@ public partial class WorldAudio : Node2D
     {
         if(_restored==_quest.IsFlowRestored)return;
         _restored=_quest.IsFlowRestored;
-        if(_restored){Emit(WorldCue.Restore,_flow.GlobalPosition);if(!Headless)_flow.Play();}
+        if(_restored){Emit(WorldCue.Restore,_flow.GlobalPosition);if(!Headless){_flow.VolumeDb=-40;_flow.Play();CreateTween().TweenProperty(_flow,"volume_db",-6f,2.0);}}
         else _flow.Stop();
     }
-    public void Emit(WorldCue cue,Vector2 position)
+    public void Emit(WorldCue cue,Vector2 position,string foley=null)
     {
         if(!_clips.TryGetValue(cue,out var clip))return;
         CueCount++;LastCue=cue;
@@ -75,13 +75,19 @@ public partial class WorldAudio : Node2D
         if(!Headless)
         {
             var voice=_voices[_voice++%_voices.Length];
-            voice.Stream=cue==WorldCue.Step?Footstep(position):clip;voice.PitchScale=1;voice.VolumeDb=cue==WorldCue.Step?-18:-7;voice.Play();
+            voice.Stream=foley!=null?ToolClip(foley):cue==WorldCue.Step?Footstep(position):clip;voice.PitchScale=1;voice.VolumeDb=cue==WorldCue.Step?-18:-7;voice.Play();
         }
         if(!_preferences.Current.ReducedMotion && cue is WorldCue.Pickup or WorldCue.Plant or WorldCue.Harvest or WorldCue.Water or WorldCue.Restore)
         {
             var burst=new ActionSparkles{Name="ActionSparkles",ZIndex=4,Tint=cue==WorldCue.Water?new Color("a2e9ff"):new Color("ffde89")};
             AddChild(burst);burst.GlobalPosition=position+new Vector2(0,-10);
         }
+    }
+    private readonly Dictionary<string,AudioStream> _tools=new();
+    private AudioStream ToolClip(string id)
+    {
+        if(!_tools.TryGetValue(id,out var clip))_tools[id]=clip=GD.Load<AudioStream>($"res://assets/audio/world/v74_{id}.wav");
+        return clip;
     }
     private AudioStreamWav Footstep(Vector2 position)
     {

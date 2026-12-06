@@ -12,6 +12,7 @@ public partial class SkyShadows : Node2D
     private double _elapsed,_phase;
     private WeatherKind? _last;
     private bool _reduced;
+    private int _lastMinute=-1;
     public int RedrawCount {get;private set;}
     public override void _Ready()
     {
@@ -24,9 +25,10 @@ public partial class SkyShadows : Node2D
     {
         bool reduced=_prefs.Current.ReducedMotion;
         var weather=_farm.Weather;
-        if(_last!=weather||_reduced!=reduced)
+        int minute=(int)_farm.MinuteOfDay/30;
+        if(_last!=weather||_reduced!=reduced||_lastMinute!=minute)
         {
-            _last=weather;_reduced=reduced;_elapsed=0;
+            _last=weather;_reduced=reduced;_lastMinute=minute;_elapsed=0;if(reduced)_phase=0;
             Visible=weather!=WeatherKind.Rainy;
             RedrawCount++;QueueRedraw();return;
         }
@@ -36,10 +38,11 @@ public partial class SkyShadows : Node2D
         _phase=(_phase+_elapsed*6)%Mathf.Max(1,Bounds.Size.X+160);
         _elapsed=0;RedrawCount++;QueueRedraw();
     }
+    public static float ShadowOpacity(double minute,WeatherKind weather)=>weather==WeatherKind.Rainy?0:Mathf.Clamp(1-Mathf.Abs((float)(minute-780))/540f,0,1)*(weather==WeatherKind.Cloudy?.13f:.075f);
     public override void _Draw()
     {
         if(Bounds.Size.X<=0||Bounds.Size.Y<=0||!Visible)return;
-        var color=new Color(.14f,.22f,.25f,_last==WeatherKind.Cloudy?.12f:.045f);
+        var color=new Color(.14f,.22f,.25f,ShadowOpacity(_farm.MinuteOfDay,_last??WeatherKind.Sunny));
         for(int i=0;i<5;i++)
         {
             float x=Bounds.Position.X+Mathf.Floor((float)((i*173+_phase)%(Bounds.Size.X+160))-80);

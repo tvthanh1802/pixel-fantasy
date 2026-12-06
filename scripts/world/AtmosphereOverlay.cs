@@ -35,7 +35,7 @@ public partial class AtmosphereOverlay : Node2D
     public override void _Draw()
     {
         if(_farm==null||Bounds.Size.X<=0||Bounds.Size.Y<=0)return;
-        float fog=FogAt(_farm.MinuteOfDay);
+        float fog=FogAt(_farm.MinuteOfDay)*(1+(_farm.SeasonIndex==3?.25f:0));
         float sun=Forest?SunAt(_farm.MinuteOfDay,_farm.Weather):0;
         float width=Bounds.Size.X,height=Bounds.Size.Y;
         Vector2 origin=Bounds.Position;
@@ -43,14 +43,15 @@ public partial class AtmosphereOverlay : Node2D
         {
             float y=(i*71+height*.3f)%height;
             float shift=_preferences.Current.ReducedMotion?0:Mathf.Sin((float)_phase*.15f+i)*12;
-            DrawRect(new Rect2(origin+new Vector2(shift,y),new Vector2(width,12)),new Color(.83f,.94f,.88f,fog*.38f));
-            DrawRect(new Rect2(origin+new Vector2(shift,y+3),new Vector2(width,6)),new Color(.83f,.94f,.88f,fog*.45f));
+            DrawRect(new Rect2(origin+new Vector2(Mathf.Max(0,shift),y),new Vector2(width-Mathf.Abs(shift),12)),new Color(.83f,.94f,.88f,fog*.38f));
+            DrawRect(new Rect2(origin+new Vector2(Mathf.Max(0,shift),y+3),new Vector2(width-Mathf.Abs(shift),6)),new Color(.83f,.94f,.88f,fog*.45f));
         }
         for(int i=0;i<4;i++)
         {
-            float x=width*(i+.5f)/4;
+            float x=width*(i+.25f)/4;
             var p=origin+new Vector2(x,0);
             DrawColoredPolygon(new[]{p,p+new Vector2(17,0),p+new Vector2(110,height*.62f),p+new Vector2(45,height*.62f)},new Color(1,.89f,.57f,sun));
+            DrawColoredPolygon(new[]{p+new Vector2(4,0),p+new Vector2(9,0),p+new Vector2(75,height*.50f),p+new Vector2(49,height*.50f)},new Color(1,.94f,.72f,sun*.65f));
         }
     }
 }
