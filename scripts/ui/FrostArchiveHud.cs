@@ -33,7 +33,7 @@ public partial class FrostArchiveHud : CanvasLayer
     }
     private Label LabelAt(string n,int x,int y,int w,int h,int fs){var l=new Label{Name=n,Position=new Vector2(x,y),Size=new Vector2(w,h),MouseFilter=Control.MouseFilterEnum.Ignore};l.AddThemeFontSizeOverride("font_size",fs);_panel.AddChild(l);return l;}
     private Button ButtonAt(string n,int x,int y,int w,int h,string t,System.Action cb){var b=new Button{Name=n,Position=new Vector2(x,y),Size=new Vector2(w,h),Text=t,TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis,ThemeTypeVariation=AetherButtonSkin.Primary};b.Pressed+=cb;_panel.AddChild(b);return b;}
-    public void Open(bool atCore){_atCore=atCore;_root.Show();_feedback.Text=L.T(_archive.Restored?"The archive is restored.":atCore?"Read all pages, then align the runes.":"Align the runes at the archive core.");Refresh();}
+    public void Open(bool atCore){_atCore=atCore;_root.Show();_feedback.Text=L.T(_archive.Restored?"The archive is restored.":atCore?"Read all pages, then align the runes.":"Align the runes at the archive core.");Refresh();MenuAccess.FocusFirst(_root);}
     public void Close(){if(!IsOpen)return;_root.Hide();Closed?.Invoke();}
     public ArchiveResult Choose(int i)
     {

@@ -51,7 +51,7 @@ public partial class RequestHud : CanvasLayer
     {
         var b=new Button{Name=name,Position=new Vector2(x,y),Size=new Vector2(width,32),FocusMode=Control.FocusModeEnum.All};b.AddThemeFontSizeOverride("font_size",12);b.Pressed+=action;_panel.AddChild(b);return b;
     }
-    public void Open(){_feedback.Text=L.T(LeylineProgress.AldenMessage(_npc,_farm));_root.Show();PFMotion.Reveal(_panel);Refresh();}
+    public void Open(){_feedback.Text=L.T(LeylineProgress.AldenMessage(_npc,_farm));_root.Show();PFMotion.Reveal(_panel);Refresh();MenuAccess.FocusFirst(_root);}
     public void Close(){if(!IsOpen)return;_root.Hide();Closed?.Invoke();}
     public bool Act(int index)
     {

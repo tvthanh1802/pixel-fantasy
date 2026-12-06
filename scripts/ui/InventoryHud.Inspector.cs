@@ -20,6 +20,7 @@ public partial class InventoryHud
         _inspectName.Text=stack is ItemStack item?L.T(item.Item.DisplayName):L.T("Empty slot");
         _inspectName.Modulate=stack is ItemStack named?ItemPresentation.ColorFor(ItemPresentation.Rarity(named.Item.Id)):Colors.White;
         _inspectType.Text=stack is ItemStack typed?ItemPresentation.Summary(typed):"";
+        _inspectName.TooltipText=ItemPresentation.Tooltip(stack);
         _inspectDetail.Text=stack is ItemStack detail?ItemPresentation.Detail(detail)+"\n"+ItemPresentation.ValueLine(detail):L.T("Select or hover an item.");
     }
 

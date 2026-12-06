@@ -27,7 +27,7 @@ public static class PFMotion
     // For non-modal visual panels: fade without accepting additional input.
     public static void FadeOut(Control control, double duration = CloseSeconds)
     {
-        if (!control.Visible) return;
+        if (!control.Visible || control.HasMeta("pf_restore_mouse")) return;
         Stop(control);
         if (!control.IsInsideTree() || Reduced(control)) { Dismiss(control); return; }
         var focused=control.GetViewport().GuiGetFocusOwner();

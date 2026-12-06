@@ -1,0 +1,106 @@
+{
+  "baseline": "6ff0a81cb88d5ce9265db2f6e9f722109c46c41a",
+  "assets": [
+    {
+      "path": "docs/art/references/v72_ui/crafting.jpg",
+      "size": [
+        959,
+        540
+      ],
+      "source": "Original AI-generated UI concept, created for PixelFantasy V7.2; compressed review copy of the full-resolution original displayed in chat",
+      "license": "AI-generated, project-use subject to applicable OpenAI terms and owner review; no third-party asset incorporated intentionally",
+      "role": "concept-only; not a runtime texture; not a screenshot",
+      "pivot": null
+    },
+    {
+      "path": "docs/art/references/v72_ui/elara_shop.jpg",
+      "size": [
+        959,
+        540
+      ],
+      "source": "Original AI-generated UI concept, created for PixelFantasy V7.2; compressed review copy of the full-resolution original displayed in chat",
+      "license": "AI-generated, project-use subject to applicable OpenAI terms and owner review; no third-party asset incorporated intentionally",
+      "role": "concept-only; not a runtime texture; not a screenshot",
+      "pivot": null
+    },
+    {
+      "path": "docs/art/references/v72_ui/hud.jpg",
+      "size": [
+        959,
+        540
+      ],
+      "source": "Original AI-generated UI concept, created for PixelFantasy V7.2; compressed review copy of the full-resolution original displayed in chat",
+      "license": "AI-generated, project-use subject to applicable OpenAI terms and owner review; no third-party asset incorporated intentionally",
+      "role": "concept-only; not a runtime texture; not a screenshot",
+      "pivot": null
+    },
+    {
+      "path": "docs/art/references/v72_ui/inventory.jpg",
+      "size": [
+        959,
+        540
+      ],
+      "source": "Original AI-generated UI concept, created for PixelFantasy V7.2; compressed review copy of the full-resolution original displayed in chat",
+      "license": "AI-generated, project-use subject to applicable OpenAI terms and owner review; no third-party asset incorporated intentionally",
+      "role": "concept-only; not a runtime texture; not a screenshot",
+      "pivot": null
+    },
+    {
+      "path": "docs/art/references/v72_ui/meadow.jpg",
+      "size": [
+        959,
+        540
+      ],
+      "source": "Original AI-generated UI concept, created for PixelFantasy V7.2; compressed review copy of the full-resolution original displayed in chat",
+      "license": "AI-generated, project-use subject to applicable OpenAI terms and owner review; no third-party asset incorporated intentionally",
+      "role": "concept-only; not a runtime texture; not a screenshot",
+      "pivot": null
+    },
+    {
+      "path": "docs/art/references/v72_ui/pause.jpg",
+      "size": [
+        959,
+        540
+      ],
+      "source": "Original AI-generated UI concept, created for PixelFantasy V7.2; compressed review copy of the full-resolution original displayed in chat",
+      "license": "AI-generated, project-use subject to applicable OpenAI terms and owner review; no third-party asset incorporated intentionally",
+      "role": "concept-only; not a runtime texture; not a screenshot",
+      "pivot": null
+    },
+    {
+      "path": "docs/art/references/v72_ui/title.jpg",
+      "size": [
+        959,
+        540
+      ],
+      "source": "Original AI-generated UI concept, created for PixelFantasy V7.2; compressed review copy of the full-resolution original displayed in chat",
+      "license": "AI-generated, project-use subject to applicable OpenAI terms and owner review; no third-party asset incorporated intentionally",
+      "role": "concept-only; not a runtime texture; not a screenshot",
+      "pivot": null
+    },
+    {
+      "path": "assets/sprites/ui/v72/requirement_missing.png",
+      "size": [
+        16,
+        16
+      ],
+      "source": "Original scripted pixel artwork, tools/draw_v72_ui_status.py",
+      "license": "Original project contribution; project-use permission, no external art source",
+      "role": "runtime purchase requirements badge",
+      "pivot": "center (8,8)",
+      "runtime": "scripts/world/MeadowParcel.cs"
+    },
+    {
+      "path": "assets/sprites/ui/v72/requirement_ready.png",
+      "size": [
+        16,
+        16
+      ],
+      "source": "Original scripted pixel artwork, tools/draw_v72_ui_status.py",
+      "license": "Original project contribution; project-use permission, no external art source",
+      "role": "runtime purchase requirements badge",
+      "pivot": "center (8,8)",
+      "runtime": "scripts/world/MeadowParcel.cs"
+    }
+  ]
+}

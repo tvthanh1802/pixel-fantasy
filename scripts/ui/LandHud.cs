@@ -53,7 +53,7 @@ public partial class LandHud : CanvasLayer
     {
         var b=new Button{Name=name,Position=new Vector2(x,y),Size=new Vector2(w,30),FocusMode=Control.FocusModeEnum.All};b.AddThemeFontSizeOverride("font_size",13);b.Pressed+=action;_panel.AddChild(b);return b;
     }
-    public void Open(){_confirm=false;_root.Show();PFMotion.Reveal(_panel);Refresh();}
+    public void Open(){_confirm=false;_root.Show();PFMotion.Reveal(_panel);Refresh();if(_upgrade.Disabled)_close.GrabFocus();else _upgrade.GrabFocus();}
     public void Close(){if(!IsOpen)return;_confirm=false;_root.Hide();Closed?.Invoke();}
     public void RequestUpgrade()
     {
@@ -74,10 +74,13 @@ public partial class LandHud : CanvasLayer
         _tier.Text=L.F("Tier {0}: {1}  |  {2} plots",(int)_farm.Tier,L.T(complete?"Farmstead":expanded?"Cottage":"Homestead"),_farm.ActivePlotCount);
         _benefit.Text=L.T(complete?"Farmstead complete: twelve extra plots in the annex.":next?"Upgrade to Farmstead: unlock twelve more plots in the annex.":expanded?"Your cottage is upgraded. All twelve plots are available.":"Upgrade to Cottage: unlock six more plots and renovate your house.");
         _benefit.AddThemeFontSizeOverride("font_size",_prefs.Current.LargeDialogue?16:13);
-        _coins.Text=L.F("Coins: {0}/{1}",_npc.Coins,next?NpcModel.FarmsteadCoins:NpcModel.UpgradeCoins);
-        _wood.Text=L.F(next?"Planks: {0}/{1}":"Wood: {0}/{1}",_bag.Count(next?"wooden_plank":"wood"),next?NpcModel.FarmsteadWood:NpcModel.UpgradeWood);
-        _stone.Text=L.F(next?"Fittings: {0}/{1}":"Stone: {0}/{1}",_bag.Count(next?"stone_fitting":"stone"),next?NpcModel.FarmsteadStone:NpcModel.UpgradeStone);
+        _coins.Text=MaterialRequirements.Describe(L.T("Coins"),_npc.Coins,next?NpcModel.FarmsteadCoins:NpcModel.UpgradeCoins);
+        _wood.Text=MaterialRequirements.Describe(L.T(next?"Planks":"Wood"),_bag.Count(next?"wooden_plank":"wood"),next?NpcModel.FarmsteadWood:NpcModel.UpgradeWood);
+        _stone.Text=MaterialRequirements.Describe(L.T(next?"Fittings":"Stone"),_bag.Count(next?"stone_fitting":"stone"),next?NpcModel.FarmsteadStone:NpcModel.UpgradeStone);
         _coins.Visible=_wood.Visible=_stone.Visible=!expanded||next;
+        _coins.AddThemeColorOverride("font_color",_npc.Coins<(next?NpcModel.FarmsteadCoins:NpcModel.UpgradeCoins)?new Color("E6A184"):new Color("D9EAD2"));
+        _wood.AddThemeColorOverride("font_color",_bag.Count(next?"wooden_plank":"wood")<(next?NpcModel.FarmsteadWood:NpcModel.UpgradeWood)?new Color("E6A184"):new Color("D9EAD2"));
+        _stone.AddThemeColorOverride("font_color",_bag.Count(next?"stone_fitting":"stone")<(next?NpcModel.FarmsteadStone:NpcModel.UpgradeStone)?new Color("E6A184"):new Color("D9EAD2"));
         var result=Preview();
         if(result!=LandUpgradeResult.Success)_confirm=false;
         _status.Text=L.T(result switch

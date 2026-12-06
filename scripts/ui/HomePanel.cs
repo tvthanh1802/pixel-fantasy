@@ -28,7 +28,7 @@ public partial class HomePanel : CanvasLayer
         _home=home;_mist=mist;_bag=bag;Layer=9;
         _root=new Control{Name="Root",MouseFilter=Control.MouseFilterEnum.Stop};AddChild(_root);_root.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         _root.AddChild(new ColorRect{Size=new Vector2(640,360),Color=new Color(0,0,0,.55f)});
-        _panel=new Panel{Name="Panel",Position=new Vector2(24,14),Size=new Vector2(592,332)};_root.AddChild(_panel);
+        _panel=new Panel{Name="Panel",Position=new Vector2(24,14),Size=new Vector2(592,332)};_root.AddChild(_panel);PFTheme.Apply(_panel);
         LabelAt("Title",L.T("HOME DESIGN"),16,8,400,25,20);
         ButtonAt("Close",L.T("Close (Esc)"),468,8,108,26,Close);
         for(int i=0;i<5;i++)
@@ -60,7 +60,7 @@ public partial class HomePanel : CanvasLayer
         var b=new Button{Name=name,Text=text,Position=new Vector2(x,y),Size=new Vector2(w,h),TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis,FocusMode=Control.FocusModeEnum.All};
         b.AddThemeFontSizeOverride("font_size",12);b.Pressed+=action;_panel.AddChild(b);return b;
     }
-    public void Open(){_selected=DecorKind.Empty;_feedback.Text="";_root.Show();Refresh();}
+    public void Open(){_selected=DecorKind.Empty;_feedback.Text="";_root.Show();Refresh();_panel.GetNode<Button>("Close").GrabFocus();}
     public void Close(){if(!IsOpen)return;_root.Hide();Closed?.Invoke();}
     public bool CraftOrSelect(DecorKind kind)
     {
@@ -83,12 +83,16 @@ public partial class HomePanel : CanvasLayer
         if(!IsOpen||GetTree().Paused||!_home.Store(slot))return false;
         _feedback.Text=L.T("Decoration stored");return true;
     }
+    private static string MaterialName(string id) =>
+        L.T(GD.Load<ItemDefinition>($"res://resources/items/{id}.tres")?.DisplayName ?? id);
     private void Refresh()
     {
         for(int i=0;i<5;i++)
         {
             var kind=(DecorKind)(i+1);var c=HomeModel.Cost(kind);bool owned=_home.Owns(kind);
-            _cost[i].Text=owned?L.T("Owned"):(kind==DecorKind.MistbloomVase&&!_mist.Delivered?L.T("Complete the Mistwood survey first"):L.F("{0} {1}/{2} · {3} {4}/{5}",L.T(c.First),_bag.Count(c.First),c.FirstCount,L.T(c.Second),_bag.Count(c.Second),c.SecondCount));
+            _cost[i].Text=owned?L.T("Owned"):(kind==DecorKind.MistbloomVase&&!_mist.Delivered?L.T("Complete the Mistwood survey first"):MaterialRequirements.Describe(MaterialName(c.First),_bag.Count(c.First),c.FirstCount)+" | "+MaterialRequirements.Describe(MaterialName(c.Second),_bag.Count(c.Second),c.SecondCount));
+            _cost[i].TooltipText=_cost[i].Text;_cost[i].MouseFilter=Control.MouseFilterEnum.Pass;
+            _craft[i].TooltipText=_cost[i].Text;
             _craft[i].Text=L.T(owned?"Select":"Craft");
             _craft[i].Disabled=!owned&&!_home.CanCraft(kind,_bag,_mist.Delivered);
             _craft[i].ThemeTypeVariation=_selected==kind?AetherButtonSkin.Primary:AetherButtonSkin.Secondary;

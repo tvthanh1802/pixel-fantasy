@@ -201,3 +201,6 @@ Meadow sprites and Alden are mapped to the existing locked world palette, withou
 
 ### AI01 V7.2 visual refresh
 16 original pixel UI PNGs (including 25 button states), generated using `docs/art/generate_v72_ui.py`, locked Bright Cozy palette, no external imagery. File-by-file dimensions, usage and rights: [V7.2 asset provenance](../AI01_V72_ACCESSIBILITY.md#asset-provenance).
+
+## V7.2 AI01 — UI accessibility
+See [V72_UI_ASSET_MANIFEST.json](V72_UI_ASSET_MANIFEST.json) for two original 16×16 status sprites and seven text-free generated reference compositions (compressed JPEG review copies). References are not runtime textures or gameplay screenshots. Existing Bright Cozy theme/frame/portrait assets retain prior provenance; no third-party asset license changes.

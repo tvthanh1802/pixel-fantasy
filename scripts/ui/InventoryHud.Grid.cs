@@ -81,7 +81,7 @@ public partial class InventoryHud
     }
     private void JumpToMatches()
     {
-        if(!IsOpen || !SearchActive)return;
+        if(!IsOpen || _restoringFilters || !SearchActive)return;
         _dragToken=0;
         int FirstPage(InventoryModel inventory,int fallback)
         {
@@ -97,7 +97,7 @@ public partial class InventoryHud
         string query = _search?.Text.Trim() ?? "";
         if (stack is not ItemStack item) return _categoryFilter.Selected <= 0 && query.Length == 0;
         bool category = _categoryFilter.Selected <= 0 || (_categoryFilter.Selected==_categoryFilter.ItemCount-1 ? _session.Management.IsFavorite(item.Item.Id) : (int)ItemPresentation.Category(item.Item.Id) == _categoryFilter.Selected - 1);
-        return category && (query.Length == 0 || ItemPresentation.SearchMatches(item.Item,query));
+        return category && InventorySearch.Matches(query,L.T(item.Item.DisplayName),item.Item.DisplayName,item.Item.Id);
     }
 
     private void Render(Slot slot, ItemStack? stack, bool selected)

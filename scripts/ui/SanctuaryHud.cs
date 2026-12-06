@@ -42,7 +42,7 @@ public partial class SanctuaryHud : CanvasLayer
     {var l=new Label{Name=name,Position=new Vector2(x,y),Size=new Vector2(w,h),MouseFilter=Control.MouseFilterEnum.Ignore};l.AddThemeFontSizeOverride("font_size",font);_panel.AddChild(l);return l;}
     private Button ButtonAt(string name,int x,int y,int w,Action action)
     {var b=new Button{Name=name,Position=new Vector2(x,y),Size=new Vector2(w,28),FocusMode=Control.FocusModeEnum.All};b.AddThemeFontSizeOverride("font_size",12);b.Pressed+=action;_panel.AddChild(b);return b;}
-    public void Open(){_feedback.Text="";_root.Show();Refresh();}
+    public void Open(){_feedback.Text="";_root.Show();Refresh();MenuAccess.FocusFirst(_root);}
     public void Close(){if(!IsOpen)return;_root.Hide();Closed?.Invoke();}
     private bool Active=>IsOpen&&!GetTree().Paused;
     public CareResult TryBuild()=>Active?_model.Build(_bag):CareResult.Unavailable;

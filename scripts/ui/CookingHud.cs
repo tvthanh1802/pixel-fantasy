@@ -76,8 +76,8 @@ public partial class CookingHud : CanvasLayer
         var b=new Button{Name=name,Position=new Vector2(x,y),Size=new Vector2(w,32),FocusMode=Control.FocusModeEnum.All};
         b.AddThemeFontSizeOverride("font_size",13);b.Pressed+=action;_panel.AddChild(b);return b;
     }
-    public void Open(){_page=0;_quantity=1;_feedback.Text="";_root.Show();PFMotion.Reveal(_panel);Refresh();}
-    public void Close(){if(!IsOpen)return;PFMotion.Dismiss(_panel);_root.Hide();Closed?.Invoke();}
+    public void Open(){_page=Math.Clamp(MenuMemory.Read(this,"cook_page",0).AsInt32(),0,2);_quantity=MenuMemory.Read(this,"cook_quantity",1).AsInt32();_feedback.Text="";_root.Show();PFMotion.Reveal(_panel);Refresh();_close.GrabFocus();}
+    public void Close(){if(!IsOpen)return;MenuMemory.Write(this,"cook_page",_page);MenuMemory.Write(this,"cook_quantity",_quantity);PFMotion.Dismiss(_panel);_root.Hide();Closed?.Invoke();}
     public CraftResult TryCook(int index,int quantity=1)
     {
         if(!IsOpen||GetTree().Paused||index<0||index>=CookingModel.RecipeCount||index/4!=_page)return CraftResult.Unavailable;
@@ -109,7 +109,7 @@ public partial class CookingHud : CanvasLayer
             _panel.GetNode<Panel>("RecipeFrame"+i).Visible=visible;
             var item=_model.Output(i).Item;
             _names[i].Text=L.F("{0}  (+{1} HP)",L.T(item.DisplayName),CookingModel.Food(item.Id).Value.Healing);
-            _costs[i].Text=string.Join("  |  ",_model.Costs(i).Select(c=>L.F("{0}: {1}/{2}",L.T(c.Item.DisplayName),_bag.Count(c.Item.Id),c.Quantity*_quantity)));
+            _costs[i].Text=string.Join("  |  ",_model.Costs(i).Select(c=>MaterialRequirements.Describe(L.T(c.Item.DisplayName),_bag.Count(c.Item.Id),c.Quantity*_quantity)));
             var result=_model.Preview(i,_quantity);_cook[i].Text=L.T(Status(result))+(result==CraftResult.Success&&_quantity>1?$" ×{_quantity}":"");_cook[i].Disabled=result!=CraftResult.Success;
             _cook[i].ThemeTypeVariation=AetherButtonSkin.Primary;
             _names[i].AddThemeColorOverride("font_color",ItemPresentation.ColorFor(ItemPresentation.Rarity(item.Id)));

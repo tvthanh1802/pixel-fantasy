@@ -68,7 +68,7 @@ public partial class AetherHud : CanvasLayer
     }
     private Button MakeButton(string name,string title,int x,int y,int w,int h,Action action)
     {
-        Button b=new() { Name=name, Text=L.T(title), Position=new Vector2(x,y), Size=new Vector2(w,h), FocusMode=Control.FocusModeEnum.None };
+        Button b=new() { Name=name, Text=L.T(title), Position=new Vector2(x,y), Size=new Vector2(w,h), FocusMode=Control.FocusModeEnum.All };
         b.AddThemeFontSizeOverride("font_size",14);
         b.Pressed+=action;
         _panel.AddChild(b);

@@ -216,11 +216,13 @@ public partial class ElaraHud : CanvasLayer
         PFMotion.Reveal(_panel);
         _speech = "";
         ShowDialogue();
+        MenuAccess.FocusFirst(_panel);
     }
 
     public void Close()
     {
         if (!IsOpen) return;
+        RememberShop();
         PFMotion.Dismiss(_panel);
         _shield.Hide();
         Closed?.Invoke();
@@ -252,14 +254,21 @@ public partial class ElaraHud : CanvasLayer
     {
         if (!IsOpen) return;
         _shopping = true;
-        _shopPage=0;
-        _quantity=1;
+        _shopPage=Mathf.Clamp(MenuMemory.Read(this,"elara_shop_page",0).AsInt32(),0,8);
+        _quantity=MenuMemory.Read(this,"elara_quantity",1).AsInt32();
         _feedback.Text = L.T("Choose trade quantity.");
-        Refresh();
+        Refresh();MenuAccess.FocusFirst(_panel);
     }
 
+    private void RememberShop()
+    {
+        if(!_shopping)return;
+        MenuMemory.Write(this,"elara_shop_page",_shopPage);
+        MenuMemory.Write(this,"elara_quantity",_quantity);
+    }
     private void ShowDialogue()
     {
+        RememberShop();
         _shopping = false;
         _feedback.Text = "";
         Refresh();

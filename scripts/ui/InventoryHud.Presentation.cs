@@ -16,7 +16,7 @@ public partial class InventoryHud
         _dragWasActive=dragging;
         _hotbarIdle+=delta;
         Vector2 mouse=_root.GetLocalMousePosition();
-        bool hover=new Rect2(152,296,324,64).HasPoint(mouse);
+        bool hover=new Rect2(176,296,288,64).HasPoint(mouse);
         if(hover||IsOpen||_prefs.Current.TouchControls||dragging)_hotbarIdle=0;
         bool showBar=Mode!=GameplayHudMode.Minimal||_hotbarIdle<4||GetViewport().GuiIsDragging();
         foreach(Control visual in _hotbarVisuals)visual.Visible=showBar;

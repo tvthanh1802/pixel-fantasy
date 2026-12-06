@@ -44,7 +44,7 @@ public partial class LanternFairHud : CanvasLayer
     {
         var b=new Button{Name=name,Position=new Vector2(x,y),Size=new Vector2(w,h),TextOverrunBehavior=TextServer.OverrunBehavior.TrimEllipsis};b.AddThemeFontSizeOverride("font_size",11);b.Pressed+=action;_panel.AddChild(b);return b;
     }
-    public void Open(){_root.Show();_feedback.Text="";Refresh();}
+    public void Open(){_root.Show();_feedback.Text="";Refresh();MenuAccess.FocusFirst(_root);}
     public void Close(){if(!IsOpen)return;_root.Hide();Closed?.Invoke();}
     public RequestResult Offer(int index)
     {

@@ -47,6 +47,7 @@ public partial class PausePanel : Control
         {
             focus[i].FocusNext=focus[i].GetPathTo(focus[(i+1)%focus.Length]);
             focus[i].FocusPrevious=focus[i].GetPathTo(focus[(i+focus.Length-1)%focus.Length]);
+            focus[i].FocusNeighborBottom=focus[i].FocusNext;focus[i].FocusNeighborTop=focus[i].FocusPrevious;
         }
         Hide();
         SetProcess(false);
@@ -57,7 +58,7 @@ public partial class PausePanel : Control
         if(!_game.IsPaused||_scenes.IsTransitioning||SaveSession.RegionPath(region)==null)return;
         _region=region;ResetConfirmation();
         // The UI uses localized live data rather than fictional preview numbers.
-        _heading.Text=L.Language=="vi"?"Tạm dừng":"Paused";
+        _heading.Text=L.T("Paused");
         _subtitle.Text=L.T(SaveSession.RegionName(region))+"  ·  "+L.F("Slot {0}",_save.ActiveSlot);
         _resume.Text=L.T("Continue");_settings.Text=L.T("Settings");
         Show();MenuMotion.Enter(GetNode<Control>("Panel"));_resume.GrabFocus();

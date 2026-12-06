@@ -65,7 +65,7 @@ public partial class AdventureHud : CanvasLayer
         foreach(Node n in _buttons.GetChildren())if(n is Button b){_menuItems.Add(b);b.Hide();}
         ButtonAt(_buttons,"Map","M",531,325,42,()=>OpenJournal());
         ButtonAt(_buttons,"HubMenu","≡",579,325,53,()=>SetHubMenu(!_menuExpanded));
-        _hubMenu=_buttons.GetNode<Button>("HubMenu");_hubMenu.TooltipText="Menu / Gear / Skills / Settings";
+        _hubMenu=_buttons.GetNode<Button>("HubMenu");_hubMenu.TooltipText=L.T("Menu / Gear / Skills / Settings");
         foreach(var name in new[]{"Map","HubMenu"}){var b=_buttons.GetNode<Button>(name);b.Size=new Vector2(b.Size.X,29);b.AddThemeStyleboxOverride("normal",HubSkin.Frame("wood"));}
         _waypoint=new Panel{Name="Waypoint",Position=new Vector2(493,60),Size=new Vector2(139,54),Visible=false,MouseFilter=Control.MouseFilterEnum.Ignore};_buttons.AddChild(_waypoint);_waypoint.AddThemeStyleboxOverride("panel",HubSkin.Frame("sky"));
         _waypointLabel=LabelAt(_waypoint,"",7,6,125,42,11);_waypointLabel.Name="Direction";_waypointLabel.AutowrapMode=TextServer.AutowrapMode.WordSmart;
@@ -168,7 +168,7 @@ public partial class AdventureHud : CanvasLayer
         _world.GetNodeOrNull<InventoryHud>("InventoryHud")?.SetHubExpanded(open);
         _world.GetNodeOrNull<SaveHud>("SaveHud")?.SetHubExpanded(open);
         _world.GetNodeOrNull<GuideHud>("GuideHud")?.SetHubExpanded(open);
-        if(open)_waypoint?.Hide();else UpdateWaypoint();
+        if(open){_waypoint?.Hide();if(_buttons.IsVisibleInTree())_menuItems[0].GrabFocus();}else UpdateWaypoint();
     }
 
     private bool Acquire()
@@ -206,13 +206,14 @@ public partial class AdventureHud : CanvasLayer
         if(_mistwood){var mist=GetNode<NpcSession>("/root/NpcSession").Mistwood;_questStage.Text=L.F("Echo stones: {0}/3",mist.SurveyCount);_questProgress.SetFraction(mist.SurveyCount/3f,true);_objective.Text=L.T(mist.Complete?"Return to Greenhaven with your survey.":"Survey the three echo stones.");string target="GreenwoodExit";for(int i=0;i<3;i++)if(!mist.Surveyed(i)){target="EchoStone"+i;break;}_map.SetTarget(target);}
         if(_frostlands){var archive=GetNode<NpcSession>("/root/NpcSession").FrostArchive;_questStage.Text=L.F("Archive pages: {0}/3",archive.PageCount);_questProgress.SetFraction(archive.PageCount/3f,true);_objective.Text=L.T(archive.Restored?"Return to the Lantern Fair.":archive.PageCount==3?"Align the runes at the archive core.":"Find and read the three archive pages.");string target=archive.Restored?"MistwoodExit":"ArchiveCore";for(int i=0;i<3;i++)if(!archive.Found(i)){target="ArchivePage"+i;break;}_map.SetTarget(target);}
         if(_world is FrontierWorld frontier){_questStage.Text=SaveSession.RegionName(_region);_objective.Text=frontier.JournalObjective;_map.SetTarget(frontier.JournalTarget);_questProgress.SetFraction(0,true);}
-        _localStage=_questStage.Text;_localObjective=_objective.Text;_journalFilter.Clear();foreach(string filter in new[]{"Current region","Main quest","Active requests","Completed quests","Aether leylines"})_journalFilter.AddItem(L.T(filter));_journalFilter.Select(0);ApplyJournalFilter();
+        _localStage=_questStage.Text;_localObjective=_objective.Text;_journalFilter.Clear();foreach(string filter in new[]{"Current region","Main quest","Active requests","Completed quests","Aether leylines"})_journalFilter.AddItem(L.T(filter));_journalFilter.Select(Mathf.Clamp(MenuMemory.Read(this,"journal_filter",0).AsInt32(),0,4));ApplyJournalFilter();
         _map.QueueRedraw();UpdateTrackButton();PFMotion.Reveal(_journal);_journal.GetNode<Button>("Close").GrabFocus();return true;
     }
     private void ApplyJournalFilter()
     {
         if(_localStage==null)return;
         int filter=_journalFilter.Selected;
+        MenuMemory.Write(this,"journal_filter",filter);
         _questProgress.Visible=filter==0;
         _leylinePage.Visible=filter==4;
         _track.Disabled=filter==4;
@@ -298,7 +299,7 @@ public partial class AdventureHud : CanvasLayer
     }
     public override void _Process(double delta)
     {
-        if(_buttons is not null){_buttons.Visible=!(_world.GetNodeOrNull<InventoryHud>("InventoryHud")?.CinematicActive??false)&&!_ownsPause&&!_player.InputLocked&&!_scenes.IsTransitioning&&_game.IsPlaying;_waypointTime+=delta;if(!_buttons.Visible&&_menuExpanded)SetHubMenu(false);if(_menuExpanded){bool hover=new Rect2(340,57,295,155).HasPoint(_buttons.GetLocalMousePosition())||_hubMenu.GetRect().HasPoint(_buttons.GetLocalMousePosition());_menuIdle=hover?0:_menuIdle+delta;if(_menuIdle>=6)SetHubMenu(false);}if(_buttons.Visible&&_waypointTime>=.2){_waypointTime=0;UpdateWaypoint();}}
+        if(_buttons is not null){_buttons.Visible=!(_world.GetNodeOrNull<InventoryHud>("InventoryHud")?.CinematicActive??false)&&!_ownsPause&&!_player.InputLocked&&!_scenes.IsTransitioning&&_game.IsPlaying;_waypointTime+=delta;if(!_buttons.Visible&&_menuExpanded)SetHubMenu(false);if(_menuExpanded){bool hover=new Rect2(340,57,295,155).HasPoint(_buttons.GetLocalMousePosition())||_hubMenu.GetRect().HasPoint(_buttons.GetLocalMousePosition());_menuIdle=hover?0:_menuIdle+delta;if(_menuIdle>=6&&!_menuItems.Contains(GetViewport().GuiGetFocusOwner() as Button))SetHubMenu(false);}if(_buttons.Visible&&_waypointTime>=.2){_waypointTime=0;UpdateWaypoint();}}
     }
     public override void _Input(InputEvent input)
     {
