@@ -1,0 +1,35 @@
+{
+  "technical_gate": "PASS",
+  "release_certified": false,
+  "checks": {
+    "unique_suites": true,
+    "all_baseline_suites": true,
+    "all_suites_pass": true,
+    "asset_audit": true,
+    "crc": true,
+    "safe_paths": true,
+    "unique_names": true,
+    "required_files": true,
+    "managed_runtime": true,
+    "no_test_or_docs_entries": true,
+    "pe_x64": true,
+    "godot_pck": true,
+    "manifest": true
+  },
+  "suites": 70,
+  "passed": 2207,
+  "package": {
+    "revision": "9015e01",
+    "archive": "PixelFantasy-qa-9015e01-windows-x64.zip",
+    "files": 189,
+    "bytes": 75409936,
+    "sha256": "98e32ffc04d7c77f497585e58c58f9edf917de46aefba7a85bbe368100f49799"
+  },
+  "manual_pending": [
+    "Rendered 720p/1080p/1440p/4K",
+    "Windows launch and play",
+    "Physical touch",
+    "GPU FPS/RAM/VRAM profiling",
+    "Visual art approval"
+  ]
+}

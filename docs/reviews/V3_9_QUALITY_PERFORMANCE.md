@@ -29,3 +29,4 @@ python3 tools/qa_package.py --godot /path/to/godot-mono
 ## Regression evidence
 - Full baseline run: 70/70 suites, 2204 passing checks; focused updated living-world suite: 21/21 (replacing its previous 18 checks). Combined evidence: 2207 checks across 70 suites. Build: zero warnings/errors.
 - Evidence JSON and selected logs are in `evidence/v3.9/`. The combined summary explicitly replaces only the rerun suite; no game runtime code changed.
+- Windows export: 189 archive entries, 75409936 bytes; 13/13 technical gate checks passed. SHA256 and check details in release-gate.json. Package built from local 9015e01, runtime-equivalent to this remote QA commit; subsequent changes are evidence only. Native Windows execution remains pending.
