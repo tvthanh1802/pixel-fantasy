@@ -183,7 +183,7 @@ public partial class GreenwoodWorld : World
         _status.Text = L.F("Slime: {0}/{1}",_combat.SlimeHealth,CombatModel.SlimeMaxHealth);
         _objective.Text = L.T(_quest.IsFlowRestored ? "Water flows - return to Elara" : _quest.Quest == FirstFlowStage.ChannelDiscovered ? "Align the ancient runes" : "Explore: find the ancient channel");
         Node2D near = Nearest();
-        _hud.SetPrompt(near==_secret?"E  Inspect fern nook":near == _exit ? "E  Return to Greenhaven" : near==_mistGate?(_mist.Opened?"E  Enter Mistwood":_mist.CanOpen(_quest,_chart)?"E  Repair trail (2 wood + 1 stone)":"Restore the flow and chart the route"):near == _ruin ? (_quest.IsFlowRestored ? "E  Inspect flowing channel" : _quest.Quest == FirstFlowStage.ChannelDiscovered ? "E  Align ancient runes" : "E  Inspect ancient channel") :
+        _hud.SetPrompt(near==_secret?"E  Inspect fern nook":near == _exit ? "E  Return to Greenhaven" : near==_mistGate?L.T(_mist.Opened?"E  Enter Mistwood":_mist.CanOpen(_quest,_chart)?"E  Repair trail (2 wood + 1 stone)":"Restore the flow and chart the route"):near == _ruin ? (_quest.IsFlowRestored ? "E  Inspect flowing channel" : _quest.Quest == FirstFlowStage.ChannelDiscovered ? "E  Align ancient runes" : "E  Inspect ancient channel") :
             near is WildCreature wild?wild.Prompt():near is SurveyBeacon beacon ? beacon.Prompt() : near is MemoryTablet tablet ? tablet.Prompt() : near is GatheringSite gathering ? gathering.Prompt() : near is ResourcePickup p ? L.F("E  Pick up {0}",L.T(p.Item.DisplayName)) : "",near?.GlobalPosition);
     }
 
@@ -211,7 +211,7 @@ public partial class GreenwoodWorld : World
         {
             if(_mist.Opened)return _scenes.ChangeScene(MistwoodWorld.Path)==Error.Ok;
             bool ok=_mist.Open(_quest,_chart,_bag.Bag);
-            _hud.Notify(ok?"Mistwood trail repaired":_mist.CanOpen(_quest,_chart)?"Need 2 wood and 1 stone":"Restore the flow and chart the route");
+            _hud.Notify(L.T(ok?"Mistwood trail repaired":_mist.CanOpen(_quest,_chart)?"Need 2 wood and 1 stone":"Restore the flow and chart the route"));
             if(ok){_mistGate.GetNode<Sprite2D>("Sprite2D").Modulate=Colors.White;_audio.Emit(WorldCue.Restore,near.GlobalPosition);}return ok;
         }
         if (near == _ruin)

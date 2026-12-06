@@ -85,7 +85,7 @@ public partial class Week10UxTest : Node
         Check("TC-V42-JOURNAL",tools.GetNode<Label>("Journal/QuestObjective").Text==LocaleText.T("No matching quests"));
         filter.Select(0);filter.EmitSignal(OptionButton.SignalName.ItemSelected,0);
         Check("TC-V42-MAP",map.CycleLandmark(1)&&map.SelectedLandmark!=null&&map.SetTracked(map.SelectedLandmark));map.SetTracked(null);
-        Check("TC-381",tools.GetNode<TextureRect>("Journal/JournalArt").Texture.GetSize()==new Vector2(208,92));
+        Check("TC-381",tools.GetNode<TextureRect>("Journal/JournalArt").Texture.GetSize()==new Vector2(640,360)&&tools.GetNode<TextureRect>("Journal/JournalArt").Texture.ResourcePath==FirstFlowIllustration.Path(1));
         Check("TC-382",!tools.OpenSettings()&&!village.TryInteract()&&farm.Farm.Day==1);
         tools.Close();Check("TC-V5-MANAGEMENT",tools.OpenManagement());
         var panel=tools.GetNode<Control>("ManagementPanel");var tabs=panel.GetNode<OptionButton>("Panel/Category");

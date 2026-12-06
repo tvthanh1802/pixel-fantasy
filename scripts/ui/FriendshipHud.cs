@@ -14,9 +14,9 @@ public partial class FriendshipHud : CanvasLayer
     private FarmingModel _farm;
     private PreferenceSession _prefs;
     private Label _title,_elara,_garrick,_dialogue,_feedback;
-    private Button _chat,_close;
+    private Button _chat,_close,_personal;
     private Button[] _gifts;
-    private TextureRect _giftArt;
+    private TextureRect _giftArt,_leftPortrait,_rightPortrait;
     public FriendNpc? Target {get;private set;}
     public bool IsOpen=>_root is not null&&_root.Visible;
     public event Action Closed;
@@ -33,22 +33,26 @@ public partial class FriendshipHud : CanvasLayer
         HubSkin.Plate(_panel,"ElaraCard",new Vector2(8,48),new Vector2(280,54),"wood");
         HubSkin.Plate(_panel,"GarrickCard",new Vector2(294,48),new Vector2(280,54),"wood");
         HubSkin.Plate(_panel,"DialogueCard",new Vector2(8,103),new Vector2(568,69),"moss");
-        Icon("ElaraPortrait","res://assets/sprites/npc/elara/portrait.png",14,54,44);
-        Icon("GarrickPortrait","res://assets/sprites/npc/garrick/portrait.png",300,54,44);
+        _leftPortrait=Icon("ElaraPortrait",NpcDialoguePortrait.Load(FriendNpc.Elara,DialogueExpression.Neutral),14,54,44);
+        _rightPortrait=Icon("GarrickPortrait",NpcDialoguePortrait.Load(FriendNpc.Garrick,DialogueExpression.Neutral),300,54,44);
         _elara=LabelAt("Elara",66,54,222,44,13);_garrick=LabelAt("Garrick",352,54,218,44,13);
         _dialogue=LabelAt("Dialogue",14,109,556,60,14);_dialogue.AutowrapMode=TextServer.AutowrapMode.WordSmart;
         _giftArt=Icon("Gift","res://assets/sprites/ui/friendship/gift.png",14,215,34);
         _chat=ButtonAt("Chat",14,174,180,()=>TryTalk());
         _gifts=new Button[3];
         for(int i=0;i<3;i++){int index=i;_gifts[i]=ButtonAt("Gift"+i,56+i*172,215,166,()=>TryGift(index));}
+        _personal=ButtonAt("PersonalQuest",200,174,360,()=>{if(IsOpen&&!GetTree().Paused&&Target is FriendNpc npc){var session=GetNode<NpcSession>("/root/NpcSession");if(session.PersonalQuests.Deliver(npc,session,_bag))_feedback.Text=L.T("Personal task completed! +10 coins");Refresh();}});
         _feedback=LabelAt("Feedback",14,268,440,30,12);_feedback.AddThemeColorOverride("font_color",new Color("f7dc93"));
         _close=ButtonAt("Close",465,269,104,Close);
         _model.Changed+=Refresh;_bag.Changed+=Refresh;_farm.Changed+=Refresh;_prefs.Changed+=Refresh;_root.Hide();Refresh();
     }
 
-    private TextureRect Icon(string name,string path,int x,int y,int size)
+    private TextureRect Icon(string name,string path,int x,int y,int size) =>
+        Icon(name,GD.Load<Texture2D>(path),x,y,size);
+
+    private TextureRect Icon(string name,Texture2D texture,int x,int y,int size)
     {
-        var t=new TextureRect{Name=name,Position=new Vector2(x,y),Size=new Vector2(size,size),Texture=GD.Load<Texture2D>(path),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCentered,TextureFilter=CanvasItem.TextureFilterEnum.Nearest,MouseFilter=Control.MouseFilterEnum.Ignore};
+        var t=new TextureRect{Name=name,Position=new Vector2(x,y),Size=new Vector2(size,size),Texture=texture,ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCentered,TextureFilter=CanvasItem.TextureFilterEnum.Nearest,MouseFilter=Control.MouseFilterEnum.Ignore};
         _panel.AddChild(t);return t;
     }
     private Label LabelAt(string name,int x,int y,int w,int h,int size)
@@ -93,11 +97,18 @@ public partial class FriendshipHud : CanvasLayer
         _title.Text=L.T("GREENHAVEN  /  Friendship");
         _dialogue.AddThemeFontSizeOverride("font_size",_prefs.Current.LargeDialogue?16:14);
         bool active=Target is FriendNpc;
-        _chat.Visible=active;_giftArt.Visible=active;
+        _personal.Visible=active;_chat.Visible=active;_giftArt.Visible=active;
         foreach(var b in _gifts)b.Visible=active;
         _close.Text=L.T("Close (Esc)");
-        if(Target is not FriendNpc npc){_dialogue.Text=L.T("Visit Elara or Garrick and press G to chat or give a daily gift.");return;}
+        _rightPortrait.Visible=!active;
+        _leftPortrait.Texture=NpcDialoguePortrait.Load(FriendNpc.Elara,DialogueExpression.Neutral);
+        _rightPortrait.Texture=NpcDialoguePortrait.Load(FriendNpc.Garrick,DialogueExpression.Neutral);
+        if(Target is not FriendNpc npc){_dialogue.Text=L.T("Visit a villager and press G to chat or give a daily gift.");return;}
         var session=GetNode<NpcSession>("/root/NpcSession");
+        _elara.Text=Summary(npc);_garrick.Text=L.T("Birthday (provisional)")+" : "+(FriendshipModel.Birthday(npc).Season+1)+"/"+FriendshipModel.Birthday(npc).Day;
+        _leftPortrait.Texture=NpcDialoguePortrait.Load(npc,NpcDialoguePortrait.FriendshipExpression(
+            npc,_farm.Day,_model.Get(npc),session.State.Quest,session.Mistwood.Delivered,session.PersonalQuests.Complete(npc)));
+        var task=PersonalQuests.Spec(npc);_personal.Text=session.PersonalQuests.Complete(npc)?L.T("Personal task completed"):L.T(task.Title)+" · "+_bag.Count(task.Item)+"/"+task.Quantity+" "+L.T(task.Item);_personal.Disabled=!session.PersonalQuests.CanDeliver(npc,session,_bag);_personal.TooltipText=L.T(PersonalQuests.Motivation(npc,session.PersonalQuests.Complete(npc)))+"\n"+L.T("Restore water and reach 10 friendship; Lyra also needs the restored grove.");
         _dialogue.Text=npc+": "+L.T(_model.ContextDialogue(npc,_farm,session.State,session.Requests));
         var talk=_model.PreviewTalk(npc,_farm.Day);_chat.Disabled=talk!=FriendshipResult.Success;
         _chat.Text=L.T(talk==FriendshipResult.Success?"Chat (+2)":Status(talk));

@@ -42,11 +42,12 @@ public static class ElaraSchedule
     public static Vector2 LyraAnchor(FarmingModel farm) => new Vector2(480,205)+
         (farm.Weather==WeatherKind.Rainy||farm.Part==Daypart.Morning?Vector2.Zero:
          farm.Part==Daypart.Afternoon?new Vector2(-12,0):new Vector2(0,12));
+    public static Vector2 CommunityAnchor(FarmingModel farm,int index,Vector2 normal)=>LanternFairModel.IsCelebration(farm)&&farm.Part==Daypart.Evening&&farm.Weather!=WeatherKind.Rainy?new Vector2(286+index*24,128):normal;
     public static Vector2 AldenAnchor(FarmingModel farm) =>
-        farm.Weather==WeatherKind.Rainy?new Vector2(338,126):
+        farm.Weather==WeatherKind.Rainy?new Vector2(326,140):
         LanternFairModel.IsCelebration(farm)?new Vector2(338,111):
-        farm.Part==Daypart.Morning?new Vector2(346,130):
-        farm.Part==Daypart.Afternoon?new Vector2(358,130):new Vector2(338,126);
+        farm.Part==Daypart.Morning?new Vector2(338,148):
+        farm.Part==Daypart.Afternoon?new Vector2(358,148):new Vector2(326,140);
     public static string GarrickActivity(FarmingModel farm) =>
         farm.Weather==WeatherKind.Rainy ? "Garrick: repairing tools indoors"
         : farm.SeasonIndex==3 && farm.Part==Daypart.Morning ? "Garrick: preparing winter tools"

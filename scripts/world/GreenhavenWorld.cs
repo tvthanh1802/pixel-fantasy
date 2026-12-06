@@ -302,8 +302,13 @@ public partial class GreenhavenWorld : World
         if(_session!=null){_session.Bag.Changed-=RefreshLantern;_session.Chest.Changed-=RefreshLantern;}
     }
 
+    private Sprite2D _storyMarker,_storyBloom;
     private void RefreshGarden()
     {
+        if(_storyMarker==null){_storyMarker=new Sprite2D{Name="FlowTrailMarker",Position=new Vector2(-25,-16),TextureFilter=CanvasItem.TextureFilterEnum.Nearest};_trough.GetParent().AddChild(_storyMarker);}
+        if(_storyBloom==null){_storyBloom=new Sprite2D{Name="StoryBloom",Position=new Vector2(26,-12),TextureFilter=CanvasItem.TextureFilterEnum.Nearest};_planter.GetParent().AddChild(_storyBloom);}
+        _storyMarker.Texture=RuntimeTextureCache.Load(_quest.IsFlowRestored?"res://assets/sprites/story_v75/flow_marker.png":"res://assets/sprites/story_v75/trail_marker.png");
+        _storyBloom.Texture=RuntimeTextureCache.Load(_quest.HasNewGarden(_farming.Farm.Day)?"res://assets/sprites/story_v75/garden_bloom.png":"res://assets/sprites/story_v75/garden_sprout.png");_storyBloom.Visible=_quest.IsFlowRestored;
         _trough.Texture = _quest.IsFlowRestored ? _flowTrough : _dryTrough;
         _planter.Texture = _quest.IsFlowRestored ? _lushPlanter : _dryPlanter;
         _glints.Visible = _quest.IsFlowRestored;
@@ -336,21 +341,60 @@ public partial class GreenhavenWorld : World
     public override void _PhysicsProcess(double delta)
     {
         if(_player==null||_player.InputLocked||_garrick==null||_lyra==null)return;
-        WalkStation(_elara,ElaraSchedule.Anchor(_farming.Farm),delta);
-        WalkStation(_garrick,ElaraSchedule.GarrickAnchor(_farming.Farm),delta);
-        WalkStation(_lyra,ElaraSchedule.LyraAnchor(_farming.Farm),delta);
+        WalkStation(_elara,ElaraSchedule.CommunityAnchor(_farming.Farm,0,ElaraSchedule.Anchor(_farming.Farm)),delta);
+        WalkStation(_garrick,ElaraSchedule.CommunityAnchor(_farming.Farm,1,ElaraSchedule.GarrickAnchor(_farming.Farm)),delta);
+        WalkStation(_lyra,ElaraSchedule.CommunityAnchor(_farming.Farm,2,ElaraSchedule.LyraAnchor(_farming.Farm)),delta);
         if(_alden!=null)WalkStation(_alden,ElaraSchedule.AldenAnchor(_farming.Farm),delta);
     }
+    private readonly System.Collections.Generic.Dictionary<Node2D,(Vector2 Goal,System.Collections.Generic.Queue<Vector2> Path)> _routes=new();
+    private readonly System.Collections.Generic.Dictionary<Node2D,double> _retry=new();
+    // Used by both live movement and the integration regression on the loaded map.
+    internal bool NpcEdgeClear(StaticBody2D body,Vector2 from,Vector2 to)
+    {
+        var water=GetNode<TileMapLayer>("Environment/Water");
+        var ground=GetNode<TileMapLayer>("Environment/Ground");
+        int samples=Mathf.Max(1,Mathf.CeilToInt(from.DistanceTo(to)/4f));
+        for(int i=1;i<=samples;i++)
+        {
+            var point=from.Lerp(to,i/(float)samples);
+            // Cover the actor's feet as well as its center.
+            foreach(var offset in NpcFootSamples)
+            {
+                var worldPoint=Entities.ToGlobal(point+offset);
+                if(water.GetCellSourceId(water.LocalToMap(water.ToLocal(worldPoint)))!=-1||
+                    ground.GetCellSourceId(ground.LocalToMap(ground.ToLocal(worldPoint)))==-1)return false;
+            }
+        }
+        uint mask=body.CollisionMask;
+        try
+        {
+            body.CollisionMask=uint.MaxValue;
+            var transform=body.GlobalTransform;transform.Origin=Entities.ToGlobal(from);
+            return !body.TestMove(transform,Entities.ToGlobal(to)-transform.Origin,null,.08f,true);
+        }
+        finally{body.CollisionMask=mask;}
+    }
+    private static readonly Vector2[] NpcFootSamples={Vector2.Zero,new(-5,-7),new(5,-7),new(-5,-1),new(5,-1)};
+    internal System.Collections.Generic.Queue<Vector2> PlanNpcRoute(StaticBody2D npc,Vector2 start,Vector2 goal)=>
+        VillageRoute.Find(start,goal,(a,b)=>NpcEdgeClear(npc,a,b),CameraBounds,VillageRoute.StationApproachRadius);
+
     private void WalkStation(Node2D npc,Vector2 target,double delta)
     {
         if(npc is not StaticBody2D body||npc.Position.IsEqualApprox(target))return;
-        if(_player.GlobalPosition.DistanceTo(npc.GlobalPosition)<40||_player.GlobalPosition.DistanceTo(Entities.ToGlobal(target))<40)return;
-        Vector2 step=npc.Position.MoveToward(target,Mathf.Clamp((float)delta,0,.25f)*28)-npc.Position;
-        uint mask=body.CollisionMask;
-        bool blocked;
-        try {body.CollisionMask=uint.MaxValue;blocked=body.TestMove(body.GlobalTransform,step);}
-        finally {body.CollisionMask=mask;}
-        if(!blocked){npc.Position+=step;if(npc is Elara elara)elara.Face(step);}
+        if(_player.GlobalPosition.DistanceTo(npc.GlobalPosition)<24)return;
+        if(!_routes.TryGetValue(npc,out var route)||route.Goal!=target||route.Path.Count==0)
+        {
+            if(route.Goal==target&&_retry.TryGetValue(npc,out var remaining)&&remaining>0){_retry[npc]=remaining-delta;return;}
+            route=(target,PlanNpcRoute(body,npc.Position,target));_routes[npc]=route;_retry[npc]=2;
+        }
+        if(route.Path.Count==0)return;
+        var next=route.Path.Peek();
+        if(npc.Position.IsEqualApprox(next)){route.Path.Dequeue();return;}
+        var destination=npc.Position.MoveToward(next,Mathf.Clamp((float)delta,0,.25f)*32);
+        if(!NpcEdgeClear(body,npc.Position,destination)){route.Path.Clear();return;}
+        if(npc is Elara elara)elara.Face(destination-npc.Position);
+        npc.Position=destination;
+        if(destination.IsEqualApprox(next))route.Path.Dequeue();
     }
 
     private ItemDefinition SelectedSeed => CropCatalog.BySeed(_hud.SelectedItem?.Id) is not null ? _hud.SelectedItem : _farming.Seed;
@@ -398,20 +442,20 @@ public partial class GreenhavenWorld : World
             : nearest == _forgeDoor ? "E  Enter forge"
             : nearest == _millDoor ? "E  Enter mill"
             : nearest == _forge ? "E  Use forge"
-            : nearest == _lyra ? "E  " + L.T(ElaraSchedule.LyraActivity(_farming.Farm,_quest.IsFlowRestored))
+            : nearest == _lyra ? "E  " + L.T(ElaraSchedule.LyraActivity(_farming.Farm,_quest.IsFlowRestored))+"  |  G"
             : nearest == _mineGate ? "E  Enter Ancient Mine"
             : nearest == _forestGate ? "E  Enter Greenwood"
             : nearest == _elara ? "E  Talk to Elara  |  G  Friendship"
             : nearest == _garrick ? "E  " + L.T(ElaraSchedule.GarrickActivity(_farming.Farm)) + "  |  G"
             : nearest == _workbench ? "E  Open workshop"
             : nearest == _chest ? "E  Open storage chest"
-            : nearest == _alden ? "E  "+L.T("Talk to Alden")
+            : nearest == _alden ? "E  "+L.T("Talk to Alden")+"  |  G"
             : nearest == _requestBoard ? "E  Community requests"
             : nearest == _hearth ? "E  Cook meals"
             : nearest == _landBoard ? "E  Manage land"
             : nearest == _fairSite ? (LanternFairModel.IsCelebration(_farming.Farm)?"E  Lantern celebration today":"E  Spirit Lantern Fair")
             : nearest == _homeDoor ? "E  Enter your cottage"
-            : nearest == _mistResearch ? (_mist.Delivered?"Mistbloom garden restored":_mist.Complete?"E  Deliver Mistwood survey":"Survey three echo stones")
+            : nearest == _mistResearch ? L.T(_mist.Delivered?"Mistbloom garden restored":_mist.GroveAwakened?"E  Deliver Mistwood survey":"Survey and awaken the grove")
             : nearest == _cottage ? "E  Rest until tomorrow"
             : nearest is FarmPlot plot ? PlotPrompt(plot) : "",nearest?.GlobalPosition);
     }
@@ -501,7 +545,7 @@ public partial class GreenhavenWorld : World
     {
         if(_player is null||_player.InputLocked||_hud.IsOpen||!_game.IsPlaying||GetTree().Paused||_scenes.IsTransitioning)return false;
         Node2D near=FindNearest(_player.GlobalPosition);
-        FriendNpc? target=near==_elara?FriendNpc.Elara:near==_garrick?FriendNpc.Garrick:null;
+        FriendNpc? target=near==_elara?FriendNpc.Elara:near==_garrick?FriendNpc.Garrick:near==_lyra?FriendNpc.Lyra:near==_alden?FriendNpc.Alden:null;
         _player.InputLocked=true;_friendshipHud.Open(target);
         if(target.HasValue)_audio.Emit(WorldCue.Talk,near.GlobalPosition);
         return true;
@@ -528,7 +572,7 @@ public partial class GreenhavenWorld : World
         if(nearest==_mistResearch)
         {
             bool ok=_mist.Deliver(_quest);
-            _hud.Notify(ok?"Survey delivered! +15 coins · Mistbloom vase unlocked":_mist.Delivered?"Mistbloom garden restored":"Survey three echo stones");
+            _hud.Notify(L.T(ok?"Survey delivered! +15 coins · Mistbloom vase unlocked":_mist.Delivered?"Mistbloom garden restored":"Survey and awaken the grove"));
             if(ok)_audio.Emit(WorldCue.Restore,_mistResearch.GlobalPosition);return ok;
         }
         if(nearest==_islandDock&&_farming.Farm.IslandUnlocked)return _scenes.ChangeScene(FarmIslandWorld.Path)==Error.Ok;

@@ -129,7 +129,7 @@ public partial class SaveSession : Node
         StarterSuppliesClaimed=_farming.StarterSuppliesClaimed,
         IslandOrders=_orders.Capture(),TideShrineRestored=_farming.Farm.TideShrineRestored,LighthouseSurveyed=_farming.Farm.LighthouseSurveyed,LighthouseRestored=_farming.Farm.LighthouseRestored,GreenhouseIrrigation=_farming.Farm.GreenhouseIrrigation,Fishing=_fishing.Capture(),Livestock=_livestock.Capture(),Orchard=_orchard.Capture(),IrrigationBuilt=_farming.Farm.IrrigationBuilt,IslandUnlocked=_farming.Farm.IslandUnlocked,IslandPlots=_farming.Farm.CaptureIslandPlots(),GreenhouseBuilt=_farming.Farm.GreenhouseBuilt,GreenhousePlots=_farming.Farm.CaptureGreenhousePlots(),Expeditions=_expeditions.Capture(),FarmHelper=_helper.Capture(),TeaGarden=_teaGarden.Capture(),Sanctuary=_sanctuary.Capture(),Construct=_construct.Capture(),Cartography=_cartography.Capture(),Memories=_memory.Capture(),
         Requests=_requests.Capture(),
-        ElaraFriendship=_friendship.Get(FriendNpc.Elara),GarrickFriendship=_friendship.Get(FriendNpc.Garrick),
+        ElaraFriendship=_friendship.Get(FriendNpc.Elara),GarrickFriendship=_friendship.Get(FriendNpc.Garrick),LyraFriendship=_friendship.Get(FriendNpc.Lyra),AldenFriendship=_friendship.Get(FriendNpc.Alden),PersonalQuestMask=GetNode<NpcSession>("/root/NpcSession").PersonalQuests.Mask,
         Coins=_npc.Coins, Quest=_npc.Quest, RestoredDay=_npc.RestoredDay, Runes=_npc.Puzzle.Capture(),
         Awakening=_awakening.State,LanternFair=_fair.Capture(),FrostArchive=_archive.Capture(),FieldGuideClaims=FieldGuide.Capture(),Home=_home.Capture(),Mistwood=_mistwood.Capture(),Mastery=Mastery.Capture(),Health=_combat.Health, SlimeHealth=_combat.SlimeHealth
     };
@@ -166,6 +166,7 @@ public partial class SaveSession : Node
             data.Plots is null || data.Plots.Length!=FarmingModel.CapacityFor(data.Tier) ||
             data.Runes is null || data.Runes.Length!=AetherPuzzle.DialCount ||
             !GatheringModel.Validate(data.Gathered,data.Day) || data.Collected is null || data.Collected.Length>_pickupIds.Count)return false;
+        if(!PersonalQuests.Valid(data.PersonalQuestMask)||!FriendshipModel.Valid(data.LyraFriendship,data.Day)||!FriendshipModel.Valid(data.AldenFriendship,data.Day))return false;
         if(!FriendshipModel.Valid(data.ElaraFriendship,data.Day)||!FriendshipModel.Valid(data.GarrickFriendship,data.Day)||
             (data.Schema<3&&(data.ElaraFriendship!=default||data.GarrickFriendship!=default)))return false;
         if(!ExpeditionModel.Valid(data.Expeditions,data.Day,data.Cartography)||!FarmHelperModel.Valid(data.FarmHelper,data.Day,data.Expeditions,data.IslandUnlocked)||(data.Schema<3&&(data.Expeditions!=default||data.FarmHelper!=default)))return false;
@@ -208,6 +209,7 @@ public partial class SaveSession : Node
 
     public bool TryRestore(SaveData data)
     {
+        data?.MigrateV75();
         if(!Validate(data,out ItemStack?[] bag,out ItemStack?[] chest))return false;
         _inventory.Management.Restore(data.FavoriteItems,data.VisitedRegions,data.Region);
         _inventory.RestoreCollected(data.Collected);
@@ -218,7 +220,7 @@ public partial class SaveSession : Node
         _farming.Farm.Restore(data.Day,data.Plots,data.Schema>=3?data.MinuteOfDay.Value:FarmingModel.MorningMinute,data.Tier,data.IrrigationBuilt,data.IslandUnlocked,data.IslandPlots,data.GreenhouseBuilt,data.GreenhousePlots,data.LighthouseSurveyed,data.LighthouseRestored,data.GreenhouseIrrigation,data.TideShrineRestored);
         _orders.Restore(data.IslandOrders);_fishing.Restore(data.Fishing);_livestock.Restore(data.Livestock);_orchard.Restore(data.Orchard);_expeditions.Restore(data.Expeditions);_helper.Restore(data.FarmHelper);_teaGarden.Restore(data.TeaGarden);_sanctuary.Restore(data.Sanctuary);_construct.Restore(data.Construct);_memory.Restore(data.Memories);_cartography.Restore(data.Cartography);
         _requests.Restore(data.Requests);
-        _friendship.Restore(data.ElaraFriendship,data.GarrickFriendship);
+        _friendship.Restore(data.ElaraFriendship,data.GarrickFriendship,data.LyraFriendship,data.AldenFriendship);GetNode<NpcSession>("/root/NpcSession").PersonalQuests.Restore(data.PersonalQuestMask);
         _npc.RestoreLedger(data.RecordedIncome,data.RecordedExpenses);
         _npc.Restore(data.Coins,data.Quest,data.RestoredDay,data.Runes);
         _combat.Restore(data.Health,data.SlimeHealth);Mastery.Restore(data.Mastery);FieldGuide.Restore(data.FieldGuideClaims);_archive.Restore(data.FrostArchive);_awakening.Restore(data.Awakening);_fair.Restore(data.LanternFair);_mistwood.Restore(data.Mistwood);_home.Restore(data.Home);
@@ -307,6 +309,7 @@ public partial class SaveSession : Node
             using var stream=new FileStream(file,FileMode.Open,System.IO.FileAccess.Read,FileShare.Read);
             if(stream.Length>MaxBytes){message=LocaleText.T("Save file is too large.");return false;}
             SaveData candidate=JsonSerializer.Deserialize<SaveData>(stream,JsonOptions);
+            candidate?.MigrateV75();
             if(!Validate(candidate,out _,out _)){message=LocaleText.T("Save invalid or incompatible.");return false;}
             data=candidate;message=LocaleText.F("Day {0} / {1}",data.Day,LocaleText.T(RegionName(data.Region)));return true;
         }

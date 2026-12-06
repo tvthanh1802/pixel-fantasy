@@ -62,6 +62,7 @@ public partial class Week24MemoryTest : Node
         tools._Input(new InputEventKey{Keycode=Key.J,Pressed=true});Check("TC-958",!tools.IsOpen&&!panel.Visible&&!player.InputLocked);
         player.GlobalPosition=lyra.GlobalPosition+new Vector2(0,15);
         Check("TC-959",village.TryInteract()&&panel.WithLyra&&panel.GetNode<Label>("Title").Text.Contains("Nghiên cứu"));
+        Check("V75-Lyra-portrait-curious",panel.GetNode<TextureRect>("Portrait").Texture.ResourcePath==NpcDialoguePortrait.Path(FriendNpc.Lyra,DialogueExpression.Curious));
         Check("TC-960",!panel.TryInterpret(0)&&panel.GetNode<Button>("Review0").Disabled&&!book.Visible);tools.Close();
         player.GlobalPosition=village.Entities.GetNode<Node2D>("MineGate").GlobalPosition;Check("TC-961",village.TryInteract());await Wait(tree,scenes,AncientMineWorld.Path);
         var mine=(AncientMineWorld)tree.CurrentScene;player=mine.Entities.GetNode<PlayerController>("Player");tools=mine.GetNode<AdventureHud>("AdventureHud");panel=tools.GetNode<MemoryPanel>("MemoryPanel");
@@ -82,6 +83,7 @@ public partial class Week24MemoryTest : Node
         Check("TC-971",village.TryInteract()&&panel.WithLyra&&!panel.GetNode<Button>("Review1").Disabled&&!book.Visible);
         panel.GetNode<Button>("Review1").EmitSignal(BaseButton.SignalName.Pressed);
         Check("TC-972",model.Reviewed(m)&&book.Visible&&panel.GetNode<Label>("Evidence1").Text.Contains("chủ động ngừng"));
+        Check("V75-Lyra-portrait-happy",panel.GetNode<TextureRect>("Portrait").Texture.ResourcePath==NpcDialoguePortrait.Path(FriendNpc.Lyra,DialogueExpression.Happy));
         Check("TC-973",!panel.TryInterpret(1)&&panel.GetNode<Button>("Review1").Disabled&&npc.State.Coins==NpcModel.StarterCoins);tools.Close();
         player.GlobalPosition=village.Entities.GetNode<Node2D>("ForestGate").GlobalPosition;Check("TC-974",village.TryInteract());await Wait(tree,scenes,GreenwoodWorld.Path);
         var forest=(GreenwoodWorld)tree.CurrentScene;player=forest.Entities.GetNode<PlayerController>("Player");tablet=forest.Entities.GetNode<MemoryTablet>("ForestTablet");

@@ -184,7 +184,20 @@ public partial class AdventureHud : CanvasLayer
         _questStage.Text=L.F("The First Flow  •  {0}/4",(int)_quest.Quest);
         _questProgress.SetFraction((int)_quest.Quest/4f,true);
         var objective=QuestJournal.Resolve(_forest,_quest.Quest,_quest.HasNewGarden(_farm.Day));
-        _art.Texture=GD.Load<Texture2D>(_quest.IsFlowRestored?"res://assets/sprites/ui/restored_garden_journal.png":"res://assets/sprites/ui/journal_art.png");
+        if(_region is "greenhaven" or "greenwood" or "cottage")
+        {
+            int scene=FirstFlowIllustration.Scene(_quest.Quest,_forest,_quest.HasNewGarden(_farm.Day),GetNode<ProfileSession>("/root/ProfileSession").Completed);
+            _art.Texture=GD.Load<Texture2D>(FirstFlowIllustration.Path(scene));
+            _art.StretchMode=TextureRect.StretchModeEnum.KeepAspectCentered;
+            _art.TooltipText=L.F("The First Flow · scene {0}/6",scene);
+        }
+        else if(_mistwood)
+        {
+            int scene=FirstFlowIllustration.WoodScene(GetNode<NpcSession>("/root/NpcSession").Mistwood.GroveAwakened);
+            _art.Texture=GD.Load<Texture2D>(FirstFlowIllustration.Path(scene));
+            _art.StretchMode=TextureRect.StretchModeEnum.KeepAspectCentered;
+        }
+        else _art.Texture=GD.Load<Texture2D>(_quest.IsFlowRestored?"res://assets/sprites/ui/restored_garden_journal.png":"res://assets/sprites/ui/journal_art.png");
         _forecast.Text=_mine?"":L.F("Tomorrow: {0}",_farm.TomorrowWeather is WeatherKind next?L.T(WeatherCalendar.Name(next)):L.T("Calendar limit reached."));
         if(_schedule!=null)_schedule.Text=L.T(ElaraSchedule.SeasonalActivity(_farm,_elara.Position,_quest.IsFlowRestored));
         _objective.Text=L.T(_indoor?"Grow crops in any season inside the greenhouse.":_island?"Tend the farm, fill deliveries and restore the lighthouse.":_mine?"Gather ore and Aether crystals; return to Garrick to craft a lantern.":objective.Description);_map.SetTarget(_indoor?"IslandExit":_mine||_island?"VillageExit":objective.Target);if(_cottage){_questStage.Text=L.T("Home design");_questProgress.SetFraction(0,true);_objective.Text=L.T("Craft and arrange furniture at the design desk.");_map.SetTarget("DesignDesk");}
@@ -203,7 +216,7 @@ public partial class AdventureHud : CanvasLayer
         }
         if(_forest && !_mistwood && _quest.Quest==FirstFlowStage.ChannelDiscovered)
             _objective.Text=L.F("Align the runes at the channel ({0}/3 correct).",_quest.Puzzle.AlignedCount);
-        if(_mistwood){var mist=GetNode<NpcSession>("/root/NpcSession").Mistwood;_questStage.Text=L.F("Echo stones: {0}/3",mist.SurveyCount);_questProgress.SetFraction(mist.SurveyCount/3f,true);_objective.Text=L.T(mist.Complete?"Return to Greenhaven with your survey.":"Survey the three echo stones.");string target="GreenwoodExit";for(int i=0;i<3;i++)if(!mist.Surveyed(i)){target="EchoStone"+i;break;}_map.SetTarget(target);}
+        if(_mistwood){var mist=GetNode<NpcSession>("/root/NpcSession").Mistwood;_questStage.Text=L.F("Echo stones: {0}/3",mist.SurveyCount);_questProgress.SetFraction(mist.SurveyCount/3f,true);_objective.Text=L.T(mist.GroveAwakened?"Return to Greenhaven with your survey.":mist.Complete?"Awaken root, canopy, seed":"Survey the three echo stones.");string target=mist.Complete&&!mist.GroveAwakened?"EchoStone"+WoodLeylinePuzzle.Order[mist.Grove.Step]:"GreenwoodExit";for(int i=0;i<3;i++)if(!mist.Surveyed(i)){target="EchoStone"+i;break;}_map.SetTarget(target);}
         if(_frostlands){var archive=GetNode<NpcSession>("/root/NpcSession").FrostArchive;_questStage.Text=L.F("Archive pages: {0}/3",archive.PageCount);_questProgress.SetFraction(archive.PageCount/3f,true);_objective.Text=L.T(archive.Restored?"Return to the Lantern Fair.":archive.PageCount==3?"Align the runes at the archive core.":"Find and read the three archive pages.");string target=archive.Restored?"MistwoodExit":"ArchiveCore";for(int i=0;i<3;i++)if(!archive.Found(i)){target="ArchivePage"+i;break;}_map.SetTarget(target);}
         if(_world is VillageWorkshopWorld room){_questStage.Text=L.T(room.RoomName);_objective.Text=L.T(room.CivicRoom==0?"Use the station or return to Greenhaven.":"Inspect the room or return to Greenhaven.");_map.SetTarget("Station");_questProgress.SetFraction(0,true);}
         if(_world is FrontierWorld frontier){_questStage.Text=SaveSession.RegionName(_region);_objective.Text=frontier.JournalObjective;_map.SetTarget(frontier.JournalTarget);_questProgress.SetFraction(0,true);}

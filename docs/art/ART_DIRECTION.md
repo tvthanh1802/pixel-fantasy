@@ -79,3 +79,10 @@ colors: spring highlights #B5C66B / #D4DF9A / #F6D889; summer greens #506933 /
 #768A43 / #95A034; autumn earth and leaf highlights #AE794C / #D96E41 /
 #E8B85D; winter pale stone and ice #DED6BB / #DDF5EA / #A5D7CF with warm wood
 and window light. Water and Aether retain the existing teal family for clarity.
+
+## V7.5 — Bright Cozy 16-bit (owner art directive)
+- Original pure 2D, top-down with slight tilt; 16×16 tiles. Typical visible character body approximately 16×32, chibi large head and readable silhouette, not realistically proportioned. Keep existing 32×32 atlas cell and (16,30) foot pivot contract until coordinated migration.
+- Warm saturated seasonal palette: green foliage, earthy browns, golden light; honor the locked Bright Cozy world palette. Use restrained Aether accents. No wholesale shader blur or photographic treatment. Seasonal colors and weather may be applied by the owning presentation system.
+- Dialogue portraits are distinct from gameplay sprites: more detailed anime-inspired faces, distinctive clothing and character identity, consistent head scale across expressions. Portrait-only skin/hair ramps are permitted; do not use them to modify the locked world sprite palette.
+- Art is static. For actual motion, provide real sprite-sheet poses (four directions × four walk frames, three or four tool action frames) and play through code. Trees sway and water flows through presentation code; static images alone are not animation. No change to existing AI00 frame/pivot contract.
+- Every newly presented artwork should appear visually in the project conversation. Keep reference mockups clearly separate from playable scene/collision assets.

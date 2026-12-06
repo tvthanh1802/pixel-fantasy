@@ -94,7 +94,7 @@ public partial class Week12BilingualTest : Node
         var inventory=tree.Root.GetNode<SessionInventory>("SessionInventory");
         npc.ClaimFlowReward(inventory.Bag,tree.Root.GetNode<FarmingSession>("FarmingSession").Seed);farm.AdvanceDay();
         tools=village.GetNode<AdventureHud>("AdventureHud");tools.OpenJournal();
-        Check("TC-465",tools.GetNode<TextureRect>("Journal/JournalArt").Texture.ResourcePath.EndsWith("restored_garden_journal.png"));tools.Close();
+        Check("TC-465",npc.Quest==FirstFlowStage.RewardClaimed&&tools.GetNode<TextureRect>("Journal/JournalArt").Texture.ResourcePath==FirstFlowIllustration.Path(6)&&tools.GetNode<TextureRect>("Journal/JournalArt").Texture.GetSize()==new Vector2(640,360));tools.Close();
         Check("TC-466",save.TrySave("greenhaven",out _,_savePath)&&save.TryReadBackup(out SaveData prior,out _,_savePath)&&prior.Region=="greenwood");
         File.WriteAllText(ProjectSettings.GlobalizePath(_savePath),"{broken");
         Check("TC-467",!save.TryRead(out _,out _,_savePath)&&save.TryReadBackup(out _,out _,_savePath));

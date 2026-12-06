@@ -101,7 +101,10 @@ public partial class Week120ExpansionTest : Node
         journal=mist.GetNode<AdventureHud>("AdventureHud");map=journal.GetNode<RegionMap>("Journal/RegionMap");
         Check(journal.OpenJournal()&&map.Target=="EchoStone0"&&map.LandmarkCount==7,"survey map target");
         Check(map.TryLandmark("EchoStone1",out var marker,out _)&&map.SelectAt(map.MapPosition(marker.GlobalPosition))&&journal.ToggleTracking()&&journal.TrackedLandmark=="EchoStone1","track echo stone");journal.Close();
-        for(int i=0;i<3;i++){At(mist,"EchoStone"+i);Check(mist.TryInteract()&&!mist.TryInteract()&&npcs.Mistwood.Surveyed(i),"record unique echo "+i);}
+        for(int i=0;i<3;i++){At(mist,"EchoStone"+i);Check(mist.TryInteract()&&npcs.Mistwood.Surveyed(i),"record unique echo "+i);}
+        At(mist,"EchoStone0");Check(!mist.TryInteract(),"wrong grove order resets");
+        foreach(int index in WoodLeylinePuzzle.Order){At(mist,"EchoStone"+index);Check(mist.TryInteract(),"awaken grove stone "+index);}
+        Check(npcs.Mistwood.GroveAwakened,"grove solved");
         Check(journal.OpenJournal()&&map.Target=="GreenwoodExit","completed survey guides home");journal.Close();
         At(mist,"Mistleaf0");Check(mist.TryInteract()&&!mist.TryInteract(),"first renewable patch");
         At(mist,"Mistleaf1");Check(mist.TryInteract()&&!mist.TryInteract()&&bag.Count("mistleaf")==2,"second renewable patch");
@@ -123,10 +126,31 @@ public partial class Week120ExpansionTest : Node
         Check(npcs.Mistwood.Harvest(1,farm.Day,bag)&&npcs.Home.Craft(DecorKind.MistbloomVase,bag,true),"unlock vase");
         Check(save.TryClaimFieldAchievement(5,"greenhaven")&&!save.TryClaimFieldAchievement(5,"greenhaven"),"research achievement");
         SaveData end=null;Check(save.TrySave("greenhaven",out _)&&save.TryRead(out end,out _)&&end.Mistwood.Delivered&&end.FieldGuideClaims==36,"expansion persistence");
+        // Serialize legacy JSON with the actual missing fields, not just default values.
+        string file=ProjectSettings.GlobalizePath(_path);
+        var legacy=JsonNode.Parse(JsonSerializer.Serialize(end)).AsObject();
+        legacy["Mistwood"].AsObject().Remove("GroveAwakened");legacy.Remove("PersonalQuestMask");
+        File.WriteAllText(file,legacy.ToJsonString());
+        Check(save.TryRead(out var migrated,out _)&&migrated.Mistwood.GroveAwakened&&migrated.PersonalQuestMask==0,"V75 legacy completed save read + migrated");
+        Check(save.TryRestore(migrated)&&npcs.Mistwood.Delivered&&npcs.Mistwood.GroveAwakened&&npcs.PersonalQuests.Mask==0,"V75 legacy completed save restored");
+        int oldCoins=quest.Coins;
+        Check(!npcs.Mistwood.TouchGrove(1)&&!npcs.Mistwood.Deliver(quest)&&quest.Coins==oldCoins
+            &&npcs.Mistwood.HarvestYield(0)==2&&npcs.Home.Capture()==end.Home,"V75 no replay or duplicate reward");
+        Check(save.TrySave("greenhaven",out _)&&save.TryRead(out var roundtrip,out _)&&roundtrip.Mistwood.GroveAwakened,"V75 migration persisted");
+        var pending=JsonNode.Parse(JsonSerializer.Serialize(survey)).AsObject();
+        pending["Mistwood"].AsObject().Remove("GroveAwakened");pending.Remove("PersonalQuestMask");
+        File.WriteAllText(file,pending.ToJsonString());
+        Check(save.TryRead(out var incomplete,out _)&&save.TryRestore(incomplete)&&!npcs.Mistwood.GroveAwakened&&!npcs.Mistwood.Delivered
+            &&npcs.Mistwood.Complete,"V75 old undelivered survey still needs grove puzzle");
+        Check(save.TryRestore(end),"restore completed V75 save");
+        var current=JsonNode.Parse(JsonSerializer.Serialize(end)).AsObject();current["PersonalQuestMask"]=5;
+        Check(save.TryRestore(JsonSerializer.Deserialize<SaveData>(current.ToJsonString()))&&npcs.PersonalQuests.Mask==5,"V75 explicit personal mask survives");
+        current["PersonalQuestMask"]=16;
+        Check(!save.TryRestore(JsonSerializer.Deserialize<SaveData>(current.ToJsonString()))&&npcs.PersonalQuests.Mask==5,"V75 invalid personal mask rejected");
         var json=JsonNode.Parse(JsonSerializer.Serialize(end)).AsObject();json["FieldGuideClaims"]=4096;
         Check(!save.TryRestore(JsonSerializer.Deserialize<SaveData>(json.ToJsonString()))&&npcs.Mistwood.Delivered,"corrupt flags rejected");
         save.NewGame();Check(npcs.Home.Capture()==default&&npcs.Mistwood.Capture()==default&&save.FieldGuide.Capture()==0,"new game resets expansion");
-        json=JsonNode.Parse(JsonSerializer.Serialize(save.Capture("greenhaven"))).AsObject();json.Remove("Home");json.Remove("Mistwood");json.Remove("FieldGuideClaims");
+        json=JsonNode.Parse(JsonSerializer.Serialize(save.Capture("greenhaven"))).AsObject();json.Remove("Home");json.Remove("Mistwood");json.Remove("FieldGuideClaims");json.Remove("PersonalQuestMask");
         Check(save.TryRestore(JsonSerializer.Deserialize<SaveData>(json.ToJsonString())),"v1.00 save compatible");
         Check(GameInfo.Version=="7.0.0-alpha","version 1.20");
     }

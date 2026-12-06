@@ -81,7 +81,7 @@ public partial class Week130FrostlandsTest : Node
         bag.TryAdd(Item("wood"),8);bag.TryAdd(Item("stone"),8);
         Check(npcs.Mistwood.Open(quest,npcs.Cartography,bag),"mistwood route");
         Check(!archive.Open(npcs.Mistwood,bag),"Frostlands requires submitted echoes");
-        for(int i=0;i<3;i++)npcs.Mistwood.Survey(i);Check(npcs.Mistwood.Deliver(quest),"echo survey delivered");
+        for(int i=0;i<3;i++)npcs.Mistwood.Survey(i);foreach(int stoneIndex in WoodLeylinePuzzle.Order)npcs.Mistwood.TouchGrove(stoneIndex);Check(npcs.Mistwood.Deliver(quest),"echo survey delivered");
         At(village,"ForestGate");Check(village.TryInteract(),"enter Greenwood");await Wait(tree,GreenwoodWorld.Path);
         var forest=(GreenwoodWorld)tree.CurrentScene;At(forest,"MistwoodGate");Check(forest.TryInteract(),"enter Mistwood");await Wait(tree,MistwoodWorld.Path);
         var mist=(MistwoodWorld)tree.CurrentScene;At(mist,"FrostGate");

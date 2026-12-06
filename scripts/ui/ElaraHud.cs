@@ -64,7 +64,8 @@ public partial class ElaraHud : CanvasLayer
         HubSkin.Plate(_panel,"PortraitFrame",new Vector2(9,10),new Vector2(120,120),"wood");
         HubSkin.Plate(_panel,"SpeechFrame",new Vector2(132,36),new Vector2(416,108),"moss");
         TextureRect portrait = new() { Name = "Portrait", Position = new Vector2(14, 15), Size = new Vector2(110, 110),
-            Texture = GD.Load<Texture2D>("res://assets/sprites/npc/elara/production_neutral.png"),
+            // Shared AI00 production art; event selection is owned by AI04.
+            Texture = NpcDialoguePortrait.Load(FriendNpc.Elara,DialogueExpression.Neutral),
             ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
             MouseFilter = Control.MouseFilterEnum.Ignore };
         _panel.AddChild(portrait);
@@ -306,7 +307,7 @@ public partial class ElaraHud : CanvasLayer
     private void Refresh()
     {
         var portrait=_panel.GetNode<TextureRect>("Portrait");
-        portrait.Texture=GD.Load<Texture2D>(_model.Quest==FirstFlowStage.RewardClaimed&&!_shopping?"res://assets/sprites/npc/elara/production_happy.png":"res://assets/sprites/npc/elara/production_neutral.png");
+        portrait.Texture=NpcDialoguePortrait.Load(FriendNpc.Elara,NpcDialoguePortrait.ElaraExpression(_model.Quest,_shopping));
         _dialogue.AddThemeFontSizeOverride("font_size",_preferences.Current.LargeDialogue?18:15);
         _objective.Text = L.T(_model.Quest switch {
             FirstFlowStage.NotStarted => "Visit Elara near the dry trough",

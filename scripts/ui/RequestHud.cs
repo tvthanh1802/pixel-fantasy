@@ -30,7 +30,7 @@ public partial class RequestHud : CanvasLayer
         _root.AddChild(new ColorRect{Size=new Vector2(640,360),Color=new Color(0,0,0,.45f),MouseFilter=Control.MouseFilterEnum.Stop});
         _panel=new Panel{Name="Panel",Position=new Vector2(28,22),Size=new Vector2(584,316)};
         _panel.AddThemeStyleboxOverride("panel",HubSkin.Frame("moss"));_root.AddChild(_panel);
-        _portrait=new TextureRect{Position=new Vector2(14,10),Size=new Vector2(40,40),Texture=GD.Load<Texture2D>("res://assets/sprites/npc/alden/production_neutral.png"),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCentered,TextureFilter=CanvasItem.TextureFilterEnum.Nearest,MouseFilter=Control.MouseFilterEnum.Ignore};
+        _portrait=new TextureRect{Name="Portrait",Position=new Vector2(14,10),Size=new Vector2(40,40),Texture=NpcDialoguePortrait.Load(FriendNpc.Alden,DialogueExpression.Neutral),ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,StretchMode=TextureRect.StretchModeEnum.KeepAspectCentered,TextureFilter=CanvasItem.TextureFilterEnum.Nearest,MouseFilter=Control.MouseFilterEnum.Ignore};
         _panel.AddChild(_portrait);
         _title=LabelAt("Title",62,8,500,30,19);_hint=LabelAt("Hint",62,36,508,22,12);
         for(int i=0;i<CommunityRequests.Count;i++)
@@ -52,7 +52,7 @@ public partial class RequestHud : CanvasLayer
     {
         var b=new Button{Name=name,Position=new Vector2(x,y),Size=new Vector2(width,32),FocusMode=Control.FocusModeEnum.All};b.AddThemeFontSizeOverride("font_size",12);b.Pressed+=action;_panel.AddChild(b);return b;
     }
-    public void Open(){_portrait.Texture=GD.Load<Texture2D>("res://assets/sprites/npc/alden/production_neutral.png");_feedback.Text=L.T(LeylineProgress.AldenMessage(_npc,_farm));_root.Show();PFMotion.Reveal(_panel);Refresh();}
+    public void Open(){_portrait.Texture=NpcDialoguePortrait.Load(FriendNpc.Alden,DialogueExpression.Neutral);_feedback.Text=L.T(LeylineProgress.AldenMessage(_npc,_farm));_root.Show();PFMotion.Reveal(_panel);Refresh();}
     public void Close(){if(!IsOpen)return;_root.Hide();Closed?.Invoke();}
     public bool Act(int index)
     {
@@ -70,7 +70,7 @@ public partial class RequestHud : CanvasLayer
             _=>L.T("Unavailable")
         };
         if(result!=RequestResult.Success)return false;
-        _portrait.Texture=GD.Load<Texture2D>("res://assets/sprites/npc/alden/production_happy.png");Delivered?.Invoke();return true;
+        _portrait.Texture=NpcDialoguePortrait.Load(FriendNpc.Alden,DialogueExpression.Happy);Delivered?.Invoke();return true;
     }
     private void Refresh()
     {
