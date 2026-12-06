@@ -14,7 +14,7 @@ public partial class FriendshipHud : CanvasLayer
     private FarmingModel _farm;
     private PreferenceSession _prefs;
     private Label _title,_elara,_garrick,_dialogue,_feedback;
-    private Button _chat,_close;
+    private Button _chat,_close,_personal;
     private Button[] _gifts;
     private TextureRect _giftArt;
     public FriendNpc? Target {get;private set;}
@@ -41,6 +41,7 @@ public partial class FriendshipHud : CanvasLayer
         _chat=ButtonAt("Chat",14,174,180,()=>TryTalk());
         _gifts=new Button[3];
         for(int i=0;i<3;i++){int index=i;_gifts[i]=ButtonAt("Gift"+i,56+i*172,215,166,()=>TryGift(index));}
+        _personal=ButtonAt("PersonalQuest",200,174,360,()=>{if(Target is FriendNpc npc){var session=GetNode<NpcSession>("/root/NpcSession");if(session.PersonalQuests.Deliver(npc,session,_bag))_feedback.Text=L.T("Personal task completed! +10 coins");Refresh();}});
         _feedback=LabelAt("Feedback",14,268,440,30,12);_feedback.AddThemeColorOverride("font_color",new Color("f7dc93"));
         _close=ButtonAt("Close",465,269,104,Close);
         _model.Changed+=Refresh;_bag.Changed+=Refresh;_farm.Changed+=Refresh;_prefs.Changed+=Refresh;_root.Hide();Refresh();
@@ -93,11 +94,13 @@ public partial class FriendshipHud : CanvasLayer
         _title.Text=L.T("GREENHAVEN  /  Friendship");
         _dialogue.AddThemeFontSizeOverride("font_size",_prefs.Current.LargeDialogue?16:14);
         bool active=Target is FriendNpc;
-        _chat.Visible=active;_giftArt.Visible=active;
+        _personal.Visible=active;_chat.Visible=active;_giftArt.Visible=active;
         foreach(var b in _gifts)b.Visible=active;
         _close.Text=L.T("Close (Esc)");
-        if(Target is not FriendNpc npc){_dialogue.Text=L.T("Visit Elara or Garrick and press G to chat or give a daily gift.");return;}
+        if(Target is not FriendNpc npc){_dialogue.Text=L.T("Visit a villager and press G to chat or give a daily gift.");return;}
         var session=GetNode<NpcSession>("/root/NpcSession");
+        _elara.Text=Summary(npc);_garrick.Text=L.T("Birthday (provisional)")+" : "+(FriendshipModel.Birthday(npc).Season+1)+"/"+FriendshipModel.Birthday(npc).Day;
+        var task=PersonalQuests.Spec(npc);_personal.Text=session.PersonalQuests.Complete(npc)?L.T("Personal task completed"):L.T(task.Title)+" · "+_bag.Count(task.Item)+"/"+task.Quantity+" "+L.T(task.Item);_personal.Disabled=!session.PersonalQuests.CanDeliver(npc,session,_bag);_personal.TooltipText=L.T("Restore water and reach 10 friendship; Lyra also needs the restored grove.");
         _dialogue.Text=npc+": "+L.T(_model.ContextDialogue(npc,_farm,session.State,session.Requests));
         var talk=_model.PreviewTalk(npc,_farm.Day);_chat.Disabled=talk!=FriendshipResult.Success;
         _chat.Text=L.T(talk==FriendshipResult.Success?"Chat (+2)":Status(talk));

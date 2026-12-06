@@ -3,7 +3,7 @@ using Godot;
 
 namespace PixelFantasy.Systems;
 
-public readonly record struct MistwoodProgress(bool Opened,int SurveyMask,int Harvest0,int Harvest1,bool Delivered);
+public readonly record struct MistwoodProgress(bool Opened,int SurveyMask,int Harvest0,int Harvest1,bool Delivered,bool GroveAwakened=false);
 public sealed class MistwoodModel
 {
     public const int SurveyAll=7;
@@ -13,6 +13,9 @@ public sealed class MistwoodModel
     public MistwoodProgress Capture()=>_state;
     public bool Opened=>_state.Opened;
     public bool Delivered=>_state.Delivered;
+    public WoodLeylinePuzzle Grove {get;}=new();
+    public bool GroveAwakened=>_state.GroveAwakened||Delivered;
+    public bool TouchGrove(int index){if(!Complete||GroveAwakened)return false;bool ok=Grove.Touch(index);if(Grove.Solved)_state=_state with{GroveAwakened=true};Changed?.Invoke();return ok;}
     public bool Complete=>_state.SurveyMask==SurveyAll;
     public int SurveyCount=>System.Numerics.BitOperations.PopCount((uint)_state.SurveyMask);
     public bool Surveyed(int index)=>index is >=0 and <3&&(_state.SurveyMask&(1<<index))!=0;
@@ -47,14 +50,14 @@ public sealed class MistwoodModel
     }
     public bool Deliver(NpcModel npc)
     {
-        if(!Opened||!Complete||Delivered||npc==null||!npc.IsFlowRestored||!npc.CanCredit(RewardCoins))return false;
+        if(!Opened||!Complete||!GroveAwakened||Delivered||npc==null||!npc.IsFlowRestored||!npc.CanCredit(RewardCoins))return false;
         npc.Credit(RewardCoins);_state=_state with{Delivered=true};npc.PublishChanged();Changed?.Invoke();return true;
     }
     public static bool Valid(MistwoodProgress state,int day,bool flow,bool charted)
     {
         if(!state.Opened)return state==default;
         return flow&&charted&&(state.SurveyMask&~SurveyAll)==0&&state.Harvest0>=0&&state.Harvest0<=day&&
-            state.Harvest1>=0&&state.Harvest1<=day&&(!state.Delivered||state.SurveyMask==SurveyAll);
+            state.Harvest1>=0&&state.Harvest1<=day&&(!state.Delivered||state.SurveyMask==SurveyAll)&&(!state.GroveAwakened||state.SurveyMask==SurveyAll);
     }
-    internal void Restore(MistwoodProgress value){_state=value;Changed?.Invoke();}
+    internal void Restore(MistwoodProgress value){_state=value;Grove.Reset();Changed?.Invoke();}
 }

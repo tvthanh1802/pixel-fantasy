@@ -101,7 +101,10 @@ public partial class Week120ExpansionTest : Node
         journal=mist.GetNode<AdventureHud>("AdventureHud");map=journal.GetNode<RegionMap>("Journal/RegionMap");
         Check(journal.OpenJournal()&&map.Target=="EchoStone0"&&map.LandmarkCount==7,"survey map target");
         Check(map.TryLandmark("EchoStone1",out var marker,out _)&&map.SelectAt(map.MapPosition(marker.GlobalPosition))&&journal.ToggleTracking()&&journal.TrackedLandmark=="EchoStone1","track echo stone");journal.Close();
-        for(int i=0;i<3;i++){At(mist,"EchoStone"+i);Check(mist.TryInteract()&&!mist.TryInteract()&&npcs.Mistwood.Surveyed(i),"record unique echo "+i);}
+        for(int i=0;i<3;i++){At(mist,"EchoStone"+i);Check(mist.TryInteract()&&npcs.Mistwood.Surveyed(i),"record unique echo "+i);}
+        At(mist,"EchoStone0");Check(!mist.TryInteract(),"wrong grove order resets");
+        foreach(int index in WoodLeylinePuzzle.Order){At(mist,"EchoStone"+index);Check(mist.TryInteract(),"awaken grove stone "+index);}
+        Check(npcs.Mistwood.GroveAwakened,"grove solved");
         Check(journal.OpenJournal()&&map.Target=="GreenwoodExit","completed survey guides home");journal.Close();
         At(mist,"Mistleaf0");Check(mist.TryInteract()&&!mist.TryInteract(),"first renewable patch");
         At(mist,"Mistleaf1");Check(mist.TryInteract()&&!mist.TryInteract()&&bag.Count("mistleaf")==2,"second renewable patch");

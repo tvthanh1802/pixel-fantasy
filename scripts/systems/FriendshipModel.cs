@@ -2,7 +2,7 @@ using System;
 
 namespace PixelFantasy.Systems;
 
-public enum FriendNpc { Elara, Garrick }
+public enum FriendNpc { Elara, Garrick, Lyra, Alden }
 public enum FriendshipResult { Success, AlreadyToday, MissingGift, MaxFriendship, Unavailable }
 public readonly record struct FriendshipState(int Points, int LastTalkDay, int LastGiftDay,int LastRequestDay=0,int LastTeaDay=0);
 public readonly record struct GiftPreference(string Id, int Points);
@@ -11,10 +11,10 @@ public sealed class FriendshipModel
 {
     public const int MaxPoints = 100;
     public const int TalkPoints = 2;
-    private readonly FriendshipState[] _states = new FriendshipState[2];
+    private readonly FriendshipState[] _states = new FriendshipState[4];
     public event Action Changed;
 
-    public static bool IsKnown(FriendNpc npc) => npc is FriendNpc.Elara or FriendNpc.Garrick;
+    public static bool IsKnown(FriendNpc npc) => npc is FriendNpc.Elara or FriendNpc.Garrick or FriendNpc.Lyra or FriendNpc.Alden;
     public FriendshipState Get(FriendNpc npc) => IsKnown(npc) ? _states[(int)npc] : default;
 
     public static string Rank(int points) => points >= 80 ? "Close friend" :
@@ -24,6 +24,8 @@ public sealed class FriendshipModel
     {
         FriendNpc.Elara => new[] { new GiftPreference("moonroot",8), new GiftPreference("sunberry",12), new GiftPreference("frostbloom",12) },
         FriendNpc.Garrick => new[] { new GiftPreference("wood",4), new GiftPreference("wooden_plank",8), new GiftPreference("stone_fitting",12) },
+        FriendNpc.Lyra => new[] {new GiftPreference("stone",4),new GiftPreference("mistleaf",8),new GiftPreference("mistleaf_tea",12)},
+        FriendNpc.Alden => new[] {new GiftPreference("wood",4),new GiftPreference("moonroot",8),new GiftPreference("moonroot_stew",12)},
         _ => Array.Empty<GiftPreference>()
     };
 
@@ -36,6 +38,8 @@ public sealed class FriendshipModel
         (FriendNpc.Garrick,"Close friend") => "A good village is built one kind deed at a time.",
         (FriendNpc.Garrick,"Trusted friend") => "Your work reminds me why old skills are worth keeping.",
         (FriendNpc.Garrick,"Friend") => "Good to see you again. Have you made something new?",
+        (FriendNpc.Lyra,_) => "Worldseed stores Aether slowly; the old network was never meant to drain the land.",
+        (FriendNpc.Alden,_) => "Every lantern welcomes a traveller. Our village is built by kindness.",
         _ => "Good tools start with patient hands and sound materials."
     };
 
@@ -46,11 +50,21 @@ public sealed class FriendshipModel
         if(state.LastRequestDay==farm.Day) return "Your help made a real difference in the village.";
         if(npc==FriendNpc.Elara && quest.IsFlowRestored && requests.Status(0)==RequestStatus.Completed)
             return "Our new garden supplies let the channel water two dry plots each morning.";
+        if(IsBirthday(npc,farm))return "Today is my birthday. Thank you for visiting!";
+        if(LanternFairModel.IsCelebration(farm))return "Meet us at the lantern pavilion this evening.";
+        if(quest.IsFlowRestored&&npc==FriendNpc.Lyra)return "The restored channel is evidence of a sustainable local network.";
+        if(quest.IsFlowRestored&&npc==FriendNpc.Alden)return "The garden is alive again because you helped.";
+        if(farm.SeasonIndex==3&&npc==FriendNpc.Lyra)return "Winter is a good time to compare the old records.";
+        if(farm.Weather==WeatherKind.Rainy&&npc==FriendNpc.Lyra)return "Rain keeps the archive quiet.";
+        if(farm.Weather==WeatherKind.Rainy&&npc==FriendNpc.Alden)return "Keep warm under the lantern roofs.";
         if(farm.Weather==WeatherKind.Rainy) return npc==FriendNpc.Elara
             ? "Rain gives us time to share stories and plan the next harvest."
             : "A rainy day is perfect for repairing tools.";
         return Dialogue(npc,state.Points);
     }
+
+    public static (int Season,int Day) Birthday(FriendNpc npc)=>npc switch{FriendNpc.Elara=>(0,6),FriendNpc.Garrick=>(1,8),FriendNpc.Lyra=>(2,5),_=>(3,10)};
+    public static bool IsBirthday(FriendNpc npc,FarmingModel farm)=>Birthday(npc)==(farm.SeasonIndex,farm.DayOfSeason);
 
     public FriendshipResult PreviewTalk(FriendNpc npc,int day)
     {
@@ -118,8 +132,8 @@ public sealed class FriendshipModel
         state.LastRequestDay>=0 && state.LastRequestDay<=day && state.LastTeaDay>=0&&state.LastTeaDay<=day &&
         (state.Points==0 ? state.LastTalkDay==0&&state.LastGiftDay==0&&state.LastRequestDay==0&&state.LastTeaDay==0 : state.LastTalkDay>0||state.LastGiftDay>0||state.LastRequestDay>0||state.LastTeaDay>0);
 
-    internal void Restore(FriendshipState elara,FriendshipState garrick)
+    internal void Restore(FriendshipState elara,FriendshipState garrick,FriendshipState lyra=default,FriendshipState alden=default)
     {
-        _states[0]=elara;_states[1]=garrick;Changed?.Invoke();
+        _states[0]=elara;_states[1]=garrick;_states[2]=lyra;_states[3]=alden;Changed?.Invoke();
     }
 }

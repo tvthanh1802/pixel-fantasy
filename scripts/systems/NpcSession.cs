@@ -25,5 +25,6 @@ public partial class NpcSession : Node
     public CartographyModel Cartography { get; } = new();
     public MemoryJournal Memory { get; } = new();
     public CommunityRequests Requests { get; } = new();
+    public PersonalQuests PersonalQuests {get;}=new();
     public FriendshipModel Friendship { get; } = new();
 }

@@ -49,6 +49,9 @@ public sealed class SaveData
     public RequestProgress Requests { get; init; }
     public FriendshipState ElaraFriendship { get; init; }
     public FriendshipState GarrickFriendship { get; init; }
+    public FriendshipState LyraFriendship {get;init;}
+    public FriendshipState AldenFriendship {get;init;}
+    public int PersonalQuestMask {get;init;}
     public required int Coins { get; init; }
     public required FirstFlowStage Quest { get; init; }
     public required int RestoredDay { get; init; }

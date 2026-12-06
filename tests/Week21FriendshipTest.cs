@@ -32,6 +32,12 @@ public partial class Week21FriendshipTest : Node
     private static ItemDefinition Item(string id)=>GD.Load<ItemDefinition>($"res://resources/items/{id}.tres");
     private async Task Cases(SceneTree tree)
     {
+        var path=VillageRoute.Find(new Vector2(80,80),new Vector2(112,80),(a,b)=>!(b.X==96&&b.Y==80));
+        Check("V75-route-detour",path.Count>0&&path.Any(p=>p.Y!=80)&&path.Last()==new Vector2(112,80));
+        var extra=new FriendshipModel();var gifts=new InventoryModel(8);gifts.TryAdd(Item("stone"),2);
+        Check("V75-Lyra",extra.Talk(FriendNpc.Lyra,1,out _) == FriendshipResult.Success&&extra.Give(FriendNpc.Lyra,1,gifts,"stone",out _)==FriendshipResult.Success&&extra.Give(FriendNpc.Lyra,1,gifts,"stone",out _)==FriendshipResult.AlreadyToday);
+        Check("V75-Alden",extra.Talk(FriendNpc.Alden,1,out _)==FriendshipResult.Success&&extra.Get(FriendNpc.Alden).Points==2);
+        Check("V75-mask",PersonalQuests.Valid(15)&&!PersonalQuests.Valid(16));
         const FriendNpc e=FriendNpc.Elara,g=FriendNpc.Garrick;
         var model=new FriendshipModel();var bag=new InventoryModel(8);
         bag.TryAdd(Item("moonroot"),3);bag.TryAdd(Item("sunberry"),2);bag.TryAdd(Item("wood"),3);bag.TryAdd(Item("stone_fitting"),2);

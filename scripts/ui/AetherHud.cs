@@ -38,7 +38,7 @@ public partial class AetherHud : CanvasLayer
         HubSkin.Plate(_panel,"RunePlinth",new Vector2(42,86),new Vector2(428,87),"moss");
         MakeLabel("Title", "AETHERCRAFT / THE FIRST FLOW", 18, 12, 476, 20);
         MakeLabel("Clue", "Inscription: Roots drink rain beneath the night sky.", 18, 41, 476, 14);
-        MakeLabel("Hint", "From source to garden: leaf  -  water  -  moon.", 18, 62, 476, 13);
+        MakeLabel("Hint", "From source to garden: roots first, rain next, night last.", 18, 62, 476, 13);
         string[] names = {"leaf","water","moon"};
         for (int i=0; i<_icons.Length; i++) _icons[i]=GD.Load<Texture2D>("res://assets/sprites/aethercraft/rune_" + names[i] + ".png");
         for (int i=0; i<_dials.Length; i++)

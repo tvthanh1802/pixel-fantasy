@@ -64,8 +64,9 @@ public partial class MistwoodWorld : QuietRegionWorld
         _frostGate.Visible=_mist.Delivered;_frostGate.GetNode<Sprite2D>("Sprite2D").Modulate=_archive.Opened?Colors.White:new Color("8397a8");
         for(int i=0;i<3;i++)
         {
-            bool found=_mist.Surveyed(i);_glows[i].Enabled=found;
-            _stones[i].GetNode<Sprite2D>("Sprite2D").Modulate=found?Colors.White:new Color("a5a6b3");
+            bool found=_mist.Surveyed(i);_glows[i].Enabled=_mist.Complete&&!_mist.GroveAwakened?System.Array.IndexOf(WoodLeylinePuzzle.Order,i)<_mist.Grove.Step:found;
+            var glyph=_stones[i].GetNode<Sprite2D>("Sprite2D");
+            glyph.Texture=GD.Load<Texture2D>("res://assets/sprites/story_v75/"+new[]{"canopy","root","seed"}[i]+(_glows[i].Enabled?"_lit.png":"_dormant.png"));glyph.Modulate=Colors.White;
         }
         for(int i=0;i<2;i++)
         {
@@ -73,13 +74,13 @@ public partial class MistwoodWorld : QuietRegionWorld
             sprite.Texture=_mist.CanHarvest(i,Farm.Day)?_ripe:_empty;
             sprite.Modulate=_mist.Delivered&&i==0?new Color("c5f8ae"):Colors.White;
         }
-        _status.Text=_mist.Delivered?L.T("Wood leyline restored · first patch yields two Mistleaf"):L.F("Echo stones: {0}/3 · {1}",_mist.SurveyCount,L.T(_mist.Complete?"Return to Greenhaven":"Survey the misty grove"));
+        _status.Text=_mist.Delivered?L.T("Wood leyline restored · first patch yields two Mistleaf"):L.F("Echo stones: {0}/3 · {1}",_mist.SurveyCount,L.T(_mist.GroveAwakened?"Return to Greenhaven":_mist.Complete?"Awaken root, canopy, seed":"Survey the misty grove"));
     }
     public override void _Process(double delta)
     {
         if(Hud==null)return;Cycle.Tick(delta);if(_lastDay!=Farm.Day)Refresh();
         var near=Nearest(_targets);string prompt=near==_exit?"E  Return to Greenwood":near==_shelter?"E  Brew Mistleaf tea (2 leaves)":near==_frostGate&&_mist.Delivered?(_archive.Opened?"E  Enter Frostlands":"E  Repair Frostlands pass (2 Mistleaf + 3 stone)"):"";
-        for(int i=0;i<3;i++)if(near==_stones[i])prompt=_mist.Surveyed(i)?"Echo stone recorded":"E  Record echo stone";
+        for(int i=0;i<3;i++)if(near==_stones[i])prompt=_mist.Complete&&!_mist.GroveAwakened?"E  Awaken "+new[]{"Canopy","Root","Seed"}[i]:_mist.Surveyed(i)?"Echo stone recorded":"E  Record echo stone";
         for(int i=0;i<2;i++)if(near==_herbs[i])prompt=_mist.CanHarvest(i,Farm.Day)?"E  Gather Mistleaf":"Mistleaf regrows tomorrow";
         Hud.SetPrompt(prompt,near?.GlobalPosition);
     }
@@ -97,6 +98,7 @@ public partial class MistwoodWorld : QuietRegionWorld
         }
         for(int i=0;i<3;i++)if(near==_stones[i])
         {
+            if(_mist.Complete&&!_mist.GroveAwakened){bool aligned=_mist.TouchGrove(i);Hud.Notify(_mist.GroveAwakened?L.T("The grove awakens! Return to Greenhaven."):aligned?L.F("Grove resonance {0}/3",_mist.Grove.Step):L.T("Listen: root, canopy, seed."));return aligned;}
             bool ok=_mist.Survey(i);Hud.Notify(ok?L.F("Echo recorded: {0}/3",_mist.SurveyCount):"Echo stone recorded");
             if(ok)Audio.Emit(WorldCue.Restore,near.GlobalPosition);return ok;
         }

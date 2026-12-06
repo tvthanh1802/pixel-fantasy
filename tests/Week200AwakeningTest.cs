@@ -100,7 +100,7 @@ public partial class Week200AwakeningTest : Node
         At(frontier,"Exit");Check(frontier.TryInteract(),"return from annex");await Wait(tree,GreenwoodWorld.VillagePath);
         foreach(MemoryClue clue in new[]{MemoryClue.ForestInscription,MemoryClue.MineRecord}){npcs.Memory.Discover(clue);npcs.Memory.Interpret(clue);}
         npcs.Cartography.Calibrate(npcs.Memory);npcs.Cartography.Survey(SurveySite.Greenwood);npcs.Cartography.Survey(SurveySite.AncientMine);npcs.Cartography.Chart();
-        Check(npcs.Mistwood.Open(quest,npcs.Cartography,bag),"mist trail");for(int i=0;i<3;i++)npcs.Mistwood.Survey(i);Check(npcs.Mistwood.Deliver(quest),"mist delivery");
+        Check(npcs.Mistwood.Open(quest,npcs.Cartography,bag),"mist trail");for(int i=0;i<3;i++)npcs.Mistwood.Survey(i);foreach(int stoneIndex in WoodLeylinePuzzle.Order)npcs.Mistwood.TouchGrove(stoneIndex);Check(npcs.Mistwood.Deliver(quest),"mist delivery");
         bag.TryAdd(Item("mistleaf"),4);bag.TryAdd(Item("stone"),6);Check(npcs.FrostArchive.Open(npcs.Mistwood,bag),"frost pass");
         for(int i=0;i<3;i++)npcs.FrostArchive.Read(i);npcs.FrostArchive.Choose(1);npcs.FrostArchive.Choose(2);npcs.FrostArchive.Choose(0);Check(npcs.FrostArchive.Deliver(quest),"archive delivered");
         tree.ChangeSceneToFile(FrostlandsWorld.Path);await Wait(tree,FrostlandsWorld.Path);var frost=(FrostlandsWorld)tree.CurrentScene;
