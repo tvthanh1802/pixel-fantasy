@@ -52,7 +52,7 @@ public partial class Week25CartographyTest : Node
         var prefs=tree.Root.GetNode<PreferenceSession>("PreferenceSession");prefs.ActivePath=_prefs;prefs.TryCommit(PlayerPreferences.Defaults with{Language="en"});
         var scenes=tree.Root.GetNode<SceneManager>("SceneManager");var npc=tree.Root.GetNode<NpcSession>("NpcSession");save.NewGame();tree.Root.GetNode<GameManager>("GameManager").StartGame();
         model=npc.Cartography;mem=npc.Memory;
-        tree.ChangeSceneToFile(GreenwoodWorld.VillagePath);await Wait(tree,scenes,GreenwoodWorld.VillagePath);
+        if(scenes.ChangeScene(GreenwoodWorld.VillagePath)!=Error.Ok)throw new InvalidOperationException("Initial village route");await Wait(tree,scenes,GreenwoodWorld.VillagePath);
         var village=(GreenhavenWorld)tree.CurrentScene;var player=village.Entities.GetNode<PlayerController>("Player");var hud=village.GetNode<AdventureHud>("AdventureHud");var panel=hud.GetNode<CartographyPanel>("CartographyPanel");var chart=village.Entities.GetNode<Sprite2D>("RouteChart");
         Check("TC-996",!chart.Visible&&hud.OpenCartography()&&!panel.WithLyra&&!panel.TryAdvance());hud.Close();
         player.GlobalPosition=village.Entities.GetNode<Node2D>("Lyra").GlobalPosition;

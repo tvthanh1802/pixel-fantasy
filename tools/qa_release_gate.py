@@ -49,6 +49,7 @@ def main():
     parser.add_argument("--architecture",required=True)
     parser.add_argument("--assets",required=True)
     parser.add_argument("--package",required=True)
+    parser.add_argument("--beta-inventory", required=True)
     parser.add_argument("--require-certified", action="store_true", help="Block publication while manual gates remain unverified")
     parser.add_argument("--output",default="builds/qa-release/gate.json")
     args=parser.parse_args()
@@ -56,6 +57,7 @@ def main():
     results=json.loads(Path(args.summary).read_text())
     assets=json.loads(Path(args.assets).read_text())
     architecture=json.loads(Path(args.architecture).read_text())
+    inventory=json.loads(Path(args.beta_inventory).read_text())
     names=[r["scene"] for r in results]
     expected={p.stem for p in (ROOT/"tests").glob("*_test.tscn")}
     if (ROOT/"tests/week08_cold_save_probe.tscn").exists():
@@ -63,6 +65,8 @@ def main():
     by_name={r["scene"]:r for r in results}
     checks={
         "unique_suites":len(names)==len(set(names)),
+        "localization_no_duplicate_keys": inventory.get("localization_duplicate_keys")==[],
+        "asset_inventory_present": bool(inventory.get("assets")),
         "all_baseline_suites":set(baseline).issubset(by_name),
         "all_discovered_suites":expected==set(names),
         "all_suites_pass":bool(results) and all(r["ok"] and r["exit_code"]==0 and r["failed"]==0 and r.get("engine_errors")==0 and r["passed"]>=baseline.get(r["scene"],1) for r in results),
@@ -74,9 +78,10 @@ def main():
     except (OSError, ValueError, KeyError, zipfile.BadZipFile) as exc:
         package_checks,manifest={"package_readable":False},{"error":str(exc)}
     checks.update(package_checks)
+    checks["evidence_revision_match"]=bool(inventory.get("revision")) and manifest.get("revision")==inventory.get("revision")
     report=dict(technical_gate="PASS" if all(checks.values()) else "FAIL",
                 release_certified=False,release_decision="BLOCKED" if not all(checks.values()) else "WAITING_MANUAL",checks=checks,suites=len(results),passed=sum(r["passed"] for r in results),
-                package=manifest,manual_pending=["Rendered 720p/1080p/1440p/4K","Windows launch and play","Physical touch","GPU FPS/RAM/VRAM profiling","Visual art approval","Asset license approval","Physical gamepad","Real V4/V5/V6 player save migration","60 FPS on target GPU at agreed settings","Two-hour continuous gameplay without crash or progression loss","3–5 hour demo playtest"])
+                package=manifest,manual_pending=["Rendered 720p/1080p/1440p/4K","Windows launch and play","Physical touch","GPU FPS/RAM/VRAM profiling","Visual art approval","Asset license approval","Physical gamepad","Real V4/V5/V6/V7 player save migration","60 FPS on target GPU at agreed settings","Two-hour continuous gameplay without crash or progression loss","3–5 hour demo playtest"])
     output=Path(args.output);output.parent.mkdir(parents=True,exist_ok=True);output.write_text(json.dumps(report,indent=2),encoding="utf-8")
     print(json.dumps(report,indent=2))
     return 0 if all(checks.values()) and not args.require_certified else 1

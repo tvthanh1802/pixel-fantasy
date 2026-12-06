@@ -17,8 +17,8 @@ def main():
     args = parser.parse_args()
     output = ROOT / "builds/packages"
     output.mkdir(parents=True, exist_ok=True)
-    revision = subprocess.check_output(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, text=True).strip()
-    archive = output / f"PixelFantasy-qa-{revision}-windows-x64.zip"
+    revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+    archive = output / f"PixelFantasy-qa-{revision[:12]}-windows-x64.zip"
     with tempfile.TemporaryDirectory(prefix="pf-windows-", dir=output) as tmp:
         folder = Path(tmp)
         exe = folder / "PixelFantasy.exe"

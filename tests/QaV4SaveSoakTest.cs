@@ -38,9 +38,11 @@ public partial class QaV4SaveSoakTest : Node
             Check("land-upgrade", npc.TryUpgradeLand(farm, inventory.Bag)==LandUpgradeResult.Success);
             inventory.Chest.TryAdd(wood, 3);
             var expected=save.Capture("greenhaven");
+            long peakBytes=0;
             for (int day = 1; day <= 100; day++)
             {
                 Check("save-" + day, save.TrySave("greenhaven", out _));
+                peakBytes=Math.Max(peakBytes,new FileInfo(file).Length);
                 Check("restore-" + day, save.TryRead(out var data, out _) && save.TryRestore(data)
                     && farm.Day == day && profile.Gender == "female" && profile.Outfit == "azure"
                     && profile.Completed == GuideFlags.Chest && profile.Appearance == appearance
@@ -49,6 +51,8 @@ public partial class QaV4SaveSoakTest : Node
                     && save.Capture("greenhaven").Chest.SequenceEqual(expected.Chest));
                 if (day < 100) farm.AdvanceDay();
             }
+            Check("save-budget",peakBytes>0&&peakBytes<=65536);
+            GD.Print($"QA_SAVE_BYTES peak={peakBytes} limit=65536 days=100");
             var json = JsonNode.Parse(File.ReadAllText(file)).AsObject();
             json.Remove("Gender");
             json.Remove("Appearance");

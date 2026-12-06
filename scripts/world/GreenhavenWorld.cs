@@ -9,6 +9,9 @@ namespace PixelFantasy.World;
 
 public partial class GreenhavenWorld : World
 {
+    // Keep dynamically loaded village textures rooted across scene visits. The
+    // native cache can otherwise reuse a RefCounted whose managed handle is finalizing.
+
     public const float InteractionRange = 24.0f;
     private GameManager _game;
     private SceneManager _scenes;

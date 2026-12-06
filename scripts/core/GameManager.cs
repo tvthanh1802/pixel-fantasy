@@ -14,6 +14,8 @@ public partial class GameManager : Node
     public override void _Ready()
     {
         ProcessMode = ProcessModeEnum.Always;
+        if (Array.IndexOf(OS.GetCmdlineUserArgs(), "--qa-telemetry") >= 0)
+            AddChild(new QaTelemetry { Name = "QaTelemetry" });
         AddChild(new PixelFantasy.UI.ButtonFeedback{Name="ButtonFeedback"});
         GD.Print("[GameManager] Initialized.");
         GD.Print($"[{GameInfo.Name}] Game initialized.");
