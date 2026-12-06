@@ -33,7 +33,7 @@ public partial class GreenwoodWorld : World
     private Sprite2D _slimeSprite;
     private Sprite2D _sword;
     private Texture2D _slimeIdle;
-    private Texture2D _slimeSquash;
+    private Texture2D _slimeSquash, _slimeRise;
     private double _time;
     private double _swingTime;
     private Vector2 _slimeHome;
@@ -57,11 +57,11 @@ public partial class GreenwoodWorld : World
         _ruin = Entities.GetNode<Node2D>("AncientChannel");
         _mist=GetNode<NpcSession>("/root/NpcSession").Mistwood;_chart=GetNode<NpcSession>("/root/NpcSession").Cartography;
         _mistGate=new Node2D{Name="MistwoodGate",Position=new Vector2(691,369)};Entities.AddChild(_mistGate);
-        var gate=new Sprite2D{Name="Sprite2D",Texture=GD.Load<Texture2D>("res://assets/sprites/environment/mistwood/trail_gate.png"),Position=new Vector2(0,-15)};
+        var gate=new Sprite2D{Name="Sprite2D",Texture=GD.Load<Texture2D>("res://assets/sprites/world_overhaul/gate.png"),Position=new Vector2(0,-15)};
         _mistGate.AddChild(gate);gate.Modulate=_mist.Opened?Colors.White:new Color("a4a3b0");
         _channelSprite = _ruin.GetNode<Sprite2D>("Sprite2D");
         _dryChannel = _channelSprite.Texture;
-        _flowChannel = GD.Load<Texture2D>("res://assets/sprites/aethercraft/channel_flowing.png");
+        _flowChannel = GD.Load<Texture2D>("res://assets/sprites/world_overhaul/channel_flowing.png");
         _glints = new WaterGlints { Name = "WaterGlints", Position = new Vector2(6,-8), ZIndex = 1, Length = 18 };
         _ruin.AddChild(_glints);
         _quest.Changed += RefreshChannel;
@@ -75,7 +75,8 @@ public partial class GreenwoodWorld : World
         _slimeSprite = _slime.GetNode<Sprite2D>("Sprite2D");
         _slimeIdle = _slimeSprite.Texture;
         _slime.Visible = !_combat.IsDefeated;
-        _slimeSquash = GD.Load<Texture2D>("res://assets/sprites/greenwood/slime_squash.png");
+        _slimeSquash = GD.Load<Texture2D>("res://assets/sprites/world_overhaul/slime_squash.png");
+        _slimeRise = GD.Load<Texture2D>("res://assets/sprites/world_overhaul/slime_rise.png");
         _sword = new Sprite2D { Name = "TrainingSword", Texture = GD.Load<Texture2D>("res://assets/sprites/greenwood/sword.png"), Visible = false, ZIndex = 3 };
         _player.AddChild(_sword);
         foreach (Node node in Entities.GetChildren())
@@ -113,6 +114,13 @@ public partial class GreenwoodWorld : World
         _glints.Visible = _quest.IsFlowRestored;
     }
 
+    public static int SlimeFrame(double phase, bool moving, bool reduced)
+    {
+        if (reduced) return 0;
+        int tick = (int)(phase * (moving ? 8 : 3)) % 4;
+        return tick == 1 ? 1 : tick == 2 && moving ? 2 : 0;
+    }
+
     private void SetupLabels()
     {
         Control root = _hud.GetNode<Control>("HUD");
@@ -147,7 +155,8 @@ public partial class GreenwoodWorld : World
             Vector2 move = target - _slime.GlobalPosition;
             _slime.Velocity = move.Length() > 4 ? move.Normalized() * 30 : Vector2.Zero;
             _slime.MoveAndSlide();
-            _slimeSprite.Texture = _prefs.Current.ReducedMotion || (int)(_time * 4) % 2 == 0 ? _slimeIdle : _slimeSquash;
+            int frame = SlimeFrame(_time, _slime.Velocity.LengthSquared() > 4, _prefs.Current.ReducedMotion);
+            _slimeSprite.Texture = frame == 1 ? _slimeSquash : frame == 2 ? _slimeRise : _slimeIdle;
             if (_player.GlobalPosition.DistanceTo(_slime.GlobalPosition) < 14 && _combat.TryContact())
             { _hud.Notify("Slime bumps you! Step away.");_audio.Emit(WorldCue.Hit,_player.GlobalPosition); }
         }

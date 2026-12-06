@@ -136,3 +136,6 @@ All paths relative to `assets/sprites/environment/living_world/`.
 | pond_ripple.png | FX | Pillow | 2026-12-06 | Original water ripple | Project original | Palette, grid |
 | fallen_leaf.png | Decal | Pillow | 2026-12-06 | Original autumn leaf | Project original | Palette, grid |
 | snow_patch.png | Decal | Pillow | 2026-12-06 | Original snow patch | Project original | Palette, grid |
+
+## V3.7–V3.8 World Art Overhaul (AI05)
+30 runtime PNGs: project-original sprite derivatives, two independently authored terrain atlases, moss-pine variation and Slime rise frame. The source artwork remains intact. See [manifest](WORLD_OVERHAUL_MANIFEST.json) for dimensions, provenance and pivot; visual approval remains pending. Reproduce with `python tools/build_world_overhaul.py` (Pillow).

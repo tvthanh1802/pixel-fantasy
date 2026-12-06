@@ -69,7 +69,7 @@ public partial class Week07AethercraftTest : Node
         Check("TC-274", forest.TryInteract() && state.Quest==FirstFlowStage.ChannelDiscovered && !ui.IsOpen);
         Check("TC-275", forest.TryInteract() && ui.IsOpen && player.InputLocked);
         Check("TC-276", !forest.TryAttack() && !forest.TryInteract());
-        Check("TC-277", !ui.Submit() && ui.IsOpen && sprite.Texture.ResourcePath.EndsWith("/greenwood/channel.png"));
+        Check("TC-277", !ui.Submit() && ui.IsOpen && sprite.Texture.ResourcePath.EndsWith("/world_overhaul/channel.png"));
         Check("TC-278", ui.Rotate(0) && state.Puzzle.GetRune(0)==Rune.Moon);
         ui.Close();
         Check("TC-279", !player.InputLocked && !ui.IsOpen && !ui.Rotate(0));

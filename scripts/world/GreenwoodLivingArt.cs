@@ -22,9 +22,13 @@ public partial class GreenwoodLivingArt : Node2D
         _prefs = GetNode<PreferenceSession>("/root/PreferenceSession");
         _farm = GetNode<FarmingSession>("/root/FarmingSession").Farm;
         _quest = GetNode<NpcSession>("/root/NpcSession").State;
+        var alternatePine = GD.Load<Texture2D>("res://assets/sprites/world_overhaul/pine_moss.png");
         foreach (Node child in world.Entities.GetChildren())
             if (child.Name.ToString().StartsWith("Pine") && child.GetNodeOrNull<Sprite2D>("Sprite2D") is Sprite2D sprite)
+            {
+                if (_pines.Count % 3 == 1) sprite.Texture = alternatePine;
                 _pines.Add((sprite, sprite.Position, sprite.Modulate));
+            }
         foreach (string name in new[] { "WildMoonhare", "WildFernfinch" })
             if (world.Entities.GetNodeOrNull<Node2D>(name)?.GetNodeOrNull<Sprite2D>("Sprite2D") is Sprite2D animal)
             {

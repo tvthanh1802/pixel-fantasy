@@ -21,6 +21,8 @@ public partial class LivingWorldArtTest : Node
             var world = GD.Load<PackedScene>("res://scenes/world/greenhaven.tscn").Instantiate<GreenhavenWorld>();
             AddChild(world);
             await ToSignal(tree, SceneTree.SignalName.ProcessFrame);
+            Check(world.GetNode<TileMapLayer>("Environment/Ground").TileSet.ResourcePath.EndsWith("overhaul_village.tres"), "village terrain");
+            Check(world.Entities.HasNode("ForestGate/GateArt"), "village gate artwork");
             var art = world.GetNode<LivingWorldArt>("LivingWorldArt");
             Check(art.SmokeCount == 6 && art.WindowCount == 2 && art.FoliageCount > 10 && art.DetailCount > 20, "authored world decorations");
             var ecosystem = world.GetNode<SeasonalEcosystem>("Environment/Water/SeasonalEcosystem");
@@ -79,6 +81,10 @@ public partial class LivingWorldArtTest : Node
             await ToSignal(tree, SceneTree.SignalName.ProcessFrame);
             var forest = GD.Load<PackedScene>(GreenwoodWorld.Path).Instantiate<GreenwoodWorld>();
             AddChild(forest);
+            Check(forest.GetNode<TileMapLayer>("Ground").TileSet.ResourcePath.EndsWith("overhaul_woodland.tres"), "woodland terrain");
+            Check(forest.Entities.HasNode("VillageExit/GateArt"), "forest gate artwork");
+            Check(GreenwoodWorld.SlimeFrame(.25, true, false) == 2 &&
+                GreenwoodWorld.SlimeFrame(.25, true, true) == 0, "slime rise and reduced motion");
             var forestArt = forest.GetNode<GreenwoodLivingArt>("GreenwoodLivingArt");
             Check(forestArt.PineCount > 20 && !forestArt.AetherLit, "forest pines and dormant aether");
             Check(forest.GetNode<SeasonalEcosystem>("Water/SeasonalEcosystem").ShoreCount > 0, "forest shore coverage");
