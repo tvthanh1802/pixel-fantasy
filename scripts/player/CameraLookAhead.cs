@@ -35,7 +35,7 @@ public partial class CameraLookAhead : Node
         ProcessPhysicsPriority=_player.ProcessPhysicsPriority+1;
         SyncCamera();
     }
-    public override void _PhysicsProcess(double delta)
+    public override void _Process(double delta)
     {
         if(_combat!=null){if(_combat.Health<_lastHealth)_hitTime=HitDuration;_lastHealth=_combat.Health;}
         if(_prefs.Current.ReducedMotion){_hitTime=0;_lead=_appliedLead=Vector2.Zero;SyncCamera();return;}
@@ -50,7 +50,7 @@ public partial class CameraLookAhead : Node
     private void StopSmoothing()
     {
         _camera.TopLevel=true;
-        _camera.ProcessCallback=Camera2D.Camera2DProcessCallback.Physics;
+        _camera.ProcessCallback=Camera2D.Camera2DProcessCallback.Idle;
         _camera.PositionSmoothingEnabled=false;
         _camera.Offset=Vector2.Zero;
     }
