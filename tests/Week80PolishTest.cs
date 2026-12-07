@@ -101,7 +101,7 @@ public partial class Week80PolishTest : Node
         Check("TC-1562",lead.Lead.Length()<=CameraLookAhead.MaxLead+1&&lead.Lead.X>=0&&camera.Offset==Vector2.Zero);
         dust._Process(.2);Check("TC-1563",dust.ActiveCount>=0&&dust.ActiveCount<=8);
         Input.ActionRelease(InputActions.MoveRight);prefs.TryCommit(prefs.Current with{ReducedMotion=true});
-        lead._PhysicsProcess(.1);dust._Process(.1);
+        lead._Process(.1);dust._Process(.1);
         Check("TC-1564",lead.Lead==Vector2.Zero&&dust.ActiveCount==0);
         hud.Select(0);var eat=root.GetNode<Button>("QuickEat");var attack=root.GetNode<Button>("QuickAttack");
         Check("TC-1565",eat.Disabled&&!attack.Visible&&eat.Text.Contains("+5"));

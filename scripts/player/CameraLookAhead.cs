@@ -29,10 +29,10 @@ public partial class CameraLookAhead : Node
         _prefs=GetNode<PreferenceSession>("/root/PreferenceSession");
         _combat=GetNodeOrNull<CombatSession>("/root/CombatSession")?.State;
         _lastHealth=_combat?.Health??0;
-        // Run after MoveAndSlide; top-level prevents fractional parent motion from
-        // affecting the camera between physics ticks. Initialize before enabling it.
+        // Update in idle after physics movement; top-level prevents fractional parent motion from
+        // affecting the camera between rendered frames. Initialize before enabling it.
         StopSmoothing();
-        ProcessPhysicsPriority=_player.ProcessPhysicsPriority+1;
+        ProcessPriority=_player.ProcessPriority+1;
         SyncCamera();
     }
     public override void _Process(double delta)

@@ -96,8 +96,8 @@ public partial class Week02VisualTest : Node
             && ProjectSettings.GetSetting("display/window/stretch/mode").AsString()=="canvas_items"
             && ProjectSettings.GetSetting("display/window/stretch/aspect").AsString()=="keep"
             && ProjectSettings.GetSetting("display/window/stretch/scale_mode").AsString()=="integer");
-        Check("TC-V76-PIXEL-03",camera.TopLevel&&!camera.PositionSmoothingEnabled&&(int)camera.ProcessCallback==0
-            && (int)camera.PhysicsInterpolationMode==2 && pixelCamera.ProcessPhysicsPriority>player.ProcessPhysicsPriority);
+        Check("TC-V76-PIXEL-03",camera.TopLevel&&!camera.PositionSmoothingEnabled&&camera.ProcessCallback==Camera2D.Camera2DProcessCallback.Idle
+            && (int)camera.PhysicsInterpolationMode==2 && pixelCamera.ProcessPriority>player.ProcessPriority);
         Check("TC-V76-PIXEL-04",CameraLookAhead.SnapPosition(new Vector2(123.4f,56.8f),new Vector2(.3f,-.2f))==new Vector2(124,57));
         Check("TC-119", sprite.Animation == "idle_down" && sprite.IsPlaying()
             && sprite.Position == new Vector2(0, -14) && player.TextureFilter == CanvasItem.TextureFilterEnum.Nearest);

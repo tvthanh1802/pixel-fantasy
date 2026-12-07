@@ -34,8 +34,8 @@ public partial class PixelCameraTest : Node
         camera.MakeCurrent();
         var look = new CameraLookAhead();
         camera.AddChild(look);
-        Check("physics", camera.ProcessCallback == Camera2D.Camera2DProcessCallback.Physics &&
-            camera.TopLevel && !camera.PositionSmoothingEnabled && look.ProcessPhysicsPriority > player.ProcessPhysicsPriority);
+        Check("idle", camera.ProcessCallback == Camera2D.Camera2DProcessCallback.Idle &&
+            camera.TopLevel && !camera.PositionSmoothingEnabled && look.ProcessPriority > player.ProcessPriority);
         bool aligned = true;
         for (int tick = 0; tick < 120; tick++)
         {
@@ -43,7 +43,7 @@ public partial class PixelCameraTest : Node
             player.GlobalPosition += new Vector2(1.333333f, .75f);
             aligned &= camera.GlobalPosition.IsEqualApprox(previousCamera);
             Vector2 before = player.GlobalPosition;
-            look._PhysicsProcess(1.0 / 60.0);
+            look._Process(1.0 / 60.0);
             aligned &= camera.GlobalPosition.IsEqualApprox(camera.GlobalPosition.Round()) &&
                 camera.GlobalPosition.IsEqualApprox(CameraLookAhead.PixelTarget(before, look.Lead)) &&
                 player.GlobalPosition.IsEqualApprox(before) && camera.Offset == Vector2.Zero;
@@ -52,13 +52,14 @@ public partial class PixelCameraTest : Node
         Check("player-filter", player.GetNode<PlayerAnimation>("AnimatedSprite2D").TextureFilter == CanvasItem.TextureFilterEnum.Nearest);
         var sprite = player.GetNode<PlayerAnimation>("AnimatedSprite2D");
         Vector2 anchor = sprite.Position;
+        bool pivotAligned = true;
         foreach (var action in System.Enum.GetValues<CharacterAction>())
         {
             sprite.PlayAction(Vector2.Right, action, .4f);
             sprite._Process(.1);
-            aligned &= sprite.Position == anchor;
+            pivotAligned &= sprite.Position == anchor;
         }
-        Check("action-pivot", aligned);
+        Check("action-pivot", pivotAligned);
         var gear = sprite.GetNode<Sprite2D>("HeldGear");
         var pose = sprite.GetNode<Sprite2D>("ActionPoseArt");
         sprite._Process(1);
